@@ -1,0 +1,167 @@
+{
+  "run_id": "b02_20261102_125029_53499e96",
+  "status": "completed",
+  "created_utc": "2026-11-02T12:50:29.038279+00:00",
+  "config": {
+    "seed": 20261102,
+    "rows": 10000,
+    "dimensions": 128,
+    "queries": 100,
+    "k": 10,
+    "warmup_queries": 10,
+    "ivfflat_lists": 100,
+    "ivfflat_probes": [
+      1,
+      5,
+      10
+    ],
+    "hnsw_m": 16,
+    "hnsw_ef_construction": 64,
+    "hnsw_ef_search": [
+      10,
+      40,
+      100
+    ]
+  },
+  "dataset_sha256_float32_le": "25f39c19370c262a63157bf460194d18993691955ccbe88c63cbbba17e9a39d6",
+  "queries_sha256_float32_le": "0c0e88040cfeef60344c30f26d3db25b03d288b94aaee963b970d7adf4151a9d",
+  "versions": {
+    "python": "3.13.15",
+    "numpy": "2.5.4",
+    "psycopg": "3.3.6",
+    "pgvector_python": "0.5.1"
+  },
+  "server": {
+    "postgres_version": "18.6",
+    "pgvector": "0.8.7",
+    "block_size": "8192",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB"
+  },
+  "builds": {
+    "ivfflat": {
+      "client_elapsed_ms_including_commit": 1013.2471,
+      "index_bytes": 5914624
+    },
+    "hnsw": {
+      "client_elapsed_ms_including_commit": 6583.3829,
+      "index_bytes": 8339456
+    }
+  },
+  "measurements": [
+    {
+      "method": "exact",
+      "parameter": null,
+      "value": null,
+      "mean_recall_at_k": null,
+      "client_latency_ms": {
+        "p50": 6.20455,
+        "p95": 8.71771
+      }
+    },
+    {
+      "method": "ivfflat",
+      "parameter": "ivfflat.probes",
+      "value": 1,
+      "mean_recall_at_k": 0.05799999999999999,
+      "client_latency_ms": {
+        "p50": 0.5323,
+        "p95": 0.99263
+      }
+    },
+    {
+      "method": "ivfflat",
+      "parameter": "ivfflat.probes",
+      "value": 5,
+      "mean_recall_at_k": 0.212,
+      "client_latency_ms": {
+        "p50": 0.88385,
+        "p95": 1.6396399999999995
+      }
+    },
+    {
+      "method": "ivfflat",
+      "parameter": "ivfflat.probes",
+      "value": 10,
+      "mean_recall_at_k": 0.326,
+      "client_latency_ms": {
+        "p50": 1.19105,
+        "p95": 2.1709400000000003
+      }
+    },
+    {
+      "method": "hnsw",
+      "parameter": "hnsw.ef_search",
+      "value": 10,
+      "mean_recall_at_k": 0.258,
+      "client_latency_ms": {
+        "p50": 0.9708,
+        "p95": 1.4574999999999998
+      }
+    },
+    {
+      "method": "hnsw",
+      "parameter": "hnsw.ef_search",
+      "value": 40,
+      "mean_recall_at_k": 0.564,
+      "client_latency_ms": {
+        "p50": 1.9501499999999998,
+        "p95": 2.3514000000000004
+      }
+    },
+    {
+      "method": "hnsw",
+      "parameter": "hnsw.ef_search",
+      "value": 100,
+      "mean_recall_at_k": 0.8330000000000003,
+      "client_latency_ms": {
+        "p50": 3.0093,
+        "p95": 3.836605
+      }
+    }
+  ],
+  "verification": {
+    "schema": "b02_20261102_125029_53499e96",
+    "status": "completed",
+    "config_count": 7,
+    "plan_counts": {
+      "exact:None": {
+        "Limit": 100,
+        "Sort": 100,
+        "Seq Scan": 100
+      },
+      "ivfflat:1": {
+        "Limit": 100,
+        "Index Scan:ivf_cosine": 100
+      },
+      "ivfflat:5": {
+        "Limit": 100,
+        "Index Scan:ivf_cosine": 100
+      },
+      "ivfflat:10": {
+        "Limit": 100,
+        "Index Scan:ivf_cosine": 100
+      },
+      "hnsw:10": {
+        "Limit": 100,
+        "Index Scan:hnsw_cosine": 100
+      },
+      "hnsw:40": {
+        "Limit": 100,
+        "Index Scan:hnsw_cosine": 100
+      },
+      "hnsw:100": {
+        "Limit": 100,
+        "Index Scan:hnsw_cosine": 100
+      }
+    },
+    "exact_numpy_set_matches": 100,
+    "exact_numpy_order_matches": 100,
+    "all_rows_count_10": true,
+    "all_recall_values_match": true,
+    "ivf_vectors_row_mismatches": 0,
+    "hnsw_vectors_row_mismatches": 0,
+    "pgvector_version": "0.8.7"
+  },
+  "limitations": "Single fixed-order, warm-cache-influenced run on synthetic data; ANN paths encouraged with transaction-local enable_seqscan=off; no matched-recall or real-embedding claim."
+}

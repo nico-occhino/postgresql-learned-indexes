@@ -1,0 +1,13 @@
+﻿{
+  "seed": 20261102,
+  "rows": 10000,
+  "dimensions": 128,
+  "queries": 100,
+  "k": 10,
+  "warmup_queries": 10,
+  "ivfflat_lists": 100,
+  "ivfflat_probes": [1, 5, 10],
+  "hnsw_m": 16,
+  "hnsw_ef_construction": 64,
+  "hnsw_ef_search": [10, 40, 100]
+}

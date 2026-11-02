@@ -1,0 +1,22 @@
+﻿.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+pgpass.conf
+*.log
+results/*
+!results/README.md
+
+# Locally generated or downloaded research data
+data/
+datasets/
+*.npy
+*.npz
+*.fvecs
+*.bvecs
+*.fbin
+*.ibin
+*.hdf5
+*.h5

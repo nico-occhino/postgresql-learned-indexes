@@ -1,0 +1,12 @@
+﻿-- The Python runner creates a fresh uniquely named schema and three tables per
+-- run. These illustrative statements show the actual metric and operator classes;
+-- identifiers and settings in real runs are assembled safely by psycopg.sql.
+-- Exact ground truth is computed before indexes exist, on its own table.
+-- CREATE TABLE run_schema.exact_vectors (id integer PRIMARY KEY, embedding vector(128) NOT NULL);
+-- CREATE TABLE run_schema.ivf_vectors (id integer PRIMARY KEY, embedding vector(128) NOT NULL);
+-- CREATE TABLE run_schema.hnsw_vectors (id integer PRIMARY KEY, embedding vector(128) NOT NULL);
+-- CREATE INDEX ... ON run_schema.ivf_vectors USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+-- CREATE INDEX ... ON run_schema.hnsw_vectors USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64);
+-- SELECT id, embedding <=> $1 AS distance FROM run_schema.ivf_vectors ORDER BY embedding <=> $1 LIMIT 10;
+-- The simple ORDER BY expression is required for the KNN index path. A second
+-- ID ordering term is intentionally omitted; ties are discussed in the guide.
