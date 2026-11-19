@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Ubuntu 26.04 WSL. Extract dependencies privately rather than installing
+# system packages. Use a private Unix socket and disable TCP entirely.
+set -euo pipefail
+src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+base=$(mktemp -d /tmp/lmi-stage1.XXXXXXXX)
+echo "Scratch: $base"
+cd "$base"
+apt-get download postgresql-18=18.6-0ubuntu0.26.04.1 postgresql-client-18=18.6-0ubuntu0.26.04.1 postgresql-server-dev-18=18.6-0ubuntu0.26.04.1 libpq5 libicu78 liburing2 libxml2-16 libnuma1 libldap2 libpam0g libxslt1.1
+for pkg in ./*.deb; do dpkg-deb -x "$pkg" root; done
+root="$base/root"
+export LD_LIBRARY_PATH="$root/usr/lib/x86_64-linux-gnu"
+bin="$root/usr/lib/postgresql/18/bin"
+lib="$root/usr/lib/postgresql/18/lib"
+share="$root/usr/share/postgresql/18"
+headers="$root/usr/include/postgresql/18/server"
+"$bin/postgres" --version
+revision=f37c13f68b57d2c3472b2214fbcff699d6d34876
+curl -fsSL --max-time 60 "https://codeload.github.com/pgvector/pgvector/tar.gz/$revision" | tar xz
+vector="$base/pgvector-$revision"
+gcc -O2 -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$vector"/src/*.c -o "$lib/vector.so"
+gcc -O2 -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$src/lmi.c" -o "$lib/lmi.so"
+cp "$vector/vector.control" "$share/extension/"
+cp "$vector/sql/vector.sql" "$share/extension/vector--0.8.7.sql"
+cp "$src"/extension/* "$share/extension/"
+mkdir -m 700 socket
+"$bin/initdb" -D "$base/data" -L "$share" --no-locale --encoding=UTF8 --auth-local=trust --auth-host=reject >/dev/null
+
+stop() { "$bin/pg_ctl" -D "$base/data" -m fast -w stop; }
+start() { "$bin/pg_ctl" -D "$base/data" -l "$base/server.log" -o "-h '' -k $base/socket" -w start; }
+trap 'if test -f "$base/data/postmaster.pid"; then stop; fi' EXIT
+
+start
+"$bin/psql" -X -h "$base/socket" -d postgres -v ON_ERROR_STOP=1 -f "$src/tests/smoke.sql"
+stop
+start
+"$bin/psql" -X -h "$base/socket" -d postgres -v ON_ERROR_STOP=1 -c 'SET enable_seqscan=off; SELECT lmi_check(ARRAY[1,8,3,4,5]);'
+echo "PASS: native SQL and clean restart"

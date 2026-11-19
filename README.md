@@ -1,6 +1,6 @@
-﻿# PostgreSQL learned-index research
+# PostgreSQL learned-index research
 
-Research foundations for an MSc thesis on integrating and evaluating learned indexes in vector database systems. The present implementation compares PostgreSQL exact vector search with pgvector IVFFlat and HNSW; a learned PostgreSQL index has not yet been implemented.
+Research foundations for an MSc thesis on integrating and evaluating learned indexes in vector database systems. The present implementation compares PostgreSQL exact vector search with pgvector IVFFlat and HNSW; Native integration has begun with a [deterministic access-method scaffold](native/lmi/README.md).
 
 ## Current status
 
