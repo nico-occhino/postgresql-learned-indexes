@@ -33,3 +33,9 @@ bash native/lmi/experiments/run_clip_wsl.sh PATCHED_SCRATCH_ROOT/root NEW_INPUT_
 ```
 
 The runner validates logits before retrieval and uses a separate private cluster. Raw evidence remains in scratch, outside Git. The archived manifest references table and index sizes, not total process RSS or concurrent throughput. There were no high-scale or HPC launches. Halfvec score-order semantics, more fault-injection coverage and a validation-locked real-data rerun are prerequisites for stronger claims.
+
+## Phase profile
+
+A separate instrumented run reused the disposable CLIP relations and verified ten executions of the LMI index scan via a parameterized lateral query for each track after warmup. At 32 probes, median model-page read, decode, and SHA-256 durations were 1.629, 1.672, and 1.058 ms in Float32 and 0.854, 1.004, and 0.683 ms in halfvec. Inference took 0.425 and 0.304 ms. Bucket ranking and sorting were smaller than either model loading or candidate scoring. [Profile manifest](clip_profile.json).
+
+These durations come from an instrumented run with NOTICE logging and a correlated EXPLAIN plan. Do not add phase medians to the uninstrumented p50 or infer wins from them. Page traversal and candidate scoring are measured together. Heap fetches, TOAST and normalization are not separately timed. The phase split motivates evaluation of an immutable relcache-scoped model cache; caching has not yet been implemented or validated. Reproduce by building the instrumented runtime and passing its root and the stopped database scratch directory to `profile_clip_wsl.sh`.

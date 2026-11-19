@@ -14,6 +14,7 @@
 #include "halfvec.h"
 #include "halfutils.h"
 #include "miscadmin.h"
+#include "portability/instr_time.h"
 #include "utils/builtins.h"
 #include "storage/bufmgr.h"
 #include "utils/rel.h"
@@ -44,6 +45,7 @@ typedef struct LmiModel
 extern bytea *lmi_learned_options(Datum options, bool validate);
 extern int lmi_probes;
 extern bool lmi_trace;
+extern bool lmi_profile;
 extern Datum l2_normalize(PG_FUNCTION_ARGS);
 extern Datum halfvec_l2_normalize(PG_FUNCTION_ARGS);
 
@@ -51,6 +53,27 @@ static inline bool
 LmiIsIndex(Relation index)
 {
     return index->rd_indam->amoptions == lmi_learned_options;
+}
+
+/* Disabled by default. A NOTICE is emitted only after the timed stage and
+ * outside model-page locks. Collect profiles separately from latency runs. */
+static inline void
+LmiTimerStart(instr_time *timer)
+{
+    if (lmi_profile)
+        INSTR_TIME_SET_CURRENT(*timer);
+}
+
+static inline void
+LmiTimerLog(const instr_time *timer, const char *phase)
+{
+    if (lmi_profile)
+    {
+        instr_time now;
+        INSTR_TIME_SET_CURRENT(now);
+        INSTR_TIME_SUBTRACT(now, *timer);
+        elog(NOTICE, "LMI phase %s ms=%.6f", phase, INSTR_TIME_GET_MILLISEC(now));
+    }
 }
 
 static inline uint32
@@ -68,6 +91,7 @@ LmiDecode(unsigned char *raw, Size len, int dims, int buckets)
     LmiModel *model;
     pg_cryptohash_ctx *sha;
     int failed;
+    instr_time timer;
 
     if (len < 16 || len > LMI_MAX_BYTES)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid LMI model length")));
@@ -83,6 +107,7 @@ LmiDecode(unsigned char *raw, Size len, int dims, int buckets)
     if (len != 16 + count * 4)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid LMI model tensor length")));
 
+    LmiTimerStart(&timer);
     model = palloc(offsetof(LmiModel, weights) + count * sizeof(float));
     model->half_input = false;
     model->dims = d;
@@ -97,10 +122,13 @@ LmiDecode(unsigned char *raw, Size len, int dims, int buckets)
         if (!isfinite(model->weights[i]))
             ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("nonfinite LMI model weight")));
     }
+    LmiTimerLog(&timer, "decode");
+    LmiTimerStart(&timer);
     sha = pg_cryptohash_create(PG_SHA256);
     failed = pg_cryptohash_init(sha) || pg_cryptohash_update(sha, raw, len) ||
              pg_cryptohash_final(sha, model->digest, sizeof(model->digest));
     pg_cryptohash_free(sha);
+    LmiTimerLog(&timer, "sha256");
     if (failed)
         elog(ERROR, "could not hash LMI model");
     return model;
@@ -195,6 +223,8 @@ LmiLoad(Relation index, int dims, int buckets)
         (bound.bytes + LMI_CHUNK - 1) / LMI_CHUNK > blocks - bound.first)
         ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("invalid LMI model metapage")));
 
+    instr_time timer;
+    LmiTimerStart(&timer);
     raw = palloc(bound.bytes);
     for (Size offset = 0; offset < bound.bytes; offset += LMI_CHUNK)
     {
@@ -209,6 +239,7 @@ LmiLoad(Relation index, int dims, int buckets)
         memcpy(raw + offset, PageGetContents(page), n);
         UnlockReleaseBuffer(part);
     }
+    LmiTimerLog(&timer, "model_pages");
     model = LmiDecode(raw, bound.bytes, dims, buckets);
     if (memcmp(model->digest, bound.digest, sizeof(bound.digest)) != 0)
         ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("LMI model checksum mismatch")));
@@ -293,7 +324,13 @@ LmiRankCompare(const void *left, const void *right)
 static inline int *
 LmiRanks(const LmiModel *model, Datum input)
 {
-    float *logits = LmiPredict(model, input);
+    instr_time timer;
+    float *logits;
+
+    LmiTimerStart(&timer);
+    logits = LmiPredict(model, input);
+    LmiTimerLog(&timer, "inference");
+    LmiTimerStart(&timer);
     LmiRank *ordered = palloc_array(LmiRank, model->buckets);
     int *ranks = palloc_array(int, model->buckets);
 
@@ -304,6 +341,7 @@ LmiRanks(const LmiModel *model, Datum input)
         ranks[ordered[i].bucket] = i;
     pfree(ordered);
     pfree(logits);
+    LmiTimerLog(&timer, "bucket_rank");
     return ranks;
 }
 #endif
