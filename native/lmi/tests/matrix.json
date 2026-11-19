@@ -1,0 +1,27 @@
+{
+  "runtime": "Ubuntu 26.04 WSL, PostgreSQL 18.6, pgvector f37c13f68b57d2c3472b2214fbcff699d6d34876",
+  "command": "bash native/lmi/tests/run_wsl.sh --learned",
+  "passed": [
+    "Stage 1 regression and clean restart",
+    "Named learned ordered index scan and independent pre-index fixture oracle",
+    "Golden two-bucket routing and equal-logit tie preference",
+    "One probe scores two items; two probes score four; zero fallback",
+    "Commit, rollback, indexed-value update, delete, vacuum and reindex",
+    "Scan independent of registry row after build",
+    "Filtered underfill and incompatible model rejection",
+    "Learned clean reopen",
+    "Repeatable-read scan across concurrent committed insertion",
+    "Immediate shutdown after new REINDEX generation plus interrupted insert, then recovery",
+    "Four original Python baseline tests"
+  ],
+  "repaired_failures": [
+    "C compiler missing declarations fixed with explicit headers",
+    "Large model exceeded the catalog row size with reloptions-only storage, fixed with index-local pages"
+  ],
+  "untested": [
+    "Deliberate physical corruption and failures at every publication boundary",
+    "Concurrent vacuum, TID reuse, multi-writer stress and long-duration resource usage",
+    "Half precision and numerical parity with a Qdrant model export",
+    "Native Windows learned runtime and demanding HPC runs"
+  ]
+}

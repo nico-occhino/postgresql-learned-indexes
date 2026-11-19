@@ -18,7 +18,10 @@ headers="$root/usr/include/postgresql/18/server"
 revision=f37c13f68b57d2c3472b2214fbcff699d6d34876
 curl -fsSL --max-time 60 "https://codeload.github.com/pgvector/pgvector/tar.gz/$revision" | tar xz
 vector="$base/pgvector-$revision"
-gcc -O2 -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$vector"/src/*.c -o "$lib/vector.so"
+if [[ ${1:-} == --learned ]]; then
+    python3 "$src/fork/apply_overlay.py" "$vector"
+fi
+gcc -O2 -ffp-contract=off -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$vector"/src/*.c -o "$lib/vector.so"
 gcc -O2 -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$src/lmi.c" -o "$lib/lmi.so"
 cp "$vector/vector.control" "$share/extension/"
 cp "$vector/sql/vector.sql" "$share/extension/vector--0.8.7.sql"
@@ -36,3 +39,57 @@ stop
 start
 "$bin/psql" -X -h "$base/socket" -d postgres -v ON_ERROR_STOP=1 -c 'SET enable_seqscan=off; SELECT lmi_check(ARRAY[1,8,3,4,5]);'
 echo "PASS: native SQL and clean restart"
+if [[ ${1:-} == --learned ]]; then
+    "$bin/createdb" -h "$base/socket" lmi_learned
+    model=$(python3 -c 'import struct; print(struct.pack("<4s3I12f",b"LMI1",2,2,2,1,0,0,1,0,0,1,0,0,1,0,0).hex())')
+    "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -v model="$model" -f "$src/tests/learned.sql" 2>&1 | tee "$base/learned.log"
+    grep -F 'LMI route: probes=1 scored=2 fallbacks=0' "$base/learned.log"
+    grep -F 'LMI route: probes=2 scored=4 fallbacks=0' "$base/learned.log"
+    stop
+    start
+    "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -c 'SET enable_seqscan=off; SET lmi.probes=2; SELECT learned_check(ARRAY[1,5,2,3]);'
+    echo "PASS: learned routing, lifecycle and clean restart"
+    # Coordinate two sessions with scratch-only markers. The writer commits
+    # between the reader's two checks, so a repeatable-read snapshot must
+    # retain the old result before observing the insert in a new transaction.
+    learned_psql=("$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1)
+    "${learned_psql[@]}" >snapshot.log 2>&1 <<'SQL' &
+SET enable_seqscan=off;
+SET lmi.probes=2;
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT learned_check(ARRAY[1,5,2,3]);
+\! touch snapshot-ready
+\! timeout 15 bash -c 'until [[ -f snapshot-committed ]]; do sleep .05; done'
+SELECT learned_check(ARRAY[1,5,2,3]);
+COMMIT;
+SELECT learned_check(ARRAY[1,6,5,2,3]);
+SQL
+    reader=$!
+    timeout 15 bash -c 'until [[ -f snapshot-ready ]]; do sleep .05; done'
+    "${learned_psql[@]}" -c "INSERT INTO learned VALUES (6,'[9,1]');"
+    touch snapshot-committed
+    wait "$reader"
+    echo 'PASS: repeatable-read scan across a committed concurrent insert'
+
+    "${learned_psql[@]}" -c 'CHECKPOINT'
+    "${learned_psql[@]}" -c 'REINDEX INDEX learned_idx'
+
+    "${learned_psql[@]}" >interrupted.log 2>&1 <<'SQL' &
+BEGIN;
+INSERT INTO learned VALUES (7,'[10,1]');
+\! touch inserted-uncommitted
+SELECT pg_sleep(30);
+ROLLBACK;
+SQL
+    interrupted=$!
+    timeout 15 bash -c 'until [[ -f inserted-uncommitted ]]; do sleep .05; done'
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    if wait "$interrupted"; then
+        echo 'expected broken connection after immediate shutdown' >&2
+        exit 1
+    fi
+    start
+    "${learned_psql[@]}" -c 'SET enable_seqscan=off; SET lmi.probes=2; SELECT learned_check(ARRAY[1,6,5,2,3]);'
+    echo 'PASS: WAL replay retains committed entries and hides interrupted insert'
+
+fi

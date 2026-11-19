@@ -1,0 +1,258 @@
+/* Original LMI integration code for the pgvector v0.8.7 research overlay.
+ * Format LMI1: d, h and b are little-endian uint32. Four row-major little-
+ * endian IEEE float32 arrays follow: W1[h,d], bias1[h], W2[b,h], bias2[b].
+ * The input is the same cosine-normalized vector used by IVF scoring.
+ */
+#ifndef LMI_ROUTER_H
+#define LMI_ROUTER_H
+
+#include <math.h>
+
+#include "common/cryptohash.h"
+#include "common/sha2.h"
+#include "executor/spi.h"
+#include "miscadmin.h"
+#include "utils/builtins.h"
+#include "storage/bufmgr.h"
+#include "utils/rel.h"
+
+#define LMI_META_VERSION 3
+#define LMI_MAX_BYTES (16 * 1024 * 1024)
+
+/* One block per chunk. No list page points to a model page. */
+#define LMI_CHUNK (BLCKSZ - MAXALIGN(SizeOfPageHeaderData) - MAXALIGN(sizeof(IvfflatPageOpaqueData)))
+
+typedef struct LmiMeta
+{
+    uint32 bytes;
+    BlockNumber first;
+    uint8 digest[PG_SHA256_DIGEST_LENGTH];
+} LmiMeta;
+
+typedef struct LmiModel
+{
+    int dims, hidden, buckets;
+    uint8 digest[PG_SHA256_DIGEST_LENGTH];
+    Size bytes;
+    unsigned char *raw;
+    float weights[FLEXIBLE_ARRAY_MEMBER];
+} LmiModel;
+
+extern bytea *lmi_learned_options(Datum options, bool validate);
+extern int lmi_probes;
+extern bool lmi_trace;
+
+static inline bool
+LmiIsIndex(Relation index)
+{
+    return index->rd_indam->amoptions == lmi_learned_options;
+}
+
+static inline uint32
+LmiReadU32(const unsigned char *raw)
+{
+    return (uint32) raw[0] | (uint32) raw[1] << 8 |
+           (uint32) raw[2] << 16 | (uint32) raw[3] << 24;
+}
+
+static inline LmiModel *
+LmiDecode(unsigned char *raw, Size len, int dims, int buckets)
+{
+    Size count;
+    uint32 d, h, b;
+    LmiModel *model;
+    pg_cryptohash_ctx *sha;
+    int failed;
+
+    if (len < 16 || len > LMI_MAX_BYTES)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid LMI model length")));
+    d = LmiReadU32(raw + 4);
+    h = LmiReadU32(raw + 8);
+    b = LmiReadU32(raw + 12);
+    if (memcmp(raw, "LMI1", 4) || d < 1 || d > 2000 || h < 1 || h > 2048 ||
+        b < 1 || b > IVFFLAT_MAX_LISTS)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid LMI1 model header")));
+    if (d != dims || b != buckets)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("LMI model dimensions or bucket count do not match index")));
+    count = (Size) h * (d + 1) + (Size) b * (h + 1);
+    if (len != 16 + count * 4)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid LMI model tensor length")));
+
+    model = palloc(offsetof(LmiModel, weights) + count * sizeof(float));
+    model->dims = d;
+    model->hidden = h;
+    model->buckets = b;
+    model->bytes = len;
+    model->raw = raw;
+    for (Size i = 0; i < count; i++)
+    {
+        uint32 bits = LmiReadU32(raw + 16 + 4 * i);
+        memcpy(&model->weights[i], &bits, sizeof(bits));
+        if (!isfinite(model->weights[i]))
+            ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("nonfinite LMI model weight")));
+    }
+    sha = pg_cryptohash_create(PG_SHA256);
+    failed = pg_cryptohash_init(sha) || pg_cryptohash_update(sha, raw, len) ||
+             pg_cryptohash_final(sha, model->digest, sizeof(model->digest));
+    pg_cryptohash_free(sha);
+    if (failed)
+        elog(ERROR, "could not hash LMI model");
+    return model;
+}
+
+static inline LmiModel *
+LmiImport(Relation index, int dims, int buckets)
+{
+    IvfflatOptions *opts = (IvfflatOptions *) index->rd_options;
+    Oid argtype = TEXTOID;
+    Datum name, value;
+    bool isnull;
+    bytea *data;
+    Size bytes;
+    unsigned char *raw;
+    MemoryContext caller = CurrentMemoryContext;
+
+    if (!LmiIsIndex(index))
+        return NULL;
+    if (!opts || !opts->model_offset)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("learned LMI requires a model name")));
+    name = CStringGetTextDatum((char *) opts + opts->model_offset);
+    if (SPI_connect() != SPI_OK_CONNECT)
+        elog(ERROR, "could not connect to LMI model registry");
+    /* Parameterized and schema qualified. SPI reads under the index build
+     * role. A name never grants filesystem access. */
+    if (SPI_execute_with_args("SELECT payload FROM lmi_research.models WHERE name=$1",
+                              1, &argtype, &name, NULL, true, 1) != SPI_OK_SELECT ||
+        SPI_processed != 1)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("LMI model name was not found")));
+    value = SPI_getbinval(SPI_tuptable->vals[0], SPI_tuptable->tupdesc, 1, &isnull);
+    if (isnull) elog(ERROR, "LMI model payload is NULL");
+    data = DatumGetByteaPP(value);
+    bytes = VARSIZE_ANY_EXHDR(data);
+    if (bytes > LMI_MAX_BYTES) elog(ERROR, "LMI model exceeds storage limit");
+    raw = MemoryContextAlloc(caller, bytes);
+    memcpy(raw, VARDATA_ANY(data), bytes);
+    SPI_finish();
+    return LmiDecode(raw, bytes, dims, buckets);
+}
+
+static inline LmiModel *
+LmiLoad(Relation index, int dims, int buckets)
+{
+    Buffer buf = ReadBuffer(index, IVFFLAT_METAPAGE_BLKNO);
+    Page page;
+    IvfflatMetaPage meta;
+    LmiMeta bound;
+    unsigned char *raw;
+    LmiModel *model;
+    BlockNumber blocks = RelationGetNumberOfBlocks(index);
+    bool valid;
+
+    LockBuffer(buf, BUFFER_LOCK_SHARE);
+    page = BufferGetPage(buf);
+    meta = IvfflatPageGetMeta(page);
+    valid = !PageIsNew(page) && meta->magicNumber == IVFFLAT_MAGIC_NUMBER &&
+        meta->version == LMI_META_VERSION &&
+        ((PageHeader) page)->pd_lower >= ((char *) (meta + 1) - (char *) page) + sizeof(bound);
+    if (valid)
+        memcpy(&bound, meta + 1, sizeof(bound));
+    UnlockReleaseBuffer(buf);
+    if (!valid || bound.bytes < 16 || bound.bytes > LMI_MAX_BYTES ||
+        bound.first <= IVFFLAT_HEAD_BLKNO || bound.first >= blocks ||
+        (bound.bytes + LMI_CHUNK - 1) / LMI_CHUNK > blocks - bound.first)
+        ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("invalid LMI model metapage")));
+
+    raw = palloc(bound.bytes);
+    for (Size offset = 0; offset < bound.bytes; offset += LMI_CHUNK)
+    {
+        Size n = Min(LMI_CHUNK, bound.bytes - offset);
+        Buffer part = ReadBuffer(index, bound.first + offset / LMI_CHUNK);
+
+        CHECK_FOR_INTERRUPTS();
+        LockBuffer(part, BUFFER_LOCK_SHARE);
+        page = BufferGetPage(part);
+        if (PageIsNew(page) || ((PageHeader) page)->pd_lower != MAXALIGN(SizeOfPageHeaderData) + n)
+            ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("invalid LMI model page length")));
+        memcpy(raw + offset, PageGetContents(page), n);
+        UnlockReleaseBuffer(part);
+    }
+    model = LmiDecode(raw, bound.bytes, dims, buckets);
+    if (memcmp(model->digest, bound.digest, sizeof(bound.digest)) != 0)
+        ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("LMI model checksum mismatch")));
+    pfree(raw);
+    model->raw = NULL;
+    return model;
+}
+static inline float *
+LmiPredict(const LmiModel *model, Datum input)
+{
+    const Vector *v = (const Vector *) DatumGetPointer(input);
+    const float *w1 = model->weights;
+    const float *b1 = w1 + model->hidden * model->dims;
+    const float *w2 = b1 + model->hidden;
+    const float *b2 = w2 + model->buckets * model->hidden;
+    float *hidden = palloc_array(float, model->hidden);
+    float *logits = palloc_array(float, model->buckets);
+
+    for (int i = 0; i < model->hidden; i++)
+    {
+        float value = b1[i];
+        for (int j = 0; j < model->dims; j++)
+            value += w1[i * model->dims + j] * v->x[j];
+        if (!isfinite(value)) elog(ERROR, "nonfinite LMI hidden activation");
+        hidden[i] = Max(value, 0);
+    }
+    for (int i = 0; i < model->buckets; i++)
+    {
+        float value = b2[i];
+        for (int j = 0; j < model->hidden; j++)
+            value += w2[i * model->hidden + j] * hidden[j];
+        if (!isfinite(value)) elog(ERROR, "nonfinite LMI logit");
+        logits[i] = value;
+    }
+    pfree(hidden);
+    return logits;
+}
+
+static inline int
+LmiAssign(const LmiModel *model, Datum input)
+{
+    float *logits = LmiPredict(model, input);
+    int best = 0;
+
+    /* Strict comparison gives ties to the lowest bucket ordinal. */
+    for (int i = 1; i < model->buckets; i++)
+        if (logits[i] > logits[best])
+            best = i;
+    pfree(logits);
+    return best;
+}
+
+typedef struct LmiRank { float logit; int bucket; } LmiRank;
+
+static inline int
+LmiRankCompare(const void *left, const void *right)
+{
+    const LmiRank *a = left, *b = right;
+    if (a->logit != b->logit)
+        return a->logit > b->logit ? -1 : 1;
+    return a->bucket - b->bucket;
+}
+
+static inline int *
+LmiRanks(const LmiModel *model, Datum input)
+{
+    float *logits = LmiPredict(model, input);
+    LmiRank *ordered = palloc_array(LmiRank, model->buckets);
+    int *ranks = palloc_array(int, model->buckets);
+
+    for (int i = 0; i < model->buckets; i++)
+        ordered[i] = (LmiRank) {logits[i], i};
+    qsort(ordered, model->buckets, sizeof(*ordered), LmiRankCompare);
+    for (int i = 0; i < model->buckets; i++)
+        ranks[ordered[i].bucket] = i;
+    pfree(ordered);
+    pfree(logits);
+    return ranks;
+}
+#endif

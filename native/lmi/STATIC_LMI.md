@@ -1,0 +1,40 @@
+# Static LMI 0.2 engineering checkpoint
+
+PostgreSQL 18.6 and pgvector revision f37c13f68b57d2c3472b2214fbcff699d6d34876 are the tested combination. Stage 1 remains the default extension version and a reproducible exhaustive control. Select version 0.2 in a fresh database with the patched pgvector binary.
+
+```sql
+CREATE EXTENSION vector;
+CREATE EXTENSION lmi VERSION '0.2';
+-- Insert the frozen binary from an offline model export into
+-- lmi_research.models(name, payload). Retain the row for future REINDEX.
+CREATE INDEX example_lmi ON example
+  USING lmi (embedding lmi_research.lmi_cosine_ops)
+  WITH (lists = 8, model_name = 'example-v1');
+SET lmi.probes = 2;
+SELECT id FROM example ORDER BY embedding <=> '[...]'::vector LIMIT 10;
+```
+
+Use `bash native/lmi/tests/run_wsl.sh --learned` from the project root in Ubuntu 26.04 WSL. It stages a pinned PostgreSQL runtime in scratch and uses a private Unix socket. It leaves test logs in the printed scratch directory. This extension requires a dependency-matched server build and is a research implementation.
+
+## Access method and storage
+
+The overlay modifies only a scratch copy of pinned pgvector source. Its exact anchors are checked before replacement. It retains upstream licensing and calls the IVF callbacks from the same binary. The new `ivf_lmi_handler` installs distinct LMI reloptions and disables parallel build/vacuum callbacks. Ordinary IVFFlat still uses centroid selection and HNSW has its own AM. Version 0.1 retains the original shim for its separate fixture.
+
+Model format LMI1 carries dimensions, hidden width, bucket count, and little-endian IEEE float32 tensors. Its two layers use ReLU then linear logits. The query and index-entry paths reuse pgvector's cosine normalization. Argmax assigns corpus/insert vectors, and descending logits with smaller bucket ID first choose the probes. Model preparation is offline. The backend has no ML runtime dependency. This release supports `vector` only. The numeric contract is specific to the released C loops and pgvector normalization. Parity with a Qdrant-exported model is pending.
+
+Regular logged build reads the registry through a parameterized SPI SELECT under the running role, validates dimensions and tensor bounds, then populates list pages using the frozen assignment. Index entries hold normalized vectors and heap TIDs. After posting pages, the build appends contiguous model chunks using the existing Generic WAL page machinery. It then publishes the first chunk, byte count, and SHA-256 digest on the index metapage, whose learned format version is 3. Readers validate lengths, bounds, dimension/bucket agreement and digest before inference. Existing scans and inserts work without the registry. REINDEX reads the named registry row again, so maintain immutable versioned rows if the same model must be reused. The catalog owns the import reference, and the relation owns the accepted model and postings.
+
+For each ordered scan the model ranks lists and fixes the probe set before sorting and emitting TIDs. Probe count clamps to the bucket count. There is no learned-to-exact fallback. PostgreSQL applies heap MVCC and residual predicates. This can cause underfill when a filter excludes all candidates in a probed subset. All-bucket scanning is the exhaustive candidate control for indexable nonzero, non-NULL values. Result ties need separate treatment because the ordering operator and normalized scoring can differ in rounding.
+
+Insert uses the same frozen model to find a bucket and then delegates page mutation to IVF. Existing IVF bulk delete consults PostgreSQL's dead-TID callback. No custom visibility resolver is used. Build and mutation still rely on audited uses of PG-managed buffer locks and Generic WAL. Scan/insert currently reload and validate the entire model per invocation. That is a cost to isolate before considering a safe generation-keyed cache. Centroid placeholder values retain the upstream directory entry width.
+
+## Development journal
+
+- Stage 1 checkpoint a086f6c passed its existing build, visibility, maintenance and restart fixture.
+- The first overlay verified a 2→2→2 model and fixed-probe results. A benchmark-sized model exceeded the catalog row limit when encoded in a reloption. Version 0.2 now imports through a registry and persists its own model pages.
+- The verified suite checked the expected index scan, two distinct buckets, equal-logit tie selection, all-bucket order, rollback, committed insert, indexed-value update, delete/VACUUM, REINDEX, registry independence for scans, filtered underfill and rejection of an incompatible model. Counter assertions distinguish one and two probes and observe zero fallbacks.
+- A two-session check held a repeatable-read snapshot across a concurrent commit. An immediate shutdown after a checkpoint, committed REINDEX and interrupted insert tested one WAL replay scenario. On restart LMI returned committed rows with the rebuilt model and excluded the interrupted insert. This covers one sequence. It does not establish correctness under arbitrary fault injection.
+- WSL is the verified runtime. Windows runtime was blocked by Code Integrity during Stage 1. The learned overlay has not been qualified on Windows.
+- Remaining gates include deliberate physical corruption, interruption mid-build/page publication, TID reuse, concurrent VACUUM and stress, quantitative stage profiling, halfvec and Qdrant-model numerical parity. HPC requires those controls and real-data local preflights.
+
+See [test matrix](tests/matrix.json). Source references include the [pinned pgvector source](https://github.com/pgvector/pgvector/tree/f37c13f68b57d2c3472b2214fbcff699d6d34876), [PostgreSQL AM callbacks](https://www.postgresql.org/docs/18/index-functions.html), and [Generic WAL](https://www.postgresql.org/docs/18/generic-wal.html).
