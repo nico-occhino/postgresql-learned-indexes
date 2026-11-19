@@ -116,7 +116,7 @@ SELECT score_check(ARRAY[3,2]);
 SQL
     score_reader=$!
     timeout 20 bash -c 'until [[ -f score-ready ]]; do sleep .05; done'
-    "${score_psql[@]}" -c "BEGIN; DELETE FROM score_fixture WHERE id=1; INSERT INTO score_fixture VALUES (3,'[1,0]'); COMMIT;"
+    "${score_psql[@]}" -c "BEGIN; DELETE FROM score_fixture WHERE id=1; INSERT INTO score_fixture VALUES (3,'[1.25,0.75]'); COMMIT;"
     "${score_psql[@]}" -c 'VACUUM score_fixture'
     touch score-vacuumed
     wait "$score_reader" || { cat score-snapshot.log; exit 1; }

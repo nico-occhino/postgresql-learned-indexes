@@ -27,26 +27,38 @@ END
 $$;
 
 
--- The two coordinates are exactly representable in binary16. After
--- normalization and binary16 rounding, their first coordinates coincide,
--- even though stored-value cosine to [1,0] has a strict preference.
+-- These binary16 inputs have opposite strict rankings under SQL cosine
+-- and the legacy normalized/rounded inner product. This avoids a fixture
+-- passing by chance because the old scorer happened to break a tie the same way.
 \if :exact_scores
 CREATE TABLE score_fixture(id int PRIMARY KEY, v halfvec(2) NOT NULL);
-INSERT INTO score_fixture VALUES (2,'[2.41015625,2.765625]');
+INSERT INTO score_fixture VALUES (2,'[2.025390625,3.302734375]');
 CREATE INDEX score_fixture_lmi ON score_fixture
   USING lmi(v lmi_research.lmi_halfvec_cosine_ops) WITH(lists=2,model_name='fixture',model_sha256=:'pin');
-INSERT INTO score_fixture VALUES (1,'[1.6376953125,1.876953125]');
+INSERT INTO score_fixture VALUES (1,'[2.353515625,3.833984375]');
+
+DO $$
+DECLARE
+  legacy int[];
+BEGIN
+  SELECT ARRAY(SELECT id FROM score_fixture
+               ORDER BY l2_normalize(v) <#> l2_normalize('[1.25,0.75]'::halfvec) LIMIT 2) INTO legacy;
+  IF legacy IS DISTINCT FROM ARRAY[2,1] THEN
+    RAISE EXCEPTION 'legacy fixture no longer reverses the SQL cosine order: %',legacy;
+  END IF;
+END
+$$;
 
 CREATE FUNCTION score_check(expected int[]) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
   result int[];
   plan json;
 BEGIN
-  EXECUTE 'EXPLAIN (FORMAT JSON) SELECT id FROM score_fixture ORDER BY v <=> ''[1,0]'' LIMIT 2' INTO plan;
+  EXECUTE 'EXPLAIN (FORMAT JSON) SELECT id FROM score_fixture ORDER BY v <=> ''[1.25,0.75]'' LIMIT 2' INTO plan;
   IF plan #>> '{0,Plan,Plans,0,Index Name}' IS DISTINCT FROM 'score_fixture_lmi' THEN
     RAISE EXCEPTION 'expected stored-score LMI path: %',plan;
   END IF;
-  SELECT ARRAY(SELECT id FROM score_fixture ORDER BY v <=> '[1,0]' LIMIT 2) INTO result;
+  SELECT ARRAY(SELECT id FROM score_fixture ORDER BY v <=> '[1.25,0.75]' LIMIT 2) INTO result;
   IF result IS DISTINCT FROM expected THEN RAISE EXCEPTION 'stored cosine order: %, wanted %',result,expected; END IF;
 END
 $$;
