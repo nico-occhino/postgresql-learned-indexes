@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import re
 
-import h5py
 import numpy as np
 
 from qdrant_router import load_router
@@ -14,6 +13,13 @@ from sisap300k_prepare import check_router_pin
 
 
 TARGETS = ((0.90, 0.88), (0.95, 0.92))
+EXPECTED_300K = {
+    "exact": (0,),
+    "ivfflat": (4, 16, 32, 64, 128),
+    "hnsw": (40, 80, 160, 320),
+    "lmi": (8, 16, 32, 64, 128, 548),
+    "lmi_cached": (8, 16, 32, 64, 128, 548),
+}
 
 
 def csv_rows(path):
@@ -132,11 +138,12 @@ def frontier(points, panel):
             if not any(dominates(other, p) for other in points)]
 
 
-def summarize(root, precision, emb, queries, layers):
+def summarize(root, precision, emb, queries, layers, expected=EXPECTED_300K):
     folder = root / precision
     queries = queries.astype(np.float16 if precision == "halfvec" else np.float32)
     truth, scores, assignments, ranks = references(emb, queries, precision, layers)
-    bucket_sizes = np.bincount(assignments, minlength=548)
+    bucket_count = layers[2].shape[0]
+    bucket_sizes = np.bincount(assignments, minlength=bucket_count)
     points = {}
     for row in csv_rows(folder / "results.csv"):
         method, effort, qid = row["method"], int(row["effort"]), int(row["qid"])
@@ -147,8 +154,7 @@ def summarize(root, precision, emb, queries, layers):
         if qid in rows:
             raise ValueError("duplicate observation")
         rows[qid] = (ids, float(row["ms"]))
-    expected = {"exact": (0,), "ivfflat": (4, 16, 32, 64, 128), "hnsw": (40, 80, 160, 320),
-                "lmi": (8, 16, 32, 64, 128, 548), "lmi_cached": (8, 16, 32, 64, 128, 548)}
+
     if set(points) != {(method, effort) for method, efforts in expected.items() for effort in efforts}:
         raise ValueError("missing or unexpected points")
     plans = read_point_plans(folder / "plans.csv")
@@ -160,18 +166,18 @@ def summarize(root, precision, emb, queries, layers):
                     for r in csv_rows(folder / "query_buckets.csv")}
     if (set(buckets) != {i for ids, _ in gold.values() for i in ids}
         or set(native_ranks) != set(gold)
-        or any(set(r) != set(range(548)) for r in native_ranks.values())):
+        or any(set(r) != set(range(bucket_count)) for r in native_ranks.values())):
         raise ValueError("incomplete native routing evidence")
     output, exact_disagreements, all_bucket_disagreements = [], [], []
     trace = re.findall(r"LMI route: probes=(\d+) scored=(\d+) fallbacks=(\d+)",
                        (folder / "run.log").read_text())
-    expected_trace = list(expected["lmi"]) + list(expected["lmi_cached"])
+    trace_keys = [(method, effort) for method in ("lmi", "lmi_cached") for effort in expected[method]]
+    expected_trace = [effort for _, effort in trace_keys]
     if [int(t[0]) for t in trace] != expected_trace or any(int(t[2]) for t in trace):
         raise ValueError("missing LMI traces or unexpected fallback")
-    if any(int(count) != len(emb) for p, count, _ in trace if p == "548"):
+    if any(int(count) != len(emb) for p, count, _ in trace if int(p) == bucket_count):
         raise ValueError("incomplete full-bucket candidate scan")
-    trace_by_key = {(name, int(p)): int(count)
-                    for name, (p, count, _) in zip(["lmi"] * 6 + ["lmi_cached"] * 6, trace)}
+    trace_by_key = {key: int(count) for key, (_, count, _) in zip(trace_keys, trace)}
     disagreements = {}
     for qid, (ids, _) in gold.items():
         idx = qid - 1
@@ -181,7 +187,7 @@ def summarize(root, precision, emb, queries, layers):
             raw = np.stack([emb[i - 1] for i in ids]).astype(queries.dtype).astype(np.float64)
             lowest = float(np.min(unit(raw) @ unit(queries[idx:idx + 1].astype(np.float64))[0]))
             exact_disagreements.append({"qid": qid, "deficit": float(scores[idx, 29] - lowest)})
-        full = points["lmi", 548][qid][0]
+        full = points["lmi", bucket_count][qid][0]
         if len(full) != 30:
             raise ValueError(f"incomplete all-bucket scan for {qid}")
         for position, (want, got) in enumerate(zip(ids, full), 1):
@@ -254,6 +260,8 @@ def summarize(root, precision, emb, queries, layers):
 
 
 def main():
+    import h5py
+
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("corpus", "queries", "router", "run", "out"):
         parser.add_argument(arg, type=Path)

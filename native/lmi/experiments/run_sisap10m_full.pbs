@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+#PBS -N pg-lmi-10m-half
+#PBS -l select=1:ncpus=8:mem=128gb:scratch_ssd=300gb:cpu_vendor=amd
+#PBS -l walltime=24:00:00
+#PBS -j oe
+#PBS -S /bin/bash
+
+set -euo pipefail
+umask 077
+
+if [[ ${1:-} == --inside-container ]]; then
+    precision=$2
+    count=$3
+    pin=$4
+    shift 4
+    # The optional parameters are for short integration checks only.
+    # A PBS submission below always uses the complete count and 56 GB.
+    build_mem=${1:-56GB}
+    buffers=${2:-12GB}
+    lab_root="${LMI_LAB_ROOT:-/lab}"
+    cd "$lab_root/$precision"
+    runtime="$lab_root/runtime"
+    export LD_LIBRARY_PATH="$runtime/extra-libs:$runtime/usr/lib/x86_64-linux-gnu"
+    bin="$runtime/usr/lib/postgresql/18/bin"
+    share="$runtime/usr/share/postgresql/18"
+    mkdir -m 700 socket
+    "$bin/initdb" -D db -L "$share" --no-locale --encoding=UTF8 --auth-local=trust --auth-host=reject
+    stop() { "$bin/pg_ctl" -D db -m fast -w stop; }
+    trap 'if [[ -f db/postmaster.pid ]]; then stop; fi' EXIT
+    "$bin/pg_ctl" -D db -l server.log \
+        -o "-h '' -k $lab_root/$precision/socket -c dynamic_shared_memory_type=mmap -c shared_buffers=$buffers -c max_wal_size=16GB -c checkpoint_timeout=30min" -w start
+    export PGHOST="$lab_root/$precision/socket"
+    psql() { "$bin/psql" -X -d postgres -v ON_ERROR_STOP=1 "$@"; }
+    case "$precision" in
+        halfvec) lmi_ops=lmi_research.lmi_halfvec_cosine_ops ;;
+        vector) lmi_ops=lmi_research.lmi_cosine_ops ;;
+        *) echo 'invalid precision' >&2; exit 2 ;;
+    esac
+    build() {
+        local method=$1 table=$2 index=$3 ddl=$4
+        psql -v method="$method" -v table_name="$table" -v index_name="$index" -v ddl="$ddl" \
+            -v build_mem="$build_mem" -f sisap300k_build.sql
+    }
+    (
+        psql -v type="$precision" -v expected_rows="$count" -f sisap10m_full_setup.sql
+        build ivfflat ivf_corpus bench_ivf "CREATE INDEX bench_ivf ON ivf_corpus USING ivfflat (embedding ${precision}_cosine_ops) WITH (lists=3162);"
+        build hnsw hnsw_corpus bench_hnsw "CREATE INDEX bench_hnsw ON hnsw_corpus USING hnsw (embedding ${precision}_cosine_ops) WITH (m=16,ef_construction=128);"
+        build lmi lmi_corpus bench_lmi "CREATE INDEX bench_lmi ON lmi_corpus USING lmi (embedding $lmi_ops) WITH (lists=3162,model_name='qdrant-accepted-10m',model_sha256='$pin');"
+        psql -c "\copy build_results TO 'builds.csv' CSV HEADER"
+        psql -f measure_full.sql
+    ) 2>&1 | tee run.log
+    exit
+fi
+
+: "${PBS_JOBID:?run with PBS}" "${PBS_O_WORKDIR:?submit from a dedicated root}" "${SCRATCHDIR:?SSD scratch required}"
+: "${SISAP10M_ACCEPTED_ROOT:?accepted dataset root required}" "${SISAP10M_STAGE:?versioned staging root required}"
+precision=${SISAP10M_PRECISION:-halfvec}
+case "$precision" in
+    halfvec) scratch_gib=240 ;;
+    vector) scratch_gib=420 ;;
+    *) echo 'invalid precision' >&2; exit 2 ;;
+esac
+stage="$SISAP10M_STAGE"
+out="$PBS_O_WORKDIR/runs/$PBS_JOBID"
+local_run="$SCRATCHDIR/postgresql-lmi-full"
+mkdir "$out" "$local_run" "$local_run/$precision"
+exec > >(tee "$out/job.log") 2>&1
+
+persist() {
+    code=$?
+    trap - EXIT
+    cd "$local_run/$precision"
+    for f in host.txt inputs.json validation.json run.log server.log builds.csv results.csv plans.csv \
+             environment.csv score_audit.csv neighbor_buckets.csv query_buckets.csv; do
+        if [[ -f $f ]]; then cp -- "$f" "$out/$f"; fi
+    done
+    if (( code == 0 )); then
+        (cd "$out" && sha256sum host.txt inputs.json validation.json run.log server.log builds.csv \
+            results.csv plans.csv environment.csv score_audit.csv neighbor_buckets.csv query_buckets.csv \
+            > ARTIFACTS.SHA256 && sha256sum -c ARTIFACTS.SHA256)
+        printf '%s\n' "$PBS_JOBID" > "$out/COMPLETE"
+    else
+        printf '%s\n' "$code" > "$out/FAILED"
+    fi
+    exit "$code"
+}
+trap persist EXIT
+trap 'exit 143' TERM INT
+
+cd "$local_run/$precision"
+{
+    hostname -f
+    date -u --iso-8601=seconds
+    lscpu | sed -n -E '/^Architecture:|^CPU\(s\):|^Model name:/p'
+    df -PB1 "$SCRATCHDIR"
+    findmnt -T "$SCRATCHDIR" -o SOURCE,FSTYPE,TARGET
+    printf 'precision=%s\n' "$precision"
+} > host.txt
+cat host.txt
+case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in
+    nfs*|cifs|fuse.sshfs|"") echo 'non-local scratch mount' >&2; exit 1 ;;
+esac
+df -PB1 "$SCRATCHDIR" | awk -v needed="$scratch_gib" 'NR==2 {exit !($4 >= needed*1024^3)}'
+(cd "$stage" && sha256sum -c DEPLOYMENT.SHA256)
+
+for file in run_sisap10m_full.pbs sisap10m_full.py sisap10m_full_setup.sql \
+        sisap300k_prepare.py sisap300k_validate.py sisap300k_build.sql sisap300k_routes.sql \
+        sisap300k_score_audit.sql measure.sql qdrant_router.py sisap10m_router_pin.json \
+        lmi_router.bin lmi_state.json; do
+    cp -- "$stage/$file" .
+done
+cp -- "$stage/ubuntu-26.04.sif" "$local_run/"
+mkdir "$local_run/runtime"
+tar -xzf "$stage/postgres18-pgvector087.tar.gz" -C "$local_run/runtime"
+cp -- "$SISAP10M_ACCEPTED_ROOT/corpus.f16le" corpus.f16le
+cp -- "$SISAP10M_ACCEPTED_ROOT/queries_20_9999.f32le" queries.f32le
+export OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8
+python3 sisap10m_full.py prepare "$local_run" . "$precision"
+pin=$(python3 -c 'import json; print(json.load(open("sisap10m_router_pin.json"))["model_sha256"])')
+singularity exec --cleanenv --bind "$local_run:/lab" "$local_run/ubuntu-26.04.sif" \
+    /bin/bash "/lab/$precision/run_sisap10m_full.pbs" --inside-container "$precision" 10120191 "$pin"
+python3 sisap10m_full.py validate "$local_run" . "$precision"
+printf 'Validated full SISAP23 %s track\n' "$precision"

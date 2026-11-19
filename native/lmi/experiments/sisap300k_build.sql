@@ -1,4 +1,8 @@
-SET maintenance_work_mem='1536MB';
+\if :{?build_mem}
+\else
+\set build_mem 1536MB
+\endif
+SET maintenance_work_mem=:'build_mem';
 SET max_parallel_maintenance_workers=0;
 SELECT clock_timestamp() AS t \gset
 :ddl
