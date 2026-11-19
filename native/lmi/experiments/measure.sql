@@ -19,6 +19,7 @@ BEGIN
     WHEN 'ivfflat' THEN PERFORM set_config('ivfflat.probes', effort::text, true);
     WHEN 'hnsw' THEN PERFORM set_config('hnsw.ef_search', effort::text, true);
     WHEN 'lmi' THEN PERFORM set_config('lmi.probes', effort::text, true);
+    WHEN 'lmi_cached' THEN PERFORM set_config('lmi.probes', effort::text, true);
     ELSE NULL;
     END CASE;
     SELECT embedding INTO probe FROM queries WHERE id=21;
@@ -45,7 +46,20 @@ BEGIN
         RAISE EXCEPTION 'exact benchmark did not use a sequential scan';
     END IF;
     INSERT INTO plans VALUES (method,effort,'measured',plan);
-    IF method = 'lmi' THEN
+    IF current_setting('benchmark.verify_timed_shape', true) = 'on' THEN
+        -- Check the actual timed wrapper too. Its top node is an Aggregate;
+        -- the candidate-producing scan is nested below the subquery.
+        EXECUTE 'EXPLAIN (FORMAT JSON) ' || stmt INTO plan USING probe;
+        IF expected_index IS NOT NULL AND NOT jsonb_path_exists(
+            plan::jsonb, '$.**."Index Name" ? (@ == $name)', jsonb_build_object('name',expected_index)) THEN
+            RAISE EXCEPTION 'timed query did not plan index %', expected_index;
+        ELSIF expected_index IS NULL AND NOT jsonb_path_exists(
+            plan::jsonb, '$.**."Node Type" ? (@ == "Seq Scan")') THEN
+            RAISE EXCEPTION 'timed exact query did not plan a sequential scan';
+        END IF;
+        INSERT INTO plans VALUES (method,effort,'timed_shape',plan);
+    END IF;
+    IF method IN ('lmi','lmi_cached') THEN
         RAISE NOTICE 'Trace for LMI probe point %, query 21 (outside timing)', effort;
         PERFORM set_config('lmi.trace','on',true);
         EXECUTE stmt INTO ids USING probe;

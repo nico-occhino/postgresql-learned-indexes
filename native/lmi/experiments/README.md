@@ -1,4 +1,8 @@
-# Structured 10K comparison
+# Native LMI experiments
+
+The current real-data result is the [complete SISAP23 300K halfvec and Float32 comparison](SISAP300K.md). The structured 10K result below is the earlier mechanism check.
+
+## Structured 10K comparison
 
 The first bounded local comparison uses 10,000 deterministic 128-dimensional Float32 vectors, eight Gaussian components, a disjoint 1,600-vector labelled training sample, 20 warmups and 100 held-out queries. The fitted prototype router is encoded in a signed-ReLU network. It is a statistical control and uses neither the Qdrant MLP weights nor real CLIP embeddings.
 

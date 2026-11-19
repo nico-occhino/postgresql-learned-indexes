@@ -1,6 +1,6 @@
 {
   "runtime": "Ubuntu 26.04 WSL, PostgreSQL 18.6, pgvector f37c13f68b57d2c3472b2214fbcff699d6d34876",
-  "command": "bash native/lmi/tests/run_wsl.sh --learned",
+  "command": "bash native/lmi/tests/run_wsl.sh --learned --corruption",
   "passed": [
     "Stage 1 regression and clean restart",
     "Named learned ordered index scan and independent pre-index fixture oracle",
@@ -21,7 +21,12 @@
     "10K real CLIP named diagnostic index paths and independent candidate membership on both precision tracks",
     "Relcache cache hit/miss and same-backend REINDEX model change then transaction rollback",
     "Alternating 100-query cache on/off pairs preserve ordered result IDs in both precisions",
-    "Indexed updates, deletes, VACUUM and actual TID reuse: 875 recycled slots, 2000 unique live IDs"
+    "Indexed updates, deletes, VACUUM and actual TID reuse: 875 recycled slots, 2000 unique live IDs",
+    "v0.4 build and insert preserve a strict SQL halfvec ranking reversed by legacy scoring",
+    "v0.4 repeatable-read snapshot survives concurrent committed delete/insert and VACUUM",
+    "v0.4 recovery preserves the committed REINDEX and discards a subsequent unpublished replacement generation",
+    "Physical model-weight corruption fails with a model digest error in formats 3 and 4",
+    "Completed 300K halfvec all-bucket score audit: every changed rank has bit-identical SQL cosine distance"
   ],
   "repaired_failures": [
     "C compiler missing declarations fixed with explicit headers",
@@ -30,8 +35,8 @@
   ],
   "untested": [
     "Posting/directory corruption and faults at every publication boundary",
-    "Concurrent vacuum, sustained multi-writer stress and long-duration resource usage",
-    "Full cross-system router preprocessing and exact halfvec score-order parity",
+    "Sustained multi-writer and concurrent VACUUM stress, and long-duration resource usage",
+    "Full Qdrant versus PostgreSQL routing and search parity",
     "Native Windows learned runtime and demanding HPC runs"
   ]
 }
