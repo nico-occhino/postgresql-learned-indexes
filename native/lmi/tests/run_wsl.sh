@@ -45,6 +45,8 @@ if [[ ${1:-} == --learned ]]; then
     "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -v model="$model" -f "$src/tests/learned.sql" 2>&1 | tee "$base/learned.log"
     grep -F 'LMI route: probes=1 scored=2 fallbacks=0' "$base/learned.log"
     grep -F 'LMI route: probes=2 scored=4 fallbacks=0' "$base/learned.log"
+    grep -Fq 'LMI model cache hit' "$base/learned.log"
+    grep -Fq 'LMI model cache miss' "$base/learned.log"
     stop
     start
     "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -c 'SET enable_seqscan=off; SET lmi.probes=2; SELECT learned_check(ARRAY[1,5,2,3]);'

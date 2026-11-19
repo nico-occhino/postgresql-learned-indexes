@@ -36,6 +36,7 @@ typedef struct LmiModel
 {
     int dims, hidden, buckets;
     bool half_input;
+    bool cached;
     uint8 digest[PG_SHA256_DIGEST_LENGTH];
     Size bytes;
     unsigned char *raw;
@@ -46,6 +47,7 @@ extern bytea *lmi_learned_options(Datum options, bool validate);
 extern int lmi_probes;
 extern bool lmi_trace;
 extern bool lmi_profile;
+extern bool lmi_cache_model;
 extern Datum l2_normalize(PG_FUNCTION_ARGS);
 extern Datum halfvec_l2_normalize(PG_FUNCTION_ARGS);
 
@@ -110,6 +112,7 @@ LmiDecode(unsigned char *raw, Size len, int dims, int buckets)
     LmiTimerStart(&timer);
     model = palloc(offsetof(LmiModel, weights) + count * sizeof(float));
     model->half_input = false;
+    model->cached = false;
     model->dims = d;
     model->hidden = h;
     model->buckets = b;
@@ -225,6 +228,20 @@ LmiLoad(Relation index, int dims, int buckets)
 
     instr_time timer;
     LmiTimerStart(&timer);
+    if (lmi_cache_model && index->rd_amcache != NULL)
+    {
+        LmiModel *cached = index->rd_amcache;
+
+        if (cached->bytes == bound.bytes && cached->dims == dims &&
+            cached->buckets == buckets &&
+            memcmp(cached->digest, bound.digest, sizeof(bound.digest)) == 0)
+        {
+            if (lmi_profile)
+                elog(NOTICE, "LMI model cache hit");
+            return cached;
+        }
+    }
+
     raw = palloc(bound.bytes);
     for (Size offset = 0; offset < bound.bytes; offset += LMI_CHUNK)
     {
@@ -246,6 +263,24 @@ LmiLoad(Relation index, int dims, int buckets)
     pfree(raw);
     model->raw = NULL;
     model->half_input = LmiHalfInput(IvfflatGetTypeInfo(index));
+    if (lmi_cache_model)
+    {
+        Size size = offsetof(LmiModel, weights) + sizeof(float) *
+            ((Size) model->hidden * (model->dims + 1) + (Size) model->buckets * (model->hidden + 1));
+        LmiModel *cached = MemoryContextAlloc(index->rd_indexcxt, size);
+
+        /* One allocation with no pointers into the scan context.
+         * PostgreSQL owns invalidation and the cache memory lifetime. */
+        memcpy(cached, model, size);
+        cached->cached = true;
+        if (index->rd_amcache != NULL)
+            pfree(index->rd_amcache);
+        index->rd_amcache = cached;
+        pfree(model);
+        if (lmi_profile)
+            elog(NOTICE, "LMI model cache miss");
+        return cached;
+    }
     return model;
 }
 static inline float *

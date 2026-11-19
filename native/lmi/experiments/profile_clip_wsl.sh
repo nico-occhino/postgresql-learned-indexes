@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Profile a stopped, disposable CLIP cluster with a matching instrumented build.
 set -euo pipefail
+src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 runtime=$(realpath "$1")
 cluster=$(realpath "$2")
 if [[ $cluster != /tmp/lmi-clip-db.* || ! -f $cluster/data/PG_VERSION || -f $cluster/data/postmaster.pid ]]; then
@@ -31,6 +32,11 @@ SELECT count(*) FROM queries q CROSS JOIN LATERAL
 WHERE q.id BETWEEN 21 AND 30;
 SQL
     grep -F 'Index Scan using bench_lmi' "$logs/$type.log"
+    if [[ ${3:-} == --cache-compare ]]; then
+        "$bin/psql" -X -h "$logs/socket" -d "clip_$type" -v ON_ERROR_STOP=1             -f "$src/cache_compare.sql" > "$logs/$type-cache.log" 2>&1 ||
+              { cat "$logs/$type-cache.log"; exit 1; }
+        cat "$logs/$type-cache.log"
+    fi
     for phase in model_pages decode sha256 inference bucket_rank candidate_pages_and_scoring candidate_sort; do
         test "$(grep -c "LMI phase $phase " "$logs/$type.log")" -eq 10
     done

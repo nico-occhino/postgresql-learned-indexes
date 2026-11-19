@@ -18,7 +18,9 @@
     "pinned REINDEX rejects changed registry payload",
     "Physical model weight corruption rejected with model SHA-256 mismatch in a stopped disposable database",
     "Qdrant model conversion and eight raw-input C golden logit/rank fixtures",
-    "10K real CLIP named diagnostic index paths and independent candidate membership on both precision tracks"
+    "10K real CLIP named diagnostic index paths and independent candidate membership on both precision tracks",
+    "Relcache cache hit/miss and same-backend REINDEX model change then transaction rollback",
+    "Alternating 100-query cache on/off pairs preserve ordered result IDs in both precisions"
   ],
   "repaired_failures": [
     "C compiler missing declarations fixed with explicit headers",

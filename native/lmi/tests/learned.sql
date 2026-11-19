@@ -88,3 +88,19 @@ BEGIN
     END;
 END
 $$;
+
+-- In one backend, establish a hit, rebuild with a different unpinned model,
+-- see new bucket assignments, then roll back to the original generation.
+SET lmi.cache_model=on;
+SET lmi.profile=on;
+SET lmi.probes=1;
+SELECT learned_check(ARRAY[1,5,2]);
+SELECT learned_check(ARRAY[1,5,2]);
+BEGIN;
+UPDATE lmi_research.models SET payload=set_byte(payload,59,64) WHERE name='fixture';
+REINDEX INDEX learned_idx;
+SELECT learned_check(ARRAY[1,5,2,3]);
+ROLLBACK;
+SELECT learned_check(ARRAY[1,5,2]);
+SET lmi.cache_model=off;
+SET lmi.profile=off;

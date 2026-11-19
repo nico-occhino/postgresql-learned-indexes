@@ -24,7 +24,7 @@ edit("ivfflat.h",
      ("typedef struct IvfflatBuildState\n{", "struct LmiModel;\n\ntypedef struct IvfflatBuildState\n{\n	struct LmiModel *lmiModel;"))
 
 edit("ivfflat.c",
-     ('#include "vector.h"', '#include "vector.h"\n#include "lmi_router.h"\n#include "utils/array.h"\n\nint lmi_probes;\nbool lmi_trace;\nbool lmi_profile;\nstatic relopt_kind lmi_relopt_kind;'),
+     ('#include "vector.h"', '#include "vector.h"\n#include "lmi_router.h"\n#include "utils/array.h"\n\nint lmi_probes;\nbool lmi_trace;\nbool lmi_profile;\nbool lmi_cache_model;\nstatic relopt_kind lmi_relopt_kind;'),
      ('	MarkGUCPrefixReserved("ivfflat");', '''	MarkGUCPrefixReserved("ivfflat");
 	lmi_relopt_kind = add_reloption_kind();
 	add_int_reloption(lmi_relopt_kind, "lists", "Number of learned buckets",
@@ -41,6 +41,9 @@ edit("ivfflat.c",
 							 0, NULL, NULL, NULL);
 	DefineCustomBoolVariable("lmi.profile", "Emit phase durations outside benchmarks",
 							 NULL, &lmi_profile, false, PGC_USERSET,
+							 0, NULL, NULL, NULL);
+	DefineCustomBoolVariable("lmi.cache_model", "Cache one validated frozen model per relation in this backend",
+							 NULL, &lmi_cache_model, false, PGC_USERSET,
 							 0, NULL, NULL, NULL);
 	MarkGUCPrefixReserved("lmi");'''),
      ('\tRelation\tindex;', '\tRelation\tindex;\n\tbool learned;'),
@@ -206,7 +209,7 @@ edit("ivfinsert.c",
 		IvfflatGetMetaPageInfo(index, &lists, &dims);
 		model = LmiLoad(index, dims, lists);
 		target = LmiAssign(model, values[0]);
-		pfree(model);
+		if (!model->cached) pfree(model);
 	}
 '''),
      ('			distance = DatumGetFloat8(FunctionCall2Coll(procinfo, collation, values[0], PointerGetDatum(&list->center)));', '''			if (target >= 0)
@@ -244,7 +247,7 @@ edit("ivfscan.c",
 			ereport(ERROR, (errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
 							errmsg("LMI cosine query must not be NULL")));
 		ranks = LmiRanks(model, value);
-		pfree(model);
+		if (!model->cached) pfree(model);
 	}'''),
      ('			distance = DatumGetFloat8(so->distfunc(so->procinfo, so->collation, PointerGetDatum(&list->center), value));', '''			if (learned)
 			{
