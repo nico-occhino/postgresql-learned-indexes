@@ -95,6 +95,22 @@ SQL
     "$bin/createdb" -h "$base/socket" lmi_half
     "$bin/psql" -X -h "$base/socket" -d lmi_half -v ON_ERROR_STOP=1 -v model="$model" -f "$src/tests/halfvec.sql"
 
+    if [[ ${2:-} == --corruption ]]; then
+        half_psql=("$bin/psql" -X -h "$base/socket" -d lmi_half -v ON_ERROR_STOP=1)
+        relation=$("${half_psql[@]}" -Atc "SELECT pg_relation_filepath('half_fixture_lmi')")
+        stop
+        # Disable cluster page checksums to test the model-specific digest.
+        # This is a disposable cluster exclusively owned by this script.
+        "$bin/pg_checksums" --disable -D "$base/data"
+        python3 "$src/tests/corrupt_model.py" "$base" "$relation"
+        start
+        if "${half_psql[@]}" -c "SET enable_seqscan=off; SELECT id FROM half_fixture ORDER BY v <=> '[3,0]' LIMIT 5" >"$base/model-corruption.log" 2>&1; then
+            echo 'corrupted model unexpectedly scanned' >&2
+            exit 1
+        fi
+        grep -F 'LMI model checksum mismatch' "$base/model-corruption.log"
+    fi
+
     if [[ ${2:-} == --benchmark ]]; then
         "$bin/createdb" -h "$base/socket" lmi_benchmark
         python3 "$src/experiments/generate.py"

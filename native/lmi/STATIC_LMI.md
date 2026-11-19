@@ -52,3 +52,5 @@ Use `model_sha256` with `model_name` for a versioned model identity. A changed r
 The WSL gate passed named halfvec index selection, one- and all-bucket retrieval, magnitude-independent routing on the fixture, zero/NULL entry exclusion, a halfvec insert, equal raw logits, and pinned REINDEX rejection after a registry mutation. The pre-existing Float32, snapshot, and bounded WAL regression passed again. The initial compiler failure was fixed with declarations for the two pinned pgvector normalization symbols.
 
 The [CLIP preflight](experiments/CLIP.md) records Qdrant export parity, both precision tracks, and all-bucket score-boundary differences.
+
+The optional `--learned --corruption` test flips a model weight bit in a stopped disposable cluster with page checksums disabled. The index rejects that weight via its own SHA-256 rather than relying on the page checksum.

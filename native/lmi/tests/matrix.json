@@ -15,16 +15,19 @@
     "Four original Python baseline tests",
     "halfvec named scan, one/all probes, zero/NULL omission, and insert",
     "raw equal logits",
-    "pinned REINDEX rejects changed registry payload"
+    "pinned REINDEX rejects changed registry payload",
+    "Physical model weight corruption rejected with model SHA-256 mismatch in a stopped disposable database",
+    "Qdrant model conversion and eight raw-input C golden logit/rank fixtures",
+    "10K real CLIP named diagnostic index paths and independent candidate membership on both precision tracks"
   ],
   "repaired_failures": [
     "C compiler missing declarations fixed with explicit headers",
     "Large model exceeded the catalog row size with reloptions-only storage, fixed with index-local pages"
   ],
   "untested": [
-    "Deliberate physical corruption and failures at every publication boundary",
+    "Posting/directory corruption and faults at every publication boundary",
     "Concurrent vacuum, TID reuse, multi-writer stress and long-duration resource usage",
-    "Qdrant model export and real 768-D retrieval parity",
+    "Full cross-system router preprocessing and exact halfvec score-order parity",
     "Native Windows learned runtime and demanding HPC runs"
   ]
 }
