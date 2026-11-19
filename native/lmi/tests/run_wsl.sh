@@ -128,20 +128,50 @@ SQL
     "${score_psql[@]}" -c 'SELECT score_check(ARRAY[3,2])'
     echo 'PASS: v0.4 concurrent VACUUM, scoring and replay of committed model generation'
 
+    # Kill PostgreSQL after a replacement generation has been built inside an
+    # uncommitted REINDEX. Recovery must keep the prior relation and model.
+    old_relation=$("${score_psql[@]}" -qAtc "SELECT pg_relation_filepath('score_fixture_lmi')")
+    "${score_psql[@]}" -f - >score-unpublished.log 2>&1 <<'SQL' &
+BEGIN;
+REINDEX INDEX score_fixture_lmi;
+\! touch score-built-uncommitted
+SELECT pg_sleep(30);
+ROLLBACK;
+SQL
+    score_rebuild=$!
+    timeout 20 bash -c 'until [[ -f score-built-uncommitted ]]; do sleep .05; done'
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    if wait "$score_rebuild"; then
+        echo 'expected broken connection before publication' >&2
+        exit 1
+    fi
+    start
+    test "$("${score_psql[@]}" -qAtc "SELECT pg_relation_filepath('score_fixture_lmi')")" = "$old_relation"
+    "${score_psql[@]}" -c 'SELECT score_check(ARRAY[3,2])'
+    echo 'PASS: unpublished v0.4 REINDEX leaves the prior generation queryable after WAL recovery'
+
     if [[ ${2:-} == --corruption ]]; then
         half_psql=("$bin/psql" -X -h "$base/socket" -d lmi_half -v ON_ERROR_STOP=1)
         relation=$("${half_psql[@]}" -Atc "SELECT pg_relation_filepath('half_fixture_lmi')")
+        exact_relation=$("${score_psql[@]}" -qAtc "SELECT pg_relation_filepath('score_fixture_lmi')")
         stop
         # Disable cluster page checksums to test the model-specific digest.
         # This is a disposable cluster exclusively owned by this script.
         "$bin/pg_checksums" --disable -D "$base/data"
-        python3 "$src/tests/corrupt_model.py" "$base" "$relation"
+        python3 "$src/tests/corrupt_model.py" "$base" "$relation" 3
+        python3 "$src/tests/corrupt_model.py" "$base" "$exact_relation" 4
         start
         if "${half_psql[@]}" -c "SET enable_seqscan=off; SELECT id FROM half_fixture ORDER BY v <=> '[3,0]' LIMIT 5" >"$base/model-corruption.log" 2>&1; then
             echo 'corrupted model unexpectedly scanned' >&2
             exit 1
         fi
         grep -F 'LMI model checksum mismatch' "$base/model-corruption.log"
+        if "${score_psql[@]}" -c "SELECT score_check(ARRAY[3,2])" >"$base/v4-corruption.log" 2>&1; then
+            echo 'corrupted v0.4 model unexpectedly scanned' >&2
+            exit 1
+        fi
+        grep -F 'LMI model checksum mismatch' "$base/v4-corruption.log"
+        echo 'PASS: v0.3 and v0.4 reject physically corrupted model pages'
     fi
 
     if [[ ${2:-} == --benchmark ]]; then
