@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import struct
 
-import h5py
 import numpy as np
 
 from qdrant_router import load_router
@@ -56,6 +55,8 @@ def write_copy(path, rows, dimensions, precision):
 
 
 def main():
+    import h5py
+
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("router", "corpus", "queries", "out"):
         parser.add_argument(arg, type=Path)
