@@ -50,3 +50,5 @@ The new cosine opclass is `lmi_research.lmi_halfvec_cosine_ops`. Build and inser
 Use `model_sha256` with `model_name` for a versioned model identity. A changed registry row then fails a rebuild before publication, while existing scans and inserts continue to use the original relation-local model. The digest option is optional for earlier experimental configurations. Owners can explicitly change or remove the pin, so record it in every experiment. Version 0.3 also exposes `router_logits(bytea, vector)` for raw numeric fixtures. It does not normalize its input.
 
 The WSL gate passed named halfvec index selection, one- and all-bucket retrieval, magnitude-independent routing on the fixture, zero/NULL entry exclusion, a halfvec insert, equal raw logits, and pinned REINDEX rejection after a registry mutation. The pre-existing Float32, snapshot, and bounded WAL regression passed again. The initial compiler failure was fixed with declarations for the two pinned pgvector normalization symbols.
+
+The [CLIP preflight](experiments/CLIP.md) records Qdrant export parity, both precision tracks, and all-bucket score-boundary differences.
