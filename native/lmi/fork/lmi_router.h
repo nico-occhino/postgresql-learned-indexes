@@ -1,7 +1,7 @@
 /* Original LMI integration code for the pgvector v0.8.7 research overlay.
  * Format LMI1: d, h and b are little-endian uint32. Four row-major little-
  * endian IEEE float32 arrays follow: W1[h,d], bias1[h], W2[b,h], bias2[b].
- * The input is the same cosine-normalized vector used by IVF scoring.
+ * Routing uses pgvector cosine-normalized values in every learned format.
  */
 #ifndef LMI_ROUTER_H
 #define LMI_ROUTER_H
@@ -44,6 +44,7 @@ typedef struct LmiModel
 } LmiModel;
 
 extern bytea *lmi_learned_options(Datum options, bool validate);
+extern bytea *lmi_exact_options(Datum options, bool validate);
 extern int lmi_probes;
 extern bool lmi_trace;
 extern bool lmi_profile;
@@ -54,7 +55,20 @@ extern Datum halfvec_l2_normalize(PG_FUNCTION_ARGS);
 static inline bool
 LmiIsIndex(Relation index)
 {
-    return index->rd_indam->amoptions == lmi_learned_options;
+    return index->rd_indam->amoptions == lmi_learned_options ||
+           index->rd_indam->amoptions == lmi_exact_options;
+}
+
+static inline bool
+LmiExactScores(Relation index)
+{
+    return index->rd_indam->amoptions == lmi_exact_options;
+}
+
+static inline uint32
+LmiMetaVersion(Relation index)
+{
+    return LmiExactScores(index) ? 4 : LMI_META_VERSION;
 }
 
 /* Disabled by default. A NOTICE is emitted only after the timed stage and
@@ -216,7 +230,7 @@ LmiLoad(Relation index, int dims, int buckets)
     page = BufferGetPage(buf);
     meta = IvfflatPageGetMeta(page);
     valid = !PageIsNew(page) && meta->magicNumber == IVFFLAT_MAGIC_NUMBER &&
-        meta->version == LMI_META_VERSION &&
+        meta->version == LmiMetaVersion(index) &&
         ((PageHeader) page)->pd_lower >= ((char *) (meta + 1) - (char *) page) + sizeof(bound);
     if (valid)
         memcpy(&bound, meta + 1, sizeof(bound));

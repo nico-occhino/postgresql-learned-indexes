@@ -96,7 +96,37 @@ SQL
     "${learned_psql[@]}" -f "$src/tests/churn.sql"
 
     "$bin/createdb" -h "$base/socket" lmi_half
-    "$bin/psql" -X -h "$base/socket" -d lmi_half -v ON_ERROR_STOP=1 -v model="$model" -f "$src/tests/halfvec.sql"
+    "$bin/psql" -X -h "$base/socket" -d lmi_half -v ON_ERROR_STOP=1 -v lmi_version=0.3 -v exact_scores=false -v model="$model" -f "$src/tests/halfvec.sql"
+    "$bin/createdb" -h "$base/socket" lmi_exact_half
+    "$bin/psql" -X -h "$base/socket" -d lmi_exact_half -v ON_ERROR_STOP=1 -v lmi_version=0.4 -v exact_scores=true -v model="$model" -f "$src/tests/halfvec.sql"
+
+    # Keep the pre-delete snapshot active across VACUUM. Its second scan
+    # must still find the old TID, whereas a fresh snapshot sees the insert.
+    score_psql=("$bin/psql" -X -h "$base/socket" -d lmi_exact_half -v ON_ERROR_STOP=1 -c 'SET enable_seqscan=off; SET lmi.probes=2')
+    "$bin/psql" -X -h "$base/socket" -d lmi_exact_half -v ON_ERROR_STOP=1 >score-snapshot.log 2>&1 <<'SQL' &
+SET enable_seqscan=off;
+SET lmi.probes=2;
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT score_check(ARRAY[1,2]);
+\! touch score-ready
+\! timeout 20 bash -c 'until [[ -f score-vacuumed ]]; do sleep .05; done'
+SELECT score_check(ARRAY[1,2]);
+COMMIT;
+SELECT score_check(ARRAY[3,2]);
+SQL
+    score_reader=$!
+    timeout 20 bash -c 'until [[ -f score-ready ]]; do sleep .05; done'
+    "${score_psql[@]}" -c "BEGIN; DELETE FROM score_fixture WHERE id=1; INSERT INTO score_fixture VALUES (3,'[1,0]'); COMMIT;"
+    "${score_psql[@]}" -c 'VACUUM score_fixture'
+    touch score-vacuumed
+    wait "$score_reader" || { cat score-snapshot.log; exit 1; }
+    "${score_psql[@]}" -c 'VACUUM score_fixture'
+    "${score_psql[@]}" -c "UPDATE lmi_research.models SET payload=set_byte(payload,63,0) WHERE name='fixture';"
+    "${score_psql[@]}" -c 'CHECKPOINT' -c 'REINDEX INDEX score_fixture_lmi'
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    start
+    "${score_psql[@]}" -c 'SELECT score_check(ARRAY[3,2])'
+    echo 'PASS: v0.4 concurrent VACUUM, scoring and replay of committed model generation'
 
     if [[ ${2:-} == --corruption ]]; then
         half_psql=("$bin/psql" -X -h "$base/socket" -d lmi_half -v ON_ERROR_STOP=1)

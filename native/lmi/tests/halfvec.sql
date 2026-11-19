@@ -1,5 +1,5 @@
 CREATE EXTENSION vector;
-CREATE EXTENSION lmi VERSION '0.3';
+CREATE EXTENSION lmi VERSION :'lmi_version';
 INSERT INTO lmi_research.models VALUES ('fixture',decode(:'model','hex'));
 CREATE TABLE half_fixture(id int PRIMARY KEY, v halfvec(2));
 INSERT INTO half_fixture VALUES (1,'[10,0]'),(2,'[2,1]'),(3,'[1,2]'),
@@ -25,6 +25,34 @@ BEGIN
        IS DISTINCT FROM ARRAY[1,1]::real[] THEN RAISE EXCEPTION 'wrong raw logits'; END IF;
 END
 $$;
+
+
+-- The two coordinates are exactly representable in binary16. After
+-- normalization and binary16 rounding, their first coordinates coincide,
+-- even though stored-value cosine to [1,0] has a strict preference.
+\if :exact_scores
+CREATE TABLE score_fixture(id int PRIMARY KEY, v halfvec(2) NOT NULL);
+INSERT INTO score_fixture VALUES (2,'[2.41015625,2.765625]');
+CREATE INDEX score_fixture_lmi ON score_fixture
+  USING lmi(v lmi_research.lmi_halfvec_cosine_ops) WITH(lists=2,model_name='fixture',model_sha256=:'pin');
+INSERT INTO score_fixture VALUES (1,'[1.6376953125,1.876953125]');
+
+CREATE FUNCTION score_check(expected int[]) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE
+  result int[];
+  plan json;
+BEGIN
+  EXECUTE 'EXPLAIN (FORMAT JSON) SELECT id FROM score_fixture ORDER BY v <=> ''[1,0]'' LIMIT 2' INTO plan;
+  IF plan #>> '{0,Plan,Plans,0,Index Name}' IS DISTINCT FROM 'score_fixture_lmi' THEN
+    RAISE EXCEPTION 'expected stored-score LMI path: %',plan;
+  END IF;
+  SELECT ARRAY(SELECT id FROM score_fixture ORDER BY v <=> '[1,0]' LIMIT 2) INTO result;
+  IF result IS DISTINCT FROM expected THEN RAISE EXCEPTION 'stored cosine order: %, wanted %',result,expected; END IF;
+END
+$$;
+SET lmi.probes=2;
+SELECT score_check(ARRAY[1,2]);
+\endif
 
 -- A changed registry payload must fail a pinned rebuild while the old
 -- relation remains queryable. The valid but different binary changes bias.

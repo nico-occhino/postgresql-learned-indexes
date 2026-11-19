@@ -89,6 +89,12 @@ ivf_lmi_logits(PG_FUNCTION_ARGS)
 		values[i] = Float4GetDatum(logits[i]);
 	PG_RETURN_ARRAYTYPE_P(construct_array_builtin(values, model->buckets, FLOAT4OID));
 }
+bytea *
+lmi_exact_options(Datum options, bool validate)
+{
+	return lmi_learned_options(options, validate);
+}
+
 /* Own the registration in the same binary as the reused callbacks. */
 FUNCTION_PREFIX PG_FUNCTION_INFO_V1(ivf_lmi_handler);
 Datum
@@ -100,9 +106,21 @@ ivf_lmi_handler(PG_FUNCTION_ARGS)
 	am->amparallelvacuumoptions = 0;
 	PG_RETURN_POINTER(am);
 }
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(ivf_lmi_exact_handler);
+Datum
+ivf_lmi_exact_handler(PG_FUNCTION_ARGS)
+{
+	IndexAmRoutine *am = (IndexAmRoutine *) DatumGetPointer(ivf_lmi_handler(fcinfo));
+	am->amoptions = lmi_exact_options;
+	PG_RETURN_POINTER(am);
+}
 ''')
 
 edit("ivfbuild.c",
+     ('Datum		value = PointerGetDatum(PG_DETOAST_DATUM(values[0]));\n\n\t/* Normalize if needed */',
+      'Datum		value = PointerGetDatum(PG_DETOAST_DATUM(values[0]));\n\tDatum rawValue = value;\n\n\t/* Normalize if needed */'),
+     ('slot->tts_values[2] = value;', 'slot->tts_values[2] = LmiExactScores(buildstate->index) ? rawValue : value;'),
      ('#include "ivfflat.h"', '#include "ivfflat.h"\n#include "lmi_router.h"'),
      ('	/* Find the list that minimizes the distance */', '''	/* Build and insert use the same normalized input and frozen argmax. */
 	if (buildstate->lmiModel != NULL)
@@ -145,7 +163,7 @@ WriteLmiModel(Relation index, const LmiModel *model)
 	state = GenericXLogStart(index);
 	page = GenericXLogRegisterBuffer(state, buf, 0);
 	header = IvfflatPageGetMeta(page);
-	header->version = LMI_META_VERSION;
+	header->version = LmiMetaVersion(index);
 	memcpy(header + 1, &meta, sizeof(meta));
 	((PageHeader) page)->pd_lower = (char *) (header + 1) + sizeof(meta) - (char *) page;
 	IvfflatCommitBuffer(buf, state);
@@ -196,6 +214,11 @@ WriteLmiModel(Relation index, const LmiModel *model)
      ('	FreeBuildState(buildstate);\n}', '	if (buildstate->lmiModel != NULL)\n	{\n		WriteLmiModel(index, buildstate->lmiModel);\n		pfree(buildstate->lmiModel->raw);\n		pfree(buildstate->lmiModel);\n	}\n	FreeBuildState(buildstate);\n}'))
 
 edit("ivfinsert.c",
+     ('	Datum		value;', '	Datum		value;\n	Datum		rawValue;'),
+     ('	value = PointerGetDatum(PG_DETOAST_DATUM(values[0]));',
+      '	value = PointerGetDatum(PG_DETOAST_DATUM(values[0]));\n	rawValue = value;'),
+     ('	itup = index_form_tuple(RelationGetDescr(index), &value, isnull);',
+      '	itup = index_form_tuple(RelationGetDescr(index), LmiExactScores(index) ? &rawValue : &value, isnull);'),
      ('#include "ivfflat.h"', '#include "ivfflat.h"\n#include "lmi_router.h"'),
      ('	Oid			collation;\n', '''	Oid			collation;
 	int ordinal = 0;
@@ -266,7 +289,9 @@ edit("ivfscan.c",
 	}'''),
      ('	if (ivfflat_iterative_scan != IVFFLAT_ITERATIVE_SCAN_OFF)\n		maxProbes =', '	if (LmiIsIndex(index))\n		maxProbes = probes = lmi_probes;\n	else if (ivfflat_iterative_scan != IVFFLAT_ITERATIVE_SCAN_OFF)\n		maxProbes ='),
      ('	so->probes = probes;', '	so->LearnedListCount = lists;\n	so->probes = probes;'),
-     ('	int			batchProbes = 0;', '	int			batchProbes = 0;\n	uint64		scored = 0;\n	instr_time timer;\n	const bool profile = lmi_profile && LmiIsIndex(scan->indexRelation);\n	if (profile) LmiTimerStart(&timer);'),
+     ('so->distfunc(so->procinfo, so->collation, datum, value)',
+      'so->distfunc(so->procinfo, so->collation, datum, scoreValue)'),
+     ('	int			batchProbes = 0;', '	int			batchProbes = 0;\n	uint64		scored = 0;\n	instr_time timer;\n	const bool profile = lmi_profile && LmiIsIndex(scan->indexRelation);\n	Datum scoreValue = LmiExactScores(scan->indexRelation) ? scan->orderByData->sk_argument : value;\n	if (profile) LmiTimerStart(&timer);'),
      ('				tuplesort_puttupleslot(so->sortstate, slot);', '				tuplesort_puttupleslot(so->sortstate, slot);\n				scored++;'),
      ('	tuplesort_performsort(so->sortstate);', '''	if (profile)
 	{

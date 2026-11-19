@@ -56,3 +56,21 @@ The [CLIP preflight](experiments/CLIP.md) records Qdrant export parity, both pre
 The optional `--learned --corruption` test flips a model weight bit in a stopped disposable cluster with page checksums disabled. The index rejects that weight via its own SHA-256 rather than relying on the page checksum.
 
 The final WSL native regression measured 875 reused heap tuple identifiers after indexed updates, deletion and VACUUM, then verified 2,000 unique live rows on the named LMI path. The halfvec numeric boundary differences, bounded phase profile and opt-in cache trade-off are recorded in the CLIP report. Broader concurrency and WAL publication faults remain open.
+
+
+## v0.4 stored-value cosine scoring
+
+The frozen router still assigns and probes normalized coordinates. The v0.4 index stores the original pgvector datum in each posting and calls the same overloaded cosine distance function as SQL `<=>` for candidate ranking. Build and insert both store raw values. This avoids a second binary16 rounding of the scoring values. Old extensions retain their own metadata formats and scoring contracts. The research extension has no in-place v0.3 to v0.4 upgrade path. Install v0.4 in a clean database and rebuild the index.
+
+On the real CLIP 10K preflight, four queries changed top-30 membership despite scanning every bucket. An isolated replay of those four queries compared exhaustive SQL, exhaustive legacy `l2_normalize(v) <#> l2_normalize(q)`, and a v0.4 AM scan:
+
+| Query ID | Exact member | Legacy replacement | Stored-halfvec float64 cosine deficit |
+|---:|---:|---:|---:|
+| 22 | 499 | 6230 | 0.00005277 |
+| 39 | 3503 | 4482 | 0.00012150 |
+| 44 | 5361 | 3620 | 0.00010370 |
+| 59 | 7072 | 6826 | 0.00005433 |
+
+The original independent oracle agreed with SQL on all 100 top-30 sets. The legacy expression recreated all four substitutions, while the new AM matched all four exact ordered top-30 lists. The diagnostic plan used `diagnostic_lmi`, and the trace for each query reported 10,000 scores and zero fallbacks. SQL can legitimately return any order for equal distances. The regression fixture uses a strict cosine preference deliberately collapsed by binary16 re-rounding, with one row initially built and the other inserted.
+
+The v0.4 fixture keeps a repeatable-read snapshot active across a concurrent committed delete/insert and VACUUM. It checks the old and fresh snapshots through the named AM, vacuums again after releasing the old snapshot, and checks the new index generation following REINDEX and immediate shutdown/replay. The suite also exercises the legacy physical corruption check. These are bounded fixtures. They cover a committed generation and an interrupted insert. Build-time interruption within model-page publication still requires fault injection.
