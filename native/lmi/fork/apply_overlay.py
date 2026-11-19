@@ -20,16 +20,18 @@ def edit(name, *changes):
 
 shutil.copyfile(Path(__file__).with_name("lmi_router.h"), src / "lmi_router.h")
 edit("ivfflat.h",
-     ("}			IvfflatOptions;", "	int model_offset;	/* learned AM only */\n}			IvfflatOptions;"),
+     ("}			IvfflatOptions;", "	int model_offset;	/* learned AM only */\n	int digest_offset;\n}			IvfflatOptions;"),
      ("typedef struct IvfflatBuildState\n{", "struct LmiModel;\n\ntypedef struct IvfflatBuildState\n{\n	struct LmiModel *lmiModel;"))
 
 edit("ivfflat.c",
-     ('#include "vector.h"', '#include "vector.h"\n#include "lmi_router.h"\n\nint lmi_probes;\nbool lmi_trace;\nstatic relopt_kind lmi_relopt_kind;'),
+     ('#include "vector.h"', '#include "vector.h"\n#include "lmi_router.h"\n#include "utils/array.h"\n\nint lmi_probes;\nbool lmi_trace;\nstatic relopt_kind lmi_relopt_kind;'),
      ('	MarkGUCPrefixReserved("ivfflat");', '''	MarkGUCPrefixReserved("ivfflat");
 	lmi_relopt_kind = add_reloption_kind();
 	add_int_reloption(lmi_relopt_kind, "lists", "Number of learned buckets",
 					  1, 1, IVFFLAT_MAX_LISTS, AccessExclusiveLock);
 	add_string_reloption(lmi_relopt_kind, "model_name", "Frozen LMI1 registry entry",
+						 NULL, NULL, AccessExclusiveLock);
+	add_string_reloption(lmi_relopt_kind, "model_sha256", "Expected frozen model hash",
 						 NULL, NULL, AccessExclusiveLock);
 	DefineCustomIntVariable("lmi.probes", "Fixed number of learned lists searched",
 							NULL, &lmi_probes, 1, 1, IVFFLAT_MAX_LISTS,
@@ -47,6 +49,7 @@ lmi_learned_options(Datum options, bool validate)
 	static const relopt_parse_elt table[] = {
 		{"lists", RELOPT_TYPE_INT, offsetof(IvfflatOptions, lists)},
 		{"model_name", RELOPT_TYPE_STRING, offsetof(IvfflatOptions, model_offset)},
+		{"model_sha256", RELOPT_TYPE_STRING, offsetof(IvfflatOptions, digest_offset)},
 	};
 
 	return (bytea *) build_reloptions(options, validate, lmi_relopt_kind,
@@ -58,6 +61,28 @@ lmi_learned_options(Datum options, bool validate)
 handler = src / "ivfflat.c"
 with handler.open("a") as stream:
     stream.write('''
+/* Raw float32 inference diagnostic for independently prepared fixtures. */
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(ivf_lmi_logits);
+Datum
+ivf_lmi_logits(PG_FUNCTION_ARGS)
+{
+	bytea *bytes = PG_GETARG_BYTEA_PP(0);
+	Vector *input = PG_GETARG_VECTOR_P(1);
+	unsigned char *raw = (unsigned char *) VARDATA_ANY(bytes);
+	Size len = VARSIZE_ANY_EXHDR(bytes);
+	LmiModel *model;
+	float *logits;
+	Datum *values;
+
+	if (len < 16)
+		elog(ERROR, "truncated LMI model");
+	model = LmiDecode(raw, len, input->dim, LmiReadU32(raw + 12));
+	logits = LmiPredict(model, PointerGetDatum(input));
+	values = palloc_array(Datum, model->buckets);
+	for (int i = 0; i < model->buckets; i++)
+		values[i] = Float4GetDatum(logits[i]);
+	PG_RETURN_ARRAYTYPE_P(construct_array_builtin(values, model->buckets, FLOAT4OID));
+}
 /* Own the registration in the same binary as the reused callbacks. */
 FUNCTION_PREFIX PG_FUNCTION_INFO_V1(ivf_lmi_handler);
 Datum
@@ -139,7 +164,19 @@ WriteLmiModel(Relation index, const LmiModel *model)
 	{
 		/* Keep directory entry widths unchanged. Their vector bodies are
 		 * placeholders; only the list ordinal and block links are used. */
-		Vector *placeholder = InitVector(buildstate->dimensions);
+		void *placeholder;
+		if (buildstate->lmiModel->half_input)
+		{
+			HalfVector *v = InitHalfVector(buildstate->dimensions);
+			memset(v->x, 0, sizeof(*v->x) * buildstate->dimensions);
+			placeholder = v;
+		}
+		else
+		{
+			Vector *v = InitVector(buildstate->dimensions);
+			memset(v->x, 0, sizeof(*v->x) * buildstate->dimensions);
+			placeholder = v;
+		}
 		for (int i = 0; i < buildstate->lists; i++)
 			VectorArraySet(buildstate->centers, i, (Pointer) placeholder);
 		buildstate->centers->length = buildstate->lists;

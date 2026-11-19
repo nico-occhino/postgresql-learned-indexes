@@ -92,6 +92,9 @@ SQL
     "${learned_psql[@]}" -c 'SET enable_seqscan=off; SET lmi.probes=2; SELECT learned_check(ARRAY[1,6,5,2,3]);'
     echo 'PASS: WAL replay retains committed entries and hides interrupted insert'
 
+    "$bin/createdb" -h "$base/socket" lmi_half
+    "$bin/psql" -X -h "$base/socket" -d lmi_half -v ON_ERROR_STOP=1 -v model="$model" -f "$src/tests/halfvec.sql"
+
     if [[ ${2:-} == --benchmark ]]; then
         "$bin/createdb" -h "$base/socket" lmi_benchmark
         python3 "$src/experiments/generate.py"

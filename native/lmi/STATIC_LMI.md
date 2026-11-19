@@ -40,3 +40,13 @@ Insert uses the same frozen model to find a bucket and then delegates page mutat
 See [test matrix](tests/matrix.json). Source references include the [pinned pgvector source](https://github.com/pgvector/pgvector/tree/f37c13f68b57d2c3472b2214fbcff699d6d34876), [PostgreSQL AM callbacks](https://www.postgresql.org/docs/18/index-functions.html), and [Generic WAL](https://www.postgresql.org/docs/18/generic-wal.html).
 
 The [structured 10K comparison](experiments/README.md) records the first four-method local measurement and its limitations.
+
+## Version 0.3 precision and model identity
+
+Install 0.3 into a fresh database with the correspondingly patched binary. Stage 1 remains 0.1, and the previous vector-only SQL entry point remains 0.2. No in-place SQL upgrade is supplied. Keep a copy of each verified build when reproducing older experiments.
+
+The new cosine opclass is `lmi_research.lmi_halfvec_cosine_ops`. Build and insert store pgvector-normalized half values. The ordered scan uses the same pgvector halfvec scorer and keeps values in half precision for candidate scoring. The router widens the normalized, rounded half coordinates exactly once and accumulates scalar Float32 logits with contraction disabled in the WSL build. The Float32 opclass keeps its own Float32 normalization and scoring. Neither representation implies identical Qdrant preprocessing or SIMD scores.
+
+Use `model_sha256` with `model_name` for a versioned model identity. A changed registry row then fails a rebuild before publication, while existing scans and inserts continue to use the original relation-local model. The digest option is optional for earlier experimental configurations. Owners can explicitly change or remove the pin, so record it in every experiment. Version 0.3 also exposes `router_logits(bytea, vector)` for raw numeric fixtures. It does not normalize its input.
+
+The WSL gate passed named halfvec index selection, one- and all-bucket retrieval, magnitude-independent routing on the fixture, zero/NULL entry exclusion, a halfvec insert, equal raw logits, and pinned REINDEX rejection after a registry mutation. The pre-existing Float32, snapshot, and bounded WAL regression passed again. The initial compiler failure was fixed with declarations for the two pinned pgvector normalization symbols.

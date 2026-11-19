@@ -11,6 +11,8 @@
 #include "common/cryptohash.h"
 #include "common/sha2.h"
 #include "executor/spi.h"
+#include "halfvec.h"
+#include "halfutils.h"
 #include "miscadmin.h"
 #include "utils/builtins.h"
 #include "storage/bufmgr.h"
@@ -32,6 +34,7 @@ typedef struct LmiMeta
 typedef struct LmiModel
 {
     int dims, hidden, buckets;
+    bool half_input;
     uint8 digest[PG_SHA256_DIGEST_LENGTH];
     Size bytes;
     unsigned char *raw;
@@ -41,6 +44,8 @@ typedef struct LmiModel
 extern bytea *lmi_learned_options(Datum options, bool validate);
 extern int lmi_probes;
 extern bool lmi_trace;
+extern Datum l2_normalize(PG_FUNCTION_ARGS);
+extern Datum halfvec_l2_normalize(PG_FUNCTION_ARGS);
 
 static inline bool
 LmiIsIndex(Relation index)
@@ -79,6 +84,7 @@ LmiDecode(unsigned char *raw, Size len, int dims, int buckets)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid LMI model tensor length")));
 
     model = palloc(offsetof(LmiModel, weights) + count * sizeof(float));
+    model->half_input = false;
     model->dims = d;
     model->hidden = h;
     model->buckets = b;
@@ -98,6 +104,19 @@ LmiDecode(unsigned char *raw, Size len, int dims, int buckets)
     if (failed)
         elog(ERROR, "could not hash LMI model");
     return model;
+}
+
+/* Check function identity, not a catalog type name or the presence of a
+ * generic type-support proc. Bit or future type support must fail closed. */
+static inline bool
+LmiHalfInput(const IvfflatTypeInfo *type)
+{
+    if (type->normalize == halfvec_l2_normalize)
+        return true;
+    if (type->normalize != l2_normalize)
+        ereport(ERROR, (errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+                       errmsg("LMI requires the vector or halfvec cosine type")));
+    return false;
 }
 
 static inline LmiModel *
@@ -133,7 +152,21 @@ LmiImport(Relation index, int dims, int buckets)
     raw = MemoryContextAlloc(caller, bytes);
     memcpy(raw, VARDATA_ANY(data), bytes);
     SPI_finish();
-    return LmiDecode(raw, bytes, dims, buckets);
+    LmiModel *model = LmiDecode(raw, bytes, dims, buckets);
+
+    model->half_input = LmiHalfInput(IvfflatGetTypeInfo(index));
+    if (opts->digest_offset)
+    {
+        const char *expected = (char *) opts + opts->digest_offset;
+        char actual[2 * PG_SHA256_DIGEST_LENGTH + 1];
+
+        for (int i = 0; i < PG_SHA256_DIGEST_LENGTH; i++)
+            snprintf(actual + 2*i, 3, "%02x", (unsigned int) model->digest[i]);
+        if (strcmp(expected, actual))
+            ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+                           errmsg("LMI registry model does not match expected SHA-256")));
+    }
+    return model;
 }
 
 static inline LmiModel *
@@ -181,12 +214,14 @@ LmiLoad(Relation index, int dims, int buckets)
         ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("LMI model checksum mismatch")));
     pfree(raw);
     model->raw = NULL;
+    model->half_input = LmiHalfInput(IvfflatGetTypeInfo(index));
     return model;
 }
 static inline float *
 LmiPredict(const LmiModel *model, Datum input)
 {
-    const Vector *v = (const Vector *) DatumGetPointer(input);
+    const float *coordinates;
+    float *decoded = NULL;
     const float *w1 = model->weights;
     const float *b1 = w1 + model->hidden * model->dims;
     const float *w2 = b1 + model->hidden;
@@ -194,11 +229,26 @@ LmiPredict(const LmiModel *model, Datum input)
     float *hidden = palloc_array(float, model->hidden);
     float *logits = palloc_array(float, model->buckets);
 
+    if (model->half_input)
+    {
+        const HalfVector *half_value = (const HalfVector *) DatumGetPointer(input);
+
+        /* pgvector has already normalized to half precision. Widen its
+         * rounded coordinates exactly, once, for float32 model arithmetic. */
+        decoded = palloc_array(float, model->dims);
+        for (int i = 0; i < model->dims; i++)
+            decoded[i] = HalfToFloat4(half_value->x[i]);
+        coordinates = decoded;
+    }
+    else
+        coordinates = ((const Vector *) DatumGetPointer(input))->x;
+
     for (int i = 0; i < model->hidden; i++)
     {
+        CHECK_FOR_INTERRUPTS();
         float value = b1[i];
         for (int j = 0; j < model->dims; j++)
-            value += w1[i * model->dims + j] * v->x[j];
+            value += w1[i * model->dims + j] * coordinates[j];
         if (!isfinite(value)) elog(ERROR, "nonfinite LMI hidden activation");
         hidden[i] = Max(value, 0);
     }
@@ -210,6 +260,7 @@ LmiPredict(const LmiModel *model, Datum input)
         if (!isfinite(value)) elog(ERROR, "nonfinite LMI logit");
         logits[i] = value;
     }
+    if (decoded != NULL) pfree(decoded);
     pfree(hidden);
     return logits;
 }

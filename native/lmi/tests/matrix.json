@@ -12,7 +12,10 @@
     "Learned clean reopen",
     "Repeatable-read scan across concurrent committed insertion",
     "Immediate shutdown after new REINDEX generation plus interrupted insert, then recovery",
-    "Four original Python baseline tests"
+    "Four original Python baseline tests",
+    "halfvec named scan, one/all probes, zero/NULL omission, and insert",
+    "raw equal logits",
+    "pinned REINDEX rejects changed registry payload"
   ],
   "repaired_failures": [
     "C compiler missing declarations fixed with explicit headers",
@@ -21,7 +24,7 @@
   "untested": [
     "Deliberate physical corruption and failures at every publication boundary",
     "Concurrent vacuum, TID reuse, multi-writer stress and long-duration resource usage",
-    "Half precision and numerical parity with a Qdrant model export",
+    "Qdrant model export and real 768-D retrieval parity",
     "Native Windows learned runtime and demanding HPC runs"
   ]
 }
