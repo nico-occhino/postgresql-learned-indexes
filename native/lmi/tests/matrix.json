@@ -20,15 +20,17 @@
     "Qdrant model conversion and eight raw-input C golden logit/rank fixtures",
     "10K real CLIP named diagnostic index paths and independent candidate membership on both precision tracks",
     "Relcache cache hit/miss and same-backend REINDEX model change then transaction rollback",
-    "Alternating 100-query cache on/off pairs preserve ordered result IDs in both precisions"
+    "Alternating 100-query cache on/off pairs preserve ordered result IDs in both precisions",
+    "Indexed updates, deletes, VACUUM and actual TID reuse: 875 recycled slots, 2000 unique live IDs"
   ],
   "repaired_failures": [
     "C compiler missing declarations fixed with explicit headers",
-    "Large model exceeded the catalog row size with reloptions-only storage, fixed with index-local pages"
+    "Large model exceeded the catalog row size with reloptions-only storage, fixed with index-local pages",
+    "Churn fixture ctid join incorrectly unqualified; fixed and rerun"
   ],
   "untested": [
     "Posting/directory corruption and faults at every publication boundary",
-    "Concurrent vacuum, TID reuse, multi-writer stress and long-duration resource usage",
+    "Concurrent vacuum, sustained multi-writer stress and long-duration resource usage",
     "Full cross-system router preprocessing and exact halfvec score-order parity",
     "Native Windows learned runtime and demanding HPC runs"
   ]

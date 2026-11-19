@@ -54,3 +54,5 @@ The WSL gate passed named halfvec index selection, one- and all-bucket retrieval
 The [CLIP preflight](experiments/CLIP.md) records Qdrant export parity, both precision tracks, and all-bucket score-boundary differences.
 
 The optional `--learned --corruption` test flips a model weight bit in a stopped disposable cluster with page checksums disabled. The index rejects that weight via its own SHA-256 rather than relying on the page checksum.
+
+The final WSL native regression measured 875 reused heap tuple identifiers after indexed updates, deletion and VACUUM, then verified 2,000 unique live rows on the named LMI path. The halfvec numeric boundary differences, bounded phase profile and opt-in cache trade-off are recorded in the CLIP report. Broader concurrency and WAL publication faults remain open.
