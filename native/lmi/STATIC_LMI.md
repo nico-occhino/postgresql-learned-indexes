@@ -38,3 +38,5 @@ Insert uses the same frozen model to find a bucket and then delegates page mutat
 - Remaining gates include deliberate physical corruption, interruption mid-build/page publication, TID reuse, concurrent VACUUM and stress, quantitative stage profiling, halfvec and Qdrant-model numerical parity. HPC requires those controls and real-data local preflights.
 
 See [test matrix](tests/matrix.json). Source references include the [pinned pgvector source](https://github.com/pgvector/pgvector/tree/f37c13f68b57d2c3472b2214fbcff699d6d34876), [PostgreSQL AM callbacks](https://www.postgresql.org/docs/18/index-functions.html), and [Generic WAL](https://www.postgresql.org/docs/18/generic-wal.html).
+
+The [structured 10K comparison](experiments/README.md) records the first four-method local measurement and its limitations.

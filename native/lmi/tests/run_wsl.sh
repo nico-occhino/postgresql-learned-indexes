@@ -92,4 +92,12 @@ SQL
     "${learned_psql[@]}" -c 'SET enable_seqscan=off; SET lmi.probes=2; SELECT learned_check(ARRAY[1,6,5,2,3]);'
     echo 'PASS: WAL replay retains committed entries and hides interrupted insert'
 
+    if [[ ${2:-} == --benchmark ]]; then
+        "$bin/createdb" -h "$base/socket" lmi_benchmark
+        python3 "$src/experiments/generate.py"
+        "$bin/psql" -X -h "$base/socket" -d lmi_benchmark -v ON_ERROR_STOP=1 -f "$src/experiments/benchmark.sql" >benchmark.log 2>&1 || { tail -50 benchmark.log; exit 1; }
+        python3 "$src/experiments/validate.py"
+        cat benchmark-summary.csv benchmark-builds.csv
+        echo "Benchmark artifacts: $base/benchmark-*.{csv,json,log}"
+    fi
 fi

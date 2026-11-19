@@ -1,0 +1,176 @@
+{
+  "run_id": "wsl-10k-lDHXiXKJ",
+  "native_source": "3899015b081309740b0eee39dfd1435f347e681e",
+  "pgvector_revision": "f37c13f68b57d2c3472b2214fbcff699d6d34876",
+  "postgres": "18.6-0ubuntu0.26.04.1",
+  "runtime": "Ubuntu 26.04, WSL2, isolated Unix socket",
+  "compiler_options": "-O2 -ffp-contract=off",
+  "command": "bash native/lmi/tests/run_wsl.sh --learned --benchmark",
+  "inputs": {
+    "dims": 128,
+    "rows": 10000,
+    "buckets": 8,
+    "warmup_queries": 20,
+    "held_out_queries": 100,
+    "seeds": {
+      "train": 20261119,
+      "corpus": 20261120,
+      "queries": 20261121
+    },
+    "train_per_label": 200,
+    "noise_sigma": 0.35,
+    "cluster_offset": 2.5,
+    "router": "normalized class sample means over signed ReLU coordinates",
+    "sha256": {
+      "corpus.csv": "65e3ee1d9542e5d221a77d8deb95d9e5f4d0a753aa3624c70cc56f7f195902d7",
+      "queries.csv": "0eca78a141ea83ec7fee183e487f9d2c69371df17a4b205156d4f80187e22931",
+      "model_binary": "6135215cc28d374cde22716514f298137c94a82df4a1a05a1eb2e6eeda703df1"
+    }
+  },
+  "verification": {
+    "queries_per_configuration": 100,
+    "plan_records_checked": 20,
+    "all_bucket_order_parity": 100,
+    "lmi_candidate_membership_checked": 400,
+    "reconstructed_candidate_coverage": {
+      "1": {
+        "at10": 1.0,
+        "at30": 0.9996666666666667
+      },
+      "2": {
+        "at10": 1.0,
+        "at30": 0.9996666666666667
+      },
+      "4": {
+        "at10": 1.0,
+        "at30": 1.0
+      },
+      "8": {
+        "at10": 1.0,
+        "at30": 1.0
+      }
+    },
+    "candidate_coverage_note": "LMI only, reconstructed float64 assignments, separate from returned recall."
+  },
+  "points": [
+    {
+      "method": "exact",
+      "effort": 0,
+      "recall10": 1.0,
+      "recall30": 1.0,
+      "p50_ms": 1.55,
+      "p95_ms": 1.6734,
+      "p99_ms": 2.3829900000000013
+    },
+    {
+      "method": "hnsw",
+      "effort": 40,
+      "recall10": 0.93,
+      "recall30": 0.9087,
+      "p50_ms": 0.2535,
+      "p95_ms": 0.5189499999999999,
+      "p99_ms": 0.7052300000000006
+    },
+    {
+      "method": "hnsw",
+      "effort": 100,
+      "recall10": 0.987,
+      "recall30": 0.9817,
+      "p50_ms": 0.397,
+      "p95_ms": 0.9799499999999999,
+      "p99_ms": 1.0792400000000006
+    },
+    {
+      "method": "ivfflat",
+      "effort": 1,
+      "recall10": 1.0,
+      "recall30": 0.9997,
+      "p50_ms": 0.246,
+      "p95_ms": 0.3063499999999999,
+      "p99_ms": 0.610740000000002
+    },
+    {
+      "method": "ivfflat",
+      "effort": 2,
+      "recall10": 1.0,
+      "recall30": 0.9997,
+      "p50_ms": 0.532,
+      "p95_ms": 1.2823499999999997,
+      "p99_ms": 1.4236400000000007
+    },
+    {
+      "method": "ivfflat",
+      "effort": 4,
+      "recall10": 1.0,
+      "recall30": 1.0,
+      "p50_ms": 1.0385,
+      "p95_ms": 1.9482499999999998,
+      "p99_ms": 2.4091400000000016
+    },
+    {
+      "method": "lmi",
+      "effort": 1,
+      "recall10": 1.0,
+      "recall30": 0.9997,
+      "p50_ms": 0.3165,
+      "p95_ms": 0.8917999999999999,
+      "p99_ms": 1.1243600000000014
+    },
+    {
+      "method": "lmi",
+      "effort": 2,
+      "recall10": 1.0,
+      "recall30": 0.9997,
+      "p50_ms": 0.521,
+      "p95_ms": 0.9059999999999994,
+      "p99_ms": 1.46046
+    },
+    {
+      "method": "lmi",
+      "effort": 4,
+      "recall10": 1.0,
+      "recall30": 1.0,
+      "p50_ms": 0.956,
+      "p95_ms": 1.6080499999999986,
+      "p99_ms": 2.5380600000000006
+    },
+    {
+      "method": "lmi",
+      "effort": 8,
+      "recall10": 1.0,
+      "recall30": 1.0,
+      "p50_ms": 1.9085,
+      "p95_ms": 4.72075,
+      "p99_ms": 6.570350000000002
+    }
+  ],
+  "builds": [
+    {
+      "method": "ivfflat",
+      "ms": 47.668,
+      "index_bytes": 5505024,
+      "heap_bytes": 6291456,
+      "toast_bytes": 8192
+    },
+    {
+      "method": "hnsw",
+      "ms": 1793.867,
+      "index_bytes": 8331264,
+      "heap_bytes": 6291456,
+      "toast_bytes": 8192
+    },
+    {
+      "method": "lmi",
+      "ms": 141.255,
+      "index_bytes": 5652480,
+      "heap_bytes": 6291456,
+      "toast_bytes": 8192
+    }
+  ],
+  "sample_lmi_scored": {
+    "1": 1227,
+    "2": 2444,
+    "4": 4953,
+    "8": 10000
+  }
+}
