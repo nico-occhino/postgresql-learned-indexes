@@ -176,6 +176,44 @@ SQL
     "${dli_psql[@]}" -c 'SELECT hierarchy_check(2); SELECT hierarchy_check(3); SELECT hierarchy_check_reuse();'
     echo 'PASS: both generations reopen with persisted model and bucket roots after WAL recovery'
 
+    # The descriptor test above proved selector mechanics. Here the selected
+    # page graph contains real model bytes and vectors at both learned levels.
+    "${dli_psql[@]}" -qAt >hierarchy-interrupted.log 2>&1 <<'SQL' &
+BEGIN;
+\o hierarchy-private-root
+SELECT hierarchy_prepare_next();
+\o
+SELECT hierarchy_check_selected(4);
+\! touch hierarchy-publisher-open
+SELECT pg_sleep(30);
+ROLLBACK;
+SQL
+    hierarchy_writer=$!
+    timeout 20 bash -c 'until [[ -f hierarchy-publisher-open ]]; do sleep .05; done'
+    private_hierarchy=$(cat hierarchy-private-root)
+    [[ "$private_hierarchy" =~ ^[0-9]+$ ]]
+    "${dli_psql[@]}" -c 'SET synchronous_commit=on' -c 'INSERT INTO publication_flush VALUES (2)'
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    if wait "$hierarchy_writer"; then
+        echo 'expected broken hierarchy publisher after immediate shutdown' >&2
+        exit 1
+    fi
+    start
+    "${dli_psql[@]}" -v private_root="$private_hierarchy" -f - <<'SQL'
+SELECT hierarchy_check_selected(3);
+DO $$
+BEGIN
+  IF EXISTS (SELECT FROM hierarchy_roots WHERE generation=4) THEN
+    RAISE EXCEPTION 'uncommitted hierarchy became visible';
+  END IF;
+END $$;
+WITH query AS (SELECT (ARRAY[1.]::float8[] || array_fill(0::float8,ARRAY[767]))::halfvec AS v)
+SELECT 1 / (count(*)=24 AND bool_and(s.score=(h.v <=> q.v)))::int AS staged_postings_replayed
+FROM query q CROSS JOIN LATERAL dli_fixture_hierarchy_scores('posting_idx',:private_root,4,q.v) s
+JOIN posting_heap h ON h.ctid=s.heap_tid;
+SQL
+    echo 'PASS: WAL replays staged temporal hierarchy pages without publishing the interrupted generation'
+
     # A repeatable-read scan must retain the deleted tuple's index TID while a
     # writer inserts a replacement and VACUUM runs on a different backend.
     "${dli_psql[@]}" >dli-snapshot.log 2>&1 <<'SQL' &

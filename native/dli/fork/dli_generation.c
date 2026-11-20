@@ -17,6 +17,7 @@
 
 #include "ivfflat.h"
 #include "lmi_router.h"
+#include "dli_directory.h"
 
 #define DLI_GENERATION_MAGIC 0x444c4947
 #define DLI_GENERATION_VERSION 1
@@ -119,8 +120,8 @@ RequiredColumn(TupleTableSlot *slot, int column)
     return value;
 }
 
-static int64
-CurrentStamp(Relation index, Oid catalogOid)
+static void
+ReadSelector(Relation index, Oid catalogOid, int64 *selectedGeneration, BlockNumber *selectedRoot)
 {
     Relation catalog = table_open(catalogOid, AccessShareLock);
     TupleDesc desc = RelationGetDescr(catalog);
@@ -162,8 +163,11 @@ CurrentStamp(Relation index, Oid catalogOid)
     table_endscan(scan);
     table_close(catalog, AccessShareLock);
 
-    CheckStamp(index, root, generation);
-    return generation;
+    if (generation <= 0 || root <= 0 || root >= InvalidBlockNumber)
+        ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED),
+                        errmsg("DLI generation selector has an invalid identity")));
+    *selectedGeneration = generation;
+    *selectedRoot = (BlockNumber) root;
 }
 
 FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_test_stage_stamp);
@@ -187,10 +191,12 @@ dli_test_current_stamp(PG_FUNCTION_ARGS)
 {
     Relation index = index_open(PG_GETARG_OID(0), AccessShareLock);
     int64 generation;
+    BlockNumber root;
 
     if (!DliIsIndex(index))
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("expected a DLI index")));
-    generation = CurrentStamp(index, PG_GETARG_OID(1));
+    ReadSelector(index, PG_GETARG_OID(1), &generation, &root);
+    CheckStamp(index, root, generation);
     index_close(index, AccessShareLock);
     PG_RETURN_INT64(generation);
 }
@@ -207,4 +213,26 @@ dli_test_validate_stamp(PG_FUNCTION_ARGS)
     CheckStamp(index, PG_GETARG_INT64(1), PG_GETARG_INT64(2));
     index_close(index, AccessShareLock);
     PG_RETURN_VOID();
+}
+
+/* Resolve the transactional selector and verify the referenced real hierarchy
+ * before exposing its identity to the scratch SQL driver. */
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_test_selected_hierarchy);
+Datum
+dli_test_selected_hierarchy(PG_FUNCTION_ARGS)
+{
+    Relation index = index_open(PG_GETARG_OID(0), AccessShareLock);
+    int dimensions = PG_GETARG_INT32(2);
+    int64 generation;
+    BlockNumber root;
+    int nlevels;
+    DliLevelRoot *levels;
+
+    if (!DliIsIndex(index))
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("expected a DLI index")));
+    ReadSelector(index, PG_GETARG_OID(1), &generation, &root);
+    levels = DliReadHierarchy(index, root, generation, dimensions, &nlevels);
+    pfree(levels);
+    index_close(index, AccessShareLock);
+    PG_RETURN_INT64(generation);
 }

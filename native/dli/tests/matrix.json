@@ -32,7 +32,8 @@
     "WAL-backed private index descriptor and transactional selector pass explicit rollback, old query snapshot, foreign root rejection and immediate shutdown after WAL flush of an uncommitted publication",
     "Two index-local three-page halfvec posting chains match heap cosine scores and ordered TIDs; an untouched chain retains every page byte through selective replacement and immediate restart",
     "The posting reader rejects a mismatched component or model identity and detects a payload bit flip with PostgreSQL data checksums temporarily disabled in the disposable cluster",
-    "Two immutable learned-level directories reopen under both historical and replacement hierarchy roots after WAL recovery; a 548-bucket directory and its model cross page boundaries, and the retained level keeps its component, model and directory roots"
+    "Two immutable learned-level directories reopen under both historical and replacement hierarchy roots after WAL recovery; a 548-bucket directory and its model cross page boundaries, and the retained level keeps its component, model and directory roots",
+    "The transactional selector of real hierarchy pages rolls back explicitly and retains the committed generation after interrupting a WAL-flushed publisher; direct inspection validates all 24 scores in the staged graph"
   ],
   "not_tested": [
     "Sustained or high-contention multi-writer workload and long-duration resource/leak behavior",

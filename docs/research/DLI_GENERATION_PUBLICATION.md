@@ -59,9 +59,20 @@ addressed original and uncommitted pages were both readable and passed their
 identity checks. This demonstrates why the SQL selector and physical page
 lifetime have to be handled separately.
 
-These pages carry identity only. Actual model and posting directories,
-unaffected posting-page preservation, production selector installation,
-selective writes and reclamation are still to be implemented. The existing
-AM does not read the fixture selector. Native shape and snapshot checks rely
-on supported PostgreSQL APIs.
-[Generic WAL](https://www.postgresql.org/docs/18/generic-wal.html)
+## Composition with persisted levels
+
+The hierarchy fixture uses the same transactional selection rule to address
+an actual two-level index graph. The selected hierarchy lists level directories
+and their persisted model and posting roots. After publishing a shallow-level
+replacement, both committed roots reopen with the selected model bytes and
+stored-value scores. The deeper level keeps its references.
+
+The fixture rolls back one hierarchy publication explicitly. A separate publisher
+constructs the same replacement and remains open while an unrelated commit
+flushes WAL. Immediate shutdown then disconnects the publisher. Recovery
+retains the committed selector and excludes the uncommitted catalog row.
+Reading the staged graph directly still decodes its models and yields the
+24 expected index scores. This records the need to account for orphaned pages.
+
+The production AM still uses v5. A production selector, active buffer state,
+lock ordering with VACUUM and reclamation remain to be implemented.

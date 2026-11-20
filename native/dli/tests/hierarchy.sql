@@ -89,3 +89,45 @@ BEGIN
   EXCEPTION WHEN index_corrupted THEN NULL;
   END;
 END $$;
+
+CREATE FUNCTION dli_fixture_selected_hierarchy(regclass,regclass,integer) RETURNS bigint
+AS '$libdir/vector','dli_test_selected_hierarchy' LANGUAGE C STRICT;
+CREATE TABLE hierarchy_selector(index_oid oid PRIMARY KEY, generation bigint NOT NULL, root bigint NOT NULL);
+INSERT INTO hierarchy_selector
+SELECT 'posting_idx'::regclass,generation,root FROM hierarchy_roots WHERE generation=3;
+
+CREATE FUNCTION hierarchy_check_selected(wanted bigint) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE observed bigint;
+BEGIN
+  observed := dli_fixture_selected_hierarchy('posting_idx','hierarchy_selector',768);
+  IF observed <> wanted THEN
+    RAISE EXCEPTION 'expected selected generation %, actual %', wanted, observed;
+  END IF;
+  PERFORM hierarchy_check(wanted);
+END $$;
+
+CREATE FUNCTION hierarchy_prepare_next() RETURNS bigint LANGUAGE plpgsql AS $$
+DECLARE staged bigint;
+BEGIN
+  -- Sealing acquires the exclusive index lock and retains it through commit
+  -- or abort. The catalog update is the generation publication boundary.
+  WITH model AS (SELECT payload FROM lmi_research.models WHERE name='posting-b'),
+       new_posting AS (
+         SELECT dli_fixture_seal('posting_idx',204,1,sha256(payload),
+             array_agg(ctid ORDER BY id),array_agg(v ORDER BY id)) AS root,payload
+         FROM posting_heap, model WHERE id>12 GROUP BY payload
+       )
+  INSERT INTO hierarchy_roots
+  SELECT 4,dli_fixture_stage_hierarchy('posting_idx',4,h.root,3,768,204,2,p.payload,1,p.root,2)
+  FROM hierarchy_roots h, new_posting p WHERE h.generation=3
+  RETURNING root INTO STRICT staged;
+  UPDATE hierarchy_selector SET generation=4,root=staged;
+  RETURN staged;
+END $$;
+
+SELECT hierarchy_check_selected(3);
+BEGIN;
+SELECT hierarchy_prepare_next();
+SELECT hierarchy_check_selected(4);
+ROLLBACK;
+SELECT hierarchy_check_selected(3);

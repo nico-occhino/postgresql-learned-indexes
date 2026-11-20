@@ -86,7 +86,14 @@ Every page mutation uses supported PostgreSQL buffer/WAL APIs. Multi-page genera
 
 The single-level control now drains the buffer with a regular REINDEX in the same transaction as any change to the pinned model options. The fixture verifies repeated drains, explicit rollback and restart after a committed replacement. Regular REINDEX can block readers and writers. The [DLI guide](../../native/dli/README.md) gives the operation and limits.
 
-No in-place learned-level replacement is approved. The first selective multi-level compaction should build a shadow DLI index with a new immutable hierarchy manifest, then drop the old index and rename the shadow index in one transaction. A regular `CREATE INDEX` takes a write-blocking table lock for the build while reads remain supported; transaction rollback must leave the old index usable. This is explicitly offline maintenance, not concurrent compaction. It is intentionally not an online-compaction claim. The old index remains the valid path if the replacement transaction aborts. Only after lifecycle tests pass should we investigate `CONCURRENTLY`, writer proxying or page reclamation. A new hierarchy/model generation must be an explicit immutable build input, not an overwritten model registry row.
+For the first temporal compaction prototype, seal private replacements inside
+the existing index relation and carry through unaffected component roots.
+Select the new hierarchy in a transactional, WAL-logged extension catalog
+while holding the required heap and index locks. A whole-index shadow or
+REINDEX would rewrite unaffected levels and answers a different benchmark
+question. Validate generation and source populations under the maintenance
+lock. Old roots must stay available to any readers still allowed to use them.
+See [publication design](DLI_GENERATION_PUBLICATION.md).
 
 ## Verification record — DLI v0.1
 
@@ -121,11 +128,16 @@ Keep existing `lmi`, IVFFlat and HNSW user-visible definitions unchanged. The DL
 
 ## Temporal milestone
 
-The source audit and native PostgreSQL routing kernel are implemented. The
-kernel is exercised with backend-supplied test logits. Its fixture does not
-read multiple physical learned levels. E1/E1R planning and the optional
-recorded trainer are separate components. The native persistence milestone
-will use a versioned layout and a transactional publication selector. See
-[SOMMEROVA_CODE_FIDELITY.md](SOMMEROVA_CODE_FIDELITY.md),
-[DLI_GENERATION_PUBLICATION.md](DLI_GENERATION_PUBLICATION.md), and
-[DLI_SELECTIVE_COMPACTION.md](DLI_SELECTIVE_COMPACTION.md).
+The PostgreSQL routing kernel and E1/E1R policy pass their independent
+fixtures, and the CPU trainer produces pinned LMI1 bytes. Immutable index
+pages hold actual halfvec postings, per-level model bytes and directory
+roots. The hierarchy tests verify selective root reuse and the transaction
+boundary across rollback and WAL recovery.
+
+The ordinary scan and maintenance callbacks still use the v5 layout.
+Connecting the temporal format to the AM requires an active buffer,
+heap/index locking, routing through every selected level and a VACUUM
+strategy that preserves snapshot visibility and prevents stale TID reuse.
+See [source fidelity](SOMMEROVA_CODE_FIDELITY.md),
+[publication](DLI_GENERATION_PUBLICATION.md), and
+[selective compaction](DLI_SELECTIVE_COMPACTION.md).
