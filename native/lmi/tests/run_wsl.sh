@@ -111,6 +111,64 @@ SQL
     "${dli_psql[@]}" -c 'SET enable_seqscan=off; SET dli.probes=1; SELECT dli_rebuild_check(ARRAY[2,3]); SET dli.probes=2; SELECT dli_rebuild_check(ARRAY[2,3,4,1]);'
     echo 'PASS: DLI reopened the committed replacement model and rebuilt postings after crash'
 
+    # A separate publication fixture stages real WAL-backed descriptor pages.
+    # Its ordinary SQL row is the commit boundary; v5 index paths ignore them.
+
+    "${dli_psql[@]}" -f "$dli_src/tests/publication.sql"
+    "${dli_psql[@]}" -c 'CHECKPOINT'
+    "${dli_psql[@]}" >publication-snapshot.log 2>&1 <<'SQL' &
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT publication_check(1);
+\! touch publication-read-ready
+\! timeout 20 bash -c 'until [[ -f publication-committed ]]; do sleep .05; done'
+DO $$
+BEGIN
+  IF (SELECT generation FROM publication_selector) <> 1 THEN
+    RAISE EXCEPTION 'fixture lost its old heap snapshot';
+  END IF;
+END $$;
+SELECT publication_check(2);
+COMMIT;
+SQL
+    publication_reader=$!
+    timeout 20 bash -c 'until [[ -f publication-read-ready ]]; do sleep .05; done'
+    "${dli_psql[@]}" -c "UPDATE publication_selector SET generation=2,root=dli_fixture_stage('publication_idx',2)"
+    touch publication-committed
+    wait "$publication_reader" || { cat publication-snapshot.log; exit 1; }
+    echo 'PASS: transactional DLI root selection with an older query snapshot'
+
+    "${dli_psql[@]}" -qAt >publication-interrupted.log 2>&1 <<'SQL' &
+BEGIN;
+UPDATE publication_selector SET generation=3,root=dli_fixture_stage('publication_idx',3);
+SELECT publication_check(3);
+\o publication-private-root
+SELECT root FROM publication_selector;
+\o
+\! touch publication-open
+SELECT pg_sleep(30);
+ROLLBACK;
+SQL
+    publication_writer=$!
+    timeout 20 bash -c 'until [[ -f publication-open ]]; do sleep .05; done'
+    private_root=$(cat publication-private-root)
+    [[ "$private_root" =~ ^[0-9]+$ ]]
+    # Commit a later WAL record with synchronous_commit on. The interrupted
+    # publisher's physical page is therefore replayable, even though its SQL
+    # selector update is never committed.
+    "${dli_psql[@]}" -c 'SET synchronous_commit=on' -c 'INSERT INTO publication_flush VALUES (1)'
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    if wait "$publication_writer"; then
+        echo 'expected broken connection during staged generation publication' >&2
+        exit 1
+    fi
+    start
+    "${dli_psql[@]}" -v private_root="$private_root" -f - <<'SQL'
+SELECT publication_check(2);
+SELECT dli_fixture_validate('publication_idx',root,generation) FROM publication_previous;
+SELECT dli_fixture_validate('publication_idx',:private_root,3);
+SQL
+    echo 'PASS: WAL replay preserves old and staged pages and selects only the committed descriptor'
+
     # A repeatable-read scan must retain the deleted tuple's index TID while a
     # writer inserts a replacement and VACUUM runs on a different backend.
     "${dli_psql[@]}" >dli-snapshot.log 2>&1 <<'SQL' &

@@ -72,3 +72,15 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
 - No physical occupied-level merge has invoked or skipped this trainer yet.
   The new temporal campaign remains gated on native multilevel storage and
   verified selective publication.
+
+### Native generation publication control
+
+- Wrote checksum-bound index pages through Generic WAL and selected them
+  with transactional PostgreSQL metadata from a lock-protected backend reader.
+- Verified explicit rollback, older SQL snapshot behavior, mixed-generation
+  rejection and foreign page rejection.
+- Forced WAL durability before interrupting a publishing transaction. After
+  recovery the committed descriptor remained selected and the old and staged
+  pages were independently readable. The full native regression passed.
+- The 10M baseline's initial index build completed. At last recorded PBS
+  walltime 04:39:44 the job had entered the exact bootstrap measurement.

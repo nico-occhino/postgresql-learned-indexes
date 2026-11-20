@@ -28,7 +28,8 @@
     "After immediate shutdown and restart, the committed replacement model and its posting layout yield the expected narrow and full-route results",
     "PostgreSQL backend route kernel implements zero-based geometric scaling, density control, whole-bucket budget, deterministic ties and exhaustive selection on supplied synthetic logits",
     "Offline E1/E1R planner preserves the same geometric destinations and separates retained assignments, planned samples and retraining decisions",
-    "Optional trainer fixture produces identical LMI1 bytes in two runs, matches independent logits and passes native pinned model import, named halfvec index path and exact ordered result check"
+    "Optional trainer fixture produces identical LMI1 bytes in two runs, matches independent logits and passes native pinned model import, named halfvec index path and exact ordered result check",
+    "WAL-backed private index descriptor and transactional selector pass explicit rollback, old query snapshot, foreign root rejection and immediate shutdown after WAL flush of an uncommitted publication"
   ],
   "not_tested": [
     "Sustained or high-contention multi-writer workload and long-duration resource/leak behavior",

@@ -39,3 +39,29 @@ rollback and a reader with an older heap snapshot. The recovered selector must
 identify either the old or new complete generation, and every page traversal
 must reject mismatched component IDs, root bounds and malformed metadata.
 The v5 REINDEX fixtures do not establish these contracts.
+
+## Verified publication primitive
+
+The native fixture appends a descriptor stamp to a disposable DLI index
+relation with PostgreSQL Generic WAL full-page images. The stamp binds its
+index OID, physical relation locator, block number and generation number to
+the page checksum. The selector is a typed WAL-logged table row. The writer
+holds the exclusive index lock through its selector commit, and the reader
+uses SnapshotSelf while holding the shared index lock. The older ordinary
+SQL snapshot kept seeing the old catalog tuple while a new selector lookup
+resolved the committed descriptor.
+
+The fixture rejected a mixed generation and foreign block. Explicit rollback
+restored the old selector. During immediate shutdown, generation 3's page and
+selector update had already been flushed to WAL by a separate committed
+transaction. After recovery, generation 2 was selected. The independently
+addressed original and uncommitted pages were both readable and passed their
+identity checks. This demonstrates why the SQL selector and physical page
+lifetime have to be handled separately.
+
+These pages carry identity only. Actual model and posting directories,
+unaffected posting-page preservation, production selector installation,
+selective writes and reclamation are still to be implemented. The existing
+AM does not read the fixture selector. Native shape and snapshot checks rely
+on supported PostgreSQL APIs.
+[Generic WAL](https://www.postgresql.org/docs/18/generic-wal.html)
