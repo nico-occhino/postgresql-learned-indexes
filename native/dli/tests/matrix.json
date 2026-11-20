@@ -27,7 +27,8 @@
     "Explicit rollback after a completed DLI rebuild restores the previous relfilenode, model options and one-probe results",
     "After immediate shutdown and restart, the committed replacement model and its posting layout yield the expected narrow and full-route results",
     "PostgreSQL backend route kernel implements zero-based geometric scaling, density control, whole-bucket budget, deterministic ties and exhaustive selection on supplied synthetic logits",
-    "Offline E1/E1R planner preserves the same geometric destinations and separates retained assignments, planned samples and retraining decisions"
+    "Offline E1/E1R planner preserves the same geometric destinations and separates retained assignments, planned samples and retraining decisions",
+    "Optional trainer fixture produces identical LMI1 bytes in two runs, matches independent logits and passes native pinned model import, named halfvec index path and exact ordered result check"
   ],
   "not_tested": [
     "Sustained or high-contention multi-writer workload and long-duration resource/leak behavior",
@@ -41,5 +42,6 @@
     "DLI model is imported from lmi_research.models at build time and copied into index-relation pages",
     "Format v5 uses relation identity, metapage version and model digest; it has no complete multi-level generation manifest",
     "No performance benchmark is accepted from the small correctness fixture"
-  ]
+  ],
+  "trainer_command": "bash native/dli/tests/run_trainer.sh PINNED_RUNTIME PYTHON_WITH_NUMPY_TORCH_FAISS"
 }

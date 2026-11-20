@@ -61,3 +61,14 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
   persistent log showed a complete input load and the start of the native
   bootstrap build. A first status attempt was blocked by an expired Kerberos
   ticket. Authenticated access was restored. The live job was left intact.
+
+### CPU trainer and PostgreSQL import
+
+- Implemented spherical FAISS labeling and seeded 128-hidden-unit model fitting
+  with a sample manifest and the native LMI1 representation.
+- Two independent fits emitted identical weights under the recorded versions.
+  The native evaluation matched independent calculation, and a pinned v5
+  halfvec index returned the same ordered fixture IDs as sequential SQL.
+- No physical occupied-level merge has invoked or skipped this trainer yet.
+  The new temporal campaign remains gated on native multilevel storage and
+  verified selective publication.

@@ -43,3 +43,28 @@ The exact vector oracle checks for a heap sequential scan in the JSON plan and r
 The current native suite passes on PostgreSQL 18.6/pgvector 0.8.7 in a disposable cluster. In addition to the focused fixture, DLI-specific checks cover empty-index build followed by batch inserts, equal-score membership without imposing a tie order, indexed update/delete, a non-indexed HOT-eligible update, and VACUUM; committed-buffer WAL replay and hiding an interrupted insert, a repeatable-read scan during concurrent delete/insert and VACUUM, two concurrent writer backends, query independence from a changed model-registry payload after build, immediate shutdown during an unpublished REINDEX, format-v5 model-page corruption rejection, and 875 recycled heap TIDs with 2,000 distinct live IDs. The full static LMI regression also passes, but its evidence is not used as a substitute for DLI checks.
 
 This is still a small deterministic correctness suite, not sustained concurrency or performance evidence. Posting/directory corruption and mixed-generation fault injection, long-running writer contention, multiple learned levels, native scheduling, selective compaction and search during maintenance remain unimplemented or untested. Do not use this prototype for SISAP or compare it against Qdrant DLI yet. Complete the relation-generation and corruption gates before implementing multi-level rebuild/compaction with a safe publication boundary.
+
+## Temporal implementation checkpoint
+
+The native backend bucket-selection fixture covers the audited geometric
+routing policy and a separate density control. It supplies logits for two
+learned levels through a temporary SQL function. Serving still uses the
+v5 single-level index path. The temporal planner makes explicit decisions
+about training, reuse and reassignment. Native publication and selective
+compaction are required before accepting Gate A.
+
+The optional trainer needs NumPy, CPU PyTorch and FAISS. Invoke it from the
+repository root with an ordered stored-halfvec matrix from an audited source
+snapshot:
+
+    python -m native.dli.train_router SNAPSHOT.npy OUTPUT --buckets N --seed 42
+
+The output contains router.bin and training.json. Verify the fit and the
+current native import with a disposable runtime from the native suite:
+
+    bash native/dli/tests/run_trainer.sh /path/to/pinned/runtime /path/to/python
+
+This sanity check uses four clusters and 400 training vectors. It exercises
+the trained-model contract and exact all-bucket control through the named v5
+index. See [model training and reuse](../../docs/research/DLI_MODEL_REUSE.md)
+and [source fidelity](../../docs/research/SOMMEROVA_CODE_FIDELITY.md).
