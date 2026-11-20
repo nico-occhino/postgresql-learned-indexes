@@ -17,6 +17,7 @@
 #include "ivfflat.h"
 #include "lmi_router.h"
 #include "dli_postings.h"
+#include "dli_directory.h"
 
 #define DLI_POSTING_MAGIC 0x444c4950
 #define DLI_POSTING_VERSION 1
@@ -312,4 +313,145 @@ dli_test_score_postings(PG_FUNCTION_ARGS)
     DliVisitPostings(index, &key, (BlockNumber) block, query->dim, CollectScore, &state);
     index_close(index, AccessShareLock);
     return (Datum) 0;
+}
+
+static void
+CountPosting(ItemPointer tid, HalfVector *value, void *context)
+{
+    /* DliVisitPostings checks and counts entries independently of visitors. */
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_test_stage_hierarchy);
+Datum
+dli_test_stage_hierarchy(PG_FUNCTION_ARGS)
+{
+    Relation index = index_open(PG_GETARG_OID(0), AccessExclusiveLock);
+    int64 generation = PG_GETARG_INT64(1);
+    int64 previousRoot = PG_GETARG_INT64(2);
+    int64 previousGeneration = PG_GETARG_INT64(3);
+    int dimensions = PG_GETARG_INT32(4);
+    DliLevelRoot level = {0};
+    bytea *payload = PG_GETARG_BYTEA_PP(7);
+    int bucket = PG_GETARG_INT32(8);
+    int64 postingRoot = PG_GETARG_INT64(9);
+    int count = 0;
+    DliLevelRoot *levels = palloc_array(DliLevelRoot, DLI_MAX_LEVELS);
+    DliBucketRoot *buckets;
+    DliPostingKey key = {0};
+    int slot = 0;
+    BlockNumber root;
+
+    level.component = PG_GETARG_INT64(5);
+    level.position = PG_GETARG_INT32(6);
+    level.buckets = PG_GETARG_INT32(10);
+    if (!DliIsIndex(index) || previousRoot < 0 || previousRoot >= InvalidBlockNumber ||
+        (previousRoot == 0) != (previousGeneration == 0) || generation <= previousGeneration ||
+        postingRoot <= 0 || postingRoot >= InvalidBlockNumber ||
+        level.position < 0 || level.position >= DLI_MAX_LEVELS ||
+        level.buckets <= 0 || level.buckets > IVFFLAT_MAX_LISTS ||
+        bucket < 0 || bucket >= level.buckets)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI hierarchy fixture inputs")));
+
+    if (previousRoot > 0)
+    {
+        DliLevelRoot *previous = DliReadHierarchy(index, previousRoot, previousGeneration, dimensions, &count);
+        memcpy(levels, previous, count * sizeof(*levels));
+        pfree(previous);
+    }
+    level.modelRoot = DliWriteLevelModel(index, dimensions, &level,
+                                       (unsigned char *) VARDATA_ANY(payload), VARSIZE_ANY_EXHDR(payload));
+    key.component = level.component;
+    key.bucket = bucket;
+    memcpy(key.model, level.modelDigest, sizeof(key.model));
+    level.rows = DliVisitPostings(index, &key, postingRoot, dimensions, CountPosting, NULL);
+    buckets = palloc0_array(DliBucketRoot, level.buckets);
+    for (int i = 0; i < level.buckets; i++)
+        buckets[i].root = InvalidBlockNumber;
+    buckets[bucket].root = postingRoot;
+    buckets[bucket].rows = level.rows;
+    level.directory = DliWriteLevelDirectory(index, dimensions, &level, buckets);
+
+    while (slot < count && levels[slot].position < level.position)
+        slot++;
+    if (slot == count || levels[slot].position != level.position)
+    {
+        if (count == DLI_MAX_LEVELS)
+            elog(ERROR, "no free DLI level position");
+        memmove(levels + slot + 1, levels + slot, (count - slot) * sizeof(*levels));
+        count++;
+    }
+    levels[slot] = level;
+    root = DliWriteHierarchy(index, generation, dimensions, levels, count);
+    index_close(index, NoLock);
+    PG_RETURN_INT64(root);
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_test_hierarchy_scores);
+Datum
+dli_test_hierarchy_scores(PG_FUNCTION_ARGS)
+{
+    Relation index = index_open(PG_GETARG_OID(0), AccessShareLock);
+    int64 root = PG_GETARG_INT64(1);
+    int64 generation = PG_GETARG_INT64(2);
+    HalfVector *query = DatumGetHalfVector(PG_GETARG_DATUM(3));
+    int nlevels;
+    DliLevelRoot *levels;
+    ReturnSetInfo *rsinfo;
+    DliFixtureScore state;
+
+    if (!DliIsIndex(index) || root <= 0 || root >= InvalidBlockNumber)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI hierarchy fixture root")));
+    levels = DliReadHierarchy(index, root, generation, query->dim, &nlevels);
+    InitMaterializedSRF(fcinfo, MAT_SRF_USE_EXPECTED_DESC);
+    rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
+    state = (DliFixtureScore) {rsinfo->setDesc, rsinfo->setResult, query};
+
+    for (int i = 0; i < nlevels; i++)
+    {
+        DliLevelRoot *level = &levels[i];
+        LmiModel *model = DliReadLevelModel(index, query->dim, level);
+        DliBucketRoot *buckets = DliReadLevelDirectory(index, query->dim, level);
+        DliPostingKey key = {0};
+
+        key.component = level->component;
+        memcpy(key.model, model->digest, sizeof(key.model));
+        for (int b = 0; b < level->buckets; b++)
+        {
+            if (buckets[b].rows == 0)
+                continue;
+            key.bucket = b;
+            if (DliVisitPostings(index, &key, buckets[b].root, query->dim, CollectScore, &state) != buckets[b].rows)
+                ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("DLI posting population mismatch")));
+        }
+        pfree(buckets);
+        pfree(model);
+    }
+    index_close(index, AccessShareLock);
+    return (Datum) 0;
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_test_hierarchy_roots);
+Datum
+dli_test_hierarchy_roots(PG_FUNCTION_ARGS)
+{
+    Relation index = index_open(PG_GETARG_OID(0), AccessShareLock);
+    int64 root = PG_GETARG_INT64(1);
+    int64 generation = PG_GETARG_INT64(2);
+    int dimensions = PG_GETARG_INT32(3);
+    int count;
+    DliLevelRoot *levels;
+    Datum roots[4 * DLI_MAX_LEVELS];
+
+    if (!DliIsIndex(index) || root <= 0 || root >= InvalidBlockNumber)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI hierarchy fixture root")));
+    levels = DliReadHierarchy(index, root, generation, dimensions, &count);
+    for (int i = 0; i < count; i++)
+    {
+        roots[4 * i] = Int64GetDatum(levels[i].position);
+        roots[4 * i + 1] = Int64GetDatum(levels[i].component);
+        roots[4 * i + 2] = Int64GetDatum(levels[i].directory);
+        roots[4 * i + 3] = Int64GetDatum(levels[i].modelRoot);
+    }
+    index_close(index, AccessShareLock);
+    PG_RETURN_ARRAYTYPE_P(construct_array(roots, 4 * count, INT8OID, sizeof(int64), FLOAT8PASSBYVAL, TYPALIGN_DOUBLE));
 }

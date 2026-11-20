@@ -35,7 +35,24 @@ immediate shutdown and restart. The fixture also checked mismatched identities
 and rejected a physical payload bit flip with PostgreSQL page checksums
 temporarily disabled.
 
-The fixture directly exercises the storage reader. The production v5 AM
-still reads its existing IVF-style postings. A serving hierarchy directory
-and its MVCC-aware publication, multilevel scans and VACUUM remain prerequisites
-for the temporal benchmark. The v5 whole-index REINDEX remains a control.
+## Verified hierarchy directory
+
+A versioned hierarchy page maps occupied geometric positions to separate
+immutable level components. A level directory binds row counts and bucket
+roots to a model root and SHA-256 digest. Directory and model chunks carry
+physical relation identity, bounds, linkage and CRCs. The reader validates
+these fields before decoding model bytes, and the posting reader verifies
+the same model and component identities. Old hierarchies can keep pointing
+at the reused components.
+
+The fixture used two real halfvec levels, including a model and a 548-bucket
+directory that each cross page boundaries. Replacing the first level left
+the deeper level's component, directory and model root unchanged. Both
+hierarchy roots returned the same scores and TIDs as heap SQL after immediate
+shutdown and recovery. The fixture rejects selecting a valid root with the
+wrong generation or dimensionality.
+
+The storage fixture opens hierarchies explicitly. The serving AM still reads
+v5 postings. A production selector, buffer rotation, multilevel scans and
+VACUUM integration are required before temporal scaling. Whole-index v5
+REINDEX remains an independent control.

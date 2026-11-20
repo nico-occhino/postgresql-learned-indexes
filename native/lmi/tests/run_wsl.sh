@@ -170,6 +170,11 @@ SQL
     echo 'PASS: WAL replay preserves old and staged pages and selects only the committed descriptor'
     "${dli_psql[@]}" -f "$dli_src/tests/postings.sql"
     echo 'PASS: sealed halfvec postings preserve all untouched component pages'
+    "${dli_psql[@]}" -f "$dli_src/tests/hierarchy.sql"
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    start
+    "${dli_psql[@]}" -c 'SELECT hierarchy_check(2); SELECT hierarchy_check(3); SELECT hierarchy_check_reuse();'
+    echo 'PASS: both generations reopen with persisted model and bucket roots after WAL recovery'
 
     # A repeatable-read scan must retain the deleted tuple's index TID while a
     # writer inserts a replacement and VACUUM runs on a different backend.

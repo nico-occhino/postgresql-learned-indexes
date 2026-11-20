@@ -1,0 +1,91 @@
+CREATE FUNCTION dli_fixture_stage_hierarchy(regclass,bigint,bigint,bigint,integer,bigint,integer,bytea,integer,bigint,integer)
+RETURNS bigint AS '$libdir/vector','dli_test_stage_hierarchy' LANGUAGE C STRICT;
+CREATE FUNCTION dli_fixture_hierarchy_roots(regclass,bigint,bigint,integer)
+RETURNS bigint[] AS '$libdir/vector','dli_test_hierarchy_roots' LANGUAGE C STRICT;
+CREATE FUNCTION dli_fixture_hierarchy_scores(regclass,bigint,bigint,halfvec)
+RETURNS TABLE(heap_tid tid, score double precision)
+AS '$libdir/vector','dli_test_hierarchy_scores' LANGUAGE C STRICT;
+
+-- 548 buckets cross a directory page boundary. The corresponding router
+-- occupies more than one physical page as well.
+INSERT INTO lmi_research.models VALUES
+('directory-wide', decode('4c4d4931000300000300000024020000'||repeat('00',17996),'hex'));
+
+CREATE TABLE hierarchy_roots(generation bigint PRIMARY KEY, root bigint NOT NULL);
+WITH model AS (SELECT payload FROM lmi_research.models WHERE name='directory-wide'),
+     posting AS (
+       SELECT dli_fixture_seal('posting_idx',201,547,sha256(payload),
+         array_agg(ctid ORDER BY id),array_agg(v ORDER BY id)) AS root, payload
+       FROM posting_heap, model WHERE id<=12 GROUP BY payload
+     )
+INSERT INTO hierarchy_roots
+SELECT 1,dli_fixture_stage_hierarchy('posting_idx',1,0,0,768,201,0,payload,547,root,548)
+FROM posting;
+
+INSERT INTO hierarchy_roots
+SELECT 2,dli_fixture_stage_hierarchy('posting_idx',2,h.root,1,768,r.component,2,m.payload,r.bucket,r.root,2)
+FROM hierarchy_roots h, posting_roots r, lmi_research.models m
+WHERE h.generation=1 AND r.level=2 AND m.name='posting-b';
+
+CREATE FUNCTION hierarchy_check(g bigint) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE
+  q halfvec := (ARRAY[1.]::float8[] || array_fill(0::float8, ARRAY[767]))::halfvec;
+  expected int[];
+  observed int[];
+  correct_scores bool;
+BEGIN
+  SELECT array_agg(id ORDER BY v <=> q,id) INTO STRICT expected FROM posting_heap;
+  SELECT array_agg(h.id ORDER BY s.score,h.id), bool_and(s.score = (h.v <=> q))
+    INTO observed,correct_scores
+  FROM hierarchy_roots r
+  CROSS JOIN LATERAL dli_fixture_hierarchy_scores('posting_idx',r.root,g,q) s
+  JOIN posting_heap h ON h.ctid=s.heap_tid WHERE r.generation=g;
+  IF observed IS DISTINCT FROM expected OR correct_scores IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'two-level hierarchy did not reproduce the visible heap scores';
+  END IF;
+END $$;
+
+SELECT hierarchy_check(2);
+CHECKPOINT;
+
+-- Replace the shallower level. The deeper model, directory and posting
+-- roots carry over from the previous generation.
+WITH model AS (SELECT payload FROM lmi_research.models WHERE name='posting-a')
+INSERT INTO hierarchy_roots
+SELECT 3,dli_fixture_stage_hierarchy('posting_idx',3,h.root,2,768,r.component,0,m.payload,r.bucket,r.root,2)
+FROM hierarchy_roots h, posting_roots r, model m
+WHERE h.generation=2 AND r.level=1;
+SELECT hierarchy_check(2);
+SELECT hierarchy_check(3);
+
+CREATE FUNCTION hierarchy_check_reuse() RETURNS void LANGUAGE plpgsql AS $$
+DECLARE
+  previous bigint[];
+  current bigint[];
+BEGIN
+  SELECT dli_fixture_hierarchy_roots('posting_idx',root,2,768) INTO STRICT previous
+  FROM hierarchy_roots WHERE generation=2;
+  SELECT dli_fixture_hierarchy_roots('posting_idx',root,3,768) INTO STRICT current
+  FROM hierarchy_roots WHERE generation=3;
+  IF cardinality(current) <> 8 OR cardinality(previous) <> 8 OR
+     current[1:4] = previous[1:4] OR current[5:8] IS DISTINCT FROM previous[5:8] THEN
+    RAISE EXCEPTION 'selective hierarchy replacement rewrote an untouched level';
+  END IF;
+END $$;
+
+SELECT hierarchy_check_reuse();
+
+DO $$
+DECLARE current_root bigint := (SELECT root FROM hierarchy_roots WHERE generation=3);
+BEGIN
+  BEGIN
+    PERFORM dli_fixture_hierarchy_roots('posting_idx',current_root,2,768);
+    RAISE EXCEPTION 'incorrect generation was accepted';
+  EXCEPTION WHEN index_corrupted THEN NULL;
+  END;
+  BEGIN
+    PERFORM dli_fixture_hierarchy_roots('posting_idx',current_root,3,767);
+    RAISE EXCEPTION 'incorrect dimensionality was accepted';
+  EXCEPTION WHEN index_corrupted THEN NULL;
+  END;
+END $$;

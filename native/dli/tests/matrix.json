@@ -31,11 +31,12 @@
     "Optional trainer fixture produces identical LMI1 bytes in two runs, matches independent logits and passes native pinned model import, named halfvec index path and exact ordered result check",
     "WAL-backed private index descriptor and transactional selector pass explicit rollback, old query snapshot, foreign root rejection and immediate shutdown after WAL flush of an uncommitted publication",
     "Two index-local three-page halfvec posting chains match heap cosine scores and ordered TIDs; an untouched chain retains every page byte through selective replacement and immediate restart",
-    "The posting reader rejects a mismatched component or model identity and detects a payload bit flip with PostgreSQL data checksums temporarily disabled in the disposable cluster"
+    "The posting reader rejects a mismatched component or model identity and detects a payload bit flip with PostgreSQL data checksums temporarily disabled in the disposable cluster",
+    "Two immutable learned-level directories reopen under both historical and replacement hierarchy roots after WAL recovery; a 548-bucket directory and its model cross page boundaries, and the retained level keeps its component, model and directory roots"
   ],
   "not_tested": [
     "Sustained or high-contention multi-writer workload and long-duration resource/leak behavior",
-    "Native versioned multilevel storage, selective posting rewrites, occupied-level reuse and its actual training counters, publication and multilevel scan/VACUUM",
+    "Serving AM integration with root publication, multilevel scans and VACUUM, and actual occupied-level reuse and training counters",
     "Concurrent index builds, parallel VACUUM, filtered queries, or non-cosine operator classes",
     "Hierarchy directory corruption and mixed-generation fault injection at every WAL publication boundary"
   ],

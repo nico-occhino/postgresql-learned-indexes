@@ -97,3 +97,16 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
 - The full native regression with corruption injection and all 12 offline
   tests passed. Ordinary DLI scans still use v5. A serving directory and
   maintenance integration are needed to exercise these postings at 300K.
+
+### Persistent hierarchy directories
+
+- Added immutable WAL-backed hierarchy, level directory and model pages. A
+  level binds physical relation identity, component ID, dimensions, bucket
+  roots, populations and its model digest.
+- Verified a two-level hierarchy against heap SQL, including a 548-bucket
+  directory spanning pages and a multi-page model. Replaced the shallow level
+  while preserving the deep level's model and directory references. Both
+  old and new roots reopened after immediate shutdown and recovery.
+- Ran the full native harness with corruption checks and the offline suite.
+  This fixture reads explicit hierarchy roots. Serving, mutable-buffer
+  rotation, occupied-destination scheduling and VACUUM remain open.
