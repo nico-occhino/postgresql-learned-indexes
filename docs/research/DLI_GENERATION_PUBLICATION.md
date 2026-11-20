@@ -74,5 +74,13 @@ retains the committed selector and excludes the uncommitted catalog row.
 Reading the staged graph directly still decodes its models and yields the
 24 expected index scores. This records the need to account for orphaned pages.
 
-The production AM still uses v5. A production selector, active buffer state,
-lock ordering with VACUUM and reclamation remain to be implemented.
+A later fixture binds the active mutable anchor to the hierarchy generation.
+The backend reads the anchor under a shared lock during route selection and
+its optional traversal. Inference on immutable levels happens before taking
+that lock. The query budgets yielded 12 candidates from one learned bucket,
+24 from a learned bucket plus the buffer, and 36 across all sources. All
+scores matched SQL on the original heap.
+
+The production AM still uses v5. Installing the selector and teaching the
+AM to resolve it, rotating the mutable anchor under maintenance locks and
+handling VACUUM and reclamation remain open.

@@ -12,7 +12,7 @@
 #include "dli_directory.h"
 
 #define DLI_DIRECTORY_MAGIC 0x444c4944
-#define DLI_DIRECTORY_VERSION 1
+#define DLI_DIRECTORY_VERSION 2
 #define DLI_DIRECTORY_START MAXALIGN(SizeOfPageHeaderData)
 #define DLI_HIERARCHY 1
 #define DLI_LEVEL_DIRECTORY 2
@@ -28,7 +28,9 @@ typedef struct DliDirectoryHeader
     BlockNumber self;
     BlockNumber next;
     BlockNumber modelRoot;
+    BlockNumber bufferRoot;
     int64 identity;
+    int64 bufferComponent;
     int64 rows;
     int32 dimensions;
     int32 first;
@@ -65,6 +67,16 @@ static void
 BadDirectory(void)
 {
     ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("invalid DLI hierarchy or level directory")));
+}
+
+static void
+CheckBufferRoot(const DliBufferRoot *buffer, BlockNumber limit)
+{
+    /* A durable hierarchy may omit the buffer only for a read-only control. */
+    if (buffer->root == 0 && buffer->component == 0)
+        return;
+    if (!ValidRoot(buffer->root, limit) || buffer->component <= 0)
+        BadDirectory();
 }
 
 static void
@@ -175,6 +187,7 @@ ReadPage(Relation index, BlockNumber block, int kind, int64 identity, int dimens
     payload = (const char *) PageGetContents(page) + sizeof(*header);
     if (header->magic != DLI_DIRECTORY_MAGIC || header->version != DLI_DIRECTORY_VERSION ||
         header->kind != kind || header->owner != RelationGetRelid(index) ||
+        (kind != DLI_HIERARCHY && (header->bufferRoot != 0 || header->bufferComponent != 0)) ||
         !RelFileLocatorEquals(header->locator, index->rd_locator) || header->self != block ||
         header->identity != identity || header->dimensions != dimensions ||
         (BlockNumberIsValid(header->next) && !ValidRoot(header->next, block)) ||
@@ -337,17 +350,23 @@ DliReadLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level)
 
 BlockNumber
 DliWriteHierarchy(Relation index, int64 generation, int dimensions,
-                  const DliLevelRoot *levels, int nlevels)
+                  const DliLevelRoot *levels, int nlevels, const DliBufferRoot *buffer)
 {
     DliDirectoryHeader header = {0};
     DliLevelRoot items[DLI_MAX_LEVELS] = {0};
+    BlockNumber blocks = RelationGetNumberOfBlocks(index);
 
     CheckDimensions(dimensions);
     if (generation <= 0 || nlevels < 0 || nlevels > DLI_MAX_LEVELS)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid DLI hierarchy configuration")));
-    CheckLevels(levels, nlevels, RelationGetNumberOfBlocks(index));
+    CheckLevels(levels, nlevels, blocks);
+    CheckBufferRoot(buffer, blocks);
+    header.bufferRoot = buffer->root;
+    header.bufferComponent = buffer->component;
     for (int i = 0; i < nlevels; i++)
     {
+        if (levels[i].component == buffer->component)
+            BadDirectory();
         items[i].component = levels[i].component;
         items[i].rows = levels[i].rows;
         items[i].directory = levels[i].directory;
@@ -368,7 +387,7 @@ DliWriteHierarchy(Relation index, int64 generation, int dimensions,
 }
 
 DliLevelRoot *
-DliReadHierarchy(Relation index, BlockNumber root, int64 generation, int dimensions, int *nlevels)
+DliReadHierarchy(Relation index, BlockNumber root, int64 generation, int dimensions, int *nlevels, DliBufferRoot *buffer)
 {
     DliDirectoryHeader header;
     DliLevelRoot *levels = palloc_array(DliLevelRoot, DLI_MAX_LEVELS);
@@ -382,6 +401,11 @@ DliReadHierarchy(Relation index, BlockNumber root, int64 generation, int dimensi
         BlockNumberIsValid(header.modelRoot))
         BadDirectory();
     CheckLevels(levels, header.count, root);
+    *buffer = (DliBufferRoot) {header.bufferRoot, header.bufferComponent};
+    CheckBufferRoot(buffer, root);
+    for (int i = 0; i < header.count; i++)
+        if (levels[i].component == buffer->component)
+            BadDirectory();
     *nlevels = header.count;
     return levels;
 }

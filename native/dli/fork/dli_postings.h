@@ -23,7 +23,7 @@ extern BlockNumber DliSealPostings(Relation index, const DliPostingKey *key, int
 extern int64 DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
                              int dimensions, DliPostingVisitor visit, void *context);
 
-extern int64 DliVisitRoutedLevels(Relation index, BlockNumber root, int64 generation, HalfVector *query,
+extern int64 DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, HalfVector *query,
                                   int arity, int64 budget, bool density, bool exhaustive,
                                   DliPostingVisitor visit, void *context);
 

@@ -215,6 +215,7 @@ SQL
     echo 'PASS: WAL replays staged temporal hierarchy pages without publishing the interrupted generation'
 
     "${dli_psql[@]}" -f "$dli_src/tests/mutable_buffer.sql"
+    echo 'PASS: bounded and exhaustive routing compose the active buffer with real learned levels'
     "${dli_psql[@]}" -c 'SELECT mutable_append(21,40)' >dli-mutable-writer-one.log 2>&1 &
     mutable_one=$!
     "${dli_psql[@]}" -c 'SELECT mutable_append(41,60)' >dli-mutable-writer-two.log 2>&1 &

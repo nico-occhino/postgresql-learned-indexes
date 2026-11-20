@@ -55,3 +55,52 @@ BEGIN;
 SELECT mutable_append(1000,1000);
 ROLLBACK;
 SELECT mutable_check(20,21);
+
+CREATE FUNCTION dli_fixture_bind_buffer(regclass,bigint,bigint,bigint,integer,bigint,bigint)
+RETURNS bigint AS '$libdir/vector','dli_test_hierarchy_bind_buffer' LANGUAGE C STRICT;
+
+BEGIN;
+-- The buffer and learned postings now refer to disjoint TIDs in the same
+-- heap. Roll the experiment back so older standalone fixtures stay intact.
+CREATE TEMP TABLE mixed_buffer AS
+SELECT dli_fixture_mutable_buffer('posting_idx',401,768) AS root;
+INSERT INTO hierarchy_roots
+SELECT 5,dli_fixture_bind_buffer('posting_idx',h.root,3,5,768,b.root,401)
+FROM hierarchy_roots h,mixed_buffer b WHERE h.generation=3;
+
+WITH new_rows AS (
+    INSERT INTO posting_heap
+    SELECT id,(ARRAY[1.0,id/100.0]::float8[] || array_fill(0::float8,ARRAY[766]))::halfvec
+    FROM generate_series(25,36) id RETURNING ctid,v
+)
+SELECT count(dli_fixture_append_buffer('posting_idx',b.root,401,r.ctid,r.v))
+FROM new_rows r, mixed_buffer b;
+
+DO $$
+DECLARE
+  q halfvec := (ARRAY[1.]::float8[] || array_fill(0::float8,ARRAY[767]))::halfvec;
+  root bigint := (SELECT h.root FROM hierarchy_roots h WHERE generation=5);
+  n int;
+  observed int[];
+  expected int[];
+  scores_match bool;
+  current_budget bigint;
+  exhaustive bool;
+BEGIN
+  FOR n IN 1..3 LOOP
+    current_budget := CASE WHEN n=2 THEN 13 ELSE 1 END;
+    exhaustive := n=3;
+    -- The deep level has priority 2, the buffer has priority 1 and the
+    -- shallow level has priority 0.5 for these deterministic model logits.
+    SELECT array_agg(id ORDER BY v <=> q,id) INTO expected FROM posting_heap
+    WHERE n=3 OR (n=2 AND id>=13) OR (n=1 AND id BETWEEN 13 AND 24);
+    SELECT array_agg(h.id ORDER BY s.score,h.id),bool_and(s.score=(h.v <=> q))
+      INTO observed,scores_match
+    FROM dli_fixture_routed_hierarchy_scores('posting_idx',root,5,q,2,current_budget,false,exhaustive) s
+    JOIN posting_heap h ON h.ctid=s.heap_tid;
+    IF observed IS DISTINCT FROM expected OR scores_match IS DISTINCT FROM true THEN
+      RAISE EXCEPTION 'mixed buffer and learned candidates diverged for arm %',n;
+    END IF;
+  END LOOP;
+END $$;
+ROLLBACK;

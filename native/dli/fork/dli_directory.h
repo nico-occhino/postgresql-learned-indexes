@@ -5,6 +5,13 @@
  * levels can represent any positive int64 population. */
 #define DLI_MAX_LEVELS 63
 
+/* Block zero and component zero together mean an absent buffer. */
+typedef struct DliBufferRoot
+{
+    BlockNumber root;
+    int64 component;
+} DliBufferRoot;
+
 typedef struct DliBucketRoot
 {
     BlockNumber root;
@@ -29,8 +36,8 @@ extern BlockNumber DliWriteLevelDirectory(Relation index, int dimensions,
                                           const DliLevelRoot *level, const DliBucketRoot *buckets);
 extern DliBucketRoot *DliReadLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level);
 extern BlockNumber DliWriteHierarchy(Relation index, int64 generation, int dimensions,
-                                    const DliLevelRoot *levels, int nlevels);
+                                    const DliLevelRoot *levels, int nlevels, const DliBufferRoot *buffer);
 extern DliLevelRoot *DliReadHierarchy(Relation index, BlockNumber root, int64 generation,
-                                     int dimensions, int *nlevels);
+                                     int dimensions, int *nlevels, DliBufferRoot *buffer);
 
 #endif

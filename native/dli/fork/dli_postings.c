@@ -406,15 +406,15 @@ DliVisitMutableBuffer(Relation index, BlockNumber root, int64 component, int dim
     return count;
 }
 
-/* Route the learned part of an opened hierarchy. The active buffer and
- * executor TID visibility are separate from this candidate enumerator. */
+/* Enumerate a candidate stream. PostgreSQL remains the authority for TID visibility. */
 int64
-DliVisitRoutedLevels(Relation index, BlockNumber root, int64 generation, HalfVector *query,
+DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, HalfVector *query,
                      int arity, int64 budget, bool density, bool exhaustive,
                      DliPostingVisitor visit, void *context)
 {
     int nlevels;
-    DliLevelRoot *levels = DliReadHierarchy(index, root, generation, query->dim, &nlevels);
+    DliBufferRoot buffer;
+    DliLevelRoot *levels = DliReadHierarchy(index, root, generation, query->dim, &nlevels, &buffer);
     const DliLevelRoot *byPosition[DLI_MAX_LEVELS] = {0};
     int startByPosition[DLI_MAX_LEVELS];
     DliRouteBucket *input;
@@ -424,6 +424,8 @@ DliVisitRoutedLevels(Relation index, BlockNumber root, int64 generation, HalfVec
     int offset = 0;
     int64 visited = 0;
     Datum normalized = DirectFunctionCall1(halfvec_l2_normalize, PointerGetDatum(query));
+    Buffer anchor = InvalidBuffer;
+    DliBufferState bufferState = {0};
 
     for (int i = 0; i < nlevels; i++)
         totalBuckets += levels[i].buckets;
@@ -448,19 +450,45 @@ DliVisitRoutedLevels(Relation index, BlockNumber root, int64 generation, HalfVec
         pfree(model);
     }
 
-    plan = DliRouteSelect(input, totalBuckets, arity, 0, budget, density, exhaustive);
+    /* Lock after model inference. Hold the anchor only through selection and
+     * optional buffer traversal, so its measured population stays consistent. */
+    if (buffer.root != 0)
+        anchor = LockBufferState(index, buffer.root, buffer.component, query->dim,
+                                 BUFFER_LOCK_SHARE, &bufferState);
+    plan = DliRouteSelect(input, totalBuckets, arity, bufferState.entries, budget, density, exhaustive);
+    if (BufferIsValid(anchor))
+    {
+        for (int i = 0; i < plan.count; i++)
+        {
+            if (plan.buckets[i].level == 0)
+            {
+                DliPostingKey key = {0};
+
+                key.component = buffer.component;
+                visited = DliVisitPostings(index, &key, bufferState.head, query->dim, visit, context);
+                if (visited != bufferState.entries)
+                    BadPosting(buffer.root);
+                break;
+            }
+        }
+        UnlockReleaseBuffer(anchor);
+    }
     for (int i = 0; i < plan.count; i++)
     {
         const DliRouteBucket *selected = &plan.buckets[i];
         int position = selected->level - 1;
         int ordinal = selected->ordinal - 1;
-        const DliLevelRoot *level = byPosition[position];
-        DliBucketRoot bucket = roots[ordinal];
+        const DliLevelRoot *level;
+        DliBucketRoot bucket;
         DliPostingKey key = {0};
         int64 count;
 
-        /* The router's ordinal is global across the flattened query input.
-         * Posting identity takes the ordinal within its physical level. */
+        if (selected->level == 0)
+            continue;
+        level = byPosition[position];
+        bucket = roots[ordinal];
+        /* Convert the flattened routing ordinal to the bucket identity
+         * within its physical level. */
         key.component = level->component;
         key.bucket = ordinal - startByPosition[position];
         memcpy(key.model, level->modelDigest, sizeof(key.model));
@@ -601,6 +629,7 @@ dli_test_stage_hierarchy(PG_FUNCTION_ARGS)
     int64 postingRoot = PG_GETARG_INT64(9);
     int count = 0;
     DliLevelRoot *levels = palloc_array(DliLevelRoot, DLI_MAX_LEVELS);
+    DliBufferRoot buffer = {0};
     DliBucketRoot *buckets;
     DliPostingKey key = {0};
     int slot = 0;
@@ -619,7 +648,7 @@ dli_test_stage_hierarchy(PG_FUNCTION_ARGS)
 
     if (previousRoot > 0)
     {
-        DliLevelRoot *previous = DliReadHierarchy(index, previousRoot, previousGeneration, dimensions, &count);
+        DliLevelRoot *previous = DliReadHierarchy(index, previousRoot, previousGeneration, dimensions, &count, &buffer);
         memcpy(levels, previous, count * sizeof(*levels));
         pfree(previous);
     }
@@ -646,7 +675,7 @@ dli_test_stage_hierarchy(PG_FUNCTION_ARGS)
         count++;
     }
     levels[slot] = level;
-    root = DliWriteHierarchy(index, generation, dimensions, levels, count);
+    root = DliWriteHierarchy(index, generation, dimensions, levels, count, &buffer);
     index_close(index, NoLock);
     PG_RETURN_INT64(root);
 }
@@ -660,13 +689,14 @@ dli_test_hierarchy_scores(PG_FUNCTION_ARGS)
     int64 generation = PG_GETARG_INT64(2);
     HalfVector *query = DatumGetHalfVector(PG_GETARG_DATUM(3));
     int nlevels;
+    DliBufferRoot buffer;
     DliLevelRoot *levels;
     ReturnSetInfo *rsinfo;
     DliFixtureScore state;
 
     if (!DliIsIndex(index) || root <= 0 || root >= InvalidBlockNumber)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI hierarchy fixture root")));
-    levels = DliReadHierarchy(index, root, generation, query->dim, &nlevels);
+    levels = DliReadHierarchy(index, root, generation, query->dim, &nlevels, &buffer);
     InitMaterializedSRF(fcinfo, MAT_SRF_USE_EXPECTED_DESC);
     rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
     state = (DliFixtureScore) {rsinfo->setDesc, rsinfo->setResult, query};
@@ -704,12 +734,13 @@ dli_test_hierarchy_roots(PG_FUNCTION_ARGS)
     int64 generation = PG_GETARG_INT64(2);
     int dimensions = PG_GETARG_INT32(3);
     int count;
+    DliBufferRoot buffer;
     DliLevelRoot *levels;
     Datum roots[4 * DLI_MAX_LEVELS];
 
     if (!DliIsIndex(index) || root <= 0 || root >= InvalidBlockNumber)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI hierarchy fixture root")));
-    levels = DliReadHierarchy(index, root, generation, dimensions, &count);
+    levels = DliReadHierarchy(index, root, generation, dimensions, &count, &buffer);
     for (int i = 0; i < count; i++)
     {
         roots[4 * i] = Int64GetDatum(levels[i].position);
@@ -737,7 +768,7 @@ dli_test_routed_hierarchy_scores(PG_FUNCTION_ARGS)
     InitMaterializedSRF(fcinfo, MAT_SRF_USE_EXPECTED_DESC);
     rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
     state = (DliFixtureScore) {rsinfo->setDesc, rsinfo->setResult, query};
-    DliVisitRoutedLevels(index, root, generation, query, PG_GETARG_INT32(4), PG_GETARG_INT64(5),
+    DliVisitTemporalCandidates(index, root, generation, query, PG_GETARG_INT32(4), PG_GETARG_INT64(5),
                         PG_GETARG_BOOL(6), PG_GETARG_BOOL(7), CollectScore, &state);
     index_close(index, AccessShareLock);
     return (Datum) 0;
@@ -792,4 +823,35 @@ dli_test_score_buffer(PG_FUNCTION_ARGS)
     DliVisitMutableBuffer(index, root, PG_GETARG_INT64(2), query->dim, CollectScore, &state);
     index_close(index, AccessShareLock);
     return (Datum) 0;
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_test_hierarchy_bind_buffer);
+Datum
+dli_test_hierarchy_bind_buffer(PG_FUNCTION_ARGS)
+{
+    Relation index = index_open(PG_GETARG_OID(0), AccessExclusiveLock);
+    int64 previousRoot = PG_GETARG_INT64(1);
+    int64 previousGeneration = PG_GETARG_INT64(2);
+    int64 generation = PG_GETARG_INT64(3);
+    int dimensions = PG_GETARG_INT32(4);
+    int64 bufferRoot = PG_GETARG_INT64(5);
+    DliBufferRoot oldBuffer;
+    DliBufferRoot buffer;
+    DliBufferState state;
+    DliLevelRoot *levels;
+    Buffer anchor;
+    BlockNumber root;
+    int count;
+
+    if (!DliIsIndex(index) || previousRoot <= 0 || previousRoot >= InvalidBlockNumber ||
+        generation <= previousGeneration || bufferRoot <= 0 || bufferRoot >= InvalidBlockNumber)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI mixed fixture identity")));
+    levels = DliReadHierarchy(index, previousRoot, previousGeneration, dimensions, &count, &oldBuffer);
+    buffer.root = bufferRoot;
+    buffer.component = PG_GETARG_INT64(6);
+    anchor = LockBufferState(index, buffer.root, buffer.component, dimensions, BUFFER_LOCK_SHARE, &state);
+    UnlockReleaseBuffer(anchor);
+    root = DliWriteHierarchy(index, generation, dimensions, levels, count, &buffer);
+    index_close(index, NoLock);
+    PG_RETURN_INT64(root);
 }

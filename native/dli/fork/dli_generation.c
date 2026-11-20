@@ -226,12 +226,13 @@ dli_test_selected_hierarchy(PG_FUNCTION_ARGS)
     int64 generation;
     BlockNumber root;
     int nlevels;
+    DliBufferRoot buffer;
     DliLevelRoot *levels;
 
     if (!DliIsIndex(index))
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("expected a DLI index")));
     ReadSelector(index, PG_GETARG_OID(1), &generation, &root);
-    levels = DliReadHierarchy(index, root, generation, dimensions, &nlevels);
+    levels = DliReadHierarchy(index, root, generation, dimensions, &nlevels, &buffer);
     pfree(levels);
     index_close(index, AccessShareLock);
     PG_RETURN_INT64(generation);
