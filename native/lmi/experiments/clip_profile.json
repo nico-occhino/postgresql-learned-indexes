@@ -1,0 +1,26 @@
+{
+  "probes": 32,
+  "warm_held_out_query_ids": "21–30",
+  "queries_per_track": 10,
+  "units": "ms",
+  "median_phases": {
+    "vector": {
+      "bucket_rank": 0.0517485,
+      "candidate_pages_and_scoring": 1.4881129999999998,
+      "candidate_sort": 0.06664,
+      "decode": 1.6715195,
+      "inference": 0.424743,
+      "model_pages": 1.6292274999999998,
+      "sha256": 1.0581515000000001
+    },
+    "halfvec": {
+      "bucket_rank": 0.0351475,
+      "candidate_pages_and_scoring": 0.6467425,
+      "candidate_sort": 0.0520355,
+      "decode": 1.004344,
+      "inference": 0.303586,
+      "model_pages": 0.853998,
+      "sha256": 0.6827475000000001
+    }
+  }
+}

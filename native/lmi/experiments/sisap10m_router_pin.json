@@ -1,0 +1,32 @@
+{
+  "qdrant_router_sha256": "332bf5a216f8751f7c0a9fac1bb7de2788973bb78e569da4bcedd0e5b4a8d896",
+  "qdrant_state_sha256": "09c88623def82515b50ddf4f1c85d82a1188e5a29bafbc4fb00ca729dbf8d81f",
+  "model_sha256": "865237123898dbbc7c48fbb8cb452190f0cc3cab5a6c21dc48ed2a641a9117ba",
+  "shape": [
+    768,
+    512,
+    3162
+  ],
+  "qdrant_config": {
+    "n_buckets": 3162,
+    "sample_size": 250000,
+    "hidden_dim": 512,
+    "epochs": 30,
+    "batch_size": 256,
+    "routing_batch_size": 256,
+    "kmeans_iterations": 5,
+    "nprobe": 4,
+    "seed": 42
+  },
+  "source_commit": "9b12d583b1bf9df802b2cc420244bd3c24732d86",
+  "accepted_generation_sha256": "d60a65d9be7858cbabb472fd32804a792c51bb563a129c16a1b78c0e5873e6d5",
+  "accepted_manifest_sha256": "08365c1bc1ab5ef30058079f7a4a213bfa7786a03273f9d1e82b6d20cdc05bc9",
+  "corpus_count": 10120191,
+  "corpus_storage": "Float16LE",
+  "cosine_preprocessing": "cosine_normalized",
+  "state_version": 3,
+  "router_format": 1,
+  "model_bytes": 8063352,
+  "corpus_sha256": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
+  "queries_sha256": "1693d873816217cbcca29dba031443497c0158372c8b622428aa11f3ae4ef992"
+}

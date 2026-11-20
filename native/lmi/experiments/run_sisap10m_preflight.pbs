@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+#PBS -N pg-lmi-preflight
+#PBS -l select=1:ncpus=4:mem=8gb:scratch_ssd=16gb:cpu_vendor=amd
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -S /bin/bash
+
+set -euo pipefail
+umask 077
+
+if [[ ${1:-} == --inside-container ]]; then
+    cd /lab
+    runtime=/lab/runtime
+    export LD_LIBRARY_PATH="$runtime/extra-libs:$runtime/usr/lib/x86_64-linux-gnu"
+    bin="$runtime/usr/lib/postgresql/18/bin"
+    share="$runtime/usr/share/postgresql/18"
+    "$bin/postgres" --version
+    mkdir -m 700 socket
+    "$bin/initdb" -D /lab/db -L "$share" --no-locale --encoding=UTF8 --auth-local=trust --auth-host=reject
+    stop() { "$bin/pg_ctl" -D /lab/db -m fast -w stop; }
+    trap 'if [[ -f /lab/db/postmaster.pid ]]; then stop; fi' EXIT
+    "$bin/pg_ctl" -D /lab/db -l /lab/server.log \
+        -o "-h '' -k /lab/socket -c dynamic_shared_memory_type=mmap -c shared_buffers=512MB" -w start
+    "$bin/psql" -X -h /lab/socket -d postgres -v ON_ERROR_STOP=1 -v pin="$2" \
+        -f /lab/sisap10m_preflight.sql 2>&1 | tee /lab/postgres.log
+    exit
+fi
+
+: "${PBS_JOBID:?run with PBS}" "${PBS_O_WORKDIR:?submit from the project root}" "${SCRATCHDIR:?SSD scratch is required}"
+: "${SISAP10M_ACCEPTED_ROOT:?accepted dataset root is required}"
+stage="${SISAP10M_STAGE:-$PBS_O_WORKDIR/stage}"
+out="$PBS_O_WORKDIR/runs/$PBS_JOBID"
+local_run="$SCRATCHDIR/postgresql-lmi-preflight"
+mkdir "$out" "$local_run"
+exec > >(tee "$out/job.log") 2>&1
+
+persist() {
+    code=$?
+    trap - EXIT
+    cd "$local_run"
+    for f in host.txt oracle.json validation.json postgres.log server.log results.csv plans.csv score_audit.csv; do
+        if [[ -f $f ]]; then cp -- "$f" "$out/$f"; fi
+    done
+    if (( code == 0 )); then
+        (cd "$out" && sha256sum host.txt oracle.json validation.json postgres.log server.log \
+            results.csv plans.csv score_audit.csv > ARTIFACTS.SHA256 && sha256sum -c ARTIFACTS.SHA256)
+        printf '%s\n' "$PBS_JOBID" > "$out/COMPLETE"
+    else
+        printf '%s\n' "$code" > "$out/FAILED"
+    fi
+    exit "$code"
+}
+trap persist EXIT
+
+cd "$local_run"
+{
+    hostname -f
+    date -u --iso-8601=seconds
+    lscpu | sed -n -E '/^Architecture:|^CPU\(s\):|^Model name:/p'
+    df -PB1 "$SCRATCHDIR"
+    findmnt -T "$SCRATCHDIR" -o SOURCE,FSTYPE,TARGET
+} > host.txt
+cat host.txt
+case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in
+    nfs*|cifs|fuse.sshfs|"") echo "non-local scratch mount" >&2; exit 1 ;;
+esac
+df -PB1 "$SCRATCHDIR" | awk 'NR==2 {exit !($4 >= 8*1024^3)}'
+(cd "$stage" && sha256sum -c DEPLOYMENT.SHA256)
+for file in run_sisap10m_preflight.pbs sisap10m_preflight.py sisap10m_preflight.sql \
+        sisap300k_prepare.py sisap300k_score_audit.sql measure.sql qdrant_router.py \
+        sisap10m_router_pin.json native-model.bin; do
+    cp -- "$stage/$file" .
+done
+cp -- "$stage/ubuntu-26.04.sif" .
+mkdir runtime
+tar -xzf "$stage/postgres18-pgvector087.tar.gz" -C runtime
+
+# The accepted corpus is sequentially sampled from persistent storage.
+# Everything used by PostgreSQL and the independent oracle is node-local.
+test "$(stat -c %s "$SISAP10M_ACCEPTED_ROOT/corpus.f16le")" -eq 15544613376
+head -c "$((30000 * 768 * 2))" "$SISAP10M_ACCEPTED_ROOT/corpus.f16le" > prefix.f16le
+cp -- "$SISAP10M_ACCEPTED_ROOT/queries_20_9999.f32le" queries.f32le
+export OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2
+python3 sisap10m_preflight.py prepare . --pin sisap10m_router_pin.json
+pin=$(python3 -c 'import json; print(json.load(open("sisap10m_router_pin.json"))["model_sha256"])')
+singularity exec --cleanenv --bind "$local_run:/lab" ubuntu-26.04.sif \
+    /bin/bash /lab/run_sisap10m_preflight.pbs --inside-container "$pin"
+python3 sisap10m_preflight.py validate .
+cat validation.json

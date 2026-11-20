@@ -1,0 +1,35 @@
+{
+  "job_id": "25749156.pbs-m1.metacentrum.cz",
+  "state": "F",
+  "exit_status": 0,
+  "host": "elum1-1.hw.elixir-czech.cz",
+  "cpu": "AMD EPYC 9474F",
+  "scratch_filesystem": "xfs",
+  "scratch_free_bytes": 59164805812224,
+  "requested_cpu": 4,
+  "requested_mem_gib": 8,
+  "requested_ssd_gib": 16,
+  "wall_seconds": 61,
+  "cpu_seconds": 58,
+  "peak_mem_kib": 1666424,
+  "validation": {
+    "validated": true,
+    "scope": "runtime preflight on accepted corpus prefix",
+    "vectors": 30000,
+    "queries": 12,
+    "points": 7,
+    "bit_identical_tie_positions": 0,
+    "all_bucket_scored": 30000,
+    "model_sha256": "865237123898dbbc7c48fbb8cb452190f0cc3cab5a6c21dc48ed2a641a9117ba"
+  },
+  "artifact_hashes": {
+    "host.txt": "ff4c268f04b863a54074d472546b325e3b7328c22a5e73c422a85c9ee1017b6c",
+    "oracle.json": "ad08c81ac92e5088f961add7cc096eeda46f0f18ae80d55f8bb33d00b71c9699",
+    "validation.json": "8c592b0adfa958277b04c2f328c2fbdb468a26ef07316a9ea3701665e2182923",
+    "postgres.log": "a90f2e9a4c4c7393401e8fa627a57aa51d59ce0acdfcaec1858bdb88184343d6",
+    "server.log": "813d5ce564cb6991d812ce293303d3e377833d7a8ffe53d1537e0121feb89f48",
+    "results.csv": "629655c0ea1cc325893fc3bea4263e35a749fe187019494370c34e1991f5a0c9",
+    "plans.csv": "bc0c3651f3c3224f2d98c64d4b34c17065b58ca809e88e46dbeda62650be489d",
+    "score_audit.csv": "184ecd91d8f3ff48917c9d1d4fea9f7c2105f3d8af29cfa7a94a717f3ba17a2f"
+  }
+}
