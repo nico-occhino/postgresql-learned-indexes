@@ -1,7 +1,7 @@
 {
   "runtime": "Ubuntu 26.04 WSL, PostgreSQL 18.6, pgvector 0.8.7 source revision f37c13f68b57d2c3472b2214fbcff699d6d34876",
   "command": "bash native/lmi/tests/run_wsl.sh --learned --corruption",
-  "scope": "v0.1 physical lifecycle, independent temporal routing and planning controls, and a separately trained model fixture",
+  "scope": "v0.1 physical lifecycle, independent temporal routing and planning controls, and a separately trained model fixture, and immutable physical halfvec posting components",
   "passed": [
     "Separate CREATE ACCESS METHOD dli with cosine vector and halfvec operator classes",
     "EXPLAIN confirms the named DLI index path is selected for ordered cosine search",
@@ -29,13 +29,15 @@
     "PostgreSQL backend route kernel implements zero-based geometric scaling, density control, whole-bucket budget, deterministic ties and exhaustive selection on supplied synthetic logits",
     "Offline E1/E1R planner preserves the same geometric destinations and separates retained assignments, planned samples and retraining decisions",
     "Optional trainer fixture produces identical LMI1 bytes in two runs, matches independent logits and passes native pinned model import, named halfvec index path and exact ordered result check",
-    "WAL-backed private index descriptor and transactional selector pass explicit rollback, old query snapshot, foreign root rejection and immediate shutdown after WAL flush of an uncommitted publication"
+    "WAL-backed private index descriptor and transactional selector pass explicit rollback, old query snapshot, foreign root rejection and immediate shutdown after WAL flush of an uncommitted publication",
+    "Two index-local three-page halfvec posting chains match heap cosine scores and ordered TIDs; an untouched chain retains every page byte through selective replacement and immediate restart",
+    "The posting reader rejects a mismatched component or model identity and detects a payload bit flip with PostgreSQL data checksums temporarily disabled in the disposable cluster"
   ],
   "not_tested": [
     "Sustained or high-contention multi-writer workload and long-duration resource/leak behavior",
     "Native versioned multilevel storage, selective posting rewrites, occupied-level reuse and its actual training counters, publication and multilevel scan/VACUUM",
     "Concurrent index builds, parallel VACUUM, filtered queries, or non-cosine operator classes",
-    "Posting/directory corruption and mixed-generation fault injection at every WAL publication boundary"
+    "Hierarchy directory corruption and mixed-generation fault injection at every WAL publication boundary"
   ],
   "limitations": [
     "Single frozen learned base model; the insertion buffer has no capacity threshold or automatic compaction",

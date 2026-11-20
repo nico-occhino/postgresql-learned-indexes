@@ -84,3 +84,16 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
   pages were independently readable. The full native regression passed.
 - The 10M baseline's initial index build completed. At last recorded PBS
   walltime 04:39:44 the job had entered the exact bootstrap measurement.
+
+### Immutable halfvec posting components
+
+- Added index-local halfvec posting chains with physical relation, component,
+  bucket and model identities. Each new page uses Generic WAL. Sealing writes
+  tail-to-head so referenceable pages remain immutable.
+- The fixture matched physical posting cosine scores and TIDs to independent
+  heap SQL. Replacing one chain left the other chain's three pages
+  byte-identical through immediate shutdown and recovery. Mixed identities
+  and a payload bit flip were rejected.
+- The full native regression with corruption injection and all 12 offline
+  tests passed. Ordinary DLI scans still use v5. A serving directory and
+  maintenance integration are needed to exercise these postings at 300K.

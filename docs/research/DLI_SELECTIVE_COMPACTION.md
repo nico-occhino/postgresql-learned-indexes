@@ -20,7 +20,22 @@ blocks, temporary bytes, training samples and invocations, and reader and
 writer lock wait. Logical planned assignment and output counts are separate
 from all physical metrics. A whole-relation copy cannot pass this gate.
 
-The current native routing kernel and offline model policy are tested in
-isolation. Native relation-level publication, selective posting writes,
-multilevel VACUUM and crash injection are pending. The v5 whole-index REINDEX
-remains an explicitly named control.
+## Verified native posting storage
+
+The backend seals halfvec values and heap TIDs into immutable index pages
+through Generic WAL. Each page carries a physical relation locator, component
+ID, bucket ID and model digest. The reader checks this identity, page bounds,
+link direction and a payload CRC. Tail-to-head writes allow the previous
+components to keep their original page addresses.
+
+The disposable fixture wrote two three-page chains, checked ordered heap TIDs
+and cosine scores against SQL, and replaced one chain. All three pages of the
+unaffected chain remained byte-identical after the replacement and after an
+immediate shutdown and restart. The fixture also checked mismatched identities
+and rejected a physical payload bit flip with PostgreSQL page checksums
+temporarily disabled.
+
+The fixture directly exercises the storage reader. The production v5 AM
+still reads its existing IVF-style postings. A serving hierarchy directory
+and its MVCC-aware publication, multilevel scans and VACUUM remain prerequisites
+for the temporal benchmark. The v5 whole-index REINDEX remains a control.

@@ -20,7 +20,8 @@ def edit(name, *changes):
 
 shutil.copyfile(Path(__file__).with_name("lmi_router.h"), src / "lmi_router.h")
 dli_fork = Path(__file__).resolve().parents[2] / "dli" / "fork"
-for name in ("dli_temporal_route.c", "dli_temporal_route.h", "dli_generation.c"):
+for name in ("dli_temporal_route.c", "dli_temporal_route.h", "dli_generation.c",
+             "dli_postings.c", "dli_postings.h"):
     shutil.copyfile(dli_fork / name, src / name)
 edit("ivfflat.h",
      ("}			IvfflatOptions;", "	int model_offset;	/* learned AM only */\n	int digest_offset;\n}			IvfflatOptions;"),

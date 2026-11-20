@@ -168,6 +168,8 @@ SELECT dli_fixture_validate('publication_idx',root,generation) FROM publication_
 SELECT dli_fixture_validate('publication_idx',:private_root,3);
 SQL
     echo 'PASS: WAL replay preserves old and staged pages and selects only the committed descriptor'
+    "${dli_psql[@]}" -f "$dli_src/tests/postings.sql"
+    echo 'PASS: sealed halfvec postings preserve all untouched component pages'
 
     # A repeatable-read scan must retain the deleted tuple's index TID while a
     # writer inserts a replacement and VACUUM runs on a different backend.
@@ -258,6 +260,8 @@ END
 $$;
 SQL
     echo 'PASS: interrupted DLI REINDEX retained the published generation and every live ID'
+    "${dli_psql[@]}" -c 'SELECT posting_check(); SELECT posting_check_preserved();'
+    echo 'PASS: two learned posting components reopen with unchanged physical page digest'
 
     # Exercise heap TID reuse specifically through the DLI AM. The old tuples
     # begin in learned lists; post-VACUUM replacements land in the buffer.
@@ -370,6 +374,8 @@ SQL
         relation=$("${half_psql[@]}" -Atc "SELECT pg_relation_filepath('half_fixture_lmi')")
         exact_relation=$("${score_psql[@]}" -qAtc "SELECT pg_relation_filepath('score_fixture_lmi')")
         dli_relation=$("${dli_psql[@]}" -qAtc "SELECT pg_relation_filepath('dli_fixture_idx')")
+        posting_relation=$("${dli_psql[@]}" -qAtc "SELECT pg_relation_filepath('posting_idx')")
+        posting_root=$("${dli_psql[@]}" -qAtc 'SELECT root FROM posting_roots WHERE level=2')
         stop
         # Disable cluster page checksums to test the model-specific digest.
         # This is a disposable cluster exclusively owned by this script.
@@ -377,6 +383,7 @@ SQL
         python3 "$src/tests/corrupt_model.py" "$base" "$relation" 3
         python3 "$src/tests/corrupt_model.py" "$base" "$exact_relation" 4
         python3 "$src/tests/corrupt_model.py" "$base" "$dli_relation" 5 3
+        python3 "$dli_src/tests/corrupt_posting.py" "$base" "$posting_relation" "$posting_root"
         start
         if "${half_psql[@]}" -c "SET enable_seqscan=off; SELECT id FROM half_fixture ORDER BY v <=> '[3,0]' LIMIT 5" >"$base/model-corruption.log" 2>&1; then
             echo 'corrupted model unexpectedly scanned' >&2
@@ -394,6 +401,12 @@ SQL
         fi
         grep -F 'LMI model checksum mismatch' "$base/dli-model-corruption.log"
         echo 'PASS: v0.3, v0.4 and DLI format v5 reject physically corrupted model pages'
+        if "${dli_psql[@]}" -c 'SELECT posting_check()' >"$base/dli-posting-corruption.log" 2>&1; then
+            echo 'corrupted posting unexpectedly scanned' >&2
+            exit 1
+        fi
+        grep -F 'invalid DLI posting page' "$base/dli-posting-corruption.log"
+        echo 'PASS: sealed temporal posting reader rejects a physically corrupted payload'
     fi
 
     if [[ ${2:-} == --benchmark ]]; then
