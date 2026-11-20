@@ -67,9 +67,14 @@ if [[ ${1:-} == --learned ]]; then
     # replay, and an in-flight insertion interrupted before commit stays
     # invisible. This is intentionally a disposable cluster.
     dli_psql=("$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1)
+    "${dli_psql[@]}" -v alt_model="$alt_model" -f "$dli_src/tests/rebuild.sql" 2>&1 | tee "$base/dli-rebuild.log"
+    grep -Fq 'DLI route: learned_buckets=1 buffer_candidates=1 scored=4 fallbacks=0' "$base/dli-rebuild.log"
+    grep -Fq 'DLI route: learned_buckets=2 buffer_candidates=0 scored=4 fallbacks=0' "$base/dli-rebuild.log"
+    echo 'PASS: DLI controlled rebuild, explicit rollback and repeated buffer drain'
     # Place one committed tuple in the fresh post-REINDEX buffer so recovery
-    # must replay that DLI posting, not merely recover the rebuilt base lists.
-    "${dli_psql[@]}" -c 'CHECKPOINT' -c "INSERT INTO dli_fixture VALUES (8, '[0.3,0.9]')"
+    # must replay that DLI posting. The rebuild fixture checkpoints before its
+    # last committed REINDEX, so recovery also covers that model generation.
+    "${dli_psql[@]}" -c "INSERT INTO dli_fixture VALUES (8, '[0.3,0.9]')"
     "${dli_psql[@]}" >dli-interrupted.log 2>&1 <<'SQL' &
 BEGIN;
 INSERT INTO dli_fixture VALUES (7, '[0.8,0.6]');
@@ -100,6 +105,9 @@ END
 $$;
 SQL
     echo 'PASS: DLI committed buffer WAL replay and interrupted insert invisibility'
+
+    "${dli_psql[@]}" -c 'SET enable_seqscan=off; SET dli.probes=1; SELECT dli_rebuild_check(ARRAY[2,3]); SET dli.probes=2; SELECT dli_rebuild_check(ARRAY[2,3,4,1]);'
+    echo 'PASS: DLI reopened the committed replacement model and rebuilt postings after crash'
 
     # A repeatable-read scan must retain the deleted tuple's index TID while a
     # writer inserts a replacement and VACUUM runs on a different backend.

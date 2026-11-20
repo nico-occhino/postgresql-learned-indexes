@@ -9,7 +9,22 @@ The first implementation milestone registers a separate `dli` access method in t
 - PostgreSQL heap snapshots remain the visibility authority. An aborted insert may remain as a physical candidate until VACUUM, but cannot appear as a visible result.
 - `SET dli.trace = on` reports selected learned buckets, buffer candidate count, total scored candidates and the explicitly zero fallback count.
 
-This is a buffer/search prototype, not the full temporal learned hierarchy. It has no geometric level scheduler, no retraining, no multi-level router merge, and no compaction. It still uses pgvector's IVF directory/posting-page format and shared callback implementation behind a separate AM identity. The metapage format version is 5; PostgreSQL's index relation/relfilenode is the physical boundary for the copied model and its posting lists. A hash validates model bytes, but is not a substitute for crash-boundary tests.
+This is a buffer/search prototype, not the full temporal learned hierarchy. It has no geometric level scheduler, no retraining, no multi-level router merge, and no selective compaction. It still uses pgvector's IVF directory/posting-page format and shared callback implementation behind a separate AM identity. The metapage format version is 5; PostgreSQL's index relation/relfilenode is the physical boundary for the copied model and its posting lists. A hash validates model bytes, but is not a substitute for crash-boundary tests.
+
+## Offline buffer drain
+
+A regular REINDEX builds a new physical index from the live heap, including rows that were in the buffer. The resulting buffer starts empty. For a model change, register a new immutable model row with the same dimension and bucket count. Set its name and trusted SHA-256 pin in the same transaction that rebuilds the index:
+
+    BEGIN;
+    ALTER INDEX research.corpus_dli
+      SET (model_name = 'router-v2', model_sha256 = :'router_v2_sha256');
+    REINDEX INDEX research.corpus_dli;
+    -- Run an ordered scan with a known expected result before publication.
+    COMMIT;
+
+The example uses psql and assumes the model and hash are already verified. Use ROLLBACK if validation fails. The rebuild requires a maintenance window. Ordinary REINDEX blocks writes to the parent table and takes an exclusive index lock that can also block readers during planning. [PostgreSQL 18 REINDEX](https://www.postgresql.org/docs/18/sql-reindex.html)
+
+The executable fixture runs an explicit rollback and then two committed rebuilds using two pinned models. It checks the physical relation and reloptions after rollback, verifies one-probe membership changes with the learned routing, requires an empty buffer after the second rebuild, and rechecks results after immediate shutdown and recovery. Every rebuild rewrites the whole index. Selective compaction will need a multi-level generation and a way to preserve unaffected levels.
 
 ## Local regression
 
@@ -27,4 +42,4 @@ The exact vector oracle checks for a heap sequential scan in the JSON plan and r
 
 The current native suite passes on PostgreSQL 18.6/pgvector 0.8.7 in a disposable cluster. In addition to the focused fixture, DLI-specific checks cover empty-index build followed by batch inserts, equal-score membership without imposing a tie order, indexed update/delete, a non-indexed HOT-eligible update, and VACUUM; committed-buffer WAL replay and hiding an interrupted insert, a repeatable-read scan during concurrent delete/insert and VACUUM, two concurrent writer backends, query independence from a changed model-registry payload after build, immediate shutdown during an unpublished REINDEX, format-v5 model-page corruption rejection, and 875 recycled heap TIDs with 2,000 distinct live IDs. The full static LMI regression also passes, but its evidence is not used as a substitute for DLI checks.
 
-This is still a small deterministic correctness suite, not sustained concurrency or performance evidence. Posting/directory corruption and mixed-generation fault injection, long-running writer contention, multiple learned levels, capacity scheduling, compaction and search during maintenance remain unimplemented or untested. Do not use this prototype for SISAP or compare it against Qdrant DLI yet. Complete the relation-generation and corruption gates before implementing multi-level rebuild/compaction with a safe publication boundary.
+This is still a small deterministic correctness suite, not sustained concurrency or performance evidence. Posting/directory corruption and mixed-generation fault injection, long-running writer contention, multiple learned levels, native scheduling, selective compaction and search during maintenance remain unimplemented or untested. Do not use this prototype for SISAP or compare it against Qdrant DLI yet. Complete the relation-generation and corruption gates before implementing multi-level rebuild/compaction with a safe publication boundary.

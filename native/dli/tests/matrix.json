@@ -22,11 +22,13 @@
     "DLI-specific TID-reuse churn observed 875 reused heap TIDs and 2000 distinct live IDs with the named index path",
     "Existing native static LMI regression suite passes in the same disposable cluster",
     "Format-v5 DLI index rejects a physically flipped model byte with the model SHA-256 mismatch error",
-    "The DLI halfvec path scores one learned-base and one buffer posting with stored-value cosine, matching the pre-index SQL order reversed by the legacy scorer"
+    "The DLI halfvec path scores one learned-base and one buffer posting with stored-value cosine, matching the pre-index SQL order reversed by the legacy scorer",
+    "Two committed controlled rebuilds with different pinned halfvec models drain the buffer and return the correct one- and all-probe IDs",
+    "Explicit rollback after a completed DLI rebuild restores the previous relfilenode, model options and one-probe results",
+    "After immediate shutdown and restart, the committed replacement model and its posting layout yield the expected narrow and full-route results"
   ],
   "not_tested": [
     "Sustained or high-contention multi-writer workload and long-duration resource/leak behavior",
-    "Explicit DLI REINDEX transaction rollback without crash as a separate test",
     "Multiple learned levels, capacity scheduler, retraining, calibrated router merge, and compaction",
     "Concurrent index builds, parallel VACUUM, filtered queries, or non-cosine operator classes",
     "Posting/directory corruption and mixed-generation fault injection at every WAL publication boundary"

@@ -38,3 +38,9 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
 - Read the Qdrant 300K benchmark at its run revision and hashed the archived manifest, publication events and summary. The original and post-update rerun have different fallback behavior and remain distinct reference runs.
 - Implemented the offline geometric buffer-drain planner. Its six outputs match the recorded Qdrant levels and counts, including 750,000 cumulative output vectors. The tests also check partial refill, carry across empty levels, invalid populations and bigint overflow.
 - Eight offline tests passed. The native AM and runtime files are unchanged by this checkpoint. The scheduler plans from occupancies supplied by a caller. Native multi-level storage, training, publication and PostgreSQL dynamic measurements remain open.
+
+### Controlled single-level rebuild
+
+- Ran a halfvec fixture with two pinned models. The first rolled-back rebuild restored the original physical relation and model options. Two committed rebuilds drained the buffer. One-probe membership tracked the replacement routing, and the final full-route scan returned all four IDs with zero buffer postings.
+- The last replacement committed after a checkpoint. After immediate shutdown and WAL recovery, the named DLI scan returned the expected narrow and full-route results.
+- The full native harness with corruption injection and eight offline tests passed. Whole-index rebuild establishes a publication control. Keeping unaffected learned levels requires a multi-level format and selective replacement.

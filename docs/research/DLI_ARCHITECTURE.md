@@ -84,7 +84,9 @@ Every page mutation uses supported PostgreSQL buffer/WAL APIs. Multi-page genera
 
 ### Rebuild and compaction
 
-No in-place learned-level replacement is approved. The first controlled compaction should build a shadow DLI index with a new immutable hierarchy manifest, then drop the old index and rename the shadow index in one transaction. A regular `CREATE INDEX` takes a write-blocking table lock for the build while reads remain supported; transaction rollback must leave the old index usable. This is explicitly offline maintenance, not concurrent compaction. It is intentionally not an online-compaction claim. The old index remains the valid path if the replacement transaction aborts. Only after lifecycle tests pass should we investigate `CONCURRENTLY`, writer proxying or page reclamation. A new hierarchy/model generation must be an explicit immutable build input, not an overwritten model registry row.
+The single-level control now drains the buffer with a regular REINDEX in the same transaction as any change to the pinned model options. The fixture verifies repeated drains, explicit rollback and restart after a committed replacement. Regular REINDEX can block readers and writers. The [DLI guide](../../native/dli/README.md) gives the operation and limits.
+
+No in-place learned-level replacement is approved. The first selective multi-level compaction should build a shadow DLI index with a new immutable hierarchy manifest, then drop the old index and rename the shadow index in one transaction. A regular `CREATE INDEX` takes a write-blocking table lock for the build while reads remain supported; transaction rollback must leave the old index usable. This is explicitly offline maintenance, not concurrent compaction. It is intentionally not an online-compaction claim. The old index remains the valid path if the replacement transaction aborts. Only after lifecycle tests pass should we investigate `CONCURRENTLY`, writer proxying or page reclamation. A new hierarchy/model generation must be an explicit immutable build input, not an overwritten model registry row.
 
 ## Verification record — DLI v0.1
 
