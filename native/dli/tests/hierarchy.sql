@@ -131,3 +131,39 @@ SELECT hierarchy_prepare_next();
 SELECT hierarchy_check_selected(4);
 ROLLBACK;
 SELECT hierarchy_check_selected(3);
+
+CREATE FUNCTION dli_fixture_routed_hierarchy_scores(regclass,bigint,bigint,halfvec,integer,bigint,boolean,boolean)
+RETURNS TABLE(heap_tid tid, score double precision)
+AS '$libdir/vector','dli_test_routed_hierarchy_scores' LANGUAGE C STRICT;
+
+CREATE FUNCTION hierarchy_check_route(g bigint) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE
+  q halfvec := (ARRAY[1.]::float8[] || array_fill(0::float8, ARRAY[767]))::halfvec;
+  root_block bigint := (SELECT root FROM hierarchy_roots WHERE generation=g);
+  expected int[];
+  observed int[];
+  correct_scores bool;
+BEGIN
+  -- Equal logits put an occupied bucket of the deep two-bucket level ahead
+  -- of the shallow level. One budget unit selects the entire 12-row bucket.
+  SELECT array_agg(id ORDER BY v <=> q,id) INTO expected FROM posting_heap WHERE id>12;
+  SELECT array_agg(h.id ORDER BY s.score,h.id),bool_and(s.score=(h.v <=> q))
+  INTO observed,correct_scores
+  FROM dli_fixture_routed_hierarchy_scores('posting_idx',root_block,g,q,2,1,false,false) s
+  JOIN posting_heap h ON h.ctid=s.heap_tid;
+  IF observed IS DISTINCT FROM expected OR correct_scores IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'narrow hierarchy route did not select the expected complete bucket';
+  END IF;
+
+  SELECT array_agg(id ORDER BY v <=> q,id) INTO expected FROM posting_heap;
+  SELECT array_agg(h.id ORDER BY s.score,h.id),bool_and(s.score=(h.v <=> q))
+  INTO observed,correct_scores
+  FROM dli_fixture_routed_hierarchy_scores('posting_idx',root_block,g,q,2,1,false,true) s
+  JOIN posting_heap h ON h.ctid=s.heap_tid;
+  IF observed IS DISTINCT FROM expected OR correct_scores IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'exhaustive hierarchy route diverged from heap SQL';
+  END IF;
+END $$;
+
+SELECT hierarchy_check_route(2);
+SELECT hierarchy_check_route(3);

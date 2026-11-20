@@ -173,7 +173,7 @@ SQL
     "${dli_psql[@]}" -f "$dli_src/tests/hierarchy.sql"
     "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
     start
-    "${dli_psql[@]}" -c 'SELECT hierarchy_check(2); SELECT hierarchy_check(3); SELECT hierarchy_check_reuse();'
+    "${dli_psql[@]}" -c 'SELECT hierarchy_check(2); SELECT hierarchy_check(3); SELECT hierarchy_check_reuse(); SELECT hierarchy_check_route(2); SELECT hierarchy_check_route(3);'
     echo 'PASS: both generations reopen with persisted model and bucket roots after WAL recovery'
 
     # The descriptor test above proved selector mechanics. Here the selected
@@ -213,6 +213,33 @@ FROM query q CROSS JOIN LATERAL dli_fixture_hierarchy_scores('posting_idx',:priv
 JOIN posting_heap h ON h.ctid=s.heap_tid;
 SQL
     echo 'PASS: WAL replays staged temporal hierarchy pages without publishing the interrupted generation'
+
+    "${dli_psql[@]}" -f "$dli_src/tests/mutable_buffer.sql"
+    "${dli_psql[@]}" -c 'SELECT mutable_append(21,40)' >dli-mutable-writer-one.log 2>&1 &
+    mutable_one=$!
+    "${dli_psql[@]}" -c 'SELECT mutable_append(41,60)' >dli-mutable-writer-two.log 2>&1 &
+    mutable_two=$!
+    wait "$mutable_one" || { cat dli-mutable-writer-one.log; exit 1; }
+    wait "$mutable_two" || { cat dli-mutable-writer-two.log; exit 1; }
+    "${dli_psql[@]}" -c 'SELECT mutable_check(60,61)' -c 'CHECKPOINT' -c 'SELECT mutable_append(61,61)'
+    "${dli_psql[@]}" >dli-mutable-interrupted.log 2>&1 <<'SQL' &
+BEGIN;
+SELECT mutable_append(1001,1001);
+\! touch dli-mutable-open
+SELECT pg_sleep(30);
+ROLLBACK;
+SQL
+    mutable_interrupted=$!
+    timeout 20 bash -c 'until [[ -f dli-mutable-open ]]; do sleep .05; done'
+    "${dli_psql[@]}" -c 'SET synchronous_commit=on' -c 'INSERT INTO publication_flush VALUES (3)'
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    if wait "$mutable_interrupted"; then
+        echo 'expected broken mutable-buffer writer after immediate shutdown' >&2
+        exit 1
+    fi
+    start
+    "${dli_psql[@]}" -c 'SELECT mutable_check(61,63)'
+    echo 'PASS: mutable posting pages preserve concurrent appends and WAL replay without exposing aborted heap rows'
 
     # A repeatable-read scan must retain the deleted tuple's index TID while a
     # writer inserts a replacement and VACUUM runs on a different backend.

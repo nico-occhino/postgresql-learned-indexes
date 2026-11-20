@@ -46,12 +46,16 @@ This is still a small deterministic correctness suite, not sustained concurrency
 
 ## Temporal implementation checkpoint
 
-The native backend bucket-selection fixture covers the audited geometric
-routing policy and a separate density control. It supplies logits for two
-learned levels through a temporary SQL function. Serving still uses the
-v5 single-level index path. The temporal planner makes explicit decisions
-about training, reuse and reassignment. Native publication and selective
-compaction are required before accepting Gate A.
+The temporal fixtures now write actual halfvec posting chains and model bytes
+inside the index relation. They exercise a real two-level directory, retained
+component roots, a transactional selector, narrow and exhaustive learned
+routing, and concurrent appends to a separately tested mutable anchor. Recovery
+tests cover committed and interrupted hierarchy publications and buffer writes.
+
+The serving AM still uses the v5 single-level layout. The temporal storage
+fixtures open roots explicitly. A production format switch, buffer rotation,
+scheduler and VACUUM integration remain prerequisites for the local temporal
+campaign. The [test matrix](tests/matrix.json) gives the exact verified scope.
 
 The optional trainer needs NumPy, CPU PyTorch and FAISS. Invoke it from the
 repository root with an ordered stored-halfvec matrix from an audited source

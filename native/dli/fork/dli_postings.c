@@ -18,6 +18,7 @@
 #include "lmi_router.h"
 #include "dli_postings.h"
 #include "dli_directory.h"
+#include "dli_temporal_route.h"
 
 #define DLI_POSTING_MAGIC 0x444c4950
 #define DLI_POSTING_VERSION 1
@@ -147,6 +148,32 @@ BadPosting(BlockNumber block)
                     errmsg("invalid DLI posting page at block %u", block)));
 }
 
+static void
+ReadPostingPage(Relation index, Page page, BlockNumber block, const DliPostingKey *key,
+                int dimensions, Size width, DliPostingHeader *header)
+{
+    PageHeader bounds = (PageHeader) page;
+    Size bytes;
+    const char *payload;
+
+    if (PageIsNew(page) || bounds->pd_lower < DLI_PAYLOAD_START + sizeof(*header) ||
+        bounds->pd_lower > BLCKSZ || bounds->pd_upper != BLCKSZ ||
+        bounds->pd_special != BLCKSZ)
+        BadPosting(block);
+    memcpy(header, PageGetContents(page), sizeof(*header));
+    bytes = header->entries * width;
+    payload = (const char *) PageGetContents(page) + sizeof(*header);
+    if (header->magic != DLI_POSTING_MAGIC || header->version != DLI_POSTING_VERSION ||
+        header->owner != RelationGetRelid(index) ||
+        !RelFileLocatorEquals(header->locator, index->rd_locator) ||
+        header->self != block || header->dimensions != dimensions || header->entries == 0 ||
+        (BlockNumberIsValid(header->next) && (header->next == 0 || header->next >= block)) ||
+        !MatchesKey(&header->key, key) ||
+        DLI_PAYLOAD_START + sizeof(*header) + bytes != bounds->pd_lower ||
+        !EQ_CRC32C(header->crc, PostingChecksum(header, payload, bytes)))
+        BadPosting(block);
+}
+
 int64
 DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
                  int dimensions, DliPostingVisitor visit, void *context)
@@ -162,7 +189,6 @@ DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
     {
         Buffer buffer;
         Page page;
-        PageHeader bounds;
         DliPostingHeader header;
         const char *payload;
         Size bytes;
@@ -173,23 +199,9 @@ DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
         buffer = ReadBuffer(index, block);
         LockBuffer(buffer, BUFFER_LOCK_SHARE);
         page = BufferGetPage(buffer);
-        bounds = (PageHeader) page;
-        if (PageIsNew(page) || bounds->pd_lower < DLI_PAYLOAD_START + sizeof(header) ||
-            bounds->pd_lower > BLCKSZ || bounds->pd_upper != BLCKSZ ||
-            bounds->pd_special != BLCKSZ)
-            BadPosting(block);
-        memcpy(&header, PageGetContents(page), sizeof(header));
+        ReadPostingPage(index, page, block, key, dimensions, width, &header);
         bytes = header.entries * width;
-        payload = (char *) PageGetContents(page) + sizeof(header);
-        if (header.magic != DLI_POSTING_MAGIC || header.version != DLI_POSTING_VERSION ||
-            header.owner != RelationGetRelid(index) ||
-            !RelFileLocatorEquals(header.locator, index->rd_locator) ||
-            header.self != block || header.dimensions != dimensions || header.entries == 0 ||
-            (BlockNumberIsValid(header.next) && (header.next == 0 || header.next >= block)) ||
-            !MatchesKey(&header.key, key) ||
-            DLI_PAYLOAD_START + sizeof(header) + bytes != bounds->pd_lower ||
-            !EQ_CRC32C(header.crc, PostingChecksum(&header, payload, bytes)))
-            BadPosting(block);
+        payload = (const char *) PageGetContents(page) + sizeof(header);
         memcpy(copy, payload, bytes);
         UnlockReleaseBuffer(buffer);
 
@@ -210,6 +222,259 @@ DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
     pfree(copy);
     pfree(value);
     return count;
+}
+
+#define DLI_BUFFER_MAGIC 0x444c4942
+#define DLI_BUFFER_VERSION 1
+
+typedef struct DliBufferState
+{
+    uint32 magic;
+    uint32 version;
+    Oid owner;
+    RelFileLocator locator;
+    BlockNumber self;
+    BlockNumber head;
+    int64 component;
+    int64 entries;
+    int32 dimensions;
+    pg_crc32c crc;
+} DliBufferState;
+
+static pg_crc32c
+BufferChecksum(const DliBufferState *state)
+{
+    pg_crc32c crc;
+
+    INIT_CRC32C(crc);
+    COMP_CRC32C(crc, state, offsetof(DliBufferState, crc));
+    FIN_CRC32C(crc);
+    return crc;
+}
+
+static void
+WriteBufferState(Page page, DliBufferState *state)
+{
+    state->crc = BufferChecksum(state);
+    memcpy(PageGetContents(page), state, sizeof(*state));
+    ((PageHeader) page)->pd_lower = DLI_PAYLOAD_START + sizeof(*state);
+}
+
+static Buffer
+LockBufferState(Relation index, BlockNumber root, int64 component, int dimensions,
+                int mode, DliBufferState *state)
+{
+    Buffer buffer;
+    Page page;
+    PageHeader bounds;
+    BlockNumber blocks = RelationGetNumberOfBlocks(index);
+
+    if (root == 0 || root >= blocks)
+        BadPosting(root);
+    buffer = ReadBuffer(index, root);
+    LockBuffer(buffer, mode);
+    page = BufferGetPage(buffer);
+    bounds = (PageHeader) page;
+    if (PageIsNew(page) || bounds->pd_lower != DLI_PAYLOAD_START + sizeof(*state) ||
+        bounds->pd_upper != BLCKSZ || bounds->pd_special != BLCKSZ)
+        BadPosting(root);
+    memcpy(state, PageGetContents(page), sizeof(*state));
+    if (state->magic != DLI_BUFFER_MAGIC || state->version != DLI_BUFFER_VERSION ||
+        state->owner != RelationGetRelid(index) ||
+        !RelFileLocatorEquals(state->locator, index->rd_locator) ||
+        state->self != root || state->component != component || state->dimensions != dimensions ||
+        state->entries < 0 || (state->entries == 0) != !BlockNumberIsValid(state->head) ||
+        (BlockNumberIsValid(state->head) && (state->head <= root || state->head >= RelationGetNumberOfBlocks(index))) ||
+        !EQ_CRC32C(state->crc, BufferChecksum(state)))
+        BadPosting(root);
+    return buffer;
+}
+
+BlockNumber
+DliCreateMutableBuffer(Relation index, int64 component, int dimensions)
+{
+    Buffer buffer;
+    GenericXLogState *wal;
+    Page page;
+    DliBufferState state = {0};
+
+    (void) PostingWidth(dimensions);
+    if (component <= 0 || !RelationNeedsWAL(index))
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid DLI mutable buffer configuration")));
+    buffer = IvfflatNewBuffer(index, MAIN_FORKNUM);
+    state.magic = DLI_BUFFER_MAGIC;
+    state.version = DLI_BUFFER_VERSION;
+    state.owner = RelationGetRelid(index);
+    state.locator = index->rd_locator;
+    state.self = BufferGetBlockNumber(buffer);
+    state.head = InvalidBlockNumber;
+    state.component = component;
+    state.dimensions = dimensions;
+    wal = GenericXLogStart(index);
+    page = GenericXLogRegisterBuffer(wal, buffer, GENERIC_XLOG_FULL_IMAGE);
+    PageInit(page, BLCKSZ, 0);
+    WriteBufferState(page, &state);
+    GenericXLogFinish(wal);
+    UnlockReleaseBuffer(buffer);
+    return state.self;
+}
+
+void
+DliAppendMutableBuffer(Relation index, BlockNumber root, int64 component, int dimensions,
+                      const DliPostingInput *input)
+{
+    Size width = PostingWidth(dimensions);
+    int capacity = (BLCKSZ - DLI_PAYLOAD_START - sizeof(DliPostingHeader)) / width;
+    DliBufferState state;
+    DliPostingHeader header = {0};
+    DliPostingKey key = {0};
+    Buffer anchor;
+    Buffer head = InvalidBuffer;
+    bool extend;
+    GenericXLogState *wal;
+    Page page;
+    char *payload;
+    char *item;
+
+    if (component <= 0 || capacity < 1 || !RelationNeedsWAL(index) || !ValidTid(&input->tid) ||
+        input->value->dim != dimensions || VARSIZE(input->value) != HALFVEC_SIZE(dimensions))
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid DLI mutable posting")));
+    key.component = component;
+    anchor = LockBufferState(index, root, component, dimensions, BUFFER_LOCK_EXCLUSIVE, &state);
+    if (state.entries == PG_INT64_MAX)
+        ereport(ERROR, (errcode(ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE), errmsg("DLI buffer population overflow")));
+    if (BlockNumberIsValid(state.head))
+    {
+        head = ReadBuffer(index, state.head);
+        LockBuffer(head, BUFFER_LOCK_EXCLUSIVE);
+        ReadPostingPage(index, BufferGetPage(head), state.head, &key, dimensions, width, &header);
+    }
+    extend = !BufferIsValid(head) || header.entries == capacity;
+    if (extend)
+    {
+        if (BufferIsValid(head))
+            UnlockReleaseBuffer(head);
+        head = IvfflatNewBuffer(index, MAIN_FORKNUM);
+        memset(&header, 0, sizeof(header));
+        header.magic = DLI_POSTING_MAGIC;
+        header.version = DLI_POSTING_VERSION;
+        header.owner = RelationGetRelid(index);
+        header.locator = index->rd_locator;
+        header.dimensions = dimensions;
+        header.self = BufferGetBlockNumber(head);
+        header.next = state.head;
+        header.key.component = component;
+        state.head = header.self;
+    }
+
+    /* Log the head mutation and anchor counter together. Readers hold the
+     * same anchor lock while reading so the chain cannot change underneath. */
+    wal = GenericXLogStart(index);
+    page = GenericXLogRegisterBuffer(wal, head, extend ? GENERIC_XLOG_FULL_IMAGE : 0);
+    if (extend)
+        PageInit(page, BLCKSZ, 0);
+    payload = (char *) PageGetContents(page) + sizeof(header);
+    item = payload + header.entries * width;
+    memcpy(item, &input->tid, sizeof(input->tid));
+    memcpy(item + sizeof(input->tid), input->value->x, sizeof(half) * dimensions);
+    header.entries++;
+    header.crc = PostingChecksum(&header, payload, header.entries * width);
+    memcpy(PageGetContents(page), &header, sizeof(header));
+    ((PageHeader) page)->pd_lower = DLI_PAYLOAD_START + sizeof(header) + header.entries * width;
+    state.entries++;
+    WriteBufferState(GenericXLogRegisterBuffer(wal, anchor, 0), &state);
+    GenericXLogFinish(wal);
+    UnlockReleaseBuffer(head);
+    UnlockReleaseBuffer(anchor);
+}
+
+int64
+DliVisitMutableBuffer(Relation index, BlockNumber root, int64 component, int dimensions,
+                      DliPostingVisitor visit, void *context)
+{
+    DliBufferState state;
+    DliPostingKey key = {0};
+    Buffer anchor;
+    int64 count;
+
+    anchor = LockBufferState(index, root, component, dimensions, BUFFER_LOCK_SHARE, &state);
+    key.component = component;
+    count = DliVisitPostings(index, &key, state.head, dimensions, visit, context);
+    UnlockReleaseBuffer(anchor);
+    if (count != state.entries)
+        BadPosting(root);
+    return count;
+}
+
+/* Route the learned part of an opened hierarchy. The active buffer and
+ * executor TID visibility are separate from this candidate enumerator. */
+int64
+DliVisitRoutedLevels(Relation index, BlockNumber root, int64 generation, HalfVector *query,
+                     int arity, int64 budget, bool density, bool exhaustive,
+                     DliPostingVisitor visit, void *context)
+{
+    int nlevels;
+    DliLevelRoot *levels = DliReadHierarchy(index, root, generation, query->dim, &nlevels);
+    const DliLevelRoot *byPosition[DLI_MAX_LEVELS] = {0};
+    int startByPosition[DLI_MAX_LEVELS];
+    DliRouteBucket *input;
+    DliBucketRoot *roots;
+    DliRoutePlan plan;
+    int totalBuckets = 0;
+    int offset = 0;
+    int64 visited = 0;
+    Datum normalized = DirectFunctionCall1(halfvec_l2_normalize, PointerGetDatum(query));
+
+    for (int i = 0; i < nlevels; i++)
+        totalBuckets += levels[i].buckets;
+    input = palloc_array(DliRouteBucket, totalBuckets);
+    roots = palloc_array(DliBucketRoot, totalBuckets);
+    for (int i = 0; i < nlevels; i++)
+    {
+        const DliLevelRoot *level = &levels[i];
+        LmiModel *model = DliReadLevelModel(index, query->dim, level);
+        DliBucketRoot *buckets = DliReadLevelDirectory(index, query->dim, level);
+        float *logits = LmiPredict(model, normalized);
+
+        byPosition[level->position] = level;
+        startByPosition[level->position] = offset;
+        for (int b = 0; b < level->buckets; b++)
+        {
+            input[offset] = (DliRouteBucket) {level->position + 1, offset + 1, buckets[b].rows, logits[b]};
+            roots[offset++] = buckets[b];
+        }
+        pfree(logits);
+        pfree(buckets);
+        pfree(model);
+    }
+
+    plan = DliRouteSelect(input, totalBuckets, arity, 0, budget, density, exhaustive);
+    for (int i = 0; i < plan.count; i++)
+    {
+        const DliRouteBucket *selected = &plan.buckets[i];
+        int position = selected->level - 1;
+        int ordinal = selected->ordinal - 1;
+        const DliLevelRoot *level = byPosition[position];
+        DliBucketRoot bucket = roots[ordinal];
+        DliPostingKey key = {0};
+        int64 count;
+
+        /* The router's ordinal is global across the flattened query input.
+         * Posting identity takes the ordinal within its physical level. */
+        key.component = level->component;
+        key.bucket = ordinal - startByPosition[position];
+        memcpy(key.model, level->modelDigest, sizeof(key.model));
+        count = DliVisitPostings(index, &key, bucket.root, query->dim, visit, context);
+        if (count != selected->entries)
+            ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("DLI routed posting population mismatch")));
+        visited += count;
+    }
+    pfree(DatumGetPointer(normalized));
+    pfree(plan.buckets);
+    pfree(roots);
+    pfree(input);
+    pfree(levels);
+    return visited;
 }
 
 /* The following SQL hooks exist only in the disposable-cluster fixture. */
@@ -454,4 +719,77 @@ dli_test_hierarchy_roots(PG_FUNCTION_ARGS)
     }
     index_close(index, AccessShareLock);
     PG_RETURN_ARRAYTYPE_P(construct_array(roots, 4 * count, INT8OID, sizeof(int64), FLOAT8PASSBYVAL, TYPALIGN_DOUBLE));
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_test_routed_hierarchy_scores);
+Datum
+dli_test_routed_hierarchy_scores(PG_FUNCTION_ARGS)
+{
+    Relation index = index_open(PG_GETARG_OID(0), AccessShareLock);
+    int64 root = PG_GETARG_INT64(1);
+    int64 generation = PG_GETARG_INT64(2);
+    HalfVector *query = DatumGetHalfVector(PG_GETARG_DATUM(3));
+    ReturnSetInfo *rsinfo;
+    DliFixtureScore state;
+
+    if (!DliIsIndex(index) || root <= 0 || root >= InvalidBlockNumber)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI hierarchy fixture root")));
+    InitMaterializedSRF(fcinfo, MAT_SRF_USE_EXPECTED_DESC);
+    rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
+    state = (DliFixtureScore) {rsinfo->setDesc, rsinfo->setResult, query};
+    DliVisitRoutedLevels(index, root, generation, query, PG_GETARG_INT32(4), PG_GETARG_INT64(5),
+                        PG_GETARG_BOOL(6), PG_GETARG_BOOL(7), CollectScore, &state);
+    index_close(index, AccessShareLock);
+    return (Datum) 0;
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_test_mutable_buffer);
+Datum
+dli_test_mutable_buffer(PG_FUNCTION_ARGS)
+{
+    Relation index = index_open(PG_GETARG_OID(0), RowExclusiveLock);
+    BlockNumber root;
+
+    if (!DliIsIndex(index))
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("expected a DLI index")));
+    root = DliCreateMutableBuffer(index, PG_GETARG_INT64(1), PG_GETARG_INT32(2));
+    index_close(index, RowExclusiveLock);
+    PG_RETURN_INT64(root);
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_test_append_buffer);
+Datum
+dli_test_append_buffer(PG_FUNCTION_ARGS)
+{
+    Relation index = index_open(PG_GETARG_OID(0), RowExclusiveLock);
+    int64 root = PG_GETARG_INT64(1);
+    DliPostingInput input;
+
+    if (!DliIsIndex(index) || root <= 0 || root >= InvalidBlockNumber)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI buffer fixture root")));
+    memcpy(&input.tid, PG_GETARG_POINTER(3), sizeof(input.tid));
+    input.value = DatumGetHalfVector(PG_GETARG_DATUM(4));
+    DliAppendMutableBuffer(index, root, PG_GETARG_INT64(2), input.value->dim, &input);
+    index_close(index, RowExclusiveLock);
+    PG_RETURN_VOID();
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_test_score_buffer);
+Datum
+dli_test_score_buffer(PG_FUNCTION_ARGS)
+{
+    Relation index = index_open(PG_GETARG_OID(0), AccessShareLock);
+    int64 root = PG_GETARG_INT64(1);
+    HalfVector *query = DatumGetHalfVector(PG_GETARG_DATUM(3));
+    ReturnSetInfo *rsinfo;
+    DliFixtureScore state;
+
+    if (!DliIsIndex(index) || root <= 0 || root >= InvalidBlockNumber)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI buffer fixture root")));
+    InitMaterializedSRF(fcinfo, MAT_SRF_USE_EXPECTED_DESC);
+    rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
+    state = (DliFixtureScore) {rsinfo->setDesc, rsinfo->setResult, query};
+    DliVisitMutableBuffer(index, root, PG_GETARG_INT64(2), query->dim, CollectScore, &state);
+    index_close(index, AccessShareLock);
+    return (Datum) 0;
 }

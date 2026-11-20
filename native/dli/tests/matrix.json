@@ -33,7 +33,9 @@
     "Two index-local three-page halfvec posting chains match heap cosine scores and ordered TIDs; an untouched chain retains every page byte through selective replacement and immediate restart",
     "The posting reader rejects a mismatched component or model identity and detects a payload bit flip with PostgreSQL data checksums temporarily disabled in the disposable cluster",
     "Two immutable learned-level directories reopen under both historical and replacement hierarchy roots after WAL recovery; a 548-bucket directory and its model cross page boundaries, and the retained level keeps its component, model and directory roots",
-    "The transactional selector of real hierarchy pages rolls back explicitly and retains the committed generation after interrupting a WAL-flushed publisher; direct inspection validates all 24 scores in the staged graph"
+    "The transactional selector of real hierarchy pages rolls back explicitly and retains the committed generation after interrupting a WAL-flushed publisher; direct inspection validates all 24 scores in the staged graph",
+    "Native inferred logits route two real persisted levels; a one-entry budget selects the expected entire 12-entry bucket, and exhaustive selection reproduces the complete heap oracle before and after WAL recovery",
+    "The new mutable posting anchor handles two concurrent writers, page rollover and atomic head and counter changes. After interrupted append recovery it holds 63 physical postings and 61 visible committed heap rows"
   ],
   "not_tested": [
     "Sustained or high-contention multi-writer workload and long-duration resource/leak behavior",

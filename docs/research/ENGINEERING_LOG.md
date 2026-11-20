@@ -110,3 +110,20 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
 - Ran the full native harness with corruption checks and the offline suite.
   This fixture reads explicit hierarchy roots. Serving, mutable-buffer
   rotation, occupied-destination scheduling and VACUUM remain open.
+
+### Temporal candidate sources
+
+- Inferred real stored level models and used their logits for geometric bucket
+  selection. A one-entry budget selected a complete 12-entry posting chain.
+  Both bounded and exhaustive results matched the expected heap scores after
+  recovery.
+- Added a separate mutable index anchor, backed by Generic WAL. It updates the
+  head page and count in the same WAL record. A shared anchor lock keeps the
+  physical traversal consistent with concurrent appends.
+- Two concurrent fixture writers crossed page boundaries, and immediate
+  shutdown replayed a committed and an interrupted append. The recovered
+  buffer held 63 physical postings; the heap join saw all 61 committed rows
+  and neither of the two aborted tuples.
+- The full native fixture and 12 offline tests passed. The serving AM still
+  needs to select these roots and compose the sources, rotate the buffer
+  under a maintenance lock and handle dead TIDs through VACUUM.
