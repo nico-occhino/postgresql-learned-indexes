@@ -32,3 +32,9 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
 - The earlier crash check put the checkpoint after the committed insert. The updated test commits after the checkpoint, interrupts another insert, and independently checks both IDs before verifying the DLI scan.
 - The DLI halfvec test returned IDs [1, 2], matching SQL captured before the index existed. The legacy expression returned [2, 1]. The named DLI scan scored one buffer posting and one learned posting with zero fallbacks.
 - The four offline tests and the complete native harness with corruption checks passed.
+
+### Geometric planner and matched workload
+
+- Read the Qdrant 300K benchmark at its run revision and hashed the archived manifest, publication events and summary. The original and post-update rerun have different fallback behavior and remain distinct reference runs.
+- Implemented the offline geometric buffer-drain planner. Its six outputs match the recorded Qdrant levels and counts, including 750,000 cumulative output vectors. The tests also check partial refill, carry across empty levels, invalid populations and bigint overflow.
+- Eight offline tests passed. The native AM and runtime files are unchanged by this checkpoint. The scheduler plans from occupancies supplied by a caller. Native multi-level storage, training, publication and PostgreSQL dynamic measurements remain open.

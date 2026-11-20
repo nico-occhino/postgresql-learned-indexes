@@ -12,7 +12,7 @@ The active LMI and DLI prototypes both use pgvector list-directory and posting-p
 
 ## 2. Qdrant DLI audit translated to PostgreSQL constraints
 
-The reviewed Qdrant DLI worktree (`research/dli-cross-segment-20261112`, checkpoint `42ef4873…`) describes a hierarchy with an appendable buffer, one-based learned levels, capacity `C_i = b·a^i`, and arity `a ≥ 2`. It has research-only planning, route, private-build and publication experiments. Its own specifications explicitly state that full production search membership, durable hierarchy publication, recovery precedence and automatic compaction are not yet implemented. It is a design source, not a production oracle.
+The reviewed Qdrant DLI worktree (`research/dli-cross-segment-20261112`, checkpoint `42ef4873…`) describes a hierarchy with an appendable buffer, one-based learned levels, capacity `C_i = b·a^i`, and arity `a ≥ 2`. It has research-only planning, route, private-build and publication experiments. The later continuations in that worktree also document restricted experimental LocalShard routing, ordinary-update scheduling, native publication and descriptor loading. The 300K run observed six native publications, and a separate rerun restored learned routing across the measured post-update queries. These restricted controls guide the PostgreSQL design. See the [dynamic protocol](DYNAMIC_EXPERIMENT_PROTOCOL.md) for the exact evidence boundaries.
 
 The transferable contract is:
 
