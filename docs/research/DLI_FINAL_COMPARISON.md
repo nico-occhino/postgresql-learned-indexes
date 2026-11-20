@@ -28,11 +28,14 @@ before mutation.
 | HNSW | ef_search 40 | 0.9638 | 0.9440 | 2.13 | 3.05 | 3.73 |
 | HNSW | ef_search 100 | 0.9827 | 0.9761 | 4.28 | 6.49 | 7.59 |
 | HNSW | ef_search 200 | 0.9916 | 0.9865 | 7.68 | 12.25 | 14.21 |
+| Frozen LMI | 8 probes | 0.8827 | 0.8553 | 6.04 | 10.72 | 13.11 |
+| Frozen LMI | 32 probes | 0.9660 | 0.9549 | 19.00 | 29.55 | 34.22 |
+| Frozen LMI | 128 probes | 0.9930 | 0.9902 | 70.72 | 95.71 | 106.19 |
 
 At the validation thresholds of 0.95 Recall@10 and 0.92 Recall@30, the
-fastest qualifying measured points were IVFFlat at 16 probes and HNSW at
-ef_search 100. Their independent 1,000-query medians were 11.32 ms and
-4.28 ms, and their individual recall values are given above. The narrower
+fastest qualifying points were IVFFlat at 16 probes, HNSW at ef_search
+100 and frozen LMI at 32 probes. Their independent 1,000-query medians
+were 11.32 ms, 4.28 ms and 19.00 ms, with recall as reported above. The narrower
 HNSW point at 40 passed the looser 0.90/0.88 validation target. Selecting it
 after observing the test panel would overstate the comparison.
 
@@ -40,8 +43,15 @@ after observing the test panel would overstate the comparison.
 |---|---:|---:|---:|---:|
 | IVFFlat | 13.23 | 3.71 | 166,704,656 | 494,288,896 |
 | HNSW | 39.29 | 340.50 | 1,951,242,656 | 611,057,664 |
+| Frozen LMI | 15.17 | 17.19 | 166,643,792 | 496,926,720 |
 
-These are single sequential WSL runs on the same stored representations.
+The frozen-LMI index used the pinned Qdrant v3 768-to-512-to-548 native
+model and the format-4 cosine path with model caching explicitly enabled.
+The frozen training sample may include rows later in the insertion stream.
+The cache-off mode was outside this incremental control. Its insert time
+includes actual per-vector learned assignments.
+
+These were single sequential WSL runs over the same stored representations.
 Latency is backend statement time. The sampled full-size plans reported
 zero shared reads. They establish a local query and maintenance trade-off.
 The complete configuration grids, post-mutation outcomes, named plans and
@@ -50,4 +60,20 @@ candidate still needs an integrated access method and verified maintenance
 before any cross-method temporal conclusion or new MetaCentrum submission.
 See the [exact reference](../../native/dli/experiments/verified_temporal300k_exact.json),
 [IVFFlat results](../../native/dli/experiments/verified_temporal300k_ivfflat.json)
-and [HNSW results](../../native/dli/experiments/verified_temporal300k_hnsw.json).
+[HNSW results](../../native/dli/experiments/verified_temporal300k_hnsw.json) and
+[frozen LMI results](../../native/dli/experiments/verified_temporal300k_lmi.json).
+
+## Go or no-go for the new MetaCentrum campaign
+
+The local sources, exact references and three incremental controls are
+reproducible from their archived hashes. Each ANN control passed 4,140
+observations and 21 named plan checks. The six 50K stages plus the deletion
+stage establish control behavior at the required scale.
+
+The temporal DLI fixture validates the stored candidate graph and its
+bounded recovery cases. The AM serving callbacks, occupied-destination
+maintenance through that API and VACUUM integration still need a full local
+correctness and maintenance run. Measurements of native selective write cost,
+training work, retained index size, reclaimable pages and blocking remain
+necessary for the 10M allocation. The temporal MetaCentrum campaign is
+therefore a no-go at this checkpoint.

@@ -3,11 +3,12 @@
 The existing single-level buffered baseline is PBS job
 25794264.pbs-m1.metacentrum.cz. Its immutable submission manifest identifies
 source revision 8e576833afb378ae8dfab8c46fa75c9705c1bd4d and the pinned model.
-The live PBS check on November 20, 2026 reported running on turin9 after
-04:39:44 with 102051756 KiB of scheduler-reported memory. The log showed
-10,070,191 bootstrap rows, 50,000 suffix rows and 140 queries loaded, the initial
-index build completed, and the bootstrap exact measurements started. No exit status or result archive was
-available at that observation.
+The November 20, 2026 PBS check showed it still running on turin9 at
+05:39:37 with 123,825,720 KiB of scheduler-reported memory. The buffered
+exhaustive trace reported 3,162 learned buckets, 50,000 buffer entries,
+10,120,191 scored entries and zero fallbacks. The last logged phase was
+REINDEX. At that observation PBS had no terminal status and no complete
+validated archive was available.
 
 Acceptance requires terminal PBS state, exit 0, COMPLETE, checksum
 verification and revalidation of the expected query, plan and event matrices

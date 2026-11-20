@@ -90,3 +90,11 @@ cold-cache behavior. Small low-priority correctness checks shared the WSL
 host during some HNSW insert intervals.
 
 [Incremental HNSW manifest](../../native/dli/experiments/verified_temporal300k_hnsw.json)
+
+The frozen LMI control used the same data snapshots and query panels, the
+format-4 stored halfvec cosine path, and the pinned 548-bucket Qdrant v3
+router. It passed 4,140 result checks and 21 named plans. This run set
+model caching on, with five warm-up queries distinct from both panels.
+Its training sample predates the workload and may include future rows
+from the stream. Cache-off runs and candidate coverage were outside this
+single-run control. [Frozen LMI manifest](../../native/dli/experiments/verified_temporal300k_lmi.json)
