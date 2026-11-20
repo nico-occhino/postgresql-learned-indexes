@@ -46,3 +46,35 @@ faithful scheduler may drain inside a batch, and its observed event count
 must be reported. The 1M resource pilot precedes any new 10M submission.
 See [DLI_10M_PREREGISTRATION.md](DLI_10M_PREREGISTRATION.md) and
 [DLI_10M_RESOURCE_PLAN.md](DLI_10M_RESOURCE_PLAN.md).
+
+## Verified local 300K reference
+
+The canonical SISAP23 corpus and query raw data match the archived Qdrant
+SHA-256 values. The 300K input preparation produced all six stored-halfvec
+Float64 references plus the post-delete reference. The local PostgreSQL
+18.6 unindexed heap independently returned 1,380 ordered top-30 results,
+including the 1,000 original Qdrant pre-update and 100 post-update queries.
+All seven sampled exact plans used a sequential scan. Every top-30 set
+matched the Float64 reference. The largest independently rescored
+rank-distance delta was 9.94e-8.
+
+The checked artifacts are under the ignored local results directory.
+The exact manifest pins data and drivers. This is the reference for
+subsequent local measurements. New temporal 10M submission follows the
+local 300K correctness and resource assessment, with MetaCentrum used for
+the full-scale run.
+
+[Local exact manifest](../../native/dli/experiments/verified_temporal300k_exact.json)
+
+## Local incremental controls
+
+The IVFFlat control bootstrapped 548 lists on 50,000 rows and maintained the
+same index over all five later ordered batches and the original mutation
+stream. The completed run passed 4,140 observation and 21 named plan checks.
+Its full validation and shared-query grid, events, WAL deltas and file sizes
+are in the compact manifest. This was one serial local run with a fixed
+configuration order. Timings from the archived Qdrant process have different
+boundaries. HNSW uses its own disposable local cluster and the same exact
+references. Temporal AM measurements remain a separate gate.
+
+[Incremental IVFFlat manifest](../../native/dli/experiments/verified_temporal300k_ivfflat.json)

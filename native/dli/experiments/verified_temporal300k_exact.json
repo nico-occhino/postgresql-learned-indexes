@@ -1,0 +1,166 @@
+{
+  "engine_revision": "5a4c2effd52566f9cf1bdc4340a65e905adad9f0",
+  "runtime": "postgres (PostgreSQL) 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+  "host_scope": "local WSL, serial PostgreSQL exact reference",
+  "driver_sha256": {
+    "prepare_temporal300k.py": "daf2bd54268188206b14c1a7de72bbd70ca7dfea03b1d9703f3ae94bf8869057",
+    "temporal300k_exact.sql": "b83846d6a93b8b784d6f4dffcb09124a34535160f8e99b6ff36d520d3bf79d3c",
+    "run_temporal300k_exact.sh": "1e0a4bd390e0e38a079a46f65b6043507c25d098ff3bfe09f72a8ffb790182c4",
+    "validate_temporal300k_exact.py": "bef38f300936e10e2dd7c5d6026342b8d9d1d844d0a5138c05b9b22a75e2ecec"
+  },
+  "archive_relative": "results/temporal300k/local-exact-20261120-01",
+  "input_manifest": {
+    "kind": "independent_reference_only",
+    "rows": 300000,
+    "dimensions": 768,
+    "source": "canonical SISAP23 300K",
+    "corpus_id": "one-based source ordinal",
+    "query_id": "one-based COPY ordinal; source rows follow pre-update then validation",
+    "stored_type": "halfvec",
+    "scoring": "Float64 cosine of stored halfvec coordinates",
+    "tie_policy": "source ID ascending",
+    "k": 30,
+    "checkpoints": [
+      50000,
+      100000,
+      150000,
+      200000,
+      250000,
+      300000
+    ],
+    "same_vector_upsert_ids": [
+      1,
+      128
+    ],
+    "deleted_id_range_inclusive": [
+      129,
+      256
+    ],
+    "panels": {
+      "qdrant_pre": {
+        "first": 0,
+        "last": 999,
+        "count": 1000
+      },
+      "qdrant_post": {
+        "first": 0,
+        "last": 99,
+        "count": 100
+      },
+      "validation": {
+        "first": 1000,
+        "last": 1039,
+        "count": 40
+      }
+    },
+    "post_update_live_count": 299872,
+    "sha256": {
+      "vectors.f16": "5df241595af34696e7c3903ac6c5e14fa9965eb22fb8b55def1f5e065cf26d25",
+      "queries.f32": "03ef80fafa40bf09f69562e6304b90a3c1329588a79c5130abb64f691b435bb6",
+      "references.npz": "b4d6c011f870ba6baff5c469d5ac239ef44a357fe4808ef20591d4a98d36e8d7",
+      "corpus.copy": "c55337851cf6e5132ff3db41a849dc5597e7aaa50a7427c23896012b0f9c1da3",
+      "queries.copy": "9e608f9ad80a2ed055e89f49ebd25fef6bb4f02ee55369ebdd87e39d1ae03cc7"
+    },
+    "validation": "all expected IDs in range and unique, deleted IDs excluded; distances independently rescored",
+    "numpy_version": "2.2.6",
+    "h5py_version": "3.14.0"
+  },
+  "validation": {
+    "status": "passed",
+    "scope": "local PostgreSQL exact reference, no ANN timing comparisons",
+    "inputs_sha256": "0fdf0f94b8d7e8dbf5e7fdd010eb544338b3a5f6afd14edd8623cacad42d6ce8",
+    "plans": {
+      "100000": {
+        "root": "Result",
+        "scan": "Seq Scan",
+        "relation": "live",
+        "shared_hit_blocks": 20000,
+        "shared_read_blocks": 0
+      },
+      "150000": {
+        "root": "Result",
+        "scan": "Seq Scan",
+        "relation": "live",
+        "shared_hit_blocks": 30000,
+        "shared_read_blocks": 0
+      },
+      "200000": {
+        "root": "Result",
+        "scan": "Seq Scan",
+        "relation": "live",
+        "shared_hit_blocks": 40000,
+        "shared_read_blocks": 0
+      },
+      "250000": {
+        "root": "Result",
+        "scan": "Seq Scan",
+        "relation": "live",
+        "shared_hit_blocks": 50000,
+        "shared_read_blocks": 0
+      },
+      "300000": {
+        "root": "Result",
+        "scan": "Seq Scan",
+        "relation": "live",
+        "shared_hit_blocks": 60000,
+        "shared_read_blocks": 0
+      },
+      "50000": {
+        "root": "Result",
+        "scan": "Seq Scan",
+        "relation": "live",
+        "shared_hit_blocks": 10003,
+        "shared_read_blocks": 0
+      },
+      "post_update": {
+        "root": "Result",
+        "scan": "Seq Scan",
+        "relation": "live",
+        "shared_hit_blocks": 60026,
+        "shared_read_blocks": 0
+      }
+    },
+    "checkpoints": {
+      "50000": {
+        "observations": 40,
+        "top30_set_differences": 0,
+        "max_float64_rank_delta": 7.771561172376096e-16
+      },
+      "100000": {
+        "observations": 40,
+        "top30_set_differences": 0,
+        "max_float64_rank_delta": 6.661338147750939e-16
+      },
+      "150000": {
+        "observations": 40,
+        "top30_set_differences": 0,
+        "max_float64_rank_delta": 6.661338147750939e-16
+      },
+      "200000": {
+        "observations": 40,
+        "top30_set_differences": 0,
+        "max_float64_rank_delta": 7.771561172376096e-16
+      },
+      "250000": {
+        "observations": 40,
+        "top30_set_differences": 0,
+        "max_float64_rank_delta": 8.881784197001252e-16
+      },
+      "300000": {
+        "observations": 1040,
+        "top30_set_differences": 0,
+        "max_float64_rank_delta": 9.940444356537625e-08
+      },
+      "post_update": {
+        "observations": 140,
+        "top30_set_differences": 0,
+        "max_float64_rank_delta": 8.881784197001252e-16
+      }
+    },
+    "observations": 1380,
+    "artifacts_sha256": {
+      "exact_results.jsonl": "1b5ef12dc32ac17e3cd29765cbf761cef59933c7f194e49189e0cc14693b7852",
+      "exact_plans.jsonl": "1a8e5fabef4bb02284d7797a5463ccad2f881d8e7e6beeb732680418e0cf806b"
+    }
+  }
+}
