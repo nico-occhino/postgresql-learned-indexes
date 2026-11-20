@@ -1,0 +1,113 @@
+# PostgreSQL DLI architecture and implementation gates
+
+**Status:** design audit; no PostgreSQL DLI implementation is claimed yet.  
+**Current code base:** PostgreSQL 18.6 + pgvector 0.8.7, static LMI access method only.  
+**Design scope:** one index relation, cosine vector ordering, one appendable insertion buffer plus immutable learned levels, explicit maintenance first.
+
+## 1. Existing implementation boundary
+
+The current extension registers an `lmi` index access method by cloning pgvector's IVFFlat `IndexAmRoutine` and replacing a narrow set of callbacks in an overlay on pinned pgvector 0.8.7. The static LMI stores one frozen model in index-owned pages, points to a fixed bucket directory, routes build/insert vectors to one bucket, and lets PostgreSQL fetch heap tuples and apply MVCC visibility. The model is copied at index build time from a schema-qualified registry table and validated against a relation-local digest. The static LMI is an independent AM catalog identity, but it is **not** a general DLI storage engine.
+
+The active implementation uses the pgvector list layout: its list count, directory, posting pages and page metadata are coupled to the upstream IVFFlat internals. The overlay does not own the whole AM lifecycle or a versioned multi-level directory. A DLI cannot be added safely by changing only `lmi.probes`, appending an in-memory vector array, or treating a new bucket ordinal as an independent learned level.
+
+## 2. Qdrant DLI audit translated to PostgreSQL constraints
+
+The reviewed Qdrant DLI worktree (`research/dli-cross-segment-20261112`, checkpoint `42ef4873…`) describes a hierarchy with an appendable buffer, one-based learned levels, capacity `C_i = b·a^i`, and arity `a ≥ 2`. It has research-only planning, route, private-build and publication experiments. Its own specifications explicitly state that full production search membership, durable hierarchy publication, recovery precedence and automatic compaction are not yet implemented. It is a design source, not a production oracle.
+
+The transferable contract is:
+
+1. A model, posting set, tuple locator space and membership descriptor belong to one physical generation.
+2. New levels are built privately and validated before publication.
+3. Search views enumerate the complete active hierarchy, including the buffer; stale or incomplete descriptors cannot silently omit a segment.
+4. Updates/deletes that occur during construction must be incorporated or the construction must reject/retry. The current bounded design will avoid this race by using PostgreSQL's write-blocking regular index build for explicit maintenance.
+5. Old generations remain valid until PostgreSQL has atomically selected the replacement and no scan can reference the old one.
+6. A digest can detect some bytes mismatch; it does not provide WAL atomicity, MVCC semantics or a safe generation switch.
+
+## 3. Proposed PostgreSQL relation model
+
+A DLI index is a PostgreSQL index relation, not a separate vector database and not a sidecar file. Every durable object is addressed through PostgreSQL relation blocks and updated using buffer locks plus WAL. The initial dynamic layout is:
+
+```text
+DLI index relation (single relation OID / relfilenode generation)
+┌──────────────────────────────────────────────────────────────┐
+│ metapage: format, generation, dimension, metric, root pointer│
+├──────────────────────────────────────────────────────────────┤
+│ immutable level directory: level → model pages + bucket roots│
+├──────────────────────────────────────────────────────────────┤
+│ learned postings: vector payload + heap TID per entry         │
+├──────────────────────────────────────────────────────────────┤
+│ mutable insertion buffer: appendable posting pages + heap TID│
+└──────────────────────────────────────────────────────────────┘
+```
+
+The actual on-disk format must be designed against PostgreSQL 18 page invariants and tested before it is treated as stable. A generation manifest binds:
+
+- AM format version and index-generation UUID/monotonic generation number;
+- dimension, operator class, distance semantics and stored-vector representation;
+- level IDs, level capacities, bucket counts and per-level model byte ranges;
+- posting directory roots and buffer roots;
+- complete model hashes and manifest checksum;
+- build options and model source identity.
+
+Each referenced model/posting page also carries or is verifiably associated with the same generation identity. Validation fails closed on a mixed generation, malformed bounds, bad dimensions, missing pages or checksum mismatch. Registry rows are immutable build inputs; scans and inserts use only relation-local copied bytes.
+
+## 4. Search contract
+
+For one query, the AM must produce a ranked stream from:
+
+- every live candidate in the mutable buffer; and
+- the query-selected buckets from each active learned level.
+
+Per-level router scores are not comparable probabilities by default. A budget policy must state how it allocates work across levels, how it breaks ties, and how whole-bucket overshoot affects candidate counts. The first implementation should use a conservative bounded policy selected from Qdrant's tested research design and record actual scored candidates. It must not merge levels by raw logits as if they shared calibration.
+
+PostgreSQL remains authoritative for heap visibility. Index entries store heap TIDs, not logical row IDs. Scans return TIDs; the executor fetches heap tuple versions and checks the active snapshot and predicates. Old/dead postings can therefore consume search budget until VACUUM removes them. A search implementation must handle this effect explicitly: either continue/widen its candidate work until enough visible results are produced or declare a typed underfill/fallback condition that appears in plans and metrics. It may not silently claim ANN recall for an exact fallback.
+
+Ground truth is a separate sequential exact SQL path over the same snapshot and stored values. ANN indexes are never used to generate their own truth.
+
+## 5. PostgreSQL lifecycle obligations
+
+### Build and insert
+
+`ambuild`/`ambuildempty` produce a complete valid generation. The build must bind all model and posting objects before the catalog makes the index usable. `aminsert` is called as part of table writes and must atomically publish a new buffer entry with WAL; aborts can leave dead physical entries but must not expose aborted heap tuples. Concurrent insertion needs page-level synchronization or a deliberately conservative lock protocol. Each insert needs both correct TID handling and correct vector-version routing.
+
+### MVCC, updates and deletes
+
+PostgreSQL updates normally create a new heap tuple version. The AM may receive the new TID/vector while the previous TID remains in index pages. The old version must stay visible to snapshots that can see it and must not leak to newer snapshots after deletion. Non-indexed-column updates, HOT updates, indexed-vector updates, delete/rollback and REPEATABLE READ all need tests. TID reuse after VACUUM is a required stress case, not a special DLI identifier scheme.
+
+### VACUUM
+
+`ambulkdelete` is given PostgreSQL's `IndexVacuumInfo` and dead-TID callback; the AM must remove only entries PostgreSQL says are dead. `amvacuumcleanup` may reclaim empty pages, but cannot reclaim a model/posting generation still reachable by a scan. Concurrent VACUUM and DML tests must verify lock ordering, tuple removal and search correctness. Any persisted occupancy counters are advisory unless transactionally maintained.
+
+### WAL and recovery
+
+Every page mutation uses supported PostgreSQL buffer/WAL APIs. Multi-page generation build may leave unreachable orphan pages after abort, but the published root must always identify either the prior complete generation or the new complete generation. Tests must interrupt before/after WAL publication boundaries, restart, replay and verify that committed inserts survive, aborted inserts remain invisible, and model bytes remain paired with the matching postings. SHA-256 is a validation aid only. Never write an ordinary model sidecar and assume it is committed atomically with the index relation.
+
+### Rebuild and compaction
+
+No in-place learned-level replacement is approved. The first controlled compaction should build a shadow DLI index with a new immutable hierarchy manifest, then drop the old index and rename the shadow index in one transaction. A regular `CREATE INDEX` takes a write-blocking table lock for the build while reads remain supported; transaction rollback must leave the old index usable. This is explicitly offline maintenance, not concurrent compaction. It is intentionally not an online-compaction claim. The old index remains the valid path if the replacement transaction aborts. Only after lifecycle tests pass should we investigate `CONCURRENTLY`, writer proxying or page reclamation. A new hierarchy/model generation must be an explicit immutable build input, not an overwritten model registry row.
+
+## 6. Milestone gates
+
+| Gate | Work | Pass evidence |
+|---|---|---|
+| A — Evidence/design | Static comparison audit, PostgreSQL AM audit, Qdrant DLI mapping, ADR | accepted artifacts preserved; source references; explicit unresolved claims |
+| B — Relation format | Separate DLI handler/AM identity and versioned metapage/manifest | compile; format corruption rejected; build/reopen; generation-bound model/postings |
+| C — Buffer/search | Insert to WAL-backed buffer; learned-level + buffer candidate stream | exact fixture oracle; commit/rollback; buffer-only and mixed search; recall/work counters |
+| D — Lifecycle | updates/deletes, snapshots, VACUUM, TID reuse, REINDEX, restart, recovery, concurrent ops | deterministic regression matrix, no stale/missing/duplicate live IDs |
+| E — Controlled compaction | explicit private rebuild and catalog switch, no live in-place overwrite | failure before/after publication leaves one valid index; restart after success and abort |
+| F — Dynamic evaluation | matched Qdrant 300K workload and pgvector controls | identical checkpoint rows/queries, exact checkpoint truths, immutable manifests and validated artifacts |
+
+The work does not pass a gate from successful compilation or one small fixture alone. The 10M dynamic campaign is outside the initial implementation gate.
+
+## 7. Immediate engineering decision
+
+Keep existing `lmi`, IVFFlat and HNSW implementations untouched. Add DLI under a distinct access method name, distinct SQL operator class identity where required, and a separate on-disk magic/version. Start with one immutable level plus a persistent mutable buffer. Do not introduce multi-level hierarchy publication until buffer insert/search, MVCC, VACUUM, TID reuse and WAL behavior are validated. The branch begins with design artifacts; the first code change must follow this gate list and update the test matrix.
+
+## 8. PostgreSQL references
+
+- [Index Access Method Functions, PostgreSQL 18](https://www.postgresql.org/docs/18/index-functions.html)
+- [Index Locking Considerations, PostgreSQL 18](https://www.postgresql.org/docs/18/index-locking.html)
+- [Generic WAL Records, PostgreSQL 18](https://www.postgresql.org/docs/18/generic-wal.html)
+- [CREATE INDEX, PostgreSQL 18](https://www.postgresql.org/docs/18/sql-createindex.html)
+- [REINDEX, PostgreSQL 18](https://www.postgresql.org/docs/18/sql-reindex.html)
+

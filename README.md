@@ -1,16 +1,20 @@
 # PostgreSQL learned-index research
 
-Research foundations for an MSc thesis on integrating and evaluating learned indexes in vector database systems. The present implementation compares PostgreSQL exact vector search with pgvector IVFFlat and HNSW; Native integration has begun with a [deterministic access-method scaffold](native/lmi/README.md).
+An MSc thesis research project evaluating learned routing and vector indexes across PostgreSQL/pgvector and Qdrant. The repository keeps reproducible PostgreSQL baselines and native extension work separate from archived query-level data and from Qdrant's own source repository.
 
-## Current status
+## Research status
 
-- **Baseline 01:** a teaching example of exact search using PostgreSQL arrays and squared Euclidean distance.
-- **Baseline 02:** a reproducible synthetic cosine-search framework using pgvector, including exact ground truth, IVFFlat and HNSW. One 10,000-vector run has been completed and independently checked; see [the experiment manifest](experiments/baseline_02_manifest.json) and [detailed guide](baseline/Baseline_02_pgvector.md).
-- The completed experiment is a single-client, fixed-order synthetic run. Its results are not matched-recall comparisons or evidence of performance on real CLIP embeddings. Full per-query outputs and datasets are intentionally excluded from Git.
+- **Baseline 01:** introductory exact-search SQL example.
+- **Baseline 02:** deterministic 10K synthetic cosine benchmark for exact pgvector, IVFFlat and HNSW.
+- **Static LMI:** implemented as a PostgreSQL access method over the pinned pgvector 0.8.7 IVF page/callback infrastructure. SISAP23 300K and 10.12M halfvec campaigns are documented with independent exact references, plans and raw artifacts retained outside Git.
+- **DLI:** design and architecture audit is underway on `feature/native-dli`. The repository currently has **no PostgreSQL DLI buffer or multi-level implementation**. The first design gate keeps DLI isolated from accepted static LMI and requires PostgreSQL-native WAL, MVCC and index lifecycle behavior.
+- **Cross-engine audit:** existing Qdrant and PostgreSQL outputs were paired offline for 120 shared SISAP23 query rows. Recall references are retained separately; router-file identity and performance timing remain qualified. See [static comparability](docs/research/STATIC_CROSS_ENGINE_COMPARABILITY.md) and [rerun decision](docs/research/STATIC_EXPERIMENT_GAP_DECISION.md).
 
-## Requirements and setup
+## Reproduce local checks
 
-PostgreSQL with pgvector installed in a dedicated research database, Python 3, and the dependencies in `requirements.txt` are required. The documented run used PostgreSQL 18.6 and pgvector 0.8.7. From PowerShell in this folder:
+Requirements: Python 3, PostgreSQL 18, pgvector 0.8.7, a C compiler matching PostgreSQL server headers, and Ubuntu 26.04 WSL for the currently verified native extension harness. Native extension commands use disposable local clusters; benchmark scripts use a dedicated research database or explicit HPC work directories.
+
+From PowerShell at the repository root:
 
 ```powershell
 py -3 -m venv .venv
@@ -18,18 +22,31 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Configure authentication privately through libpq's password file or service configuration; never put credentials in the repository. The runner targets the local `learned_indexes_lab` database and creates a uniquely named, persistent research schema. Read the [full guide](baseline/Baseline_02_pgvector.md) before running it, including its permissions, cleanup and measurement limitations.
+Run the bounded native regression in WSL from the project root:
 
-```powershell
-.\.venv\Scripts\python.exe baseline\run_baseline_02.py
+```bash
+bash native/lmi/tests/run_wsl.sh --learned
 ```
 
-## Layout
+The harness downloads/extracts a pinned PostgreSQL 18.6 runtime and builds a clean pgvector 0.8.7 source tree in temporary WSL scratch. It does not use the Windows PostgreSQL service or the research database. Read `native/lmi/STATIC_LMI.md` before modifying the overlay.
 
-- `baseline/`: benchmark runner, earlier SQL example, documentation and research roadmap.
-- `experiments/`: benchmark configuration and compact verified results manifest.
-- `sql/`: notes on the benchmark's SQL and index choices.
-- `tests/`: offline checks; these are distinct from database integration validation.
-- `results/`: a description of locally retained output, which is ignored by Git.
+Configure database authentication with a local libpq password file or service entry. Never put credentials in tracked configuration or command logs. Do not run experiment/HPC scripts without checking their documented inputs, output root and resource requirements.
 
-The broader Qdrant work informed the research questions but is not included here. See [the roadmap](baseline/Research_Roadmap.md) for the evidence and future design questions.
+## Repository map
+
+- `baseline/` — Baseline 01/02 runners and documentation.
+- `experiments/` — compact verified Baseline 02 manifest/configuration.
+- `sql/` — SQL notes and setup.
+- `tests/` — offline tests for the Python baseline.
+- `native/lmi/` — PostgreSQL static LMI access method, pgvector overlay, native fixtures and SISAP23 experiment drivers/manifests.
+- `docs/research/` — cross-engine audit, DLI architecture, ADRs and development log.
+- `tools/` — offline research-artifact analysis tools.
+- `results/` — ignored local raw outputs, cluster files and query-level evidence; see `results/README.md`.
+
+## Experimental limits
+
+The accepted PostgreSQL full-scale campaign has 80 held-out queries per setting, one index build per configuration and a single-machine workload. It is not a throughput or multi-host study. Qdrant HTTP latency and PostgreSQL server SQL timing have different boundaries, so current cross-engine per-query alignment supports recall auditing, not a speed ratio. Float16/`halfvec` type labels do not prove identical stored bits or normalization order. See the manifests and reports for the exact run inputs and limitations.
+
+## Contribution workflow
+
+Use `feature/native-dli` for DLI work; retain `feature/native-static-lmi` and its draft pull request unchanged. Commit verified milestones separately. Do not check in credentials, PostgreSQL data directories, virtual environments, full SISAP data, raw result archives or generated large query files. Do not merge the DLI branch automatically.
