@@ -59,13 +59,17 @@ if [[ ${1:-} == --learned ]]; then
     "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -c 'SET enable_seqscan=off; SET dli.probes=2; SELECT dli_check(ARRAY[1,2,3,5]);'
     echo 'PASS: DLI buffer routing, MVCC mutations, VACUUM, REINDEX and clean restart'
 
+    "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -f "$dli_src/tests/halfvec.sql" 2>&1 | tee "$base/dli-halfvec.log"
+    grep -Fq 'DLI route: learned_buckets=2 buffer_candidates=1 scored=2 fallbacks=0' "$base/dli-halfvec.log"
+    echo 'PASS: DLI halfvec base and buffer use stored-value cosine scoring'
+
     # Verify the DLI buffer's committed page mutation is durable under WAL
     # replay, and an in-flight insertion interrupted before commit stays
     # invisible. This is intentionally a disposable cluster.
     dli_psql=("$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1)
     # Place one committed tuple in the fresh post-REINDEX buffer so recovery
     # must replay that DLI posting, not merely recover the rebuilt base lists.
-    "${dli_psql[@]}" -c "INSERT INTO dli_fixture VALUES (8, '[0.3,0.9]')" -c 'CHECKPOINT'
+    "${dli_psql[@]}" -c 'CHECKPOINT' -c "INSERT INTO dli_fixture VALUES (8, '[0.3,0.9]')"
     "${dli_psql[@]}" >dli-interrupted.log 2>&1 <<'SQL' &
 BEGIN;
 INSERT INTO dli_fixture VALUES (7, '[0.8,0.6]');
@@ -84,14 +88,17 @@ SQL
     "${dli_psql[@]}" -f - <<'SQL'
 SET enable_seqscan=off;
 SET dli.probes=2;
-SELECT array_agg(id ORDER BY embedding <=> '[1,0]'::vector) AS expected_ids
-FROM dli_fixture \gset
-SELECT dli_check(:'expected_ids'::int[]);
+DO $$
+DECLARE expected_ids int[];
+BEGIN
+  expected_ids := dli_exact_ids('[1,0]'::vector);
+  IF array_position(expected_ids,8) IS NULL OR array_position(expected_ids,7) IS NOT NULL THEN
+    RAISE EXCEPTION 'DLI recovery heap membership is incorrect: %', expected_ids;
+  END IF;
+  PERFORM dli_check(expected_ids);
+END
+$$;
 SQL
-    if "${dli_psql[@]}" -qAtc 'SELECT count(*) FROM dli_fixture WHERE id=7' | grep -qx '1'; then
-        echo 'interrupted DLI insert unexpectedly became visible' >&2
-        exit 1
-    fi
     echo 'PASS: DLI committed buffer WAL replay and interrupted insert invisibility'
 
     # A repeatable-read scan must retain the deleted tuple's index TID while a

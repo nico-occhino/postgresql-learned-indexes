@@ -60,6 +60,41 @@ BEGIN
 END
 $$;
 
+-- Function SET clauses isolate planner settings from the indexed query in
+-- the caller, including when both checks run in one transaction.
+CREATE FUNCTION dli_exact_ids(query_vector vector) RETURNS int[]
+LANGUAGE plpgsql
+SET enable_seqscan = on
+SET enable_indexscan = off
+SET enable_indexonlyscan = off
+SET enable_bitmapscan = off
+SET max_parallel_workers_per_gather = 0
+AS $$
+DECLARE
+  exact_ids int[];
+  plan jsonb;
+  scan_nodes text[];
+  exact_query constant text :=
+    'SELECT array_agg(id ORDER BY embedding <=> $1, id) FROM dli_fixture';
+BEGIN
+  EXECUTE 'EXPLAIN (FORMAT JSON) ' || exact_query INTO plan USING query_vector;
+  -- An aggregate can add a Sort. Inspect every scan below the root.
+  WITH RECURSIVE nodes(node) AS (
+    SELECT plan #> '{0,Plan}'
+    UNION ALL
+    SELECT child.value FROM nodes
+    CROSS JOIN LATERAL jsonb_array_elements(nodes.node->'Plans') AS child
+  )
+  SELECT array_agg((node->>'Node Type') || ':' || coalesce(node->>'Relation Name',''))
+  INTO scan_nodes FROM nodes WHERE node->>'Node Type' LIKE '%Scan';
+  IF scan_nodes IS DISTINCT FROM ARRAY['Seq Scan:dli_fixture'] THEN
+    RAISE EXCEPTION 'DLI exact oracle did not use a heap sequential scan: %', plan;
+  END IF;
+  EXECUTE exact_query INTO exact_ids USING query_vector;
+  RETURN exact_ids;
+END
+$$;
+
 -- An index may be created before the heap has any tuples. Its learned lists
 -- and reserved buffer directory entry must still form a searchable structure
 -- after a later batch insert. Duplicate vectors exercise equal-score handling:
@@ -114,9 +149,7 @@ $$;
 
 -- Both learned buckets plus the buffer must reproduce the exact small fixture.
 SET dli.probes=2;
-SELECT array_agg(id ORDER BY distance) AS exact_ids FROM
-  (SELECT id, embedding <=> '[1,0]'::vector AS distance FROM dli_fixture
-   ORDER BY distance) q \gset
+SELECT dli_exact_ids('[1,0]'::vector) AS exact_ids \gset
 SELECT dli_check(:'exact_ids'::int[]);
 
 -- VACUUM must remove the rolled-back physical TID from the buffer list.
@@ -132,9 +165,7 @@ DELETE FROM dli_fixture WHERE id=4;
 -- posting. The AM must still leave the SQL-visible result set unchanged.
 ALTER TABLE dli_fixture ADD COLUMN note int NOT NULL DEFAULT 0;
 UPDATE dli_fixture SET note=1 WHERE id=1;
-SELECT array_agg(id ORDER BY distance) AS mutated_ids FROM
-  (SELECT id, embedding <=> '[1,0]'::vector AS distance FROM dli_fixture
-   ORDER BY distance) q \gset
+SELECT dli_exact_ids('[1,0]'::vector) AS mutated_ids \gset
 SELECT dli_check(:'mutated_ids'::int[]);
 VACUUM dli_fixture;
 SELECT dli_check(:'mutated_ids'::int[]);

@@ -25,3 +25,10 @@
 ### Next engineering slice
 
 Prove generation/model/posting integrity with DLI-specific page corruption and catalog/model mutation tests, then inspect whether metapage format 5 can identify an unambiguous generation boundary. Only after those checks should work proceed to a multi-level hierarchy and an explicit replacement-build compaction transaction.
+
+### Independent oracle and halfvec regression
+
+- The earlier vector fixture could use DLI for some expected results because the session discouraged sequential scans. The exact helper now disables index paths, asserts the heap scan in the JSON plan, and restores the caller's settings on return. The first plan check assumed the scan was a direct child of the aggregate. The corrected check walks the plan, including its Sort.
+- The earlier crash check put the checkpoint after the committed insert. The updated test commits after the checkpoint, interrupts another insert, and independently checks both IDs before verifying the DLI scan.
+- The DLI halfvec test returned IDs [1, 2], matching SQL captured before the index existed. The legacy expression returned [2, 1]. The named DLI scan scored one buffer posting and one learned posting with zero fallbacks.
+- The four offline tests and the complete native harness with corruption checks passed.
