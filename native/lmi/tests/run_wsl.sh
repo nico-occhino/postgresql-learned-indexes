@@ -43,6 +43,8 @@ start
 echo "PASS: native SQL and clean restart"
 if [[ ${1:-} == --learned ]]; then
     "$bin/createdb" -h "$base/socket" lmi_learned
+    "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -f "$dli_src/tests/temporal_route.sql"
+    echo 'PASS: native temporal bucket selection and exhaustive control'
     model=$(python3 -c 'import struct; print(struct.pack("<4s3I12f",b"LMI1",2,2,2,1,0,0,1,0,0,1,0,0,1,0,0).hex())')
     alt_model=$(python3 -c 'import struct; print(struct.pack("<4s3I12f",b"LMI1",2,2,2,*([0.0]*10+[1.0,0.0])).hex())')
     "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -v model="$model" -f "$src/tests/learned.sql" 2>&1 | tee "$base/learned.log"

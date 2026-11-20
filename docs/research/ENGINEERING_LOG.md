@@ -44,3 +44,20 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
 - Ran a halfvec fixture with two pinned models. The first rolled-back rebuild restored the original physical relation and model options. Two committed rebuilds drained the buffer. One-probe membership tracked the replacement routing, and the final full-route scan returned all four IDs with zero buffer postings.
 - The last replacement committed after a checkpoint. After immediate shutdown and WAL recovery, the named DLI scan returned the expected narrow and full-route results.
 - The full native harness with corruption injection and eight offline tests passed. Whole-index rebuild establishes a publication control. Keeping unaffected learned levels requires a multi-level format and selective replacement.
+
+### Temporal policy and routing
+
+- Audited the supplied Sommerová ZIP and immutable Qdrant commits. The source
+  uses the zero-based geometric priority exponent, retains occupied routers,
+  and raises the sample count to 40 per bucket when this exceeds the
+  preferred threshold.
+- The PostgreSQL backend routing kernel validates input groups, implements
+  geometric and density priorities, and selects whole buckets deterministically.
+  It passed the native fixture and existing PostgreSQL lifecycle suite.
+- The offline E1/E1R control reproduces planned empty versus occupied actions
+  and keeps logical work distinct from physical writes. Twelve offline tests
+  passed.
+- PBS job 25794264 was observed running on turin9 at walltime 04:34:52. Its
+  persistent log showed a complete input load and the start of the native
+  bootstrap build. A first status attempt was blocked by an expired Kerberos
+  ticket. Authenticated access was restored. The live job was left intact.

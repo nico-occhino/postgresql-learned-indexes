@@ -33,3 +33,16 @@ The first run observed DLI Recall@10/30 of 0.7625/0.7253 and p50/p95 of 6.900/12
 The software first has to demonstrate a native multi-level search, safe replacement with repeated publication, preservation of untouched levels, recovery before and after publication, and correct visibility during supported maintenance. A bounded 10K validation run should then check plan and coverage evidence, repeated maintenance, latency collection and manifest reconciliation. Proceed through 100K and 300K only after those gates. The accepted static 10M run already provides full-scale static evidence. Any new cluster job requires a runtime estimate, node-local capacity check and an independent artifact validator.
 
 The current offline geometric plan reproduces the six recorded Qdrant level and output counts. It selects from supplied occupancies and has no role in publishing an index. PostgreSQL dynamic measurements are pending.
+
+## Temporal protocol gates
+
+The E1 and E1R comparison follows the audited Sommerová archive's source
+rules. G0, the earlier PostgreSQL 10K job and job 25794264 are distinct
+reference controls. Native Gate A first requires two durable learned levels,
+rollback/recovery, selective page preservation and actual occupied-router
+reuse. Run the 10K, 100K, 300K and 1M temporal gates in order. The 300K
+stage keeps the original six 50K input batches and mutation/query IDs. The
+faithful scheduler may drain inside a batch, and its observed event count
+must be reported. The 1M resource pilot precedes any new 10M submission.
+See [DLI_10M_PREREGISTRATION.md](DLI_10M_PREREGISTRATION.md) and
+[DLI_10M_RESOURCE_PLAN.md](DLI_10M_RESOURCE_PLAN.md).

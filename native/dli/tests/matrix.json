@@ -1,7 +1,7 @@
 {
   "runtime": "Ubuntu 26.04 WSL, PostgreSQL 18.6, pgvector 0.8.7 source revision f37c13f68b57d2c3472b2214fbcff699d6d34876",
   "command": "bash native/lmi/tests/run_wsl.sh --learned --corruption",
-  "scope": "DLI v0.1 with one learned base and one insertion buffer on small vector(2) and halfvec(2) fixtures",
+  "scope": "v0.1 physical lifecycle, independent temporal routing and planning controls, and a separately trained model fixture",
   "passed": [
     "Separate CREATE ACCESS METHOD dli with cosine vector and halfvec operator classes",
     "EXPLAIN confirms the named DLI index path is selected for ordered cosine search",
@@ -25,11 +25,13 @@
     "The DLI halfvec path scores one learned-base and one buffer posting with stored-value cosine, matching the pre-index SQL order reversed by the legacy scorer",
     "Two committed controlled rebuilds with different pinned halfvec models drain the buffer and return the correct one- and all-probe IDs",
     "Explicit rollback after a completed DLI rebuild restores the previous relfilenode, model options and one-probe results",
-    "After immediate shutdown and restart, the committed replacement model and its posting layout yield the expected narrow and full-route results"
+    "After immediate shutdown and restart, the committed replacement model and its posting layout yield the expected narrow and full-route results",
+    "PostgreSQL backend route kernel implements zero-based geometric scaling, density control, whole-bucket budget, deterministic ties and exhaustive selection on supplied synthetic logits",
+    "Offline E1/E1R planner preserves the same geometric destinations and separates retained assignments, planned samples and retraining decisions"
   ],
   "not_tested": [
     "Sustained or high-contention multi-writer workload and long-duration resource/leak behavior",
-    "Multiple learned levels, capacity scheduler, retraining, calibrated router merge, and compaction",
+    "Native versioned multilevel storage, selective posting rewrites, occupied-level reuse and its actual training counters, publication and multilevel scan/VACUUM",
     "Concurrent index builds, parallel VACUUM, filtered queries, or non-cosine operator classes",
     "Posting/directory corruption and mixed-generation fault injection at every WAL publication boundary"
   ],

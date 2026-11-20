@@ -1,0 +1,41 @@
+# Generation publication design
+
+The current v5 single-level layout and MetaCentrum job are frozen research
+references. Add the first temporal format under the existing dli AM with an
+explicit format discriminator. Existing v5 relations continue through their
+own callbacks. Add no implicit conversion of a research result's index.
+
+For the first blocking prototype, evaluate a transactional, WAL-logged
+extension catalog row as the root selector. The row binds the index OID and
+physical locator to a generation descriptor in the index's own relation. The
+descriptor refers to a buffer root and level descriptors. Each level binds
+bucket count, format, component identifier, model digest and posting directory
+roots. Immutable components can occur unchanged in multiple hierarchy
+generations, so pages bind to a component ID rather than requiring every
+untouched page to change its global generation ID.
+
+Write staged components with PostgreSQL buffer and WAL primitives before the
+catalog selects them. During publication acquire the heap lock that excludes
+DML plus an exclusive index relation lock. Audit lock ordering against build,
+scan and VACUUM. Validate that the prepared source selector is current. Then
+change the catalog selector as ordinary transactional data. No in-place
+metapage update serves as the transaction's commit marker. An aborted publisher
+can leave unreferenced pages that require explicit accounting and reclamation.
+Consider PostgreSQL reloptions as an alternative selector only if ownership,
+validation and relcache invalidation are proved.
+
+AM callers must resolve a single committed current selector under the index
+lock, with well-defined command visibility for the publisher. Using a reader's
+older heap snapshot to choose old index metadata can omit later buffer entries
+needed by other executions. The current index must retain every TID version
+that any valid heap snapshot may see. Copy postings under the complete
+maintenance lock and leave dead-version decisions to the supported VACUUM
+callback. Never use an ordinary latest-visible heap projection as the source
+for a moving-index generation while older snapshots can exist.
+
+Before enabling writes, test crash during page creation, before catalog update,
+during the transaction, after commit, and before reclamation. Add a clean
+rollback and a reader with an older heap snapshot. The recovered selector must
+identify either the old or new complete generation, and every page traversal
+must reject mismatched component IDs, root bounds and malformed metadata.
+The v5 REINDEX fixtures do not establish these contracts.

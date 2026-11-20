@@ -119,3 +119,13 @@ Keep existing `lmi`, IVFFlat and HNSW user-visible definitions unchanged. The DL
 - [CREATE INDEX, PostgreSQL 18](https://www.postgresql.org/docs/18/sql-createindex.html)
 - [REINDEX, PostgreSQL 18](https://www.postgresql.org/docs/18/sql-reindex.html)
 
+## Temporal milestone
+
+The source audit and native PostgreSQL routing kernel are implemented. The
+kernel is exercised with backend-supplied test logits. Its fixture does not
+read multiple physical learned levels. E1/E1R planning and the optional
+recorded trainer are separate components. The native persistence milestone
+will use a versioned layout and a transactional publication selector. See
+[SOMMEROVA_CODE_FIDELITY.md](SOMMEROVA_CODE_FIDELITY.md),
+[DLI_GENERATION_PUBLICATION.md](DLI_GENERATION_PUBLICATION.md), and
+[DLI_SELECTIVE_COMPACTION.md](DLI_SELECTIVE_COMPACTION.md).
