@@ -1,6 +1,6 @@
 # ADR 0001: isolate DLI from static LMI and bind state to the index generation
 
-- **Status:** accepted for the prototype boundary; implementation pending.
+- **Status:** accepted; the v0.1 buffer prototype implements the boundary, with broader lifecycle proof pending.
 - **Date:** 2026-11-20.
 - **Context:** the static LMI delegates most callbacks and on-disk list structures to pinned pgvector IVFFlat. A DLI adds a mutable buffer and immutable learned levels whose routing models, postings and TID namespaces must advance as one recoverable generation. Altering the current LMI's meaning would jeopardize accepted static indexes and measurement reproducibility.
 

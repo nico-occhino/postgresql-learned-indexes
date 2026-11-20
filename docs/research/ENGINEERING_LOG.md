@@ -10,6 +10,17 @@
 - Static gap decision: no duplicate 10M campaign is currently justified. A bounded model/data provenance audit is needed only before claiming cross-engine same-weight parity.
 - Verified the pre-DLI native baseline suite and four existing offline tests before changing DLI code. This is a regression floor, not a DLI pass.
 
+### 2026-11-20 — DLI v0.1 buffer/search implementation
+
+- Added extension `dli` with separate access-method and cosine operator-class identities. Existing `lmi`, pgvector IVFFlat and HNSW definitions remain separate.
+- Implemented one reserved final physical list as the insertion buffer; build-time rows remain in model-selected learned buckets, and later inserts go only to the buffer. `dli.probes` selects learned buckets while the full buffer is always searched.
+- Candidate vectors are scored with pgvector cosine distance, sorted together, and returned as heap TIDs for PostgreSQL snapshot visibility.
+- Added a deterministic SQL fixture proving named index-plan use, buffer participation, exact all-bucket output, rollback invisibility, VACUUM removal of the aborted posting and committed-buffer visibility after clean restart.
+- The existing native static LMI suite plus the DLI fixture passed on PostgreSQL 18.6/pgvector 0.8.7 in disposable WSL. One initial model-name collision and a wrong hard-coded restart order were diagnosed from actual output; the corrected fixture then passed.
+- Follow-up DLI regressions passed: indexed update/delete and VACUUM; committed buffer WAL replay plus interrupted insert invisibility; repeatable-read visibility across concurrent delete/insert and VACUUM; two concurrent writer backends followed by full-route row uniqueness; crash during an unpublished REINDEX preserving the old relfilenode and all live IDs; and 875 reused heap TIDs with 2,000 distinct live IDs.
+- The first extended attempt exposed a stale expected ID array after update/delete; corrected expected order passed. Another attempt exposed SQL test-harness quoting, then a tie-sensitive full list assertion; the final test checks complete membership/uniqueness and confirms the named DLI path without imposing an arbitrary ordering among equal-distance rows.
+- Known limits: callback/page implementation still shares pgvector IVF code/layout; long-duration high-contention concurrency, DLI model/page corruption and mixed-generation fault injection, multiple learned levels and compaction remain open. No benchmark result is accepted from these fixture checks.
+
 ### Next engineering slice
 
-Build a separate DLI access-method identity and define a minimal relation-local format for one immutable learned level plus a WAL-backed insert buffer. Before claiming a usable dynamic index, the first code gate must prove build/scan, buffer-only and mixed routes, commit/rollback, and index-local state reopening; then proceed to concurrent writers, MVCC, VACUUM/TID reuse, REINDEX and WAL interruption tests. Do not build multi-level compaction until these gates pass.
+Prove generation/model/posting integrity with DLI-specific page corruption and catalog/model mutation tests, then inspect whether metapage format 5 can identify an unambiguous generation boundary. Only after those checks should work proceed to a multi-level hierarchy and an explicit replacement-build compaction transaction.

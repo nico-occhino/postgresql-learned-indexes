@@ -3,6 +3,7 @@
 # system packages. Use a private Unix socket and disable TCP entirely.
 set -euo pipefail
 src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+dli_src="$(dirname -- "$src")/dli"
 base=$(mktemp -d /tmp/lmi-stage1.XXXXXXXX)
 echo "Scratch: $base"
 cd "$base"
@@ -26,6 +27,7 @@ gcc -O2 -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$s
 cp "$vector/vector.control" "$share/extension/"
 cp "$vector/sql/vector.sql" "$share/extension/vector--0.8.7.sql"
 cp "$src"/extension/* "$share/extension/"
+cp "$dli_src"/extension/* "$share/extension/"
 mkdir -m 700 socket
 "$bin/initdb" -D "$base/data" -L "$share" --no-locale --encoding=UTF8 --auth-local=trust --auth-host=reject >/dev/null
 
@@ -42,11 +44,149 @@ echo "PASS: native SQL and clean restart"
 if [[ ${1:-} == --learned ]]; then
     "$bin/createdb" -h "$base/socket" lmi_learned
     model=$(python3 -c 'import struct; print(struct.pack("<4s3I12f",b"LMI1",2,2,2,1,0,0,1,0,0,1,0,0,1,0,0).hex())')
+    alt_model=$(python3 -c 'import struct; print(struct.pack("<4s3I12f",b"LMI1",2,2,2,*([0.0]*10+[1.0,0.0])).hex())')
     "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -v model="$model" -f "$src/tests/learned.sql" 2>&1 | tee "$base/learned.log"
     grep -F 'LMI route: probes=1 scored=2 fallbacks=0' "$base/learned.log"
     grep -F 'LMI route: probes=2 scored=4 fallbacks=0' "$base/learned.log"
     grep -Fq 'LMI model cache hit' "$base/learned.log"
     grep -Fq 'LMI model cache miss' "$base/learned.log"
+    "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -v model="$model" -v alt_model="$alt_model" -f "$dli_src/tests/buffer.sql" 2>&1 | tee "$base/dli-buffer.log"
+    grep -F 'DLI route: learned_buckets=1 buffer_candidates=1' "$base/dli-buffer.log"
+    grep -F 'DLI route: learned_buckets=2 buffer_candidates=2' "$base/dli-buffer.log"
+    grep -F 'DLI route: learned_buckets=2 buffer_candidates=1' "$base/dli-buffer.log"
+    stop
+    start
+    "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -c 'SET enable_seqscan=off; SET dli.probes=2; SELECT dli_check(ARRAY[1,2,3,5]);'
+    echo 'PASS: DLI buffer routing, MVCC mutations, VACUUM, REINDEX and clean restart'
+
+    # Verify the DLI buffer's committed page mutation is durable under WAL
+    # replay, and an in-flight insertion interrupted before commit stays
+    # invisible. This is intentionally a disposable cluster.
+    dli_psql=("$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1)
+    # Place one committed tuple in the fresh post-REINDEX buffer so recovery
+    # must replay that DLI posting, not merely recover the rebuilt base lists.
+    "${dli_psql[@]}" -c "INSERT INTO dli_fixture VALUES (8, '[0.3,0.9]')" -c 'CHECKPOINT'
+    "${dli_psql[@]}" >dli-interrupted.log 2>&1 <<'SQL' &
+BEGIN;
+INSERT INTO dli_fixture VALUES (7, '[0.8,0.6]');
+\! touch dli-insert-uncommitted
+SELECT pg_sleep(30);
+ROLLBACK;
+SQL
+    dli_interrupted=$!
+    timeout 15 bash -c 'until [[ -f dli-insert-uncommitted ]]; do sleep .05; done'
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    if wait "$dli_interrupted"; then
+        echo 'expected broken DLI connection after immediate shutdown' >&2
+        exit 1
+    fi
+    start
+    "${dli_psql[@]}" -f - <<'SQL'
+SET enable_seqscan=off;
+SET dli.probes=2;
+SELECT array_agg(id ORDER BY embedding <=> '[1,0]'::vector) AS expected_ids
+FROM dli_fixture \gset
+SELECT dli_check(:'expected_ids'::int[]);
+SQL
+    if "${dli_psql[@]}" -qAtc 'SELECT count(*) FROM dli_fixture WHERE id=7' | grep -qx '1'; then
+        echo 'interrupted DLI insert unexpectedly became visible' >&2
+        exit 1
+    fi
+    echo 'PASS: DLI committed buffer WAL replay and interrupted insert invisibility'
+
+    # A repeatable-read scan must retain the deleted tuple's index TID while a
+    # writer inserts a replacement and VACUUM runs on a different backend.
+    "${dli_psql[@]}" >dli-snapshot.log 2>&1 <<'SQL' &
+SET enable_seqscan=off;
+SET dli.probes=2;
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT dli_check(ARRAY[1,2,3,8,5]);
+\! touch dli-snapshot-ready
+\! timeout 20 bash -c 'until [[ -f dli-snapshot-mutated ]]; do sleep .05; done'
+SELECT dli_check(ARRAY[1,2,3,8,5]);
+COMMIT;
+SELECT dli_check(ARRAY[1,2,9,3,8]);
+SQL
+    dli_reader=$!
+    timeout 20 bash -c 'until [[ -f dli-snapshot-ready ]]; do sleep .05; done'
+    "${dli_psql[@]}" -c "BEGIN; DELETE FROM dli_fixture WHERE id=5; INSERT INTO dli_fixture VALUES (9, '[0.8,0.6]'); COMMIT"
+    "${dli_psql[@]}" -c 'VACUUM dli_fixture'
+    touch dli-snapshot-mutated
+    wait "$dli_reader" || { cat dli-snapshot.log; exit 1; }
+    echo 'PASS: DLI repeatable-read snapshot across concurrent delete/insert and VACUUM'
+
+    # Two independent backends append to the same DLI buffer concurrently.
+    # The full-route scan should expose every committed row exactly once.
+    "${dli_psql[@]}" >dli-writer-1.log 2>&1 <<'SQL' &
+INSERT INTO dli_fixture SELECT i, '[0.99,0.1]' FROM generate_series(10,109) i;
+SQL
+    dli_writer1=$!
+    "${dli_psql[@]}" >dli-writer-2.log 2>&1 <<'SQL' &
+INSERT INTO dli_fixture SELECT i, '[0.95,0.2]' FROM generate_series(110,209) i;
+SQL
+    dli_writer2=$!
+    wait "$dli_writer1" || { cat dli-writer-1.log; exit 1; }
+    wait "$dli_writer2" || { cat dli-writer-2.log; exit 1; }
+    "${dli_psql[@]}" -f - <<'SQL'
+SET enable_seqscan=off;
+SET dli.probes=2;
+DO $$
+DECLARE scanned int; unique_ids int; live_rows int;
+BEGIN
+  SELECT count(*), count(DISTINCT id) INTO scanned, unique_ids
+  FROM (SELECT id FROM dli_fixture ORDER BY embedding <=> '[1,0]' LIMIT 1000) q;
+  SELECT count(*) INTO live_rows FROM dli_fixture;
+  IF scanned <> live_rows OR unique_ids <> live_rows THEN
+    RAISE EXCEPTION 'concurrent DLI inserts lost or duplicated rows: scanned %, distinct %, live %', scanned, unique_ids, live_rows;
+  END IF;
+END
+$$;
+SQL
+    echo 'PASS: two concurrent DLI writers and complete unique full-route scan'
+
+    # Crash while a replacement DLI index exists only inside an open REINDEX
+    # transaction. Recovery must retain the previously published relfilenode.
+    dli_old_relation=$("${dli_psql[@]}" -qAtc "SELECT pg_relation_filepath('dli_fixture_idx')")
+    "${dli_psql[@]}" >dli-unpublished-reindex.log 2>&1 <<'SQL' &
+BEGIN;
+REINDEX INDEX dli_fixture_idx;
+\! touch dli-reindex-built-uncommitted
+SELECT pg_sleep(30);
+ROLLBACK;
+SQL
+    dli_rebuild=$!
+    timeout 20 bash -c 'until [[ -f dli-reindex-built-uncommitted ]]; do sleep .05; done'
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    if wait "$dli_rebuild"; then
+        echo 'expected broken DLI REINDEX connection before publication' >&2
+        exit 1
+    fi
+    start
+    test "$("${dli_psql[@]}" -qAtc "SELECT pg_relation_filepath('dli_fixture_idx')")" = "$dli_old_relation"
+    "${dli_psql[@]}" -f - <<'SQL'
+SET enable_seqscan=off;
+SET dli.probes=2;
+DO $$
+DECLARE scanned int; unique_ids int; live_rows int; plan json;
+BEGIN
+  EXECUTE 'EXPLAIN (FORMAT JSON) SELECT id FROM dli_fixture ORDER BY embedding <=> ''[1,0]'' LIMIT 1000' INTO plan;
+  IF plan #>> '{0,Plan,Plans,0,Index Name}' IS DISTINCT FROM 'dli_fixture_idx' THEN
+    RAISE EXCEPTION 'recovered DLI index path was not selected: %', plan;
+  END IF;
+  SELECT count(*), count(DISTINCT id) INTO scanned, unique_ids
+  FROM (SELECT id FROM dli_fixture ORDER BY embedding <=> '[1,0]' LIMIT 1000) q;
+  SELECT count(*) INTO live_rows FROM dli_fixture;
+  IF scanned <> live_rows OR unique_ids <> live_rows THEN
+    RAISE EXCEPTION 'recovered DLI index lost or duplicated rows: scanned %, distinct %, live %', scanned, unique_ids, live_rows;
+  END IF;
+END
+$$;
+SQL
+    echo 'PASS: interrupted DLI REINDEX retained the published generation and every live ID'
+
+    # Exercise heap TID reuse specifically through the DLI AM. The old tuples
+    # begin in learned lists; post-VACUUM replacements land in the buffer.
+    "${dli_psql[@]}" -f "$dli_src/tests/tid_reuse.sql"
     stop
     start
     "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -c 'SET enable_seqscan=off; SET lmi.probes=2; SELECT learned_check(ARRAY[1,5,2,3]);'
@@ -154,12 +294,14 @@ SQL
         half_psql=("$bin/psql" -X -h "$base/socket" -d lmi_half -v ON_ERROR_STOP=1)
         relation=$("${half_psql[@]}" -Atc "SELECT pg_relation_filepath('half_fixture_lmi')")
         exact_relation=$("${score_psql[@]}" -qAtc "SELECT pg_relation_filepath('score_fixture_lmi')")
+        dli_relation=$("${dli_psql[@]}" -qAtc "SELECT pg_relation_filepath('dli_fixture_idx')")
         stop
         # Disable cluster page checksums to test the model-specific digest.
         # This is a disposable cluster exclusively owned by this script.
         "$bin/pg_checksums" --disable -D "$base/data"
         python3 "$src/tests/corrupt_model.py" "$base" "$relation" 3
         python3 "$src/tests/corrupt_model.py" "$base" "$exact_relation" 4
+        python3 "$src/tests/corrupt_model.py" "$base" "$dli_relation" 5 3
         start
         if "${half_psql[@]}" -c "SET enable_seqscan=off; SELECT id FROM half_fixture ORDER BY v <=> '[3,0]' LIMIT 5" >"$base/model-corruption.log" 2>&1; then
             echo 'corrupted model unexpectedly scanned' >&2
@@ -171,7 +313,12 @@ SQL
             exit 1
         fi
         grep -F 'LMI model checksum mismatch' "$base/v4-corruption.log"
-        echo 'PASS: v0.3 and v0.4 reject physically corrupted model pages'
+        if "${dli_psql[@]}" -c "SET enable_seqscan=off; SET dli.probes=2; SELECT id FROM dli_fixture ORDER BY embedding <=> '[1,0]' LIMIT 5" >"$base/dli-model-corruption.log" 2>&1; then
+            echo 'corrupted DLI model unexpectedly scanned' >&2
+            exit 1
+        fi
+        grep -F 'LMI model checksum mismatch' "$base/dli-model-corruption.log"
+        echo 'PASS: v0.3, v0.4 and DLI format v5 reject physically corrupted model pages'
     fi
 
     if [[ ${2:-} == --benchmark ]]; then

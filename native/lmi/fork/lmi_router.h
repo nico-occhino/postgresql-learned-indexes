@@ -45,12 +45,21 @@ typedef struct LmiModel
 
 extern bytea *lmi_learned_options(Datum options, bool validate);
 extern bytea *lmi_exact_options(Datum options, bool validate);
+extern bytea *dli_learned_options(Datum options, bool validate);
+extern int dli_probes;
+extern bool dli_trace;
 extern int lmi_probes;
 extern bool lmi_trace;
 extern bool lmi_profile;
 extern bool lmi_cache_model;
 extern Datum l2_normalize(PG_FUNCTION_ARGS);
 extern Datum halfvec_l2_normalize(PG_FUNCTION_ARGS);
+
+static inline bool
+DliIsIndex(Relation index)
+{
+    return index->rd_indam->amoptions == dli_learned_options;
+}
 
 static inline bool
 LmiIsIndex(Relation index)
@@ -60,14 +69,24 @@ LmiIsIndex(Relation index)
 }
 
 static inline bool
+LmiModelIndex(Relation index)
+{
+    return LmiIsIndex(index) || DliIsIndex(index);
+}
+
+static inline bool
 LmiExactScores(Relation index)
 {
-    return index->rd_indam->amoptions == lmi_exact_options;
+    /* DLI candidates use the same operator as the exact SQL oracle. */
+    return index->rd_indam->amoptions == lmi_exact_options || DliIsIndex(index);
 }
 
 static inline uint32
 LmiMetaVersion(Relation index)
 {
+    /* Format 5 reserves the final physical list for mutable inserts. */
+    if (DliIsIndex(index))
+        return 5;
     return LmiExactScores(index) ? 4 : LMI_META_VERSION;
 }
 
@@ -176,7 +195,7 @@ LmiImport(Relation index, int dims, int buckets)
     unsigned char *raw;
     MemoryContext caller = CurrentMemoryContext;
 
-    if (!LmiIsIndex(index))
+    if (!LmiModelIndex(index))
         return NULL;
     if (!opts || !opts->model_offset)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("learned LMI requires a model name")));

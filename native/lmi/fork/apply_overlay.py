@@ -304,3 +304,83 @@ edit("ivfscan.c",
 		elog(NOTICE, "LMI route: probes=%d scored=" UINT64_FORMAT " fallbacks=0",
 			 so->probes, scored);'''))
 edit("ivfflat.h", ("typedef struct IvfflatScanOpaqueData\n{", "typedef struct IvfflatScanOpaqueData\n{\n	int LearnedListCount;"))
+
+# DLI v0.1 has a separate AM identity but reuses LMI callbacks. Its public lists count
+# means learned buckets; the physical directory reserves one extra buffer list.
+edit("ivfflat.c",
+     ("int lmi_probes;\nbool lmi_trace;", "int lmi_probes;\nint dli_probes;\nbool dli_trace;\nbool lmi_trace;"),
+     ('DefineCustomBoolVariable("lmi.trace",', """DefineCustomIntVariable("dli.probes", "Learned buckets searched plus full insertion buffer",
+\t\t\t\t\t\t\tNULL, &dli_probes, 1, 1, IVFFLAT_MAX_LISTS - 1,
+\t\t\t\t\t\t\tPGC_USERSET, 0, NULL, NULL, NULL);
+\tDefineCustomBoolVariable("dli.trace", "Emit DLI bucket and buffer candidate counts",
+\t\t\t\t\t\t\t NULL, &dli_trace, false, PGC_USERSET,
+\t\t\t\t\t\t\t 0, NULL, NULL, NULL);
+\tMarkGUCPrefixReserved("dli");
+\tDefineCustomBoolVariable("lmi.trace","""),
+     ("learned = LmiIsIndex(index);", "learned = LmiModelIndex(index);"),
+     ("ratio = ((double) (learned ? lmi_probes : ivfflat_probes)) / lists;",
+      "ratio = ((double) (learned ? (DliIsIndex(index) ? dli_probes + 1 : lmi_probes) : ivfflat_probes)) / lists;"))
+
+with (src / "ivfflat.c").open("a") as stream:
+    stream.write("""
+
+bytea *
+dli_learned_options(Datum options, bool validate)
+{
+\tbytea *result = lmi_learned_options(options, validate);
+\tIvfflatOptions *opts = (IvfflatOptions *) result;
+
+\tif (validate && opts != NULL && opts->lists >= IVFFLAT_MAX_LISTS)
+\t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+\t\t\t\t\t errmsg("DLI bucket count must leave room for its buffer list")));
+\treturn result;
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(ivf_dli_handler);
+Datum
+ivf_dli_handler(PG_FUNCTION_ARGS)
+{
+\tIndexAmRoutine *am = (IndexAmRoutine *) DatumGetPointer(ivf_lmi_handler(fcinfo));
+\tam->amoptions = dli_learned_options;
+\tPG_RETURN_POINTER(am);
+}
+""")
+
+edit("ivfbuild.c",
+     ("buildstate->lists = IvfflatGetLists(index);",
+      "buildstate->lists = IvfflatGetLists(index) + (DliIsIndex(index) ? 1 : 0);"),
+     ("if (LmiIsIndex(index) &&", "if (LmiModelIndex(index) &&"),
+     ("buildstate->lmiModel = LmiImport(index, buildstate->dimensions, buildstate->lists);",
+      "buildstate->lmiModel = LmiImport(index, buildstate->dimensions,\n\t\tDliIsIndex(index) ? buildstate->lists - 1 : buildstate->lists);"))
+
+edit("ivfinsert.c",
+     ("int dims, lists;\n\t\tLmiModel *model;\n\n\t\tIvfflatGetMetaPageInfo(index, &lists, &dims);\n\t\tmodel = LmiLoad(index, dims, lists);\n\t\ttarget = LmiAssign(model, values[0]);",
+      "int dims, lists;\n\t\tint modelBuckets;\n\t\tLmiModel *model;\n\n\t\tIvfflatGetMetaPageInfo(index, &lists, &dims);\n\t\tmodelBuckets = DliIsIndex(index) ? lists - 1 : lists;\n\t\tmodel = LmiLoad(index, dims, modelBuckets);\n\t\ttarget = DliIsIndex(index) ? modelBuckets : LmiAssign(model, values[0]);"),
+     ("if (LmiIsIndex(index))\n\t{\n\t\tint dims, lists;", "if (LmiModelIndex(index))\n\t{\n\t\tint dims, lists;"))
+
+edit("ivfflat.h",
+     ("\tint LearnedListCount;\n\tconst\t\tIvfflatTypeInfo *typeInfo;",
+      "\tint LearnedListCount;\n\tint routeProbes;\n\tconst\t\tIvfflatTypeInfo *typeInfo;"))
+
+edit("ivfscan.c",
+     ("bool learned = LmiIsIndex(scan->indexRelation);",
+      "bool learned = LmiModelIndex(scan->indexRelation);\n\tbool dli = DliIsIndex(scan->indexRelation);\n\tint routeProbes = dli ? so->routeProbes : so->maxProbes;\n\tBlockNumber bufferPage = InvalidBlockNumber;\n\tbool sawBuffer = false;"),
+     ("model = LmiLoad(scan->indexRelation, so->dimensions, lists);",
+      "model = LmiLoad(scan->indexRelation, so->dimensions, dli ? lists - 1 : lists);"),
+     ("\t\t\tif (learned)\n\t\t\t{\n\t\t\t\tif (ordinal >= so->LearnedListCount)",
+      "\t\t\tif (dli && ordinal == so->LearnedListCount)\n\t\t\t{\n\t\t\t\tbufferPage = list->startPage;\n\t\t\t\tsawBuffer = true;\n\t\t\t\tordinal++;\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tif (learned)\n\t\t\t{\n\t\t\t\tif (ordinal >= so->LearnedListCount)"),
+     ("if (listCount < so->maxProbes)", "if (listCount < routeProbes)"),
+     ("if (listCount == so->maxProbes)", "if (listCount == routeProbes)"),
+     ("\tfor (int i = listCount - 1; i >= 0; i--)\n\t\tso->listPages[i] = GetScanList(pairingheap_remove_first(so->listQueue))->startPage;",
+      "\tfor (int i = listCount - 1; i >= 0; i--)\n\t\tso->listPages[i] = GetScanList(pairingheap_remove_first(so->listQueue))->startPage;\n\tif (dli)\n\t{\n\t\tif (!sawBuffer)\n\t\t\telog(ERROR, \"DLI index is missing its insertion buffer directory entry\");\n\t\tso->listPages[listCount++] = bufferPage;\n\t\tso->maxProbes = listCount;\n\t\tso->probes = listCount;\n\t}"),
+     ("if (ordinal != so->LearnedListCount)\n\t\t\telog(ERROR, \"LMI index directory is incomplete\");",
+      "if (ordinal != so->LearnedListCount + (dli ? 1 : 0))\n\t\t\telog(ERROR, \"learned index directory is incomplete\");"),
+     ("if (LmiIsIndex(index))\n\t\tmaxProbes = probes = lmi_probes;",
+      "if (DliIsIndex(index))\n\t{\n\t\tprobes = Min(dli_probes, lists - 1);\n\t\tmaxProbes = probes + 1;\n\t}\n\telse if (LmiIsIndex(index))\n\t\tmaxProbes = probes = lmi_probes;"),
+     ("so->LearnedListCount = lists;", "so->LearnedListCount = DliIsIndex(index) ? lists - 1 : lists;\n\tso->routeProbes = DliIsIndex(index) ? probes : maxProbes;"),
+     ("\tuint64\t\tscored = 0;", "\tuint64\t\tscored = 0;\n\tuint64\t\tbufferScored = 0;\n\tbool\t\tdli = DliIsIndex(scan->indexRelation);"),
+     ("\t\tBlockNumber searchPage = so->listPages[so->listIndex++];",
+      "\t\tint currentList = so->listIndex;\n\t\tbool bufferList = dli && currentList == so->maxProbes - 1;\n\t\tBlockNumber searchPage = so->listPages[so->listIndex++];"),
+     ("\t\t\t\tscored++;", "\t\t\t\tscored++;\n\t\t\t\tif (bufferList) bufferScored++;"),
+     ("\tif (lmi_trace && LmiIsIndex(scan->indexRelation))\n\t\telog(NOTICE, \"LMI route: probes=%d scored=\" UINT64_FORMAT \" fallbacks=0\",\n\t\t\t so->probes, scored);",
+      "\tif (lmi_trace && LmiIsIndex(scan->indexRelation))\n\t\telog(NOTICE, \"LMI route: probes=%d scored=\" UINT64_FORMAT \" fallbacks=0\",\n\t\t\t so->probes, scored);\n\tif (dli_trace && DliIsIndex(scan->indexRelation))\n\t\telog(NOTICE, \"DLI route: learned_buckets=%d buffer_candidates=\" UINT64_FORMAT \" scored=\" UINT64_FORMAT \" fallbacks=0\",\n\t\t\t so->routeProbes, bufferScored, scored);"))

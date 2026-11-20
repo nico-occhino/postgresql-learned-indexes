@@ -1,0 +1,7 @@
+comment = 'PostgreSQL dynamic learned-index research prototype'
+default_version = '0.1'
+module_pathname = 'vector'
+requires = 'vector, lmi'
+relocatable = false
+schema = 'dli_research'
+superuser = true

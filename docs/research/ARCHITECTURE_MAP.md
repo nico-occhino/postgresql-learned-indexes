@@ -1,6 +1,6 @@
 # PostgreSQL learned-index architecture map
 
-This map describes the current repository and the planned DLI boundary. “Planned” items are not yet implemented.
+This map separates current PostgreSQL methods from DLI v0.1 and the lifecycle/maintenance work still planned.
 
 ```mermaid
 flowchart TB
@@ -25,14 +25,14 @@ flowchart TB
     LMI[Research static LMI over pgvector IVF page format]
   end
 
-  subgraph Future[Planned isolated DLI AM]
-    Manifest[Versioned index-local generation manifest]
-    Levels[Immutable learned levels and postings]
-    Buffer[WAL-backed mutable insertion buffer]
-    Maintenance[Explicit offline replacement build]
+  subgraph Future[DLI v0.1 plus planned maintenance]
+    Manifest[Current v5 metapage + model digest]
+    Levels[One frozen learned base level]
+    Buffer[Extra posting list for inserts]
+    Maintenance[Offline replacement build planned]
     Manifest --> Levels
     Manifest --> Buffer
-    Maintenance -->|private build then catalog swap| Manifest
+    Maintenance -.future catalog swap.-> Manifest
   end
 
   Planner --> Exact
@@ -48,10 +48,10 @@ flowchart TB
 |---|---|---|
 | SQL semantics and query planning | PostgreSQL parser/planner, pgvector operator/opclass | Same cosine ordering operator family; verify the actual `Index Scan` path and avoid accidental exact fallback in ANN timing. |
 | Vector heap values | PostgreSQL heap relation | Immutable row versions and snapshots remain truth; no second row-visibility database. |
-| Search routing | Static LMI model or pgvector IVF/HNSW | DLI routes independently within each active immutable level and includes the entire mutable buffer. |
-| Index data and tuple locations | pgvector IVF index pages for LMI/IVF; pgvector HNSW pages for HNSW | DLI-specific index pages bind model bytes, postings, buffer and TID locations under a generation descriptor. |
-| Mutation synchronization | PostgreSQL index AM call ordering plus AM locks | DLI buffer append concurrency and update/version routing need explicit lock-order and failure tests. |
-| Visibility and cleanup | Executor snapshot checks; VACUUM dead-TID callback | Continue using heap TIDs and `ambulkdelete`; test old snapshots and TID reuse. |
+| Search routing | Static LMI model or pgvector IVF/HNSW | DLI v0.1 routes into one learned base level and always includes the full buffer; cross-level routing is not implemented. |
+| Index data and tuple locations | pgvector IVF index pages for LMI/IVF; pgvector HNSW pages for HNSW | DLI v0.1 reuses IVF directory/posting pages, reserves the final list for the buffer and tags metapage version 5; multi-level generation metadata remains future work. |
+| Mutation synchronization | PostgreSQL index AM call ordering plus AM locks | DLI buffer inserts use inherited IVFFlat page locks/WAL calls; two-writer, snapshot, update/delete and TID-reuse fixtures pass, while sustained contention remains open. |
+| Visibility and cleanup | Executor snapshot checks; VACUUM dead-TID callback | Continue using heap TIDs and `ambulkdelete`; bounded old-snapshot and TID-reuse checks pass, while longer stress remains open. |
 | Durability | PostgreSQL relation storage and WAL; current LMI model pages use Generic WAL | All page changes WAL-logged. Digest checks are not publication/recovery semantics. |
 | Publication | PostgreSQL catalog/index lifecycle | First DLI compaction uses private replacement build and supported index swap; no in-place update. |
 | Benchmark truth | Exact SQL on same stored representation and snapshot; SISAP official reference retained separately | Exact query path cannot use ANN; report cross-reference disagreement separately. |
@@ -70,4 +70,4 @@ flowchart TB
 
 ## Repository status
 
-At this checkpoint, the DLI architecture files are design artifacts. No DLI access method, buffer, hierarchy manifest or compaction implementation exists in this PostgreSQL repository yet.
+At this checkpoint, DLI v0.1 supports one learned base level and one appendable buffer. Bounded MVCC, WAL/restart, REINDEX, two-writer and TID-reuse regressions pass. It has no capacity schedule, multiple levels, complete hierarchy manifest, corruption matrix or compaction.

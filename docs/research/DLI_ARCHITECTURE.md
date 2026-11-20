@@ -1,14 +1,14 @@
 # PostgreSQL DLI architecture and implementation gates
 
-**Status:** design audit; no PostgreSQL DLI implementation is claimed yet.  
-**Current code base:** PostgreSQL 18.6 + pgvector 0.8.7, static LMI access method only.  
+**Status:** one-level DLI buffer/search prototype implemented; sustained lifecycle, generation integrity and compaction gates remain open.
+**Current code base:** PostgreSQL 18.6 + pgvector 0.8.7; static LMI plus DLI v0.1 buffer/search prototype.
 **Design scope:** one index relation, cosine vector ordering, one appendable insertion buffer plus immutable learned levels, explicit maintenance first.
 
 ## 1. Existing implementation boundary
 
-The current extension registers an `lmi` index access method by cloning pgvector's IVFFlat `IndexAmRoutine` and replacing a narrow set of callbacks in an overlay on pinned pgvector 0.8.7. The static LMI stores one frozen model in index-owned pages, points to a fixed bucket directory, routes build/insert vectors to one bucket, and lets PostgreSQL fetch heap tuples and apply MVCC visibility. The model is copied at index build time from a schema-qualified registry table and validated against a relation-local digest. The static LMI is an independent AM catalog identity, but it is **not** a general DLI storage engine.
+The current extension registers an `lmi` index access method by cloning pgvector's IVFFlat `IndexAmRoutine` and replacing a narrow set of callbacks in an overlay on pinned pgvector 0.8.7. The static LMI stores one frozen model in index-owned pages, points to a fixed bucket directory, routes build/insert vectors to one bucket, and lets PostgreSQL fetch heap tuples and apply MVCC visibility. The model is copied at index build time from a schema-qualified registry table and validated against a relation-local digest. A separate `dli` catalog AM now adds one reserved physical list for a mutable insertion buffer while retaining one frozen learned base level. Its small fixture passes the initial buffer/search gate. This is **not** yet a full temporal hierarchy or separately implemented page engine.
 
-The active implementation uses the pgvector list layout: its list count, directory, posting pages and page metadata are coupled to the upstream IVFFlat internals. The overlay does not own the whole AM lifecycle or a versioned multi-level directory. A DLI cannot be added safely by changing only `lmi.probes`, appending an in-memory vector array, or treating a new bucket ordinal as an independent learned level.
+The active LMI and DLI prototypes both use pgvector list-directory and posting-page structures through the patched callback implementation. DLI v0.1 has a distinct AM identity and metapage version 5, but not a standalone custom posting-page format or multi-level manifest. Its DLI insertion buffer is a real index-relation list, not a backend-memory array. Future levels and compaction still require a versioned generation descriptor and explicit publication/recovery proof.
 
 ## 2. Qdrant DLI audit translated to PostgreSQL constraints
 
@@ -86,6 +86,12 @@ Every page mutation uses supported PostgreSQL buffer/WAL APIs. Multi-page genera
 
 No in-place learned-level replacement is approved. The first controlled compaction should build a shadow DLI index with a new immutable hierarchy manifest, then drop the old index and rename the shadow index in one transaction. A regular `CREATE INDEX` takes a write-blocking table lock for the build while reads remain supported; transaction rollback must leave the old index usable. This is explicitly offline maintenance, not concurrent compaction. It is intentionally not an online-compaction claim. The old index remains the valid path if the replacement transaction aborts. Only after lifecycle tests pass should we investigate `CONCURRENTLY`, writer proxying or page reclamation. A new hierarchy/model generation must be an explicit immutable build input, not an overwritten model registry row.
 
+## Verification record — DLI v0.1
+
+`native/dli/tests/buffer.sql` creates a two-bucket learned base plus the extra buffer list. It confirms named index-plan use, buffer inclusion at one learned probe, all-bucket equality with the fixture SQL oracle, rollback invisibility, dead-posting cleanup, indexed update/delete, and successful REINDEX with active buffer rows.
+
+The expanded `bash native/lmi/tests/run_wsl.sh --learned` suite passed on 2026-11-20 in a disposable PostgreSQL 18.6/pgvector 0.8.7 cluster. DLI-specific checks additionally passed committed-buffer WAL replay after immediate shutdown, interrupted-insert invisibility, repeatable-read visibility during concurrent delete/insert plus VACUUM, two concurrent writers with a full-route completeness check, interrupted uncommitted REINDEX retaining the old relfilenode and live IDs, heap TID churn (875 reused slots, 2,000 distinct live IDs), query independence from a changed model-registry payload after build, and format-v5 model-byte corruption rejection. These are bounded regression checks, not sustained concurrency or full corruption testing. DLI posting/directory corruption and mixed-generation fault injection, long-running contention, multiple levels and compaction remain open. See [DLI test matrix](../../native/dli/tests/matrix.json).
+
 ## 6. Milestone gates
 
 | Gate | Work | Pass evidence |
@@ -93,7 +99,7 @@ No in-place learned-level replacement is approved. The first controlled compacti
 | A — Evidence/design | Static comparison audit, PostgreSQL AM audit, Qdrant DLI mapping, ADR | accepted artifacts preserved; source references; explicit unresolved claims |
 | B — Relation format | Separate DLI handler/AM identity and versioned metapage/manifest | compile; format corruption rejected; build/reopen; generation-bound model/postings |
 | C — Buffer/search | Insert to WAL-backed buffer; learned-level + buffer candidate stream | exact fixture oracle; commit/rollback; buffer-only and mixed search; recall/work counters |
-| D — Lifecycle | updates/deletes, snapshots, VACUUM, TID reuse, REINDEX, restart, recovery, concurrent ops | deterministic regression matrix, no stale/missing/duplicate live IDs |
+| D — Lifecycle | updates/deletes, snapshots, VACUUM, TID reuse, REINDEX, restart, recovery, concurrent ops | focused matrix passes; long-run concurrency, corruption, and full generation-binding checks remain open |
 | E — Controlled compaction | explicit private rebuild and catalog switch, no live in-place overwrite | failure before/after publication leaves one valid index; restart after success and abort |
 | F — Dynamic evaluation | matched Qdrant 300K workload and pgvector controls | identical checkpoint rows/queries, exact checkpoint truths, immutable manifests and validated artifacts |
 
@@ -101,7 +107,7 @@ The work does not pass a gate from successful compilation or one small fixture a
 
 ## 7. Immediate engineering decision
 
-Keep existing `lmi`, IVFFlat and HNSW implementations untouched. Add DLI under a distinct access method name, distinct SQL operator class identity where required, and a separate on-disk magic/version. Start with one immutable level plus a persistent mutable buffer. Do not introduce multi-level hierarchy publication until buffer insert/search, MVCC, VACUUM, TID reuse and WAL behavior are validated. The branch begins with design artifacts; the first code change must follow this gate list and update the test matrix.
+Keep existing `lmi`, IVFFlat and HNSW user-visible definitions unchanged. The DLI v0.1 slice is isolated under its own AM/opclass identity and format version 5, with one immutable model and an extra persistent buffer list. The callback and page layout are still inherited from patched pgvector IVFFlat, which is an explicit prototype limitation. The bounded DLI fixtures now cover MVCC snapshots, two concurrent writers, indexed updates/deletes, TID reuse, REINDEX and immediate-shutdown recovery. Do not add multiple levels or compaction until long-running concurrency, physical corruption and complete relation-generation validation pass; the current matrix marks those gates open.
 
 ## 8. PostgreSQL references
 
