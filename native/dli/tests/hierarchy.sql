@@ -167,3 +167,54 @@ END $$;
 
 SELECT hierarchy_check_route(2);
 SELECT hierarchy_check_route(3);
+
+-- Replace the deeper posting component while keeping its original router.
+-- This model fits in one page; capture the physical bytes before staging.
+CHECKPOINT;
+CREATE TABLE hierarchy_reused_model AS
+SELECT pg_relation_size('posting_idx') AS before_bytes, r.roots[8] AS model_root,
+       sha256(pg_read_binary_file(pg_relation_filepath('posting_idx'),r.roots[8]*8192,8192)) AS model_page_digest
+FROM hierarchy_roots h, LATERAL (
+  SELECT dli_fixture_hierarchy_roots('posting_idx',h.root,3,768) AS roots
+) r WHERE h.generation=3;
+
+WITH model AS (SELECT payload FROM lmi_research.models WHERE name='posting-b'),
+     posting AS (
+       SELECT dli_fixture_seal('posting_idx',603,1,sha256(payload),
+          array_agg(ctid ORDER BY id),array_agg(v ORDER BY id)) AS root
+       FROM posting_heap,model WHERE id>12 GROUP BY payload
+     )
+INSERT INTO hierarchy_roots
+SELECT 6,dli_fixture_stage_hierarchy('posting_idx',6,h.root,3,768,603,2,''::bytea,1,p.root,2)
+FROM hierarchy_roots h,posting p WHERE h.generation=3;
+
+CREATE FUNCTION hierarchy_check_model_reuse() RETURNS void LANGUAGE plpgsql AS $$
+DECLARE
+  before_roots bigint[];
+  after_roots bigint[];
+  original hierarchy_reused_model%ROWTYPE;
+BEGIN
+  SELECT dli_fixture_hierarchy_roots('posting_idx',root,3,768) INTO STRICT before_roots
+  FROM hierarchy_roots WHERE generation=3;
+  SELECT dli_fixture_hierarchy_roots('posting_idx',root,6,768) INTO STRICT after_roots
+  FROM hierarchy_roots WHERE generation=6;
+  SELECT * INTO STRICT original FROM hierarchy_reused_model;
+  IF before_roots[1:4] IS DISTINCT FROM after_roots[1:4] OR
+     after_roots[6:7] = before_roots[6:7] OR
+     after_roots[8] IS DISTINCT FROM original.model_root OR
+     sha256(pg_read_binary_file(pg_relation_filepath('posting_idx'),after_roots[8]*8192,8192))
+         IS DISTINCT FROM original.model_page_digest
+  THEN
+    RAISE EXCEPTION 'occupied-level replacement changed its router or the untouched level';
+  END IF;
+END $$;
+
+DO $$
+BEGIN
+  -- Three posting pages, one level directory, and one hierarchy page.
+  IF pg_relation_size('posting_idx')-(SELECT before_bytes FROM hierarchy_reused_model) <> 5*8192 THEN
+    RAISE EXCEPTION 'unexpected physical writes in occupied-level model reuse';
+  END IF;
+END $$;
+SELECT hierarchy_check(6);
+SELECT hierarchy_check_model_reuse();

@@ -173,7 +173,7 @@ SQL
     "${dli_psql[@]}" -f "$dli_src/tests/hierarchy.sql"
     "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
     start
-    "${dli_psql[@]}" -c 'SELECT hierarchy_check(2); SELECT hierarchy_check(3); SELECT hierarchy_check_reuse(); SELECT hierarchy_check_route(2); SELECT hierarchy_check_route(3);'
+    "${dli_psql[@]}" -c 'SELECT hierarchy_check(2); SELECT hierarchy_check(3); SELECT hierarchy_check_reuse(); SELECT hierarchy_check_route(2); SELECT hierarchy_check_route(3); SELECT hierarchy_check(6); SELECT hierarchy_check_model_reuse();'
     echo 'PASS: both generations reopen with persisted model and bucket roots after WAL recovery'
 
     # The descriptor test above proved selector mechanics. Here the selected

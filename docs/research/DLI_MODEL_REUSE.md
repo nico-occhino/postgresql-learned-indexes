@@ -26,3 +26,17 @@ A native temporal publication record must report before and after router hashes
 and actual trainer invocation counts. The planner's reuse action expresses
 intent. Evidence of a real reuse merge requires the physical publication
 fixture and a verified result with identical destination weights.
+
+## Verified physical router reuse
+
+A trained model now has an identity separate from its current posting
+component. An occupied-level fixture creates a new posting component with
+the exact existing model root and digest. The component and level directory
+change, and the root of the unaffected level stays identical. The router
+page has the same SHA-256 before and after recovery.
+
+The index grew by exactly five 8 KiB blocks in this fixture. Three are the
+12 replacement postings and the remaining two are the level directory and
+hierarchy. This verifies physical reuse for a prepared replacement. The
+serving maintenance scheduler still has to invoke the reuse path for real
+occupied destinations and report assignments, training work and WAL.

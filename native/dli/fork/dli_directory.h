@@ -21,6 +21,7 @@ typedef struct DliBucketRoot
 typedef struct DliLevelRoot
 {
     int64 component;
+    int64 modelComponent;
     int64 rows;
     BlockNumber directory;
     BlockNumber modelRoot;

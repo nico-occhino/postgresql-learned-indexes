@@ -12,7 +12,7 @@
 #include "dli_directory.h"
 
 #define DLI_DIRECTORY_MAGIC 0x444c4944
-#define DLI_DIRECTORY_VERSION 2
+#define DLI_DIRECTORY_VERSION 3
 #define DLI_DIRECTORY_START MAXALIGN(SizeOfPageHeaderData)
 #define DLI_HIERARCHY 1
 #define DLI_LEVEL_DIRECTORY 2
@@ -31,6 +31,7 @@ typedef struct DliDirectoryHeader
     BlockNumber bufferRoot;
     int64 identity;
     int64 bufferComponent;
+    int64 modelComponent;
     int64 rows;
     int32 dimensions;
     int32 first;
@@ -90,7 +91,7 @@ static void
 CheckLevel(const DliLevelRoot *level, BlockNumber limit)
 {
     if (level->position < 0 || level->position >= DLI_MAX_LEVELS ||
-        level->component <= 0 || level->rows <= 0 || level->buckets <= 0 ||
+        level->component <= 0 || level->modelComponent <= 0 || level->rows <= 0 || level->buckets <= 0 ||
         level->buckets > IVFFLAT_MAX_LISTS || !ValidRoot(level->modelRoot, limit))
         BadDirectory();
 }
@@ -212,7 +213,9 @@ DliWriteLevelModel(Relation index, int dimensions, DliLevelRoot *level,
     model = LmiDecode(raw, bytes, dimensions, level->buckets);
 
     header.kind = DLI_LEVEL_MODEL;
-    header.identity = level->component;
+    /* A trained model survives later posting-component replacement. */
+    level->modelComponent = level->component;
+    header.identity = level->modelComponent;
     header.dimensions = dimensions;
     header.next = InvalidBlockNumber;
     header.modelRoot = InvalidBlockNumber;
@@ -248,7 +251,7 @@ DliReadLevelModel(Relation index, int dimensions, const DliLevelRoot *level)
         unsigned char chunk[DLI_DIRECTORY_CAPACITY];
 
         CHECK_FOR_INTERRUPTS();
-        ReadPage(index, block, DLI_LEVEL_MODEL, level->component, dimensions,
+        ReadPage(index, block, DLI_LEVEL_MODEL, level->modelComponent, dimensions,
                  DLI_DIRECTORY_CAPACITY, 1, &header, chunk);
         if (header.first != offset || header.count <= 0 ||
             header.total < 16 || header.total > LMI_MAX_BYTES ||
@@ -291,6 +294,7 @@ DliWriteLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level
     CheckLevel(level, limit);
     CheckBuckets(level, buckets, limit);
     header.kind = DLI_LEVEL_DIRECTORY;
+    header.modelComponent = level->modelComponent;
     header.next = InvalidBlockNumber;
     header.modelRoot = level->modelRoot;
     header.identity = level->component;
@@ -337,6 +341,7 @@ DliReadLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level)
                  level->buckets - offset, sizeof(*buckets), &header, buckets + offset);
         if (header.first != offset || header.count <= 0 || header.total != level->buckets ||
             header.rows != level->rows || header.modelRoot != level->modelRoot ||
+            header.modelComponent != level->modelComponent ||
             memcmp(header.modelDigest, level->modelDigest, sizeof(header.modelDigest)) != 0)
             BadDirectory();
         offset += header.count;
@@ -368,6 +373,7 @@ DliWriteHierarchy(Relation index, int64 generation, int dimensions,
         if (levels[i].component == buffer->component)
             BadDirectory();
         items[i].component = levels[i].component;
+        items[i].modelComponent = levels[i].modelComponent;
         items[i].rows = levels[i].rows;
         items[i].directory = levels[i].directory;
         items[i].modelRoot = levels[i].modelRoot;

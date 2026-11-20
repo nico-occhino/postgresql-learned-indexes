@@ -652,8 +652,24 @@ dli_test_stage_hierarchy(PG_FUNCTION_ARGS)
         memcpy(levels, previous, count * sizeof(*levels));
         pfree(previous);
     }
-    level.modelRoot = DliWriteLevelModel(index, dimensions, &level,
-                                       (unsigned char *) VARDATA_ANY(payload), VARSIZE_ANY_EXHDR(payload));
+    while (slot < count && levels[slot].position < level.position)
+        slot++;
+    if (VARSIZE_ANY_EXHDR(payload) == 0)
+    {
+        /* The scratch driver explicitly requests reuse via an empty payload.
+         * Keep the training identity and validate the existing model bytes. */
+        LmiModel *existing;
+        if (slot == count || levels[slot].position != level.position || levels[slot].buckets != level.buckets)
+            ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("DLI model reuse requires a matching occupied level")));
+        existing = DliReadLevelModel(index, dimensions, &levels[slot]);
+        level.modelComponent = levels[slot].modelComponent;
+        level.modelRoot = levels[slot].modelRoot;
+        memcpy(level.modelDigest, existing->digest, sizeof(level.modelDigest));
+        pfree(existing);
+    }
+    else
+        level.modelRoot = DliWriteLevelModel(index, dimensions, &level,
+                                           (unsigned char *) VARDATA_ANY(payload), VARSIZE_ANY_EXHDR(payload));
     key.component = level.component;
     key.bucket = bucket;
     memcpy(key.model, level.modelDigest, sizeof(key.model));
@@ -665,8 +681,6 @@ dli_test_stage_hierarchy(PG_FUNCTION_ARGS)
     buckets[bucket].rows = level.rows;
     level.directory = DliWriteLevelDirectory(index, dimensions, &level, buckets);
 
-    while (slot < count && levels[slot].position < level.position)
-        slot++;
     if (slot == count || levels[slot].position != level.position)
     {
         if (count == DLI_MAX_LEVELS)
