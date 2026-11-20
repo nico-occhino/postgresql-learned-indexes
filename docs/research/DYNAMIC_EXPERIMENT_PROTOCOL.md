@@ -74,7 +74,19 @@ stream. The completed run passed 4,140 observation and 21 named plan checks.
 Its full validation and shared-query grid, events, WAL deltas and file sizes
 are in the compact manifest. This was one serial local run with a fixed
 configuration order. Timings from the archived Qdrant process have different
-boundaries. HNSW uses its own disposable local cluster and the same exact
+boundaries. HNSW used its own disposable local cluster and the same exact
 references. Temporal AM measurements remain a separate gate.
 
 [Incremental IVFFlat manifest](../../native/dli/experiments/verified_temporal300k_ivfflat.json)
+
+The HNSW control used m=16 and ef_construction=128, with ef_search of 40,
+100 and 200. It passed all 4,140 observations and 21 named plans. Both ANN
+methods preserve their complete validation and test grids. Their timings
+include planning and execution of the backend SELECT and exclude result
+serialization to the client. The reported insert/build intervals time the
+statements within PostgreSQL and omit commit and follow-up ANALYZE. The
+sampled 300K plans hit shared buffers. These runs do not establish
+cold-cache behavior. Small low-priority correctness checks shared the WSL
+host during some HNSW insert intervals.
+
+[Incremental HNSW manifest](../../native/dli/experiments/verified_temporal300k_hnsw.json)
