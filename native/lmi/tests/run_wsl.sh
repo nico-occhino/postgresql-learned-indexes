@@ -446,6 +446,11 @@ SQL
         dli_relation=$("${dli_psql[@]}" -qAtc "SELECT pg_relation_filepath('dli_fixture_idx')")
         posting_relation=$("${dli_psql[@]}" -qAtc "SELECT pg_relation_filepath('posting_idx')")
         posting_root=$("${dli_psql[@]}" -qAtc 'SELECT root FROM posting_roots WHERE level=2')
+        hierarchy_root=$("${dli_psql[@]}" -qAtc 'SELECT root FROM hierarchy_roots WHERE generation=2')
+        directory_root=$("${dli_psql[@]}" -qAtc "SELECT (dli_fixture_hierarchy_roots('posting_idx',root,1,768))[3] FROM hierarchy_roots WHERE generation=1")
+        level_model_root=$("${dli_psql[@]}" -qAtc "SELECT (dli_fixture_hierarchy_roots('posting_idx',root,3,768))[4] FROM hierarchy_roots WHERE generation=3")
+        mutable_relation=$("${dli_psql[@]}" -qAtc "SELECT pg_relation_filepath('mutable_idx')")
+        mutable_anchor=$("${dli_psql[@]}" -qAtc 'SELECT root FROM mutable_root')
         stop
         # Disable cluster page checksums to test the model-specific digest.
         # This is a disposable cluster exclusively owned by this script.
@@ -453,7 +458,11 @@ SQL
         python3 "$src/tests/corrupt_model.py" "$base" "$relation" 3
         python3 "$src/tests/corrupt_model.py" "$base" "$exact_relation" 4
         python3 "$src/tests/corrupt_model.py" "$base" "$dli_relation" 5 3
-        python3 "$dli_src/tests/corrupt_posting.py" "$base" "$posting_relation" "$posting_root"
+        python3 "$dli_src/tests/corrupt_page.py" "$base" "$posting_relation" "$posting_root" posting
+        python3 "$dli_src/tests/corrupt_page.py" "$base" "$posting_relation" "$hierarchy_root" hierarchy
+        python3 "$dli_src/tests/corrupt_page.py" "$base" "$posting_relation" "$directory_root" directory
+        python3 "$dli_src/tests/corrupt_page.py" "$base" "$posting_relation" "$level_model_root" model
+        python3 "$dli_src/tests/corrupt_page.py" "$base" "$mutable_relation" "$mutable_anchor" anchor
         start
         if "${half_psql[@]}" -c "SET enable_seqscan=off; SELECT id FROM half_fixture ORDER BY v <=> '[3,0]' LIMIT 5" >"$base/model-corruption.log" 2>&1; then
             echo 'corrupted model unexpectedly scanned' >&2
@@ -477,6 +486,27 @@ SQL
         fi
         grep -F 'invalid DLI posting page' "$base/dli-posting-corruption.log"
         echo 'PASS: sealed temporal posting reader rejects a physically corrupted payload'
+
+        if "${dli_psql[@]}" -c "SELECT dli_fixture_hierarchy_roots('posting_idx',$hierarchy_root,2,768)" >"$base/hierarchy-corruption.log" 2>&1; then
+            echo 'corrupted hierarchy root unexpectedly opened' >&2
+            exit 1
+        fi
+        grep -F 'invalid DLI hierarchy or level directory' "$base/hierarchy-corruption.log"
+        # Generations 1 and 3 have intact top-level roots. Their respective
+        # shallow-level directory and model are separately fault-injected.
+        for generation in 1 3; do
+            if "${dli_psql[@]}" -c "SELECT hierarchy_check($generation)" >"$base/level-$generation-corruption.log" 2>&1; then
+                echo "corrupted component unexpectedly scanned for generation $generation" >&2
+                exit 1
+            fi
+            grep -F 'invalid DLI hierarchy or level directory' "$base/level-$generation-corruption.log"
+        done
+        if "${dli_psql[@]}" -c 'SELECT mutable_check(61,63)' >"$base/buffer-corruption.log" 2>&1; then
+            echo 'corrupted buffer anchor unexpectedly scanned' >&2
+            exit 1
+        fi
+        grep -F 'invalid DLI posting page' "$base/buffer-corruption.log"
+        echo 'PASS: physical hierarchy, level directory, stored router and mutable anchor corruption all fail closed'
     fi
 
     if [[ ${2:-} == --benchmark ]]; then
