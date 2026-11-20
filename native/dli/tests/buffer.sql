@@ -60,6 +60,31 @@ BEGIN
 END
 $$;
 
+-- An index may be created before the heap has any tuples. Its learned lists
+-- and reserved buffer directory entry must still form a searchable structure
+-- after a later batch insert. Duplicate vectors exercise equal-score handling:
+-- membership and score are asserted, but arbitrary tie order is not prescribed.
+CREATE TABLE dli_empty_fixture (id int PRIMARY KEY, embedding vector(2) NOT NULL);
+CREATE INDEX dli_empty_fixture_idx ON dli_empty_fixture
+    USING dli (embedding dli_research.dli_cosine_ops)
+    WITH (lists=2, model_name='fixture');
+INSERT INTO dli_empty_fixture VALUES (10, '[1,0]'), (11, '[1,0]');
+DO $$
+DECLARE got int[]; plan json; max_distance float8;
+BEGIN
+  EXECUTE 'EXPLAIN (FORMAT JSON) SELECT id FROM dli_empty_fixture ORDER BY embedding <=> ''[1,0]'' LIMIT 2' INTO plan;
+  IF plan #>> '{0,Plan,Plans,0,Index Name}' IS DISTINCT FROM 'dli_empty_fixture_idx' THEN
+    RAISE EXCEPTION 'empty-built DLI index path was not selected: %', plan;
+  END IF;
+  SELECT array_agg(id), max(distance) INTO got, max_distance FROM
+    (SELECT id, embedding <=> '[1,0]'::vector AS distance
+     FROM dli_empty_fixture ORDER BY distance LIMIT 2) q;
+  IF cardinality(got) <> 2 OR NOT (got @> ARRAY[10,11]) OR max_distance <> 0 THEN
+    RAISE EXCEPTION 'empty-built DLI lost a batch insert or mishandled equal scores: ids %, max distance %', got, max_distance;
+  END IF;
+END
+$$;
+
 -- Prove the buffer is searched even with only one learned bucket probed.
 -- Without the always-included buffer list, id 1 would beat every base entry.
 INSERT INTO dli_fixture VALUES (5, '[1,0.99]');
@@ -103,6 +128,10 @@ SELECT dli_check(:'exact_ids'::int[]);
 -- against a newly computed SQL oracle after both mutations.
 UPDATE dli_fixture SET embedding='[0,1]' WHERE id=5;
 DELETE FROM dli_fixture WHERE id=4;
+-- A heap-only update can follow a HOT chain without producing a new vector
+-- posting. The AM must still leave the SQL-visible result set unchanged.
+ALTER TABLE dli_fixture ADD COLUMN note int NOT NULL DEFAULT 0;
+UPDATE dli_fixture SET note=1 WHERE id=1;
 SELECT array_agg(id ORDER BY distance) AS mutated_ids FROM
   (SELECT id, embedding <=> '[1,0]'::vector AS distance FROM dli_fixture
    ORDER BY distance) q \gset

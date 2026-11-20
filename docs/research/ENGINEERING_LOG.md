@@ -18,8 +18,9 @@
 - Added a deterministic SQL fixture proving named index-plan use, buffer participation, exact all-bucket output, rollback invisibility, VACUUM removal of the aborted posting and committed-buffer visibility after clean restart.
 - The existing native static LMI suite plus the DLI fixture passed on PostgreSQL 18.6/pgvector 0.8.7 in disposable WSL. One initial model-name collision and a wrong hard-coded restart order were diagnosed from actual output; the corrected fixture then passed.
 - Follow-up DLI regressions passed: indexed update/delete and VACUUM; committed buffer WAL replay plus interrupted insert invisibility; repeatable-read visibility across concurrent delete/insert and VACUUM; two concurrent writer backends followed by full-route row uniqueness; crash during an unpublished REINDEX preserving the old relfilenode and all live IDs; and 875 reused heap TIDs with 2,000 distinct live IDs.
+- Additional DLI fixtures verified empty-index initialization followed by batch insertion, equal-score membership without requiring a deterministic tie order, and a non-indexed HOT-eligible column update.
 - The first extended attempt exposed a stale expected ID array after update/delete; corrected expected order passed. Another attempt exposed SQL test-harness quoting, then a tie-sensitive full list assertion; the final test checks complete membership/uniqueness and confirms the named DLI path without imposing an arbitrary ordering among equal-distance rows.
-- Known limits: callback/page implementation still shares pgvector IVF code/layout; long-duration high-contention concurrency, DLI model/page corruption and mixed-generation fault injection, multiple learned levels and compaction remain open. No benchmark result is accepted from these fixture checks.
+- Known limits: callback/page implementation still shares pgvector IVF code/layout; long-duration high-contention concurrency, DLI posting/directory corruption and mixed-generation fault injection, multiple learned levels and compaction remain open. No benchmark result is accepted from these fixture checks.
 
 ### Next engineering slice
 
