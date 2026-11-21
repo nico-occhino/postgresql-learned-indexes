@@ -39,6 +39,12 @@ BEGIN
   END IF;
 END $$;
 
+DO $$
+BEGIN
+    IF (SELECT dli_research.temporal_status('compact_index')->>'ready') <> 'false' THEN
+        RAISE EXCEPTION 'empty buffer was reported as ready';
+    END IF;
+END $$;
 INSERT INTO compact_events SELECT dli_research.compact_temporal('compact_index');
 INSERT INTO compact_heap SELECT i, ARRAY[1.0,i/100000.0,(i%31)/100.0]::float8[]::halfvec
 FROM generate_series(1,5000)i;
@@ -50,7 +56,8 @@ DECLARE
     first_part bytea := dli_research.temporal_training_range('compact_index',false,0,1729);
     last_part bytea := dli_research.temporal_training_range('compact_index',false,1729,3271);
 BEGIN
-    IF octet_length(header) <> 12 OR
+    IF (dli_research.temporal_status('compact_index')->>'ready') <> 'true' OR
+       octet_length(header) <> 12 OR
        (header || substring(first_part FROM 13) || substring(last_part FROM 13)) IS DISTINCT FROM all_rows THEN
         RAISE EXCEPTION 'bounded export changed source order or halfvec bytes';
     END IF;

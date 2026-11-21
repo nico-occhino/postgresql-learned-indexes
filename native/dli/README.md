@@ -73,7 +73,17 @@ locks while the CPU model is trained. The latter schedules the target based
 on eligible postings, retains an occupied E1 router, and commits the active
 generation. The Python experiment driver calls it after every 5K batch.
 Ordinary inserts continue into the active buffer if the maintainer lags.
-Page reclamation and autonomous background scheduling remain open.
+Extension 0.4 adds a supervised external maintainer that polls eligible
+buffer occupancy and applies the same locked native maintenance:
+
+    python -m native.dli.experiments.maintain_temporal research.corpus_temporal
+
+It uses libpq connection settings and the recorded CPU trainer dependencies.
+Run one maintainer process per index. The poll is advisory and publication
+rechecks occupancy under the maintenance locks. The integration fixture
+started at 4,999 rows and an ordinary insert triggered maintenance. The
+worker published generation two, rotated to an empty buffer, and the named
+path answered the ordered query. Page reclamation remains open.
 The [test matrix](tests/matrix.json) gives the verified scope.
 
 The optional trainer needs NumPy, CPU PyTorch and FAISS. Invoke it from the

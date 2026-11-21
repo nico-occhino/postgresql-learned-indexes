@@ -671,3 +671,31 @@ dli_temporal_training(PG_FUNCTION_ARGS)
 {
     return MaintainTemporal(fcinfo, true);
 }
+
+/* The external maintainer can detect real work without acquiring a lock that
+ * blocks writers. The compactor always rechecks the threshold under its
+ * maintenance locks, so reading this diagnostic never reserves a buffer. */
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_temporal_status);
+Datum
+dli_temporal_status(PG_FUNCTION_ARGS)
+{
+    Oid oid = PG_GETARG_OID(0);
+    Relation index = index_open(oid, AccessShareLock);
+    DliServingMeta meta;
+    DliBufferRoot buffer;
+    int levels;
+    int64 entries = 0;
+    int64 slots;
+
+    if (!DliTemporalOption(index) || !object_ownercheck(RelationRelationId, oid, GetUserId()))
+        elog(ERROR, "expected an owned temporal DLI index");
+    meta = ReadCurrent(index);
+    pfree(DliReadHierarchy(index, meta.root, meta.generation, meta.dimensions, &levels, &buffer));
+    slots = DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, CountLive, &entries);
+    index_close(index, AccessShareLock);
+    PG_RETURN_DATUM(DirectFunctionCall1(jsonb_in, CStringGetDatum(psprintf(
+        "{\"generation\":%lld,\"levels\":%d,\"buffer_slots\":%lld,"
+        "\"buffer_entries\":%lld,\"buffer_capacity\":%d,\"ready\":%s}",
+        (long long) meta.generation, levels, (long long) slots, (long long) entries,
+        DLI_BUFFER_CAPACITY, entries >= DLI_BUFFER_CAPACITY ? "true" : "false"))));
+}

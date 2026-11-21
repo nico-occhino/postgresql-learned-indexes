@@ -34,10 +34,10 @@ def write(stream, row):
     stream.flush()
 
 
-def train_locked(db, iteration, retrain, threads, chunk_rows):
+def train_locked(db, iteration, retrain, threads, chunk_rows, index=INDEX):
     if not chunk_rows:
         payload = db.execute("SELECT dli_research.temporal_training(%s::regclass,%s)",
-                             (INDEX, retrain), binary=True).fetchone()[0]
+                             (index, retrain), binary=True).fetchone()[0]
         if not payload:
             return None, None
         dims, buckets, rows = struct.unpack_from(">III", payload)
@@ -47,7 +47,7 @@ def train_locked(db, iteration, retrain, threads, chunk_rows):
         return model, training
 
     statement = "SELECT dli_research.temporal_training_range(%s::regclass,%s,%s,%s)"
-    header = db.execute(statement, (INDEX,retrain,0,0), binary=True).fetchone()[0]
+    header = db.execute(statement, (index,retrain,0,0), binary=True).fetchone()[0]
     if not header:
         return None, None
     dims,buckets,rows = struct.unpack(">III",header)
@@ -58,7 +58,7 @@ def train_locked(db, iteration, retrain, threads, chunk_rows):
         data = np.memmap(Path(temp)/"vectors.f16le",mode="w+",dtype="<f2",shape=(rows,dims))
         for first in range(0,rows,chunk_rows):
             count = min(chunk_rows,rows-first)
-            block = db.execute(statement,(INDEX,retrain,first,count),binary=True).fetchone()[0]
+            block = db.execute(statement,(index,retrain,first,count),binary=True).fetchone()[0]
             if struct.unpack_from(">III",block) != (dims,buckets,count):
                 raise ValueError("locked training range changed shape")
             digest.update(memoryview(block)[12:])
@@ -70,18 +70,18 @@ def train_locked(db, iteration, retrain, threads, chunk_rows):
     return model,training
 
 
-def compact(db, events, iteration, retrain, threads, chunk_rows=0):
+def compact(db, events, iteration, retrain, threads, chunk_rows=0, index=INDEX):
     # The training export and publication share the same transaction and
     # heap/index locks. The sample therefore comes from the actual postings.
     with db.transaction():
         started = time.perf_counter()
         wal = db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
-        model, training = train_locked(db, iteration, retrain, threads, chunk_rows)
+        model, training = train_locked(db, iteration, retrain, threads, chunk_rows, index)
         event = db.execute("SELECT dli_research.compact_temporal(%s::regclass,%s,%s)",
-                           (INDEX, model, retrain)).fetchone()[0]
+                           (index, model, retrain)).fetchone()[0]
         size, wal_bytes = db.execute(
             "SELECT pg_relation_size(%s),pg_wal_lsn_diff(pg_current_wal_insert_lsn(),%s)",
-            (INDEX, wal)).fetchone()
+            (index, wal)).fetchone()
         if event["published"]:
             if (training is None) != event["model_reused"]:
                 raise ValueError("training and model-reuse markers disagree")

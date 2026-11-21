@@ -169,3 +169,8 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
 - Extension 0.3 range export reproduced the whole-source hash, sampled
   order and trained bytes on the 5K fixture. The resulting router
   published through the same locked maintenance path.
+
+- Verified extension 0.4's external worker with a disposable cluster.
+  It stayed idle at 4,999 entries. The next SQL insert triggered a bounded
+  training exchange, publication and buffer rotation, followed by a named
+  ordered index scan. The SQL and Python driver ran as separate processes.
