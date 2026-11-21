@@ -151,3 +151,8 @@ See [source fidelity](SOMMEROVA_CODE_FIDELITY.md),
 
 Extension 0.5 adds a bounded, sampled training export. It hashes the full locked source in canonical order and returns frames from a PostgreSQL-managed temporary spool. The client preserves the original deterministic training order.
 [Scaling report](DLI_SCALING_OPTIMIZATION.md)
+
+## Opt-in posting reclamation
+
+Extension 0.7 adds opt-in sealed posting-page reuse to temporal relation format v6. The current hierarchy and fallback keep their original readers. The allocator records retirement in a logged catalog and preserves the ordering of bucket contents.
+[Reclamation ADR](DLI_POSTING_RECLAMATION.md)

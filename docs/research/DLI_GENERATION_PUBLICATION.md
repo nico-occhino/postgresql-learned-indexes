@@ -108,3 +108,8 @@ and maintenance.
 
 The streamed exporter retains the same publication locks across export, training and publication. The footer records the source generation, and the client verifies it against the committed replacement. The current physical format remains append-only.
 [Scaling report](DLI_SCALING_OPTIMIZATION.md)
+
+## Opt-in posting reclamation
+
+Opt-in 0.7 records retirement atomically with selector publication. Only a later top-level transaction can reserve those blocks. Generic WAL may replay an aborted overwrite into a free block, while the committed selector and free-space ownership remain recoverable.
+[Reclamation ADR](DLI_POSTING_RECLAMATION.md)

@@ -10,6 +10,7 @@ from native.dli.compaction_plan import plan_drain
 from native.dli.experiments.preflight import digest, read_json_lines
 from native.dli.experiments.run_native300k import BUDGETS, FULL, INDEX, scan_names
 from native.dli.temporal_policy import sample_size
+from native.dli.experiments.recycling_evidence import validate_recycling
 
 
 def validate(run, exact, retrain):
@@ -29,6 +30,9 @@ def validate(run, exact, retrain):
     events = read_json_lines(run / "publications.jsonl")
     if len(events) != 60:
         raise ValueError("wrong publication count")
+    if "posting_pool_wal_bytes" in events[0]:
+        census, = read_json_lines(run / "census.jsonl")
+        validate_recycling(events, census)
     populations = []
     models = {}
     checkpoints = {}

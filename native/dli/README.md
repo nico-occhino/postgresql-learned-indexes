@@ -114,3 +114,19 @@ The resource and 300K runners select sample transport by default. Use
 `--training-export range` for the previous bounded exporter or
 `--training-export full` for a complete single payload traversal.
 [Scaling report](../../docs/research/DLI_SCALING_OPTIMIZATION.md)
+
+### Posting-page recycling in extension 0.7
+
+Install the updated binary and SQL extension before enabling recycling.
+
+    ALTER EXTENSION dli UPDATE TO '0.7';
+    ALTER INDEX research.corpus_temporal SET (recycle_postings=true);
+    SELECT dli_research.temporal_page_census('research.corpus_temporal');
+
+Maintenance in this mode uses READ COMMITTED. Existing indexes keep
+their v6 on-disk page layout. The allocator enrolls sealed posting pages
+retired by subsequent opted-in publications. It preserves the fallback,
+the retained graph, and previous unidentified blocks. This changes
+physical growth during later compaction. Relation truncation is separate.
+Use the experiment runners' `--recycle-postings` option to compare modes.
+[Reclamation ADR](../../docs/research/DLI_POSTING_RECLAMATION.md)

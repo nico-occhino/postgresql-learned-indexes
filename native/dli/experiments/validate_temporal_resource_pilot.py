@@ -7,6 +7,7 @@ from pathlib import Path
 from native.dli.compaction_plan import plan_drain
 from native.dli.experiments.validate_temporal_compute_preflight import read_lines, scans
 from native.dli.temporal_policy import sample_size
+from native.dli.experiments.recycling_evidence import validate_recycling
 
 
 def require(condition, message):
@@ -77,6 +78,8 @@ def validate(directory, expected_rows, *, checksum_name="ARTIFACTS.SHA256"):
                 and scans(audit["plan"][0]["Plan"]) == {("Index Scan", "temporal_idx")},
                 f"invalid exhaustive query {audit['qid']}")
 
+    if "posting_pool_wal_bytes" in events[0]:
+        validate_recycling(events, summary["final_page_census"])
     deep = [event for event in events if event["target_level"] >= 3]
     require(summary["deep_publications"] == deep, "deep-publication summary disagrees with ledger")
     if expected_rows == 5_500_000:

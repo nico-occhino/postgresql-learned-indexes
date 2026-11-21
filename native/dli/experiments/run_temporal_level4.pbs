@@ -12,12 +12,21 @@ if [[ ${1:-} == --inside ]]; then
     python/bin/python3.12 -m venv venv
     venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps wheels/*.whl
     venv/bin/python -m pip check
+    extra=()
+    if [[ "$2" == recycle ]]; then
+        extra+=(--recycle-postings)
+    fi
     exec bash source/native/dli/experiments/run_native_resource_pilot.sh \
         runtime corpus.f16le queries.copy db-run venv/bin/python \
-        --rows 5500000 --scratch-reserve-gib 32 --threads 8
+        --rows 5500000 --scratch-reserve-gib 32 --threads 8 "${extra[@]}"
 fi
 
 : "${PBS_JOBID:?}" "${PBS_O_WORKDIR:?}" "${SCRATCHDIR:?}" "${DLI_LEVEL4_STAGE:?}" "${DLI_CANONICAL_CORPUS:?}"
+allocator=${DLI_LEVEL4_ALLOCATOR:-append}
+case "$allocator" in
+    append|recycle) ;;
+    *) echo "allocator must be append or recycle" >&2; exit 2 ;;
+esac
 output="$PBS_O_WORKDIR/runs/$PBS_JOBID"
 work=$(mktemp -d "$SCRATCHDIR/pg-dli-level4.XXXXXXXX")
 mkdir "$output"
@@ -76,6 +85,7 @@ trap 'exit 143' TERM INT
     df -PB1 "$SCRATCHDIR"
     findmnt -T "$SCRATCHDIR" -o SOURCE,FSTYPE,TARGET
     cat /proc/self/cgroup
+    printf 'allocator=%s\n' "$allocator"
 } > "$output/host.txt"
 case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in
     nfs*|cifs|fuse*|"") echo "node-local scratch required" >&2; exit 1 ;;
@@ -119,6 +129,6 @@ cp -- source/native/dli/extension/*.sql source/native/dli/extension/dli.control 
     runtime/usr/share/postgresql/18/extension/
 cp -- "$DLI_CANONICAL_CORPUS" corpus.f16le
 singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
-    /bin/bash /lab/source/native/dli/experiments/run_temporal_level4.pbs --inside
+    /bin/bash /lab/source/native/dli/experiments/run_temporal_level4.pbs --inside "$allocator"
 (cd source && python3 -m native.dli.experiments.validate_temporal_resource_pilot "$work/db-run/out" \
     --expected-rows 5500000) | tee "$output/independent-validation.json"

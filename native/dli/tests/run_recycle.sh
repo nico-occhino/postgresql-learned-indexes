@@ -134,7 +134,13 @@ SELECT count(*) FROM recycle_flush;
 SET LOCAL enable_seqscan=off;
 SET LOCAL dli.temporal_budget=2147483647;
 DO \$\$
+DECLARE query_plan jsonb;
 BEGIN
+    EXECUTE 'EXPLAIN (FORMAT JSON) SELECT id FROM recycle_heap ORDER BY v <=> ''[1,0.2,0.1]'' LIMIT 15001'
+        INTO query_plan;
+    IF NOT jsonb_path_exists(query_plan,'$.**."Index Name" ? (@ == "recycle_index")') THEN
+        RAISE EXCEPTION 'older snapshot did not read the named index';
+    END IF;
     IF (SELECT count(*) FROM (SELECT id FROM recycle_heap ORDER BY v <=> '[1,0.2,0.1]' LIMIT 15001) s) <> 15000
        OR NOT EXISTS(SELECT 1 FROM recycle_heap WHERE id=1 AND marker=0) THEN
         RAISE EXCEPTION 'older heap snapshot lost a tuple after page reuse';

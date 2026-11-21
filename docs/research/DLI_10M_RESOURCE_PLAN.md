@@ -207,3 +207,28 @@ for cache, dirty pages, native construction memory, exact query scratch,
 and the checkpoint footprint. The allocator still appends replacement
 pages. The [scaling report](DLI_SCALING_OPTIMIZATION.md) documents the
 page census, measured A/B isolation, and recovery limits.
+
+## Opt-in posting reclamation
+
+A 0.7 level-four rehearsal can select the posting recycler using DLI_LEVEL4_ALLOCATOR=recycle. Keep the same E1 algorithm and exact reference. The original 128 GiB memory limit experience still applies to allocation planning until a matched optimized run measures anonymous memory, cache, swap, and native work.
+[Reclamation ADR](DLI_POSTING_RECLAMATION.md)
+
+Replaying the geometric schedule with a five-slot physical page, an
+eligible stock credited after each commit, and append-only input buffer
+pages gives 25.17 GiB of packed posting allocations through 5.5M and
+37.25 GiB through 10.12M. The respective append-only floors are
+134.28 and 237.84 GiB. These are posting-only arithmetic estimates.
+They exclude page rounding across buckets, model and directory pages,
+PostgreSQL catalog storage, WAL retention, the heaps, scratch inputs and
+recovery copies. The 0.7 allocator gives no independent memory guarantee.
+
+The 5.5M job script selects the arm through `DLI_LEVEL4_ALLOCATOR`.
+Stage the 0.7 release binary, the immutable source revision, the pinned
+runtime and inputs, and the deployment SHA manifest. Use a new job
+name and a new archive directory. Override the legacy resource
+request when staging the next job. A 192 GiB memory class with 400 GiB
+node-local SSD is a planning candidate until the optimized run can
+measure the real envelope. Preserve the peak and combined-memory
+diagnostic and collect the per-phase cgroup and PostgreSQL counters.
+A clean local 125K restore passes. A durable checkpoint restored in a
+different PBS allocation remains a separate gate.

@@ -86,3 +86,8 @@ walks the source, so the 5K equivalence test is only a correctness check.
 
 The final 5.5M publication replaced the complete learned hierarchy, which lets the allocation ledger separate about 8.43 GiB of newest-root pages from about 126 GiB outside that graph. Extension 0.6 provides a read-only protected-root census. A WAL-backed recycler remains a separate storage change.
 [Scaling report](DLI_SCALING_OPTIMIZATION.md)
+
+## Opt-in posting reclamation
+
+The opt-in allocator records only sealed pages from the replaced learned levels, using the existing source traversal. It leaves shared routers, retained deeper levels, and mutable pages alone. A separate census cross-checks active, protected, reusable, and unclassified pages.
+[Reclamation ADR](DLI_POSTING_RECLAMATION.md)

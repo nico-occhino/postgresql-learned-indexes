@@ -106,3 +106,38 @@ immediately, then validates the selector, census, fallback and exact
 SQL before retrying. It tests rollback and savepoint ineligibility,
 a forged grant, an older heap snapshot, VACUUM and REINDEX. Reproducible
 scale results are recorded separately from the ADR.
+
+## Measured canonical 300K
+
+Both arms used the same native binary, canonical ordered halfvec input,
+sampled exporter, router configuration, and independent exact references.
+They ran sequentially in fresh local clusters, recycling first. Both
+passed 60 publications, seven fresh routers, 53 router reuses, 35 plan
+checks, 4,140 query observations and 14 exhaustive searches. Every
+recorded ordered query ID list and every fresh source, sample and model
+hash matched between the arms.
+
+| Observed during ingestion | Append only | Recycling |
+|---|---:|---:|
+| Final index | 3.94 GiB | 1.29 GiB |
+| Sealed blocks recycled | 0 | 346,320 |
+| Pages appended during publication | 455,937 | 109,617 |
+| Maintenance time | 85.93 s | 78.13 s |
+| Maintenance WAL | 3,595,364,656 bytes | 3,595,514,904 bytes |
+| Pool SQL WAL LSN delta | 0 bytes | 148,784 bytes |
+| Pool reserve and retirement wall time | 0 s | 0.073 s |
+
+The post-mutation recycling census found 49,039 reusable blocks, 1,002
+fallback-protected blocks and 59,426 unclassified blocks. The reusable
+stock independently agrees with 395,359 recorded retirements minus
+346,320 allocations. The file grew by less during maintenance. Free
+space remains inside the relation. The controlled query lists and phase
+evidence establish storage savings and preserved ranking. Elapsed times
+from a single job per arm are descriptive.
+
+On the same corpus and frozen exact reference, run the normal 300K
+launcher once per arm and append `--recycle-postings` only on the
+recycling arm. For a fresh canonical 1M pair, run the resource pilot
+launcher once per arm with the same option. The independent validators
+cross-check extent growth, publication counts, and eligible stock
+against the final PostgreSQL page census.

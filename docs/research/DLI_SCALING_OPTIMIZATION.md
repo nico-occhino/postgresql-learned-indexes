@@ -278,3 +278,8 @@ validated headroom. The larger resource classes are planning scenarios
 until there is measured evidence.
 
 [Machine-readable scaling evidence](../../native/dli/experiments/verified_temporal_scaling.json)
+
+## Opt-in posting reclamation
+
+The transport and census measurements in this report are the 0.5 and 0.6 controls. Extension 0.7 adds an opt-in sealed posting-page recycler. Its correctness proof and separate allocator measurements are in the reclamation ADR.
+[Reclamation ADR](DLI_POSTING_RECLAMATION.md)

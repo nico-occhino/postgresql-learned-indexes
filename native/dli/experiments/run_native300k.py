@@ -289,7 +289,8 @@ def run(db, args):
         "CREATE TABLE queries(LIKE incoming INCLUDING ALL)",
         "CREATE TABLE warmup(LIKE incoming INCLUDING ALL)",
         "CREATE TABLE live(LIKE incoming INCLUDING ALL)",
-        "CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops) WITH(temporal=true)",
+        "CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops) "
+        + ("WITH(temporal=true, recycle_postings=true)" if args.recycle_postings else "WITH(temporal=true)"),
         """CREATE FUNCTION measure_temporal(q halfvec) RETURNS TABLE(ms float8, ids int[])
         LANGUAGE plpgsql AS $$
         DECLARE started timestamptz := clock_timestamp();
@@ -328,6 +329,9 @@ def run(db, args):
         # AUTO can skip the index when few heap pages contain dead TIDs.
         db.execute("VACUUM (INDEX_CLEANUP ON, ANALYZE ON) live")
         measure(db,"post_update",299872,queries,warmup,truth,outputs)
+        if db.execute("SELECT to_regprocedure('dli_research.temporal_page_census(regclass)') IS NOT NULL").fetchone()[0]:
+            with (args.out / "census.jsonl").open("x") as file:
+                write(file, db.execute("SELECT dli_research.temporal_page_census('temporal_idx')").fetchone()[0])
     finally:
         for stream in outputs.values():
             stream.close()
@@ -340,6 +344,7 @@ def main():
     parser.add_argument("--threads",type=int,default=4)
     parser.add_argument("--retrain",action="store_true")
     parser.add_argument("--training-chunk-rows",type=int,default=100_000)
+    parser.add_argument("--recycle-postings", action="store_true")
     parser.add_argument("--training-export", choices=("range", "full", "sample"), default="sample")
     args = parser.parse_args()
     if args.training_chunk_rows < 0:

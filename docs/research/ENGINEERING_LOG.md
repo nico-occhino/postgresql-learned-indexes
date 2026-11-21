@@ -201,3 +201,8 @@ mode with identical source and sample hashes. The optimized 300K replay
 passed. The page census, clean-stop physical clone, sampled continuation
 and immediate restart passed. See the [scaling report](DLI_SCALING_OPTIMIZATION.md)
 for measurements and provenance.
+
+## Opt-in posting reclamation
+
+0.7 passed opt-in fault recovery at eight publication boundaries and after forced VACUUM interruption. A blocked reader held the reservation barrier. The fixture reused 3,498 heap TIDs. The restored 125K run retained its deeper roots and fallback across three new publications, reused 1,004 sealed blocks, and reopened after immediate shutdown.
+[Reclamation ADR](DLI_POSTING_RECLAMATION.md)

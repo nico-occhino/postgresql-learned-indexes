@@ -45,7 +45,8 @@ def run(db, args):
         "CREATE TABLE incoming(id int PRIMARY KEY, embedding halfvec(768) NOT NULL)",
         "CREATE TABLE queries(LIKE incoming INCLUDING ALL)",
         "CREATE TABLE live(LIKE incoming INCLUDING ALL)",
-        "CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops) WITH(temporal=true)",
+        "CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops) "
+        + ("WITH(temporal=true, recycle_postings=true)" if args.recycle_postings else "WITH(temporal=true)"),
         "SET max_parallel_workers_per_gather=0",
         "SET jit=off",
         "SET work_mem='96MB'",
@@ -154,6 +155,9 @@ def run(db, args):
                             "actual_scores": actual_scores, "exact_scores": exact_scores,
                             "exact_plan": exact_plan, "plan": plan})
     events = read_json_lines(args.directory / "publications.jsonl")
+    census = None
+    if db.execute("SELECT to_regprocedure('dli_research.temporal_page_census(regclass)') IS NOT NULL").fetchone()[0]:
+        census = db.execute("SELECT dli_research.temporal_page_census('temporal_idx')").fetchone()[0]
     return {"status":"passed","scope":"SISAP23 temporal E1 resource pilot","rows":args.rows,"publications":len(events),
             "final_level_populations":levels,"exhaustive_sql_audits":3,
             "learned_postings_written":sum(e["entries"] for e in events),
@@ -162,7 +166,9 @@ def run(db, args):
             "client_peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             "index_bytes":events[-1]["index_bytes"],"maintenance_wal_bytes":sum(e["wal_bytes"] for e in events),
             "deep_publications":[e for e in events if e["target_level"] >= 3],
-            "scratch_reserve_bytes":args.scratch_reserve_bytes}
+            "scratch_reserve_bytes":args.scratch_reserve_bytes,
+            "index_peak_bytes":max(e["index_bytes"] for e in events),
+            "recycle_postings":args.recycle_postings, "final_page_census":census}
 
 
 def main():
@@ -175,6 +181,7 @@ def main():
                    help="refuse to start another publication below this filesystem-free threshold")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--training-chunk-rows",type=int,default=100_000)
+    p.add_argument("--recycle-postings", action="store_true")
     p.add_argument("--training-export", choices=("range", "full", "sample"), default="sample")
     a = p.parse_args()
     if a.rows < BUFFER_ROWS or a.rows > LEVEL_FOUR_ROWS or a.rows % BUFFER_ROWS:
