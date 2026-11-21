@@ -117,3 +117,8 @@ Timed query settings are interleaved in a fixed seeded order. Candidate
 counts are from EXPLAIN samples outside timed queries. Production
 compaction runs under the same locks as the explicit synchronous trainer
 handoff, so reported maintenance time includes blocking for training.
+
+With extension 0.3, pass --training-chunk-rows to use bounded training
+messages and a node-local temporary matrix. The fixture compared the
+same 5K generation in full and bounded mode and verified the input hash,
+sample-order hash, trained bytes and actual model publication.

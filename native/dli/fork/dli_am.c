@@ -432,12 +432,19 @@ typedef struct DliTrainingExport
 {
     char *next;
     int64 copied;
+    int64 visited;
+    int64 first;
+    int64 count;
 } DliTrainingExport;
 
 static void
 ExportTrainingVector(ItemPointer tid, HalfVector *value, void *context)
 {
     DliTrainingExport *data = context;
+    int64 position = data->visited++;
+
+    if (position < data->first || position - data->first >= data->count)
+        return;
 
     for (int i = 0; i < value->dim; i++)
     {
@@ -531,6 +538,8 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
     {
         int64 rows = incoming + retained;
         Size width = meta.dimensions * sizeof(half);
+        int64 first = 0;
+        int64 requested = rows;
         uint32 header[3];
         bytea *bytes;
         DliTrainingExport training;
@@ -542,21 +551,37 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
             table_close(heap, NoLock);
             PG_RETURN_BYTEA_P((bytea *) cstring_to_text(""));
         }
-        if (rows <= 0 || rows > (MaxAllocSize - VARHDRSZ - sizeof(header)) / width)
+        if (PG_NARGS() == 4)
+        {
+            if (PG_ARGISNULL(2) || PG_ARGISNULL(3))
+                elog(ERROR, "temporal DLI training needs an explicit range");
+            first = PG_GETARG_INT64(2);
+            requested = PG_GETARG_INT64(3);
+            if (first < 0 || requested < 0 || first > rows || requested > rows - first ||
+                (requested == 0 && first != 0))
+                elog(ERROR, "invalid temporal DLI training range");
+        }
+        if (rows <= 0 || rows > PG_UINT32_MAX ||
+            requested > (MaxAllocSize - VARHDRSZ - sizeof(header)) / width)
             elog(ERROR, "temporal DLI training export is too large for one PostgreSQL bytea");
-        size = VARHDRSZ + sizeof(header) + rows * width;
+        size = VARHDRSZ + sizeof(header) + requested * width;
         bytes = palloc(size);
         SET_VARSIZE(bytes, size);
         header[0] = pg_hton32(meta.dimensions);
         header[1] = pg_hton32(buckets);
-        header[2] = pg_hton32((uint32) rows);
+        /* A zero-length range is a metadata-only handshake. Other ranges
+         * describe their own length and carry rows in native traversal order. */
+        header[2] = pg_hton32((uint32) (requested == 0 ? rows : requested));
         memcpy(VARDATA(bytes), header, sizeof(header));
-        training = (DliTrainingExport) {VARDATA(bytes) + sizeof(header), 0};
-        DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, ExportTrainingVector, &training);
-        for (int i = 0; i < nlevels && levels[i].position <= position; i++)
-            VisitLevel(index, &levels[i], meta.dimensions, ExportTrainingVector, &training, false);
-        if (training.copied != rows)
-            elog(ERROR, "temporal DLI training export changed while locked");
+        if (requested > 0)
+        {
+            training = (DliTrainingExport) {VARDATA(bytes) + sizeof(header), 0, 0, first, requested};
+            DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, ExportTrainingVector, &training);
+            for (int i = 0; i < nlevels && levels[i].position <= position; i++)
+                VisitLevel(index, &levels[i], meta.dimensions, ExportTrainingVector, &training, false);
+            if (training.copied != requested || training.visited != rows)
+                elog(ERROR, "temporal DLI training export changed while locked");
+        }
         /* Keep this snapshot quiescent until the caller installs the model
          * through compact_temporal in the same transaction. */
         index_close(index, NoLock);

@@ -14,7 +14,7 @@ mkdir "$run"
 export LD_LIBRARY_PATH="$runtime/usr/lib/x86_64-linux-gnu"
 export PYTHONPATH="$here:${PYTHONPATH:-}"
 export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4
-export PGHOST="$run/socket" PGDATABASE=postgres
+export PGHOST="$run/socket" PGDATABASE=postgres TMPDIR="$run"
 bin="$runtime/usr/lib/postgresql/18/bin"
 "$bin/postgres" --version > "$run/runtime.txt"
 (cd "$inputs" && sha256sum -c ARTIFACTS.SHA256)

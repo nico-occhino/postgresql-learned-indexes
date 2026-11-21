@@ -76,6 +76,8 @@ exercise the native data path. The SISAP23 driver supplies actually
 trained routers and records their provenance.
 
 The active graph keeps untouched roots. The implementation still appends
-replacement pages and retains retired and orphaned pages. The training
-export is currently one bytea, so its PostgreSQL size limit is an explicit
-constraint for deeper resource pilots.
+replacement pages and retains retired and orphaned pages. Extension 0.3
+returns a metadata header and numbered training ranges under the same
+locks. Its client spools ranges in native traversal order, preserving both
+the whole-input SHA-256 and existing sampler behavior. Each range still
+walks the source, so the 5K equivalence test is only a correctness check.

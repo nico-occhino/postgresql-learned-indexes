@@ -111,9 +111,9 @@ independent heap remains the visibility and score reference.
 ## 10M gate
 
 The 300K native E1 result is validated. The new 10M submission remains
-gated on a bounded export and an index-space strategy. The measured
+gated on scale validation of bounded export and an index-space strategy. The measured
 postings footprint and the same 5K schedule project a minimum of about
 238 GiB of posting pages alone. The level-four event asks for a training
-source matrix of 5.5M vectors, beyond the current single-bytea transport.
+source matrix of 5.5M vectors, beyond the single-bytea transport used in the benchmark. Extension 0.3 adds bounded ranges with fixture-level evidence.
 See the [resource plan](DLI_10M_RESOURCE_PLAN.md) for the estimates and
 required pilot.

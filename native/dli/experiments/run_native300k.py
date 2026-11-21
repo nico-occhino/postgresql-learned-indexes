@@ -7,6 +7,7 @@ from pathlib import Path
 import random
 import re
 import struct
+import tempfile
 import time
 
 import numpy as np
@@ -33,22 +34,49 @@ def write(stream, row):
     stream.flush()
 
 
-def compact(db, events, iteration, retrain, threads):
+def train_locked(db, iteration, retrain, threads, chunk_rows):
+    if not chunk_rows:
+        payload = db.execute("SELECT dli_research.temporal_training(%s::regclass,%s)",
+                             (INDEX, retrain), binary=True).fetchone()[0]
+        if not payload:
+            return None, None
+        dims, buckets, rows = struct.unpack_from(">III", payload)
+        data = np.frombuffer(payload, dtype=">f2", offset=12).reshape(rows, dims)
+        model, training = train(data.astype("<f2"), buckets, 42 + iteration, threads)
+        training["export_sha256"] = hashlib.sha256(payload).hexdigest()
+        return model, training
+
+    statement = "SELECT dli_research.temporal_training_range(%s::regclass,%s,%s,%s)"
+    header = db.execute(statement, (INDEX,retrain,0,0), binary=True).fetchone()[0]
+    if not header:
+        return None, None
+    dims,buckets,rows = struct.unpack(">III",header)
+    digest = hashlib.sha256(header)
+    # Keep the stored matrix on node-local temporary space. Sampling/training
+    # reads only the selected Float16 rows into its numerical working set.
+    with tempfile.TemporaryDirectory(prefix="dli-training-") as temp:
+        data = np.memmap(Path(temp)/"vectors.f16le",mode="w+",dtype="<f2",shape=(rows,dims))
+        for first in range(0,rows,chunk_rows):
+            count = min(chunk_rows,rows-first)
+            block = db.execute(statement,(INDEX,retrain,first,count),binary=True).fetchone()[0]
+            if struct.unpack_from(">III",block) != (dims,buckets,count):
+                raise ValueError("locked training range changed shape")
+            digest.update(memoryview(block)[12:])
+            data[first:first+count] = np.frombuffer(block,dtype=">f2",offset=12).reshape(count,dims)
+        model,training = train(data,buckets,42+iteration,threads)
+        del data
+    training["export_sha256"] = digest.hexdigest()
+    training["export_chunk_rows"] = chunk_rows
+    return model,training
+
+
+def compact(db, events, iteration, retrain, threads, chunk_rows=0):
     # The training export and publication share the same transaction and
     # heap/index locks. The sample therefore comes from the actual postings.
     with db.transaction():
         started = time.perf_counter()
         wal = db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
-        payload = db.execute("SELECT dli_research.temporal_training(%s::regclass,%s)",
-                             (INDEX, retrain), binary=True).fetchone()[0]
-        training = None
-        model = None
-        if payload:
-            dims, buckets, rows = struct.unpack_from(">III", payload)
-            data = np.frombuffer(payload, dtype=">f2", offset=12).reshape(rows, dims)
-            original = hashlib.sha256(payload).hexdigest()
-            model, training = train(data.astype("<f2"), buckets, 42 + iteration, threads)
-            training["export_sha256"] = original
+        model, training = train_locked(db, iteration, retrain, threads, chunk_rows)
         event = db.execute("SELECT dli_research.compact_temporal(%s::regclass,%s,%s)",
                            (INDEX, model, retrain)).fetchone()[0]
         size, wal_bytes = db.execute(
@@ -186,7 +214,7 @@ def run(db, args):
             db.execute("INSERT INTO live SELECT * FROM incoming WHERE id>%s AND id<=%s ORDER BY id",
                        (end-5000,end))
             write(outputs["mutations"],{"end":end,"insert_ms":1000*(time.perf_counter()-t)})
-            event = compact(db,outputs["publications"],end//5000,args.retrain,args.threads)
+            event = compact(db,outputs["publications"],end//5000,args.retrain,args.threads,args.training_chunk_rows)
             if not event["published"]:
                 raise ValueError("a full committed buffer did not publish")
             if end % 50000 == 0:
@@ -209,7 +237,10 @@ def main():
         parser.add_argument(name,type=Path)
     parser.add_argument("--threads",type=int,default=4)
     parser.add_argument("--retrain",action="store_true")
+    parser.add_argument("--training-chunk-rows",type=int,default=0)
     args = parser.parse_args()
+    if args.training_chunk_rows < 0:
+        parser.error("--training-chunk-rows must be nonnegative")
     args.out.mkdir()
     exact = json.loads((args.exact / "exact_validation.json").read_text())
     if exact["status"] != "passed" or any(digest(args.exact / k) != v for k,v in exact["artifacts_sha256"].items()):

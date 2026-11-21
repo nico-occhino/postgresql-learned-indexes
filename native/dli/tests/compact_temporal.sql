@@ -43,6 +43,18 @@ INSERT INTO compact_events SELECT dli_research.compact_temporal('compact_index')
 INSERT INTO compact_heap SELECT i, ARRAY[1.0,i/100000.0,(i%31)/100.0]::float8[]::halfvec
 FROM generate_series(1,5000)i;
 BEGIN;
+DO $$
+DECLARE
+    all_rows bytea := dli_research.temporal_training('compact_index');
+    header bytea := dli_research.temporal_training_range('compact_index',false,0,0);
+    first_part bytea := dli_research.temporal_training_range('compact_index',false,0,1729);
+    last_part bytea := dli_research.temporal_training_range('compact_index',false,1729,3271);
+BEGIN
+    IF octet_length(header) <> 12 OR
+       (header || substring(first_part FROM 13) || substring(last_part FROM 13)) IS DISTINCT FROM all_rows THEN
+        RAISE EXCEPTION 'bounded export changed source order or halfvec bytes';
+    END IF;
+END $$;
 SELECT dli_research.compact_temporal('compact_index',compact_test_model(10));
 SELECT compact_check(5000);
 ROLLBACK;

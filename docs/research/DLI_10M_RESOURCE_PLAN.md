@@ -65,8 +65,12 @@ source vectors. Materializing the entire raw training export asks for
 8.448 GB, exceeding PostgreSQL's roughly 1 GiB single-varlena allocation
 limit. The 1M pilot reaches a 550K-vector level-three training source
 (844.8 MB). It can measure the level-three execution, memory and write
-path. A bounded source sampler or streamed export is required before
-level four. A safe reclamation mechanism or a lossless checkpointed
-space strategy must be measured before committing node-local storage.
+path. Extension 0.3 provides a range export that bounds each message
+and spools the source on local scratch. The first client check proved
+byte-identical input, sampling and trained model output on a 5K fixture.
+Each range still traverses the locked source graph. Deep range export
+and level-four training need scale measurements. A safe reclamation
+mechanism or a lossless checkpointed space strategy must be measured
+before committing node-local storage.
 The 300K elapsed time is insufficient to project the deeper CPU and lock
 costs. [300K E1 manifest](../../native/dli/experiments/verified_temporal300k_e1.json)
