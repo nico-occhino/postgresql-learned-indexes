@@ -49,3 +49,10 @@ a successful retry, and three ordered comparisons against sequential SQL.
 PBS emits a separate immutable archive per job. The small fixture is
 deployment and recovery evidence. The level-four resource rehearsal is
 a separate gate.
+
+PBS job 25820753 passed on elmo3-4 in 65 seconds. PBS reported exit status
+zero. The archive passed checksums on the cluster and independently after
+transfer. The [preflight manifest](../../native/dli/experiments/verified_temporal_compute_preflight.json)
+records the deployed commit, runtime versions, and artifact identities.
+The next submission is a bounded 5.5M resource rehearsal of publication
+1,100. It is distinct from the 10.12M research job.

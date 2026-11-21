@@ -1,0 +1,61 @@
+{
+  "job_id": "25820753.pbs-m1.metacentrum.cz",
+  "scope": "Temporal runtime delivery and publication recovery fixture. Not a scale benchmark.",
+  "archive_relative": "results/temporal300k/compute-preflight-25820753.pbs-m1.metacentrum.cz",
+  "source_revision": "3090a88b85a1d5a48a1c4da9647a3bb88aaa1c7c",
+  "engine_source_checkpoint": "3bfbbafea1911394576bcd855d403050232500b3",
+  "scheduler": {
+    "final_state": "F",
+    "exit_status": 0,
+    "queue": "p2e_1d",
+    "host": "elmo3-4",
+    "walltime": "00:01:05",
+    "memory_kib": 2856564,
+    "requested_cpu": 2,
+    "requested_ram_gib": 8,
+    "requested_ssd_gib": 12
+  },
+  "observed": {
+    "status": "passed",
+    "rows": 15000,
+    "dimension": 768,
+    "final_generation": 4,
+    "ordered_audits": 3,
+    "committed_publications": 3,
+    "interrupted_publication_wal_flushed": true,
+    "observed": {
+      "postgresql": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "extensions": {
+        "vector": "0.8.7",
+        "lmi": "0.4",
+        "dli": "0.4"
+      }
+    },
+    "versions": {
+      "numpy": "2.2.6",
+      "torch": "2.7.1+cpu",
+      "faiss": "1.11.0",
+      "psycopg": "3.2.13"
+    }
+  },
+  "independent_validation": {
+    "status": "passed",
+    "verified_publications": 3,
+    "verified_ordered_queries": 3
+  },
+  "artifact_sha256": {
+    "ARTIFACTS.SHA256": "6773d54bbd00f717a3beced53b4474ed567b4a2fc22eae32e8dcaa9fa81fd523",
+    "audits.jsonl": "fb18a3d75802dc2e2ce3767a2468f77fc1da328d3aff632b17172d6b80a8da5c",
+    "COMPLETE": "7c219b634875e9282246d7e414960e673adf5d7b7382354c233649a5f5f67dc4",
+    "DEPLOYMENT.SHA256": "09d488b415489020b45feb2bd06fddc7327ab483337115cf7b3957aaa447e104",
+    "events.jsonl": "876dd86df565a1c48c9c1b153f55feba4b5fc4500602c269fe2c00870d46c866",
+    "host.txt": "3a666a90342cff840f57894f1a031ab2da8a75c3d13e7b2a9d21503c87336222",
+    "independent-validation.json": "f096681f6fbd3cd9dc231bc8de7b7d3805bf3ea6b11837a197b10c43758648ac",
+    "initdb.log": "69391dedf1e54228a1dd76039e33815038621b29c368e0cf367b8f2dc565a46c",
+    "pbs-final.qstat": "514583365d37aedd3ff22123c7d515e2325c57a0fd1b20c2dce3b377bdee73ab",
+    "revision.txt": "88baff36afdfe668a48bd26cd797a2665f843d339fe4e086a49c0fddc64abcbc",
+    "server.log": "1ea67bc1b07a4a6354a1a0bdf1fbe3b83f404687b0f0b90d95c47486cfd2ec16",
+    "validation.json": "c7d93e03e1a35a19a0f5bfbea6d7804461679ae9ab4c0fa112986edbbccc758b",
+    "workload.log": "d5f543d36266a211414130adcfbad91eced6075e681aea117b3a3ced7ab822f9"
+  }
+}

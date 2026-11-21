@@ -135,3 +135,12 @@ It cannot bound instantaneous scratch use during a single publication.
 Keep independent filesystem and cgroup samples for that event. The
 output retains exact and named plans, publication records, and per-event
 filesystem and backend RSS evidence under an artifact checksum manifest.
+
+On MetaCentrum, `run_temporal_level4.pbs` reuses the validated runtime
+and wheel inputs from the 15K compute preflight. It requests 8 CPUs,
+128 GiB RAM, 400 GiB local SSD, and 12 hours. It records 10-second
+filesystem and available job cgroup samples, then independently replays
+every publication and verifies the archived exhaustive score order.
+This request bounds the rehearsal allocation and does not project
+10M runtime. No 10.12M temporal submission is authorized by this result
+alone.
