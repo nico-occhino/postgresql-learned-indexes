@@ -111,12 +111,10 @@ wheel closure uses CPython 3.12, so the preflight must supply a matching
 interpreter or rebuild and verify the closure for the chosen runtime.
 The earlier container and base PostgreSQL archive remain available.
 
-No new full temporal job has been submitted. The checked local Linux
-wheelhouse and pinned PostgreSQL/pgvector runtime still need a distinct
-compute-node preflight with verified staged inputs, generation recovery,
-and archived output. A scheduler topology check found eligible larger
-nodes without reserving one. Keep the accepted single-level job and its
-archive separate.
+The portable interpreter and pinned PostgreSQL/pgvector runtime passed
+the 15K compute-node preflight. The full-size reservation remains gated
+on verified level-four measurements and a measured scratch and recovery
+envelope. Keep the accepted single-level job and its archive separate.
 
 ## First level-four rehearsal command
 
@@ -150,3 +148,18 @@ PBS accepted the bounded rehearsal as job 25820777. Its
 pins the deployed commit, deployment checksum, and resource request.
 The full campaign remains gated on independently verified level-four
 output and a measured scratch and recovery envelope.
+
+Once PBS reports a successful final state, retrieve the archived files
+and final accounting into a new local directory. Run the archive check
+against the original submission record.
+
+    qstat -xf -F json 25820777.pbs-m1.metacentrum.cz > pbs-final.json
+    python -m native.dli.experiments.validate_temporal_level4_archive \
+      "$archive" native/dli/experiments/metacentrum_temporal_level4_submission.json \
+      pbs-final.json > verified_level4.json
+
+The verifier checks the final PBS state, completion marker, staged revision,
+and both checksum manifests. It replays the publication ledger locally,
+compares the replay with compute-node validation, and extracts observed
+filesystem and cgroup samples separately from PBS accounting. The verified
+manifest provides measurements for the full-scale decision.

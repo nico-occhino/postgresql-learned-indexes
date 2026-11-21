@@ -14,10 +14,10 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def validate(directory, expected_rows):
+def validate(directory, expected_rows, *, checksum_name="ARTIFACTS.SHA256"):
     artifact_names = {"validation.json", "publications.jsonl", "audits.jsonl", "resources.jsonl"}
     hashes = {}
-    for line in (directory / "ARTIFACTS.SHA256").read_text().splitlines():
+    for line in (directory / checksum_name).read_text().splitlines():
         sha, name = line.split()
         require(name in artifact_names and name not in hashes, "unexpected or duplicate artifact")
         hashes[name] = sha
