@@ -30,3 +30,22 @@ inspected location. Stage the checked wheelhouse with the production binary
 and verify imports on the compute node. The
 [wheel manifest](../../native/dli/experiments/temporal_preflight_wheels.json)
 records the local archive identities.
+
+## Temporal compute-node preflight
+
+The new PBS preflight uses the pinned base PostgreSQL and pgvector runtime,
+the native temporal binary, and a portable CPython 3.12 interpreter with the
+15 checked wheels installed offline. It checks the staged file hashes
+before running on node-local SSD. Use the same private disposable-cluster
+launcher locally to diagnose deployment failures.
+
+    bash native/dli/experiments/run_temporal_compute_preflight.sh "$runtime" "$python" "$new_scratch"
+    python native/dli/experiments/validate_temporal_compute_preflight.py "$new_scratch"
+
+The fixture uses 15,000 deterministic 768-dimensional postings. Its
+validator checks exported model identity and reuse, an interrupted
+publication whose WAL was flushed, restoration of the committed selector,
+a successful retry, and three ordered comparisons against sequential SQL.
+PBS emits a separate immutable archive per job. The small fixture is
+deployment and recovery evidence. The level-four resource rehearsal is
+a separate gate.
