@@ -86,9 +86,58 @@ RemovedPosting(const ItemPointerData *tid)
     return memcmp(tid, &empty, sizeof(*tid)) == 0;
 }
 
+static void BadPosting(BlockNumber block);
+static void ReadPostingPage(Relation index, Page page, BlockNumber block, const DliPostingKey *key,
+                            int dimensions, Size width, DliPostingHeader *header);
+
+static Buffer
+PostingBuffer(Relation index, DliRecycle *pool, BlockNumber next, int dimensions,
+              Size width, int64 newComponent, bool *recycled)
+{
+    int64 retiredComponent = 0;
+    BlockNumber block = DliTakePostingPage(pool, &retiredComponent);
+    DliPostingHeader old;
+    DliPostingHeader checked;
+    Buffer buffer;
+    Page page;
+    static const uint8 noModel[PG_SHA256_DIGEST_LENGTH] = {0};
+
+    *recycled = BlockNumberIsValid(block);
+    if (!*recycled)
+        return IvfflatNewBuffer(index, MAIN_FORKNUM);
+    if (BlockNumberIsValid(next) && block <= next)
+        elog(ERROR, "recycled temporal DLI chain must descend");
+    buffer = ReadBuffer(index, block);
+    LockBuffer(buffer, BUFFER_LOCK_EXCLUSIVE);
+    page = BufferGetPage(buffer);
+    memcpy(&old, PageGetContents(page), sizeof(old));
+    ReadPostingPage(index, page, block, &old.key, dimensions, width, &checked);
+    /* The free-space grant survives an aborted physical overwrite. A high
+     * component may be that private image. All active components are still
+     * forbidden, and mutable posting pages never have a model identity. */
+    if (old.key.component == newComponent ||
+        (old.key.component != retiredComponent && old.key.component < DLI_RECYCLE_COMPONENT_MIN) ||
+        memcmp(old.key.model, noModel, sizeof(noModel)) == 0)
+        elog(ERROR, "recycled temporal DLI page has an unexpected physical owner");
+    for (int i = 0; i < pool->nactive; i++)
+        if (old.key.component == pool->active[i].component)
+            elog(ERROR, "recycled temporal DLI page is still active");
+    return buffer;
+}
+
+int64
+DliPostingPagesNeeded(int dimensions, int count)
+{
+    int capacity = (BLCKSZ - DLI_PAYLOAD_START - sizeof(DliPostingHeader)) / PostingWidth(dimensions);
+
+    if (capacity <= 0 || count < 0)
+        elog(ERROR, "invalid temporal DLI posting page geometry");
+    return ((int64) count + capacity - 1) / capacity;
+}
+
 BlockNumber
-DliSealPostings(Relation index, const DliPostingKey *key, int dimensions,
-                const DliPostingInput *input, int count)
+DliSealPostingsRecycled(Relation index, const DliPostingKey *key, int dimensions,
+                        const DliPostingInput *input, int count, DliRecycle *pool)
 {
     Size width = PostingWidth(dimensions);
     int pageCapacity = (BLCKSZ - DLI_PAYLOAD_START - sizeof(DliPostingHeader)) / width;
@@ -113,9 +162,10 @@ DliSealPostings(Relation index, const DliPostingKey *key, int dimensions,
         Page page;
         DliPostingHeader header;
         char *payload;
+        bool recycled;
 
         CHECK_FOR_INTERRUPTS();
-        buffer = IvfflatNewBuffer(index, MAIN_FORKNUM);
+        buffer = PostingBuffer(index, pool, next, dimensions, width, key->component, &recycled);
         wal = GenericXLogStart(index);
         page = GenericXLogRegisterBuffer(wal, buffer, GENERIC_XLOG_FULL_IMAGE);
         PageInit(page, BLCKSZ, 0);
@@ -143,12 +193,23 @@ DliSealPostings(Relation index, const DliPostingKey *key, int dimensions,
         header.crc = PostingChecksum(&header, payload, header.entries * width);
         memcpy(PageGetContents(page), &header, sizeof(header));
         ((PageHeader) page)->pd_lower = DLI_PAYLOAD_START + sizeof(header) + header.entries * width;
+        if (recycled && pool->used == 1)
+            DliRecycleFault("page_image");
         GenericXLogFinish(wal);
         UnlockReleaseBuffer(buffer);
+        if (recycled && pool->used == 1)
+            DliRecycleFault("page_wal");
         next = header.self;
         end = begin;
     }
     return next;
+}
+
+BlockNumber
+DliSealPostings(Relation index, const DliPostingKey *key, int dimensions,
+                const DliPostingInput *input, int count)
+{
+    return DliSealPostingsRecycled(index, key, dimensions, input, count, NULL);
 }
 
 static void
@@ -247,6 +308,13 @@ DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
                  int dimensions, DliPostingVisitor visit, void *context)
 {
     return VisitPostings(index, key, first, dimensions, visit, NULL, context);
+}
+
+int64
+DliVisitPostingsCollectPages(Relation index, const DliPostingKey *key, BlockNumber first,
+                             int dimensions, DliPostingVisitor visit, DliBlockVisitor visitBlock, void *context)
+{
+    return VisitPostings(index, key, first, dimensions, visit, visitBlock, context);
 }
 
 int64

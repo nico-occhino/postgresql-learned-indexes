@@ -22,7 +22,7 @@ shutil.copyfile(Path(__file__).with_name("lmi_router.h"), src / "lmi_router.h")
 dli_fork = Path(__file__).resolve().parents[2] / "dli" / "fork"
 for name in ("dli_temporal_route.c", "dli_temporal_route.h", "dli_generation.c",
              "dli_postings.c", "dli_postings.h", "dli_directory.c", "dli_directory.h",
-             "dli_am.c", "dli_am.h"):
+             "dli_am.c", "dli_am.h", "dli_recycle.c", "dli_recycle.h"):
     shutil.copyfile(dli_fork / name, src / name)
 edit("ivfflat.h",
      ("}			IvfflatOptions;", "	int model_offset;	/* learned AM only */\n	int digest_offset;\n}			IvfflatOptions;"),
@@ -337,6 +337,7 @@ dli_learned_options(Datum options, bool validate)
 \t\t{"model_name", RELOPT_TYPE_STRING, offsetof(IvfflatOptions, model_offset)},
 \t\t{"model_sha256", RELOPT_TYPE_STRING, offsetof(IvfflatOptions, digest_offset)},
 \t\t{"temporal", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, temporal)},
+\t\t{"recycle_postings", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, recycle_postings)},
 \t};
 \tbytea *result = (bytea *) build_reloptions(options, validate, dli_relopt_kind,
 \t\t\t\t\t\t\t\t\t sizeof(IvfflatOptions), table, lengthof(table));
@@ -347,6 +348,9 @@ dli_learned_options(Datum options, bool validate)
 \t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 \t\t\t\t\t errmsg("temporal DLI starts with a buffer and takes no frozen-level options")));
 
+\tif (validate && opts != NULL && opts->recycle_postings && !opts->temporal)
+\t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+\t\t\t\t\t errmsg("posting recycling requires temporal DLI")));
 \tif (validate && opts != NULL && opts->lists >= IVFFLAT_MAX_LISTS)
 \t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 \t\t\t\t\t errmsg("DLI bucket count must leave room for its buffer list")));
@@ -409,7 +413,7 @@ edit("ivfscan.c",
 
 # Temporal is an explicit DLI relation format. Static and v5 callers keep
 # their original physical metadata and execution callbacks.
-edit("ivfflat.h", ("\tint digest_offset;", "\tint digest_offset;\n\tbool temporal;"))
+edit("ivfflat.h", ("\tint digest_offset;", "\tint digest_offset;\n\tbool temporal;\n\tbool recycle_postings;"))
 edit("ivfflat.c",
      ('#include "lmi_router.h"', '#include "lmi_router.h"\n#include "dli_postings.h"\n#include "dli_am.h"'),
      ("int dli_probes;", "int dli_probes;\nint dli_temporal_budget;\nstatic relopt_kind dli_relopt_kind;"),
@@ -421,6 +425,8 @@ edit("ivfflat.c",
 \tadd_string_reloption(dli_relopt_kind, "model_sha256", "Expected frozen model hash",
 \t\t\t\t\t\t NULL, NULL, AccessExclusiveLock);
 \tadd_bool_reloption(dli_relopt_kind, "temporal", "Use the temporal DLI format",
+\t\t\t\t\t   false, AccessExclusiveLock);
+\tadd_bool_reloption(dli_relopt_kind, "recycle_postings", "Recycle retired immutable temporal posting blocks",
 \t\t\t\t\t   false, AccessExclusiveLock);
 \tDefineCustomIntVariable("dli.temporal_budget", "Requested temporal posting slots",
 \t\t\t\t\t\t\tNULL, &dli_temporal_budget, 2000, 1, INT_MAX,

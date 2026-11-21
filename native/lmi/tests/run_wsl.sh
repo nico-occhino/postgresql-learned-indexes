@@ -22,7 +22,11 @@ vector="$base/pgvector-$revision"
 if [[ ${1:-} == --learned ]]; then
     python3 "$src/fork/apply_overlay.py" "$vector"
 fi
-gcc -O2 -ffp-contract=off -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$vector"/src/*.c -o "$lib/vector.so"
+reclaim_test_flags=()
+if [[ ${DLI_RECLAIM_TEST_BUILD:-0} == 1 ]]; then
+    reclaim_test_flags+=(-DDLI_RECLAIM_TEST_FAULTS)
+fi
+gcc "${reclaim_test_flags[@]}" -O2 -ffp-contract=off -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$vector"/src/*.c -o "$lib/vector.so"
 gcc -O2 -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$src/lmi.c" -o "$lib/lmi.so"
 cp "$vector/vector.control" "$share/extension/"
 cp "$vector/sql/vector.sql" "$share/extension/vector--0.8.7.sql"

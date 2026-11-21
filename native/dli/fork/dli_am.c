@@ -4,6 +4,8 @@
 #include "access/generic_xlog.h"
 #include "access/genam.h"
 #include "access/table.h"
+#include "access/xact.h"
+#include "access/xlog.h"
 #include "catalog/index.h"
 #include "catalog/namespace.h"
 #include "catalog/pg_class_d.h"
@@ -322,6 +324,8 @@ DliBulkDelete(IndexVacuumInfo *info, IndexBulkDeleteResult *stats,
     }
     pfree(levels);
     stats->estimated_count = true;
+    if (((IvfflatOptions *) index->rd_options)->recycle_postings)
+        DliRecycleFault("vacuum");
     return stats;
 }
 
@@ -351,6 +355,7 @@ typedef struct DliMerge
     LmiModel *router;
     int retainedBucket;
     int64 assigned;
+    DliRecycle *pool;
 } DliMerge;
 
 static void
@@ -392,12 +397,20 @@ StoreMerged(ItemPointer tid, HalfVector *value, void *context)
     build->entries[build->count++] = (DliPostingInput) {*tid, copy};
 }
 
+static void
+RememberReplacedPage(BlockNumber block, void *context)
+{
+    DliMerge *merge = context;
+
+    DliRememberRetiredPosting(block, merge->pool);
+}
+
 /* The visitor handles only postings that VACUUM has not certified dead.
  * Heap visibility belongs to the executor. In particular, compaction never
  * discards postings merely because the maintainer cannot see their versions. */
 static void
 VisitLevel(Relation index, const DliLevelRoot *level, int dimensions,
-           DliPostingVisitor visit, void *context, bool retain)
+           DliPostingVisitor visit, void *context, bool retain, DliBlockVisitor collect)
 {
     DliBucketRoot *buckets = DliReadLevelDirectory(index, dimensions, level);
     DliPostingKey key = {0};
@@ -409,7 +422,7 @@ VisitLevel(Relation index, const DliLevelRoot *level, int dimensions,
         key.bucket = b;
         if (retain)
             ((DliMerge *) context)->retainedBucket = b;
-        if (DliVisitPostings(index, &key, buckets[b].root, dimensions, visit, context) != buckets[b].rows)
+        if (DliVisitPostingsCollectPages(index, &key, buckets[b].root, dimensions, visit, collect, context) != buckets[b].rows)
             elog(ERROR, "temporal DLI compaction found a posting count mismatch");
     }
     pfree(buckets);
@@ -561,7 +574,7 @@ PrepareTrainingStream(FunctionCallInfo fcinfo, DliTrainingStream *stream, Relati
     INSTR_TIME_SET_CURRENT(started);
     DliVisitMutableBuffer(index, buffer->root, buffer->component, meta->dimensions, SpoolTrainingVector, stream);
     for (int i = 0; i < nlevels && levels[i].position <= position; i++)
-        VisitLevel(index, &levels[i], meta->dimensions, SpoolTrainingVector, stream, false);
+        VisitLevel(index, &levels[i], meta->dimensions, SpoolTrainingVector, stream, false, NULL);
     stream->remaining = stream->sampled > 0 ? stream->sampled : rows;
     if (stream->visited != rows || stream->selected != stream->remaining)
         elog(ERROR, "temporal DLI source changed during training export");
@@ -604,6 +617,10 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
     DliBufferRoot buffer;
     DliBucketRoot *roots;
     DliMerge merge = {0};
+    DliRecycle pool = {0};
+    bool recycle;
+    double reserveMs = 0, retirementMs = 0;
+    uint64 reserveWal = 0, retirementWal = 0;
     DliPostingKey key = {0};
     int64 incoming = 0;
     int64 capacity = DLI_BUFFER_CAPACITY;
@@ -640,6 +657,10 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         !object_ownercheck(RelationRelationId, indexOid, GetOuterUserId()))
         elog(ERROR, "expected an owned temporal DLI index");
 
+    recycle = ((IvfflatOptions *) index->rd_options)->recycle_postings;
+    if (recycle && IsolationUsesXactSnapshot())
+        elog(ERROR, "temporal DLI posting recycling requires READ COMMITTED maintenance");
+
     meta = ReadCurrent(index);
     levels = DliReadHierarchy(index, meta.root, meta.generation, meta.dimensions, &nlevels, &buffer);
     hierarchyMs = EndPhase(&stage);
@@ -664,7 +685,7 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         buckets *= DLI_ARITY;
         capacity *= DLI_ARITY;
         if (existing < nlevels && levels[existing].position == position)
-            VisitLevel(index, &levels[existing], meta.dimensions, CountLive, &retained, false);
+            VisitLevel(index, &levels[existing], meta.dimensions, CountLive, &retained, false, NULL);
         if (incoming <= capacity - retained)
             break;
         incoming += retained;
@@ -725,7 +746,7 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
             training = (DliTrainingExport) {VARDATA(bytes) + sizeof(header), 0, 0, first, requested};
             DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, ExportTrainingVector, &training);
             for (int i = 0; i < nlevels && levels[i].position <= position; i++)
-                VisitLevel(index, &levels[i], meta.dimensions, ExportTrainingVector, &training, false);
+                VisitLevel(index, &levels[i], meta.dimensions, ExportTrainingVector, &training, false, NULL);
             if (training.copied != requested || training.visited != rows)
                 elog(ERROR, "temporal DLI training export changed while locked");
         }
@@ -744,10 +765,28 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
 
     INSTR_TIME_SET_CURRENT(stage);
     before = RelationGetNumberOfBlocks(index);
-    if (meta.generation >= (PG_INT64_MAX - 2) / 2)
+    if (meta.generation >= (DLI_RECYCLE_COMPONENT_MIN - 2) / 2)
         elog(ERROR, "temporal DLI generation identity overflow");
     generation = meta.generation + 1;
-    destination.component = 2 * generation;
+    if (recycle)
+    {
+        DliServingMeta fallback = ReadMeta(index);
+        DliBufferRoot fallbackBuffer;
+        int fallbackLevels;
+
+        /* V6 builds have only the initial mutable buffer at the fallback.
+         * Refuse to infer eligibility if that invariant ever changes. */
+        pfree(DliReadHierarchy(index, fallback.root, fallback.generation,
+                              fallback.dimensions, &fallbackLevels, &fallbackBuffer));
+        if (fallbackLevels != 0)
+            elog(ERROR, "temporal DLI posting recycling found a learned fallback");
+        destination.component = DliNewRecycleComponent();
+        pool.active = levels;
+        pool.nactive = nlevels;
+        merge.pool = &pool;
+    }
+    else
+        destination.component = 2 * generation;
     destination.buckets = buckets;
     destination.position = position;
     destination.rows = incoming + retained;
@@ -772,10 +811,27 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
     merge.retainedBucket = -1;
     DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, StoreMerged, &merge);
     for (int i = 0; i < nlevels && levels[i].position <= position; i++)
+    {
+        pool.sourceComponent = levels[i].component;
         VisitLevel(index, &levels[i], meta.dimensions, StoreMerged, &merge,
-                   reuse && levels[i].position == position);
+                   reuse && levels[i].position == position, recycle ? RememberReplacedPage : NULL);
+    }
 
     assignMs = EndPhase(&stage);
+    if (recycle)
+    {
+        int64 needed = 0;
+        XLogRecPtr wal;
+
+        for (int b = 0; b < buckets; b++)
+            needed += DliPostingPagesNeeded(meta.dimensions, merge.buckets[b].count);
+        DliRecycleFault("before_reservation");
+        wal = GetXLogInsertRecPtr();
+        DliReservePostingPages(index, meta.generation, needed, &pool);
+        reserveWal = GetXLogInsertRecPtr() - wal;
+        DliRecycleFault("after_reservation");
+        reserveMs = EndPhase(&stage);
+    }
     roots = palloc0_array(DliBucketRoot, buckets);
     key.component = destination.component;
     memcpy(key.model, destination.modelDigest, sizeof(key.model));
@@ -783,8 +839,9 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
     {
         key.bucket = b;
         roots[b].rows = merge.buckets[b].count;
-        roots[b].root = DliSealPostings(index, &key, meta.dimensions,
-                                        merge.buckets[b].entries, merge.buckets[b].count);
+        roots[b].root = DliSealPostingsRecycled(index, &key, meta.dimensions,
+                                                merge.buckets[b].entries, merge.buckets[b].count,
+                                                recycle ? &pool : NULL);
     }
     sealMs = EndPhase(&stage);
     destination.directory = DliWriteLevelDirectory(index, meta.dimensions, &destination, roots);
@@ -796,8 +853,26 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
     buffer.root = DliCreateMutableBuffer(index, buffer.component, meta.dimensions);
     root = DliWriteHierarchy(index, generation, meta.dimensions, output, outCount, &buffer);
     metadataMs = EndPhase(&stage);
+    if (recycle)
+    {
+        if (pool.used != pool.reserved)
+            elog(ERROR, "temporal DLI posting reservation was not fully consumed");
+        DliRecycleFault("before_selector");
+    }
     PublishGeneration(index, generation, root);
     selectorMs = EndPhase(&stage);
+    if (recycle)
+    {
+        XLogRecPtr wal = GetXLogInsertRecPtr();
+
+        DliRecycleFault("before_retirement");
+        /* These grants are atomic with the selector, but remain ineligible
+         * to any further publication in this top-level transaction. */
+        DliRecordRetiredPostings(index, generation, &pool);
+        retirementWal = GetXLogInsertRecPtr() - wal;
+        DliRecycleFault("after_retirement");
+        retirementMs = EndPhase(&stage);
+    }
     before = RelationGetNumberOfBlocks(index) - before;
     for (int i = 0; i < PG_SHA256_DIGEST_LENGTH; i++)
         snprintf(modelHash + 2 * i, 3, "%02x", (unsigned int) destination.modelDigest[i]);
@@ -807,13 +882,15 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         "{\"published\":true,\"generation\":%lld,\"target_level\":%d,\"buckets\":%d,"
         "\"entries\":%lld,\"assigned\":%lld,\"model_reused\":%s,\"model_root\":%u,"
         "\"model_sha256\":\"%s\",\"new_pages\":%lld,\"retained_levels\":%d,"
-        "\"retained_entries_copied\":%lld,\"native_wall_ms\":{"
+        "\"retained_entries_copied\":%lld,\"posting_pages_reused\":%lld,\"posting_pages_retired\":%d,"
+        "\"posting_pool_wal_bytes\":%llu,\"native_wall_ms\":{\"reserve_postings\":%.6f,\"record_retirement\":%.6f,"
         "\"lock_acquire\":%.6f,\"hierarchy\":%.6f,\"source_count\":%.6f,\"model_write_load\":%.6f,"
         "\"routing_and_collect\":%.6f,\"seal_with_wal\":%.6f,\"directory_and_hierarchy\":%.6f,"
         "\"selector\":%.6f}}", (long long) generation, position + 1, buckets,
         (long long) destination.rows, (long long) merge.assigned, reuse ? "true" : "false",
         destination.modelRoot, modelHash, (long long) before, outCount - 1,
-        (long long) (destination.rows - merge.assigned), lockMs, hierarchyMs, countMs,
+        (long long) (destination.rows - merge.assigned), (long long) pool.used, pool.nretired,
+        (unsigned long long) (reserveWal + retirementWal), reserveMs, retirementMs, lockMs, hierarchyMs, countMs,
         modelMs, assignMs, sealMs, metadataMs, selectorMs))));
 }
 
@@ -924,6 +1001,8 @@ typedef enum DliCensusKind
     DLI_CENSUS_DIRECTORY,
     DLI_CENSUS_POSTINGS,
     DLI_CENSUS_FALLBACK,
+    DLI_CENSUS_REUSABLE,
+    DLI_CENSUS_PENDING,
     DLI_CENSUS_KIND_COUNT
 } DliCensusKind;
 
@@ -988,6 +1067,24 @@ CensusHierarchy(Relation index, const DliServingMeta *meta, DliCensus *census, b
     pfree(levels);
 }
 
+static void
+MarkReusableBlock(BlockNumber block, void *context)
+{
+    DliCensus *census = context;
+
+    census->kind = DLI_CENSUS_REUSABLE;
+    MarkCensusBlock(block, census);
+}
+
+static void
+MarkPendingRetirement(BlockNumber block, void *context)
+{
+    DliCensus *census = context;
+
+    census->kind = DLI_CENSUS_PENDING;
+    MarkCensusBlock(block, census);
+}
+
 /* This is a protected reachability measurement. Unclassified pages have no
  * precise retirement or allocation provenance in the current format. */
 FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_temporal_page_census);
@@ -1021,6 +1118,12 @@ dli_temporal_page_census(PG_FUNCTION_ARGS)
     CensusHierarchy(index, &current, &census, false);
     if (current.root != fallback.root)
         CensusHierarchy(index, &fallback, &census, true);
+    if (OidIsValid(get_relname_relid("temporal_posting_pool", get_namespace_oid("dli_research", false))))
+    {
+        if (IsolationUsesXactSnapshot())
+            elog(ERROR, "temporal DLI posting pool census requires READ COMMITTED");
+        DliCensusPostingPool(index, current.generation, MarkReusableBlock, MarkPendingRetirement, &census);
+    }
     for (int kind = 0; kind < DLI_CENSUS_KIND_COUNT; kind++)
         accounted += census.counts[kind];
 
@@ -1030,10 +1133,11 @@ dli_temporal_page_census(PG_FUNCTION_ARGS)
         "{\"generation\":%lld,\"block_bytes\":%d,\"main_pages\":%u,"
         "\"metapage_pages\":%lld,\"active_hierarchy_pages\":%lld,\"active_buffer_pages\":%lld,"
         "\"active_model_pages\":%lld,\"active_directory_pages\":%lld,\"active_posting_pages\":%lld,"
-        "\"fallback_pages\":%lld,\"unclassified_unreachable_pages\":%lld,\"reusable_pages\":0}",
+        "\"fallback_pages\":%lld,\"unclassified_unreachable_pages\":%lld,\"reusable_pages\":%lld,\"pending_retired_pages\":%lld}",
         (long long) current.generation, BLCKSZ, census.blocks,
         (long long) census.counts[DLI_CENSUS_META], (long long) census.counts[DLI_CENSUS_HIERARCHY],
         (long long) census.counts[DLI_CENSUS_BUFFER], (long long) census.counts[DLI_CENSUS_MODEL],
         (long long) census.counts[DLI_CENSUS_DIRECTORY], (long long) census.counts[DLI_CENSUS_POSTINGS],
-        (long long) census.counts[DLI_CENSUS_FALLBACK], (long long) (census.blocks - accounted)))));
+        (long long) census.counts[DLI_CENSUS_FALLBACK], (long long) (census.blocks - accounted),
+        (long long) census.counts[DLI_CENSUS_REUSABLE], (long long) census.counts[DLI_CENSUS_PENDING]))));
 }

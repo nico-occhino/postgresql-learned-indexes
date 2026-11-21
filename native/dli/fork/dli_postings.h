@@ -2,6 +2,7 @@
 #define DLI_POSTINGS_H
 
 #include "dli_directory.h"
+#include "dli_recycle.h"
 
 /* Physical identity of a sealed bucket within a learned component.
  * Different hierarchy generations can reuse the same immutable component. */
@@ -22,6 +23,13 @@ typedef void (*DliPostingVisitor)(ItemPointer tid, HalfVector *value, void *cont
 
 extern BlockNumber DliSealPostings(Relation index, const DliPostingKey *key, int dimensions,
                                    const DliPostingInput *input, int count);
+extern int64 DliPostingPagesNeeded(int dimensions, int count);
+extern BlockNumber DliSealPostingsRecycled(Relation index, const DliPostingKey *key, int dimensions,
+                                           const DliPostingInput *input, int count, DliRecycle *pool);
+extern int64 DliVisitPostingsCollectPages(Relation index, const DliPostingKey *key, BlockNumber first,
+                                         int dimensions, DliPostingVisitor visit,
+                                         DliBlockVisitor visitBlock, void *context);
+
 /* Visits live TIDs, returning inspected physical slots, including removals. */
 extern int64 DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
                              int dimensions, DliPostingVisitor visit, void *context);

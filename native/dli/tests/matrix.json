@@ -44,7 +44,9 @@
     "The real temporal index preserves a repeatable-read snapshot during a committed delete and insert plus concurrent VACUUM; two writers then append 40 rows and a named scan returns 281 unique live IDs",
     "The named temporal path serves 12 real publications, 9 occupied router reuses, a cascade, retained deeper roots and VACUUM; an interrupted next publication preserves the previous selector and succeeds on retry",
     "The external polling maintainer stays idle at 4,999 eligible postings; a normal SQL insert crosses the threshold and produces a learned generation, fresh buffer and named ordered index scan",
-    "The read-only page census reconciles main-fork size, protects the initial metapage fallback, counts append-only pages left by rollback, and reproduces the categories after immediate restart"
+    "The read-only page census reconciles main-fork size, protects the initial metapage fallback, counts append-only pages left by rollback, and reproduces the categories after immediate restart",
+    "Opt-in sealed-page recycling recovers after flushed-WAL interruptions at eight reservation, overwrite, selector and retirement boundaries and after a VACUUM interruption. It also tests the reader barrier, older heap snapshots, real heap TID reuse, protected fallback bytes, and REINDEX",
+    "The real 125K checkpoint reopens under 0.7, preserves its level-two component and fallback bytes through three further publications, safely reuses sealed blocks, and matches exact SQL after immediate restart"
   ],
   "not_tested": [
     "Sustained or high-contention multi-writer workload and long-duration resource/leak behavior",
