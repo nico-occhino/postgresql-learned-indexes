@@ -1,0 +1,109 @@
+{
+  "run_id": "local-1m-resource-20261121-01",
+  "scope": "Verified local E1 resource pilot on the first 1,000,000 canonical SISAP23 vectors. Three exhaustive checks only.",
+  "archive": "results/temporal300k/local-1m-resource-20261121-01",
+  "artifact_sha256": {
+    "ARTIFACTS.SHA256": "ad85efd1a39b61afe0371c70b85124c4a33316e3e1541a904029c7d4189eb4cd",
+    "audits.jsonl": "4c72cf3f5266fb8442bcc85e676c1deaf5c02069b465eca14fc34ab3ac73c5f7",
+    "dli-pruning-suite.wBUWGbFk.log": "bdc11f80af7c07f834ddc719f01dafc4f69e7aea0ca00ff7c7e02aad8321a9e7",
+    "host-samples.tsv": "cd8f052d64ec81d7a3c8dd47c988b6f40b039824f7ca8f3286ae9691de6b3042",
+    "publications.jsonl": "033df4f01b0a619ea5a3a1f3de6ea502862e2e319a1195b7450a3cb1d4547bd5",
+    "server.log": "2efd743dbde1e6629aa9d3d1050761c3dc7e46a51a25bcc20252797a64ef69dc",
+    "validation.json": "a758b736e5911d291c7023c3505f5049e9e884ba8cbbf53f0818a2f56f1da5b9",
+    "vector.sha256": "7a38987129c93aaa0f9144d47772ae7895f6c623092ca50d1707667ae16b32e7",
+    "workload.log": "b5dd8941b2866d81344bb79138595282ae4453e9e48d31597e392b37f3a59282"
+  },
+  "native_binary_sha256": "2dbc6b17072ae0c0e326bbb35ec86b366aff69b61283a8031e10edb5c3c58d29",
+  "postgresql_version": "18.6",
+  "binary_source_checkpoint": "012ff0ac537dd492e4892266dbf9ebfe333ddc3b",
+  "driver_support_checkpoint": "3bfbbafea1911394576bcd855d403050232500b3",
+  "pilot_driver_sha256": "2dd06ecfa8cff780dfc418bdb4488c099cb49ac6854a514c66d43eacb5d35e24",
+  "offline_replay": {
+    "status": "passed",
+    "source_ordered_publications": 200,
+    "exact_ordered_top30_matches": 3,
+    "query_ids": [
+      1,
+      1001,
+      1002
+    ],
+    "index_plan": "Index Scan on temporal_idx"
+  },
+  "resource_sampling": {
+    "samples": 40,
+    "approximate_interval_seconds": 20,
+    "max_work_directory_disk_bytes_observed": 23996309504,
+    "min_wsl_mem_available_kib_observed": 17399400,
+    "first_utc": "2026-11-21T09:14:01Z",
+    "last_utc": "2026-11-21T09:27:03Z",
+    "limits": "Samples can miss instantaneous peaks. Work directory includes local data copies, PostgreSQL, and temporary files. MemAvailable is host-level, not aggregate job memory."
+  },
+  "observations": {
+    "status": "passed",
+    "scope": "local 1M resource pilot",
+    "rows": 1000000,
+    "publications": 200,
+    "final_level_populations": [
+      10000,
+      440000,
+      550000
+    ],
+    "exhaustive_sql_audits": 3,
+    "learned_postings_written": 9970000,
+    "training_events": 22,
+    "insert_and_maintenance_seconds": 650.73060953,
+    "backend_peak_rss_kib": 3289628,
+    "client_peak_rss_kib": 4951608,
+    "index_bytes": 18002321408,
+    "maintenance_wal_bytes": 15753266568,
+    "compaction_level_3": [
+      {
+        "buckets": 1000,
+        "entries": 550000,
+        "assigned": 550000,
+        "new_pages": 110515,
+        "published": true,
+        "generation": 111,
+        "model_root": 1156751,
+        "model_reused": false,
+        "model_sha256": "39f9b945d8b3a5a5042eaf5863a758735aeb37ec01e2047104f7d60567eea82f",
+        "target_level": 3,
+        "retained_levels": 0,
+        "iteration": 110,
+        "index_bytes": 10380517376,
+        "wal_bytes": 869491792,
+        "maintenance_ms": 176682.00419799995,
+        "training": {
+          "shape": [
+            768,
+            128,
+            1000
+          ],
+          "population": 550000,
+          "sample_count": 100000,
+          "sample_order_sha256": "7cda36cb4607594a19af09d739adb4c8602007332e185625e3f34031f88e3073",
+          "seed": 152,
+          "threads": 4,
+          "epochs": 10,
+          "batch_size": 256,
+          "learning_rate": 0.001,
+          "training_invocations": 1,
+          "model_sha256": "39f9b945d8b3a5a5042eaf5863a758735aeb37ec01e2047104f7d60567eea82f",
+          "format": "LMI1",
+          "sampling_seconds": 2.3501179479999337,
+          "clustering_seconds": 88.20176699300009,
+          "model_fit_and_export_seconds": 15.538307288000397,
+          "versions": {
+            "numpy": "2.2.6",
+            "torch": "2.7.1+cpu",
+            "faiss": "1.11.0"
+          },
+          "export_sha256": "0a8252b07748567f42680daac001b9453a16c95d427c6ddaedf82dfd518fb500",
+          "export_chunk_rows": 100000
+        }
+      }
+    ],
+    "canonical_corpus_sha256": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
+    "prefix_copy_sha256": "9be1a200b43d8e59f6be66855e68b9507129e1caa4ed2ffa3247981132e63552"
+  }
+}

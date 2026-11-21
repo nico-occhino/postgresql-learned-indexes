@@ -20,13 +20,6 @@ selection costs and simultaneous generations still need scaling measurements.
 The number of publications dominates the need to measure lock, WAL and cleanup
 overheads at 300K and 1M.
 
-There is no approved new 10M resource reservation. Before submission, measure
-at 1M the training, page/WAL/temp growth, orphan reclamation, write-blocking
-duration and steady-space growth. Include the original full run's 128 GiB
-scheduler ceiling as observed evidence. Choose walltime and SSD only after
-measuring these costs. Validate checkpointed resumption if a single job cannot
-fit. Inspect the existing job before consuming another allocation.
-
 ## Measured single-level reference
 
 Job 25794264 completed in 10:19:53. The one-level whole-index drain took
@@ -60,17 +53,54 @@ figures reject the previous 200 GiB scratch request for this implementation.
 The final live populations, before post-ingest mutations, are 0, 220,000,
 4,400,000 and 5,500,000 in learned levels, plus 191 buffered.
 
-The first level-four publication is event 1,100 and includes 5.5M
-source vectors. Materializing the entire raw training export asks for
-8.448 GB, exceeding PostgreSQL's roughly 1 GiB single-varlena allocation
-limit. The 1M pilot reaches a 550K-vector level-three training source
-(844.8 MB). It can measure the level-three execution, memory and write
-path. Extension 0.3 provides a range export that bounds each message
-and spools the source on local scratch. The first client check proved
-byte-identical input, sampling and trained model output on a 5K fixture.
-Each range still traverses the locked source graph. Deep range export
-and level-four training need scale measurements. A safe reclamation
-mechanism or a lossless checkpointed space strategy must be measured
-before committing node-local storage.
-The 300K elapsed time is insufficient to project the deeper CPU and lock
-costs. [300K E1 manifest](../../native/dli/experiments/verified_temporal300k_e1.json)
+## Measured 1M local E1 resource pilot
+
+The pilot used the first 1,000,000 canonical SISAP23 vectors, the same
+5K buffer and arity 10, and bounded 100K-row training exports. It finished
+200 publications in 650.73 seconds including ingestion and maintenance,
+with 22 router trainings, 178 occupied-level reuses and 9.97M learned
+postings written. The final three learned levels held 10K, 440K and 550K.
+Independent archive replay checked every publication and router identity.
+Three exhaustive native scans matched exact sequential SQL in ordered
+top-30 IDs and used the named temporal index.
+
+| Pilot measurement | Observed |
+|---|---:|
+| Final index | 16.77 GiB |
+| Cumulative maintenance WAL | 14.67 GiB |
+| Highest sampled working-directory disk usage | 22.35 GiB |
+| SQL backend high-water RSS during ingestion and maintenance | 3.14 GiB |
+| Client process high-water RSS | 4.72 GiB |
+| First level-three publication under maintenance locks | 176.68 s |
+| Its FAISS clustering | 88.20 s |
+
+The level-three publication trained 1,000 buckets from a 100K sample of
+550K postings. The backend and client RSS peaks are separate,
+and the scratch samples are spaced about 20 seconds apart. Neither
+provides a total-memory or instantaneous disk ceiling on a compute node.
+[1M manifest](../../native/dli/experiments/verified_native1m_resource.json)
+
+## Remaining full-run gates
+
+The first level-four publication is event 1,100. It trains 10,000 buckets
+from a planned 400K sample and assigns 5.5M live vectors. The source
+matrix is 8.448 GB. A single bytea would exceed PostgreSQL's allocation
+limit. At the pilot's range size this requires 55 export chunks, each
+currently traversing the locked source graph. The transport passed at
+550K rows. Measure level four directly before reserving walltime or
+memory. The 1M result precludes a linear walltime estimate from 300K.
+
+Retired pages remain in the append-only relation. The approximately
+238 GiB posting-only estimate excludes the heap, corpus copy, WAL
+retention, model directories, and temporary files. A 400 GiB node-local
+SSD is a candidate for preflight. Measure filesystem and cgroup high
+water marks, time under publication locks, and recoverable checkpoint
+boundaries. Demonstrate a conservative stop-before-full bound, or add
+safe reclamation and prove it with WAL and old-snapshot tests.
+
+No new full temporal job has been submitted. The checked local Linux
+wheelhouse and pinned PostgreSQL/pgvector runtime still need a distinct
+compute-node preflight with verified staged inputs, generation recovery,
+and archived output. A scheduler topology check found eligible larger
+nodes without reserving one. Keep the accepted single-level job and its
+archive separate.

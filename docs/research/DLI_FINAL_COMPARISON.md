@@ -136,12 +136,18 @@ population, cache order and other process activity can affect latency.
 The full grids and timings are in the
 [E1R manifest](../../native/dli/experiments/verified_temporal300k_e1r.json).
 
+All seven default-planner samples in each temporal arm chose a sequential
+scan. Named temporal timings use the deliberately forced ordered native
+path. The planner currently costs a conservative full-index visit. Before
+query deployment, calibrate its cost against active posting pages,
+the candidate budget, and the cost of sorting those candidates.
+
 ## 10M gate
 
-The 300K native E1 result is validated. The new 10M submission remains
-gated on scale validation of bounded export and an index-space strategy. The measured
-postings footprint and the same 5K schedule project a minimum of about
-238 GiB of posting pages alone. The level-four event asks for a training
-source matrix of 5.5M vectors, beyond the single-bytea transport used in the benchmark. Extension 0.3 adds bounded ranges with fixture-level evidence.
-See the [resource plan](DLI_10M_RESOURCE_PLAN.md) for the estimates and
-required pilot.
+The local E1 and E1R 300K runs passed. The 1M E1 pilot verified bounded
+transport on 550K postings and finished with a 16.77 GiB index. The
+300K timings and the three-query 1M correctness check do not establish
+10M serving performance. The 10M campaign remains pending direct
+level-four resource evidence, a safe scratch and recovery plan, and a
+compute-node preflight with the pinned runtime.
+[Resource plan](DLI_10M_RESOURCE_PLAN.md)

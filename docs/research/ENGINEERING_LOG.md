@@ -174,3 +174,16 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
   It stayed idle at 4,999 entries. The next SQL insert triggered a bounded
   training exchange, publication and buffer rotation, followed by a named
   ordered index scan. The SQL and Python driver ran as separate processes.
+
+### 2026-11-21 — canonical one-million-row resource pilot
+
+The isolated WSL benchmark exited 0 and shut down PostgreSQL cleanly.
+A separate archive replay verified SHA-256 digests, all 200 native
+publications and exact ordered top-30 agreement for all three named scans.
+The run measured 650.73 seconds for ingestion and maintenance, 16.77 GiB
+of index, 14.67 GiB of cumulative maintenance WAL and 22.35 GiB of
+sampled work-directory usage. The first level-three merge took 176.68
+seconds. The harness, binary and raw archive identities are in the
+[1M manifest](../../native/dli/experiments/verified_native1m_resource.json).
+The full run still needs a measured level-four event and a verified
+MetaCentrum preflight and scratch reservation.
