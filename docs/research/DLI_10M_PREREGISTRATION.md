@@ -22,3 +22,11 @@ HPC preflight, with measured peak scratch and heap/index memory.
 Physical publication counters from the local runs are included in the
 [comparison](DLI_FINAL_COMPARISON.md) and
 [resource plan](DLI_10M_RESOURCE_PLAN.md).
+
+The locally verified offline wheelhouse pins CPU Torch 2.7.1, Faiss
+1.11.0, NumPy 2.2.6 and Psycopg 3.2.13 plus their dependencies. The existing
+MetaCentrum Torch environment does not contain Faiss or Psycopg at its
+inspected location. Stage the checked wheelhouse with the production binary
+and verify imports on the compute node. The
+[wheel manifest](../../native/dli/experiments/temporal_preflight_wheels.json)
+records the local archive identities.
