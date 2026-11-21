@@ -98,6 +98,19 @@ water marks, time under publication locks, and recoverable checkpoint
 boundaries. Demonstrate a conservative stop-before-full bound, or add
 safe reclamation and prove it with WAL and old-snapshot tests.
 
+Replaying just the first 1,100 publications gives a packed posting floor
+of 144,179,200,000 bytes (134.28 GiB). On November 21 the local Ubuntu
+virtual disk reported more logical free space than its Windows host.
+The Ubuntu distribution was confirmed to live on C:, which reported
+about 145.16 GiB free. The experiment would also need the incoming and
+live heaps, the binary COPY staging file, and transient WAL. A full
+local level-four rehearsal would exceed the backing disk.
+
+The MetaCentrum login host reported Python 3.13.5. The inspected local
+wheel closure uses CPython 3.12, so the preflight must supply a matching
+interpreter or rebuild and verify the closure for the chosen runtime.
+The earlier container and base PostgreSQL archive remain available.
+
 No new full temporal job has been submitted. The checked local Linux
 wheelhouse and pinned PostgreSQL/pgvector runtime still need a distinct
 compute-node preflight with verified staged inputs, generation recovery,
