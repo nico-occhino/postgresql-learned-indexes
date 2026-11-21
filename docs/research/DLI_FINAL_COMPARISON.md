@@ -108,6 +108,34 @@ the stopped attempt's disposable cluster removed 256 dead index entries.
 The corrected full run then passed with 299,872 scored entries. The
 independent heap remains the visibility and score reference.
 
+## Verified native 300K E1R
+
+Always-retrain passed the same 60 publication, 4,140 observation,
+35 plan and 14 exhaustive checks. Geometric level populations matched E1.
+It trained 60 models on 1,905,000 cumulative samples, assigned all
+2,275,000 output entries and ran for 499.29 seconds of maintenance.
+Sampling, clustering and model fitting accounted for 262.48 seconds.
+The final index measured 3.96 GiB and maintenance advanced the WAL
+insert LSN by 3.37 GiB. E1 reduced maintenance elapsed by about 82%
+and reduced assignments by 75.8% on the same write schedule.
+
+| Candidate budget | Recall@10 | Recall@30 | p50 (ms) | p95 (ms) | p99 (ms) |
+|---|---:|---:|---:|---:|---:|
+| 2,000 | 0.6174 | 0.5926 | 4.56 | 9.62 | 12.52 |
+| 8,000 | 0.7993 | 0.7743 | 8.75 | 16.56 | 20.11 |
+| 32,000 | 0.9537 | 0.9418 | 26.98 | 41.75 | 53.30 |
+
+At 32K E1R qualified at the 0.95/0.92 validation target. Its separate
+test median was 26.98 ms, compared with 11.32 ms for IVFFlat at 16 probes,
+4.28 ms for HNSW at ef_search 100, and 19.00 ms for cached frozen LMI at
+32 probes. At the looser 0.90/0.88 validation target both E1 and E1R
+selected 32K. E1's test median was 40.70 ms. E1R reached 0.9350/0.9283
+on the post-update panel at a 32.98 ms median. These are descriptive
+single-run timings on the same local host. Router shape and bucket
+population, cache order and other process activity can affect latency.
+The full grids and timings are in the
+[E1R manifest](../../native/dli/experiments/verified_temporal300k_e1r.json).
+
 ## 10M gate
 
 The 300K native E1 result is validated. The new 10M submission remains

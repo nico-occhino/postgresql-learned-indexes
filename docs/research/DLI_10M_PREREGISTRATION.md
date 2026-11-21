@@ -14,3 +14,11 @@ source-equivalent 300K checkpoint keeps its original Qdrant query rows and
 uses different validation queries. Record every publication's level identity,
 sample/training scope, merges, physical writes and locks. Check out
 DLI_10M_RESOURCE_PLAN.md before requesting allocation.
+
+The 300K local E1 and E1R runs have passed. The 10M engine must use a
+bounded transport for deep training events and a validated physical
+space strategy. Submit only after the resource pilot and a distinct
+HPC preflight, with measured peak scratch and heap/index memory.
+Physical publication counters from the local runs are included in the
+[comparison](DLI_FINAL_COMPARISON.md) and
+[resource plan](DLI_10M_RESOURCE_PLAN.md).

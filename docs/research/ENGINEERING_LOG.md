@@ -160,3 +160,12 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
   The level-four source additionally exceeds the training transport
   limit. A measured resource pilot and a separate HPC preflight are
   required before a new 10M submission.
+
+- The E1R SQL driver wrote COMPLETE and all expected query records before
+  the shell's checksum step stopped with a quoting error. The launcher
+  had been rewritten during the run. A fresh bash syntax check passed,
+  and a direct independent validator invocation verified the sealed
+  archive after computing its checksums. The run was kept intact.
+- Extension 0.3 range export reproduced the whole-source hash, sampled
+  order and trained bytes on the 5K fixture. The resulting router
+  published through the same locked maintenance path.
