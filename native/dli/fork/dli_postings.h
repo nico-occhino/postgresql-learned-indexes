@@ -20,6 +20,7 @@ typedef void (*DliPostingVisitor)(ItemPointer tid, HalfVector *value, void *cont
 
 extern BlockNumber DliSealPostings(Relation index, const DliPostingKey *key, int dimensions,
                                    const DliPostingInput *input, int count);
+/* Visits live TIDs, returning inspected physical slots, including removals. */
 extern int64 DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
                              int dimensions, DliPostingVisitor visit, void *context);
 
@@ -32,5 +33,19 @@ extern void DliAppendMutableBuffer(Relation index, BlockNumber root, int64 compo
                                   const DliPostingInput *input);
 extern int64 DliVisitMutableBuffer(Relation index, BlockNumber root, int64 component, int dimensions,
                                  DliPostingVisitor visit, void *context);
+
+typedef struct DliPostingPruneStats
+{
+    int64 slots;
+    int64 live;
+    int64 removed;
+} DliPostingPruneStats;
+
+extern DliPostingPruneStats DliPrunePostings(Relation index, const DliPostingKey *key,
+                                            BlockNumber first, int dimensions,
+                                            IndexBulkDeleteCallback isDead, void *context);
+extern DliPostingPruneStats DliPruneMutableBuffer(Relation index, BlockNumber root, int64 component,
+                                                 int dimensions, IndexBulkDeleteCallback isDead,
+                                                 void *context);
 
 #endif

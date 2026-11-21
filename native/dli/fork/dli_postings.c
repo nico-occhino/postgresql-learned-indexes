@@ -21,7 +21,7 @@
 #include "dli_temporal_route.h"
 
 #define DLI_POSTING_MAGIC 0x444c4950
-#define DLI_POSTING_VERSION 1
+#define DLI_POSTING_VERSION 2
 #define DLI_PAYLOAD_START MAXALIGN(SizeOfPageHeaderData)
 
 typedef struct DliPostingHeader
@@ -74,6 +74,16 @@ ValidTid(const ItemPointerData *value)
     return ItemPointerIsValid(&tid) &&
         BlockNumberIsValid(ItemPointerGetBlockNumberNoCheck(&tid)) &&
         ItemPointerGetOffsetNumberNoCheck(&tid) <= MaxOffsetNumber;
+}
+
+/* VACUUM leaves the slot count and chain links stable. The all-zero TID is
+ * reserved for a removed posting and is never a valid heap tuple pointer. */
+static bool
+RemovedPosting(const ItemPointerData *tid)
+{
+    static const ItemPointerData empty = {0};
+
+    return memcmp(tid, &empty, sizeof(*tid)) == 0;
 }
 
 BlockNumber
@@ -211,6 +221,8 @@ DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
             const char *item = copy + i * width;
 
             memcpy(&tid, item, sizeof(tid));
+            if (RemovedPosting(&tid))
+                continue;
             if (!ValidTid(&tid))
                 BadPosting(block);
             memcpy(value->x, item + sizeof(tid), sizeof(half) * dimensions);
@@ -222,6 +234,69 @@ DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
     pfree(copy);
     pfree(value);
     return count;
+}
+
+DliPostingPruneStats
+DliPrunePostings(Relation index, const DliPostingKey *key, BlockNumber first,
+                 int dimensions, IndexBulkDeleteCallback isDead, void *context)
+{
+    DliPostingPruneStats stats = {0};
+    Size width = PostingWidth(dimensions);
+    BlockNumber blocks = RelationGetNumberOfBlocks(index);
+    BlockNumber block = first;
+
+    while (BlockNumberIsValid(block))
+    {
+        Buffer buffer;
+        Page page;
+        DliPostingHeader header;
+        const char *entries;
+        GenericXLogState *wal = NULL;
+        char *change = NULL;
+
+        CHECK_FOR_INTERRUPTS();
+        if (block == 0 || block >= blocks)
+            BadPosting(block);
+        buffer = ReadBuffer(index, block);
+        LockBuffer(buffer, BUFFER_LOCK_EXCLUSIVE);
+        page = BufferGetPage(buffer);
+        ReadPostingPage(index, page, block, key, dimensions, width, &header);
+        entries = (const char *) PageGetContents(page) + sizeof(header);
+
+        for (int i = 0; i < header.entries; i++)
+        {
+            ItemPointerData tid;
+
+            memcpy(&tid, entries + i * width, sizeof(tid));
+            if (RemovedPosting(&tid))
+                continue;
+            if (!ValidTid(&tid))
+                BadPosting(block);
+            if (!isDead(&tid, context))
+            {
+                stats.live++;
+                continue;
+            }
+            if (wal == NULL)
+            {
+                wal = GenericXLogStart(index);
+                page = GenericXLogRegisterBuffer(wal, buffer, 0);
+                change = (char *) PageGetContents(page) + sizeof(header);
+            }
+            memset(change + i * width, 0, sizeof(tid));
+            stats.removed++;
+        }
+        if (wal != NULL)
+        {
+            header.crc = PostingChecksum(&header, change, header.entries * width);
+            memcpy(PageGetContents(page), &header, sizeof(header));
+            GenericXLogFinish(wal);
+        }
+        stats.slots += header.entries;
+        block = header.next;
+        UnlockReleaseBuffer(buffer);
+    }
+    return stats;
 }
 
 #define DLI_BUFFER_MAGIC 0x444c4942
@@ -404,6 +479,26 @@ DliVisitMutableBuffer(Relation index, BlockNumber root, int64 component, int dim
     if (count != state.entries)
         BadPosting(root);
     return count;
+}
+
+DliPostingPruneStats
+DliPruneMutableBuffer(Relation index, BlockNumber root, int64 component, int dimensions,
+                      IndexBulkDeleteCallback isDead, void *context)
+{
+    DliBufferState state;
+    DliPostingKey key = {0};
+    Buffer anchor;
+    DliPostingPruneStats stats;
+
+    /* Follow append's lock order. The physical count remains valid because
+     * pruning never changes page links or slot counts. */
+    anchor = LockBufferState(index, root, component, dimensions, BUFFER_LOCK_EXCLUSIVE, &state);
+    key.component = component;
+    stats = DliPrunePostings(index, &key, state.head, dimensions, isDead, context);
+    UnlockReleaseBuffer(anchor);
+    if (stats.slots != state.entries)
+        BadPosting(root);
+    return stats;
 }
 
 /* Enumerate a candidate stream. PostgreSQL remains the authority for TID visibility. */
@@ -868,4 +963,51 @@ dli_test_hierarchy_bind_buffer(PG_FUNCTION_ARGS)
     root = DliWriteHierarchy(index, generation, dimensions, levels, count, &buffer);
     index_close(index, NoLock);
     PG_RETURN_INT64(root);
+}
+
+typedef struct DliFixtureDead
+{
+    Datum *tids;
+    int count;
+} DliFixtureDead;
+
+static bool
+FixtureDeadTid(ItemPointer tid, void *context)
+{
+    DliFixtureDead *sample = context;
+
+    for (int i = 0; i < sample->count; i++)
+        if (ItemPointerEquals(tid, (ItemPointer) DatumGetPointer(sample->tids[i])))
+            return true;
+    return false;
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_test_prune_postings);
+Datum
+dli_test_prune_postings(PG_FUNCTION_ARGS)
+{
+    Relation index = index_open(PG_GETARG_OID(0), AccessExclusiveLock);
+    int64 root = PG_GETARG_INT64(1);
+    int64 component = PG_GETARG_INT64(2);
+    int dimensions = PG_GETARG_INT32(5);
+    DliFixtureDead sample;
+    DliPostingPruneStats stats;
+    Datum result[3];
+
+    if (!DliIsIndex(index) || root <= 0 || root >= InvalidBlockNumber)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI prune fixture root")));
+    ReadItems(PG_GETARG_ARRAYTYPE_P(6), TIDOID, &sample.tids, &sample.count);
+    if (PG_GETARG_BOOL(7))
+        stats = DliPruneMutableBuffer(index, root, component, dimensions, FixtureDeadTid, &sample);
+    else
+    {
+        DliPostingKey key = MakeKey(component, PG_GETARG_INT32(3), PG_GETARG_BYTEA_PP(4));
+
+        stats = DliPrunePostings(index, &key, root, dimensions, FixtureDeadTid, &sample);
+    }
+    index_close(index, NoLock);
+    result[0] = Int64GetDatum(stats.slots);
+    result[1] = Int64GetDatum(stats.live);
+    result[2] = Int64GetDatum(stats.removed);
+    PG_RETURN_ARRAYTYPE_P(construct_array_builtin(result, lengthof(result), INT8OID));
 }

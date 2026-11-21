@@ -127,3 +127,18 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
 - The full native fixture and 12 offline tests passed. The serving AM still
   needs to select these roots and compose the sources, rotate the buffer
   under a maintenance lock and handle dead TIDs through VACUUM.
+
+### Temporal posting pruning
+
+- Added WAL-backed removal of entries selected by a PostgreSQL-shaped dead-TID
+  callback. Pruning preserves physical chain links and records a removed TID
+  in its original slot. Scans skip that slot before scoring. Slot counts stay
+  stable and are separate from the number of candidates actually scored.
+- The fixture pruned 25 entries from each of a 100-entry learned chain and
+  100-entry mutable chain. Repeating the callback removed zero. After VACUUM,
+  a later insert reused freed heap TIDs. The fixture matched all 250 live
+  heap IDs and distances before and after immediate shutdown and recovery.
+- The full native suite with corruption checks and 12 offline tests passed.
+  The fixture supplies the known-dead array explicitly. Temporal serving
+  VACUUM must wire the actual AM callback and generation locks. Reclamation
+  of empty space and stale generation roots remains open.

@@ -242,6 +242,12 @@ SQL
     "${dli_psql[@]}" -c 'SELECT mutable_check(61,63)'
     echo 'PASS: mutable posting pages preserve concurrent appends and WAL replay without exposing aborted heap rows'
 
+    "${dli_psql[@]}" -f "$dli_src/tests/prune_postings.sql"
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    start
+    "${dli_psql[@]}" -c 'SELECT prune_check_reused_tids()'
+    echo 'PASS: temporal pruning preserves live scores and rejects stale postings at reused TIDs after recovery'
+
     # A repeatable-read scan must retain the deleted tuple's index TID while a
     # writer inserts a replacement and VACUUM runs on a different backend.
     "${dli_psql[@]}" >dli-snapshot.log 2>&1 <<'SQL' &

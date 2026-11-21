@@ -38,7 +38,8 @@
     "The new mutable posting anchor handles two concurrent writers, page rollover and atomic head and counter changes. After interrupted append recovery it holds 63 physical postings and 61 visible committed heap rows",
     "Independent physical bit flips in the hierarchy root, level directory, level router, and mutable anchor fail closed with database page checksums temporarily disabled",
     "A generation that binds its active buffer and two learned levels reproduces the expected 12, 24 and 36 candidates for narrow, mixed and exhaustive routing against the same heap",
-    "An occupied-level replacement reuses the exact router page, preserves the unaffected level and writes only three posting pages plus two directory pages; it reopens after WAL recovery"
+    "An occupied-level replacement reuses the exact router page, preserves the unaffected level and writes only three posting pages plus two directory pages; it reopens after WAL recovery",
+    "Callback-supplied dead TIDs are pruned from both learned and mutable chains with Generic WAL; pruning is idempotent, and 250 live IDs and scores remain exact through actual heap TID reuse and immediate recovery"
   ],
   "not_tested": [
     "Sustained or high-contention multi-writer workload and long-duration resource/leak behavior",
