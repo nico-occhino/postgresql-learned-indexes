@@ -1,5 +1,5 @@
 comment = 'PostgreSQL dynamic learned-index research prototype'
-default_version = '0.4'
+default_version = '0.5'
 module_pathname = 'vector'
 requires = 'vector, lmi'
 relocatable = false

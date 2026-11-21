@@ -103,3 +103,8 @@ level's roots across a subsequent lower-level flush. Physical retirement
 and reuse of obsolete pages remain open. The first implementation retains
 orphaned and retired pages and blocks readers and writers during training
 and maintenance.
+
+## Scaling follow-up
+
+The streamed exporter retains the same publication locks across export, training and publication. The footer records the source generation, and the client verifies it against the committed replacement. The current physical format remains append-only.
+[Scaling report](DLI_SCALING_OPTIMIZATION.md)

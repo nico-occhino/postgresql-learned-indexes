@@ -146,3 +146,8 @@ and maintenance lag outside a serialized client.
 See [source fidelity](SOMMEROVA_CODE_FIDELITY.md),
 [publication](DLI_GENERATION_PUBLICATION.md), and
 [selective compaction](DLI_SELECTIVE_COMPACTION.md).
+
+## Scaling follow-up
+
+Extension 0.5 adds a bounded, sampled training export. It hashes the full locked source in canonical order and returns frames from a PostgreSQL-managed temporary spool. The client preserves the original deterministic training order.
+[Scaling report](DLI_SCALING_OPTIMIZATION.md)

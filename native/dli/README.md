@@ -101,3 +101,16 @@ This sanity check uses four clusters and 400 training vectors. It exercises
 the trained-model contract and exact all-bucket control through the named v5
 index. See [model training and reuse](../../docs/research/DLI_MODEL_REUSE.md)
 and [source fidelity](../../docs/research/SOMMEROVA_CODE_FIDELITY.md).
+
+Extension 0.5 adds a full and a sampled streaming training export. Existing
+maintainers can keep using the bounded range exporter. After installing
+the new binary and upgrading the extension, enable sample transport with
+
+    ALTER EXTENSION dli UPDATE TO '0.5';
+
+    python -m native.dli.experiments.maintain_temporal research.corpus_temporal --training-export sample
+
+The resource and 300K runners select sample transport by default. Use
+`--training-export range` for the previous bounded exporter or
+`--training-export full` for a complete single payload traversal.
+[Scaling report](../../docs/research/DLI_SCALING_OPTIMIZATION.md)

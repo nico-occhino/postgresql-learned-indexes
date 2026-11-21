@@ -81,3 +81,8 @@ returns a metadata header and numbered training ranges under the same
 locks. Its client spools ranges in native traversal order, preserving both
 the whole-input SHA-256 and existing sampler behavior. Each range still
 walks the source, so the 5K equivalence test is only a correctness check.
+
+## Scaling follow-up
+
+The final 5.5M publication replaced the complete learned hierarchy, which lets the allocation ledger separate about 8.43 GiB of newest-root pages from about 126 GiB outside that graph. A generation-aware census and a WAL-backed recycler remain distinct from selective compaction.
+[Scaling report](DLI_SCALING_OPTIMIZATION.md)

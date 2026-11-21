@@ -13,7 +13,7 @@ import time
 import numpy as np
 import psycopg
 
-from native.dli.train_router import train
+from native.dli.train_router import sample_indices, train
 from native.dli.experiments.preflight import digest, plan_nodes, read_json_lines
 
 BUDGETS = (2000, 8000, 32000)
@@ -47,6 +47,9 @@ def train_locked(db, iteration, retrain, threads, chunk_rows, index=INDEX):
         return model, training
 
     statement = "SELECT dli_research.temporal_training_range(%s::regclass,%s,%s,%s)"
+    started = time.perf_counter()
+    cpu_started = time.process_time()
+    write_seconds = 0.0
     header = db.execute(statement, (index,retrain,0,0), binary=True).fetchone()[0]
     if not header:
         return None, None
@@ -62,23 +65,117 @@ def train_locked(db, iteration, retrain, threads, chunk_rows, index=INDEX):
             if struct.unpack_from(">III",block) != (dims,buckets,count):
                 raise ValueError("locked training range changed shape")
             digest.update(memoryview(block)[12:])
+            before_write = time.perf_counter()
             data[first:first+count] = np.frombuffer(block,dtype=">f2",offset=12).reshape(count,dims)
+            write_seconds += time.perf_counter() - before_write
+        export_seconds = time.perf_counter() - started
+        export_cpu = time.process_time() - cpu_started
         model,training = train(data,buckets,42+iteration,threads)
         del data
     training["export_sha256"] = digest.hexdigest()
-    training["export_chunk_rows"] = chunk_rows
+    training.update(export_mode="range", export_chunk_rows=chunk_rows,
+                    stream_and_spool_seconds=export_seconds, stream_client_cpu_seconds=export_cpu,
+                    client_matrix_write_seconds=write_seconds, exported_rows=rows,
+                    exported_vector_bytes=rows * dims * 2,
+                    source_export_visits=rows * ((rows + chunk_rows - 1) // chunk_rows))
     return model,training
 
 
-def compact(db, events, iteration, retrain, threads, chunk_rows=0, index=INDEX):
+def read_stream(db, data, index, retrain, ordered, positions, header):
+    """Transfer bounded target-list SRF frames into the selected mmap."""
+    statement = "SELECT dli_research.temporal_training_stream(%s::regclass,%s,%s::bigint[])"
+    dimensions, _, population = struct.unpack(">III", header)
+    width = dimensions * 2
+    offset = 0
+    write_seconds = 0.0
+    frames = 0
+    output_hash = hashlib.sha256(header)
+    started = time.perf_counter()
+    cpu = time.process_time()
+    with db.cursor() as cursor:
+        stream = cursor.stream(statement, (index, retrain, ordered), binary=True)
+        source_header = next(stream, (None,))[0]
+        if source_header != header:
+            raise ValueError("locked temporal stream changed shape")
+        while offset < len(data):
+            (block,) = next(stream, (b"",))
+            count, remainder = divmod(len(block), width)
+            if remainder or not count or offset + count > len(data):
+                raise ValueError("invalid temporal training stream frame")
+            values = np.frombuffer(block, dtype=">f2").reshape(count, dimensions)
+            before_write = time.perf_counter()
+            end = offset + count
+            if positions is None:
+                data[offset:end] = values
+                output_hash.update(block)
+            else:
+                data[positions[offset:end]] = values
+            write_seconds += time.perf_counter() - before_write
+            offset = end
+            frames += 1
+        (footer,) = next(stream, (b"",))
+        if len(footer) != 56 or next(stream, None) is not None:
+            raise ValueError("missing or repeated temporal source digest")
+
+    generation, visited, traversal_us = struct.unpack_from(">QQQ", footer)
+    source_hash = footer[24:].hex()
+    if visited != population or (positions is None and output_hash.hexdigest() != source_hash):
+        raise ValueError("temporal source digest or population mismatch")
+    return {"source_generation": generation, "source_export_visits": visited,
+            "native_traversal_seconds": traversal_us / 1_000_000,
+            "stream_and_spool_seconds": time.perf_counter() - started,
+            "stream_client_cpu_seconds": time.process_time() - cpu,
+            "client_matrix_write_seconds": write_seconds, "stream_frames": frames,
+            "exported_rows": len(data), "exported_vector_bytes": len(data) * width,
+            "export_sha256": source_hash}
+
+
+def train_stream(db, iteration, retrain, threads, index, mode, observe=None):
+    start = time.perf_counter()
+    header = db.execute("SELECT dli_research.temporal_training_range(%s::regclass,%s,0,0)",
+                        (index, retrain), binary=True).fetchone()[0]
+    if not header:
+        return None, None
+    header_seconds = time.perf_counter() - start
+    dimensions, buckets, population = struct.unpack(">III", header)
+    seed = 42 + iteration
+    start = time.perf_counter()
+    ordinals = sample_indices(population, buckets, seed, threads) if mode == "sample" else None
+    positions = np.argsort(ordinals) if ordinals is not None else None
+    ordered = ordinals[positions].tolist() if ordinals is not None else None
+    select_seconds = time.perf_counter() - start
+    count = len(ordinals) if ordinals is not None else population
+    with tempfile.TemporaryDirectory(prefix="dli-training-") as temp:
+        data = np.memmap(Path(temp) / "vectors.f16le", mode="w+", dtype="<f2", shape=(count, dimensions))
+        profile = read_stream(db, data, index, retrain, ordered, positions, header)
+        if observe:
+            observe("after_export")
+        compute_started = time.perf_counter()
+        model, training = train(data, buckets, seed, threads, population=population, ordinals=ordinals)
+        training["trainer_wall_seconds"] = time.perf_counter() - compute_started
+        if observe:
+            observe("after_training")
+        del data
+    training.update(profile, export_mode=mode, metadata_seconds=header_seconds, select_ordinals_seconds=select_seconds)
+    return model, training
+
+
+def compact(db, events, iteration, retrain, threads, chunk_rows=0, index=INDEX, *, export_mode="range", observe=None):
     # The training export and publication share the same transaction and
     # heap/index locks. The sample therefore comes from the actual postings.
     with db.transaction():
         started = time.perf_counter()
         wal = db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
-        model, training = train_locked(db, iteration, retrain, threads, chunk_rows, index)
+        if export_mode == "range":
+            model, training = train_locked(db, iteration, retrain, threads, chunk_rows, index)
+        else:
+            model, training = train_stream(db, iteration, retrain, threads, index, export_mode, observe)
+        native_started = time.perf_counter()
         event = db.execute("SELECT dli_research.compact_temporal(%s::regclass,%s,%s)",
                            (index, model, retrain)).fetchone()[0]
+        native_seconds = time.perf_counter() - native_started
+        if observe:
+            observe("after_native_publication")
         size, wal_bytes = db.execute(
             "SELECT pg_relation_size(%s),pg_wal_lsn_diff(pg_current_wal_insert_lsn(),%s)",
             (index, wal)).fetchone()
@@ -87,8 +184,12 @@ def compact(db, events, iteration, retrain, threads, chunk_rows=0, index=INDEX):
                 raise ValueError("training and model-reuse markers disagree")
             if training and training["model_sha256"] != event["model_sha256"]:
                 raise ValueError("trained model does not match the published router")
-        event.update(iteration=iteration, index_bytes=size, wal_bytes=int(wal_bytes),
-                     maintenance_ms=1000 * (time.perf_counter() - started), training=training)
+            if training and training.get("source_generation", event["generation"] - 1) != event["generation"] - 1:
+                raise ValueError("training stream and publication generations disagree")
+        commit_started = time.perf_counter()
+    event.update(iteration=iteration, index_bytes=size, wal_bytes=int(wal_bytes),
+                 maintenance_ms=1000 * (time.perf_counter() - started), training=training,
+                 native_call_seconds=native_seconds, commit_seconds=time.perf_counter() - commit_started)
     write(events, event)
     return event
 
@@ -214,7 +315,8 @@ def run(db, args):
             db.execute("INSERT INTO live SELECT * FROM incoming WHERE id>%s AND id<=%s ORDER BY id",
                        (end-5000,end))
             write(outputs["mutations"],{"end":end,"insert_ms":1000*(time.perf_counter()-t)})
-            event = compact(db,outputs["publications"],end//5000,args.retrain,args.threads,args.training_chunk_rows)
+            event = compact(db,outputs["publications"],end//5000,args.retrain,args.threads,args.training_chunk_rows,
+                            export_mode=args.training_export)
             if not event["published"]:
                 raise ValueError("a full committed buffer did not publish")
             if end % 50000 == 0:
@@ -237,7 +339,8 @@ def main():
         parser.add_argument(name,type=Path)
     parser.add_argument("--threads",type=int,default=4)
     parser.add_argument("--retrain",action="store_true")
-    parser.add_argument("--training-chunk-rows",type=int,default=0)
+    parser.add_argument("--training-chunk-rows",type=int,default=100_000)
+    parser.add_argument("--training-export", choices=("range", "full", "sample"), default="sample")
     args = parser.parse_args()
     if args.training_chunk_rows < 0:
         parser.error("--training-chunk-rows must be nonnegative")

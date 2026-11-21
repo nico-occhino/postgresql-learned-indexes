@@ -15,6 +15,11 @@
 #include "utils/snapmgr.h"
 #include "access/tableam.h"
 #include "common/sha2.h"
+#include "common/cryptohash.h"
+#include "funcapi.h"
+#include "portability/instr_time.h"
+#include "storage/buffile.h"
+#include "utils/array.h"
 #include "port/pg_crc32c.h"
 #include "port/pg_bswap.h"
 
@@ -457,8 +462,136 @@ ExportTrainingVector(ItemPointer tid, HalfVector *value, void *context)
     data->copied++;
 }
 
+/* The exporter retains only the selected raw words in a PostgreSQL-managed
+ * temporary file. The executor consumes bounded frames from a target-list
+ * SRF. Incomplete consumption leaves cleanup to the file resource owner. */
+typedef struct DliTrainingStream
+{
+    MemoryContext context;
+    BufFile *file;
+    pg_cryptohash_ctx *hash;
+    int64 *ordinals;
+    int64 sampled;
+    int64 selected;
+    int64 visited;
+    int64 remaining;
+    Size width;
+    uint32 header[3];
+    uint64 footer[3];
+    uint8 digest[PG_SHA256_DIGEST_LENGTH];
+} DliTrainingStream;
+
+static void
+SpoolTrainingVector(ItemPointer tid, HalfVector *value, void *context)
+{
+    DliTrainingStream *stream = context;
+    int64 ordinal = stream->visited++;
+    uint16 words[IVFFLAT_MAX_DIM];
+
+    /* Include unsampled values in the hash using the legacy network order. */
+    for (int i = 0; i < value->dim; i++)
+    {
+        uint16 bits;
+
+        memcpy(&bits, &value->x[i], sizeof(bits));
+        words[i] = pg_hton16(bits);
+    }
+    if (pg_cryptohash_update(stream->hash, (const uint8 *) words, stream->width) < 0)
+        elog(ERROR, "could not hash temporal DLI training input");
+    if (stream->sampled == 0 ||
+        (stream->selected < stream->sampled && stream->ordinals[stream->selected] == ordinal))
+    {
+        BufFileWrite(stream->file, words, stream->width);
+        stream->selected++;
+    }
+}
+
+static void
+PrepareTrainingStream(FunctionCallInfo fcinfo, DliTrainingStream *stream, Relation index,
+                      const DliServingMeta *meta, const DliBufferRoot *buffer,
+                      const DliLevelRoot *levels, int nlevels, int position, int buckets,
+                      int64 rows)
+{
+    MemoryContext old;
+    instr_time started;
+    instr_time elapsed;
+
+    if (rows <= 0 || rows > PG_UINT32_MAX)
+        elog(ERROR, "invalid temporal DLI training population");
+    if (!PG_ARGISNULL(2))
+    {
+        Datum *values;
+        bool *nulls;
+        int count;
+        int16 typeLength;
+        bool typeByVal;
+        char typeAlign;
+        ArrayType *array = PG_GETARG_ARRAYTYPE_P(2);
+
+        if (ARR_NDIM(array) != 1)
+            elog(ERROR, "temporal DLI sample ordinals must be a nonempty array");
+        get_typlenbyvalalign(INT8OID, &typeLength, &typeByVal, &typeAlign);
+        deconstruct_array(array, INT8OID, typeLength, typeByVal, typeAlign, &values, &nulls, &count);
+        if (count <= 0 || count > rows)
+            elog(ERROR, "invalid temporal DLI sample size");
+        stream->sampled = count;
+        stream->ordinals = palloc_array(int64, count);
+        for (int i = 0; i < count; i++)
+        {
+            int64 ordinal = DatumGetInt64(values[i]);
+
+            if (nulls[i] || ordinal < 0 || ordinal >= rows ||
+                (i > 0 && ordinal <= stream->ordinals[i - 1]))
+                elog(ERROR, "temporal DLI sample ordinals must be unique, sorted, and in range");
+            stream->ordinals[i] = ordinal;
+        }
+    }
+    stream->width = meta->dimensions * sizeof(half);
+    stream->header[0] = pg_hton32(meta->dimensions);
+    stream->header[1] = pg_hton32(buckets);
+    stream->header[2] = pg_hton32((uint32) rows);
+    stream->hash = pg_cryptohash_create(PG_SHA256);
+    if (pg_cryptohash_init(stream->hash) < 0 ||
+        pg_cryptohash_update(stream->hash, (const uint8 *) stream->header, sizeof(stream->header)) < 0)
+        elog(ERROR, "could not start temporal DLI training hash");
+
+    old = MemoryContextSwitchTo(stream->context);
+    stream->file = BufFileCreateTemp(false);
+    MemoryContextSwitchTo(old);
+    INSTR_TIME_SET_CURRENT(started);
+    DliVisitMutableBuffer(index, buffer->root, buffer->component, meta->dimensions, SpoolTrainingVector, stream);
+    for (int i = 0; i < nlevels && levels[i].position <= position; i++)
+        VisitLevel(index, &levels[i], meta->dimensions, SpoolTrainingVector, stream, false);
+    stream->remaining = stream->sampled > 0 ? stream->sampled : rows;
+    if (stream->visited != rows || stream->selected != stream->remaining)
+        elog(ERROR, "temporal DLI source changed during training export");
+    if (pg_cryptohash_final(stream->hash, stream->digest, sizeof(stream->digest)) < 0)
+        elog(ERROR, "could not finish temporal DLI training hash");
+    pg_cryptohash_free(stream->hash);
+    if (BufFileSeek(stream->file, 0, 0, SEEK_SET) != 0)
+        elog(ERROR, "could not rewind temporal DLI training spool");
+    INSTR_TIME_SET_CURRENT(elapsed);
+    INSTR_TIME_SUBTRACT(elapsed, started);
+    stream->footer[0] = pg_hton64((uint64) meta->generation);
+    stream->footer[1] = pg_hton64((uint64) stream->visited);
+    stream->footer[2] = pg_hton64(INSTR_TIME_GET_MICROSEC(elapsed));
+}
+
+static double
+EndPhase(instr_time *started)
+{
+    instr_time now;
+    instr_time elapsed;
+
+    INSTR_TIME_SET_CURRENT(now);
+    elapsed = now;
+    INSTR_TIME_SUBTRACT(elapsed, *started);
+    *started = now;
+    return INSTR_TIME_GET_MILLISEC(elapsed);
+}
+
 static Datum
-MaintainTemporal(FunctionCallInfo fcinfo, bool export)
+MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream)
 {
     Oid indexOid;
     Oid heapOid;
@@ -483,7 +616,9 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
     int buckets = 1;
     int outCount = 0;
     bool reuse;
-    int retrainArg = export ? 1 : 2;
+    const int retrainArg = export ? 1 : 2;
+    instr_time stage;
+    double lockMs, hierarchyMs, countMs, modelMs, assignMs, sealMs, metadataMs, selectorMs;
     bool retrain = !PG_ARGISNULL(retrainArg) && PG_GETARG_BOOL(retrainArg);
     BlockNumber root;
     char modelHash[2 * PG_SHA256_DIGEST_LENGTH + 1];
@@ -496,15 +631,18 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
 
     /* Follow ordinary heap-before-index lock ordering. Retain both locks
      * until commit so no writer can target the retired buffer. */
+    INSTR_TIME_SET_CURRENT(stage);
     heapOid = IndexGetRelation(indexOid, false);
     heap = table_open(heapOid, ShareLock);
     index = index_open(indexOid, AccessExclusiveLock);
+    lockMs = EndPhase(&stage);
     if (!DliTemporalOption(index) || IndexGetRelation(indexOid, false) != heapOid ||
         !object_ownercheck(RelationRelationId, indexOid, GetOuterUserId()))
         elog(ERROR, "expected an owned temporal DLI index");
 
     meta = ReadCurrent(index);
     levels = DliReadHierarchy(index, meta.root, meta.generation, meta.dimensions, &nlevels, &buffer);
+    hierarchyMs = EndPhase(&stage);
     DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, CountLive, &incoming);
     if (incoming < DLI_BUFFER_CAPACITY)
     {
@@ -533,6 +671,7 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
         if (existing < nlevels && levels[existing].position == position)
             existing++;
     }
+    countMs = EndPhase(&stage);
     reuse = retained > 0 && !retrain;
     if (export)
     {
@@ -550,6 +689,14 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
             index_close(index, NoLock);
             table_close(heap, NoLock);
             PG_RETURN_BYTEA_P((bytea *) cstring_to_text(""));
+        }
+        if (stream != NULL)
+        {
+            PrepareTrainingStream(fcinfo, stream, index, &meta, &buffer, levels, nlevels,
+                                  position, buckets, rows);
+            index_close(index, NoLock);
+            table_close(heap, NoLock);
+            PG_RETURN_NULL();
         }
         if (PG_NARGS() == 4)
         {
@@ -595,6 +742,7 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
                         errmsg("temporal DLI compaction requires a trained model for level %d with %d buckets",
                                position + 1, buckets)));
 
+    INSTR_TIME_SET_CURRENT(stage);
     before = RelationGetNumberOfBlocks(index);
     if (meta.generation >= (PG_INT64_MAX - 2) / 2)
         elog(ERROR, "temporal DLI generation identity overflow");
@@ -619,6 +767,7 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
                               (unsigned char *) VARDATA_ANY(model), VARSIZE_ANY_EXHDR(model));
     }
     merge.router = DliReadLevelModel(index, meta.dimensions, &destination);
+    modelMs = EndPhase(&stage);
     merge.buckets = palloc0_array(DliBucketBuild, buckets);
     merge.retainedBucket = -1;
     DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, StoreMerged, &merge);
@@ -626,6 +775,7 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
         VisitLevel(index, &levels[i], meta.dimensions, StoreMerged, &merge,
                    reuse && levels[i].position == position);
 
+    assignMs = EndPhase(&stage);
     roots = palloc0_array(DliBucketRoot, buckets);
     key.component = destination.component;
     memcpy(key.model, destination.modelDigest, sizeof(key.model));
@@ -636,6 +786,7 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
         roots[b].root = DliSealPostings(index, &key, meta.dimensions,
                                         merge.buckets[b].entries, merge.buckets[b].count);
     }
+    sealMs = EndPhase(&stage);
     destination.directory = DliWriteLevelDirectory(index, meta.dimensions, &destination, roots);
     output[outCount++] = destination;
     for (int i = 0; i < nlevels; i++)
@@ -644,7 +795,9 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
     buffer.component = 2 * generation + 1;
     buffer.root = DliCreateMutableBuffer(index, buffer.component, meta.dimensions);
     root = DliWriteHierarchy(index, generation, meta.dimensions, output, outCount, &buffer);
+    metadataMs = EndPhase(&stage);
     PublishGeneration(index, generation, root);
+    selectorMs = EndPhase(&stage);
     before = RelationGetNumberOfBlocks(index) - before;
     for (int i = 0; i < PG_SHA256_DIGEST_LENGTH; i++)
         snprintf(modelHash + 2 * i, 3, "%02x", (unsigned int) destination.modelDigest[i]);
@@ -653,23 +806,85 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export)
     PG_RETURN_DATUM(DirectFunctionCall1(jsonb_in, CStringGetDatum(psprintf(
         "{\"published\":true,\"generation\":%lld,\"target_level\":%d,\"buckets\":%d,"
         "\"entries\":%lld,\"assigned\":%lld,\"model_reused\":%s,\"model_root\":%u,"
-        "\"model_sha256\":\"%s\",\"new_pages\":%lld,\"retained_levels\":%d}", (long long) generation, position + 1, buckets,
+        "\"model_sha256\":\"%s\",\"new_pages\":%lld,\"retained_levels\":%d,"
+        "\"retained_entries_copied\":%lld,\"native_wall_ms\":{"
+        "\"lock_acquire\":%.6f,\"hierarchy\":%.6f,\"source_count\":%.6f,\"model_write_load\":%.6f,"
+        "\"routing_and_collect\":%.6f,\"seal_with_wal\":%.6f,\"directory_and_hierarchy\":%.6f,"
+        "\"selector\":%.6f}}", (long long) generation, position + 1, buckets,
         (long long) destination.rows, (long long) merge.assigned, reuse ? "true" : "false",
-        destination.modelRoot, modelHash, (long long) before, outCount - 1))));
+        destination.modelRoot, modelHash, (long long) before, outCount - 1,
+        (long long) (destination.rows - merge.assigned), lockMs, hierarchyMs, countMs,
+        modelMs, assignMs, sealMs, metadataMs, selectorMs))));
 }
 
 FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_compact_temporal);
 Datum
 dli_compact_temporal(PG_FUNCTION_ARGS)
 {
-    return MaintainTemporal(fcinfo, false);
+    return MaintainTemporal(fcinfo, false, NULL);
 }
 
 FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_temporal_training);
 Datum
 dli_temporal_training(PG_FUNCTION_ARGS)
 {
-    return MaintainTemporal(fcinfo, true);
+    return MaintainTemporal(fcinfo, true, NULL);
+}
+
+/* The target-list form uses ValuePerCall via ProjectSet. Avoid a FROM
+ * function scan, whose executor can materialize the complete result. */
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_temporal_training_stream);
+Datum
+dli_temporal_training_stream(PG_FUNCTION_ARGS)
+{
+    FuncCallContext *call;
+    DliTrainingStream *stream;
+    bytea *frame;
+    Size bytes;
+
+    if (SRF_IS_FIRSTCALL())
+    {
+        MemoryContext old;
+
+        call = SRF_FIRSTCALL_INIT();
+        old = MemoryContextSwitchTo(call->multi_call_memory_ctx);
+        stream = palloc0_object(DliTrainingStream);
+        stream->context = call->multi_call_memory_ctx;
+        call->user_fctx = stream;
+        MemoryContextSwitchTo(old);
+        (void) MaintainTemporal(fcinfo, true, stream);
+        fcinfo->isnull = false;
+    }
+    call = SRF_PERCALL_SETUP();
+    stream = call->user_fctx;
+    if (stream->file == NULL)
+        SRF_RETURN_DONE(call);
+    if (call->call_cntr == 0)
+    {
+        bytes = sizeof(stream->header);
+        frame = palloc(VARHDRSZ + bytes);
+        memcpy(VARDATA(frame), stream->header, bytes);
+    }
+    else if (stream->remaining > 0)
+    {
+        int64 rows = Min(stream->remaining, (4 * 1024 * 1024) / stream->width);
+
+        bytes = rows * stream->width;
+        frame = palloc(VARHDRSZ + bytes);
+        BufFileReadExact(stream->file, VARDATA(frame), bytes);
+        stream->remaining -= rows;
+    }
+    else
+    {
+        bytes = sizeof(stream->footer) + sizeof(stream->digest);
+        frame = palloc(VARHDRSZ + bytes);
+        memcpy(VARDATA(frame), stream->footer, sizeof(stream->footer));
+        memcpy(VARDATA(frame) + sizeof(stream->footer), stream->digest, sizeof(stream->digest));
+        BufFileClose(stream->file);
+        stream->file = NULL;
+    }
+    SET_VARSIZE(frame, VARHDRSZ + bytes);
+    SRF_RETURN_NEXT(call, PointerGetDatum(frame));
 }
 
 /* The external maintainer can detect real work without acquiring a lock that

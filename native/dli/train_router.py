@@ -45,7 +45,16 @@ def export_model(model, dimensions, buckets):
     )
 
 
-def train(vectors, buckets, seed, threads):
+def sample_indices(population, buckets, seed, threads):
+    """Return the original torch permutation prefix in training order."""
+    import torch
+
+    torch.set_num_threads(threads)
+    samples = sample_size(population, buckets)
+    return torch.randperm(population, generator=torch.Generator().manual_seed(seed))[:samples].numpy()
+
+
+def train(vectors, buckets, seed, threads, *, population=None, ordinals=None):
     # Keep optional training dependencies out of the policy and legacy suites.
     import faiss
     import torch
@@ -54,7 +63,8 @@ def train(vectors, buckets, seed, threads):
 
     if vectors.ndim != 2 or vectors.dtype != np.dtype("<f2") or threads < 1:
         raise ValueError("expected an ordered Float16 matrix and at least one thread")
-    population, dimensions = vectors.shape
+    rows, dimensions = vectors.shape
+    population = rows if population is None else population
     if not 1 <= dimensions <= 2000 or not 1 <= buckets <= MAX_BUCKETS:
         raise ValueError("dimensions or buckets exceed the current native model format")
     size = 16 + 4 * (HIDDEN * (dimensions + 1) + buckets * (HIDDEN + 1))
@@ -67,8 +77,19 @@ def train(vectors, buckets, seed, threads):
     started = time.perf_counter()
     # A fresh seed per event makes a training attempt reproducible in isolation.
     # The experiment must record both the event seed and the snapshot ordering.
-    indices = torch.randperm(population, generator=torch.Generator().manual_seed(seed))[:samples].numpy()
-    x = normalize_halfvec(vectors[indices])
+    if ordinals is None:
+        if rows != population:
+            raise ValueError("training population and full source differ")
+        indices = sample_indices(population, buckets, seed, threads)
+        selected = vectors[indices]
+    else:
+        if rows != samples or ordinals.shape != (samples,):
+            raise ValueError("preselected training rows do not match the sample policy")
+        indices = ordinals
+        selected = vectors
+    raw_sample_sha256 = hashlib.sha256(memoryview(np.ascontiguousarray(selected)).cast("B")).hexdigest()
+    x = normalize_halfvec(selected)
+    del selected
     sampled = time.perf_counter()
     clustering = faiss.Kmeans(dimensions, buckets, seed=seed, spherical=True)
     clustering.train(x)
@@ -97,7 +118,7 @@ def train(vectors, buckets, seed, threads):
     record = {
         "shape":[dimensions,HIDDEN,buckets], "population":population,
         "sample_count":samples, "sample_order_sha256":hashlib.sha256(indices.astype("<i8").tobytes()).hexdigest(),
-        "seed":seed, "threads":threads, "epochs":EPOCHS, "batch_size":BATCH_SIZE,
+        "sample_sha256":raw_sample_sha256, "seed":seed, "threads":threads, "epochs":EPOCHS, "batch_size":BATCH_SIZE,
         "learning_rate":LEARNING_RATE, "training_invocations":1,
         "model_sha256":hashlib.sha256(payload).hexdigest(), "format":"LMI1",
         "sampling_seconds":sampled-started, "clustering_seconds":clustered-sampled,

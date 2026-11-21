@@ -14,6 +14,7 @@ def main():
     parser.add_argument("--interval", type=float, default=1.0)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--training-chunk-rows", type=int, default=100_000)
+    parser.add_argument("--training-export", choices=("range", "full", "sample"), default="range")
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
     if args.interval <= 0 or args.threads < 1 or args.training_chunk_rows < 1:
@@ -27,7 +28,7 @@ def main():
                                 (args.index,)).fetchone()[0]
             if status["ready"]:
                 compact(db, sys.stdout, status["generation"], False, args.threads,
-                        args.training_chunk_rows, args.index)
+                        args.training_chunk_rows, args.index, export_mode=args.training_export)
             elif args.once:
                 write(sys.stdout, {"published":False, **status})
             if args.once:

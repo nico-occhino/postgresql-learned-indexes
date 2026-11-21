@@ -1,6 +1,7 @@
 """Measure temporal E1 publications on a canonical SISAP23 prefix."""
 import argparse
 import json
+import os
 from pathlib import Path
 import resource
 import shutil
@@ -12,6 +13,7 @@ import psycopg
 
 from native.dli.compaction_plan import plan_drain
 from native.dli.experiments.preflight import digest, read_json_lines
+from native.dli.experiments.sample_temporal_resources import capture
 from native.dli.experiments.run_native300k import FULL, INDEX, QUERY, compact, copy_into, scan_names, write
 
 DEFAULT_ROWS = 1_000_000
@@ -52,20 +54,43 @@ def run(db, args):
     copy_into(db, "incoming", args.directory / "prefix.copy")
     copy_into(db, "queries", args.queries)
     backend = db.execute("SELECT pg_backend_pid()").fetchone()[0]
+    db.execute("SET track_io_timing=on")
+    db.execute("SET track_wal_io_timing=on")
     beginning = time.perf_counter()
     levels = []
     backend_peak = 0
     models = {}
     with ((args.directory / "publications.jsonl").open("x") as events,
-          (args.directory / "resources.jsonl").open("x") as resources):
+          (args.directory / "resources.jsonl").open("x") as resources,
+          (args.directory / "memory-phases.jsonl").open("x") as phases):
         for i in range(1, args.rows // BUFFER_ROWS + 1):
             free_before = shutil.disk_usage(args.directory).free
             if free_before < args.scratch_reserve_bytes:
                 raise ValueError(f"scratch reserve reached before publication {i}: {free_before} free bytes")
             db.execute("INSERT INTO live SELECT * FROM incoming WHERE id>%s AND id<=%s ORDER BY id",
                        ((i - 1) * BUFFER_ROWS, i * BUFFER_ROWS))
-            event = compact(db,events,i,False,args.threads,args.training_chunk_rows)
             p = plan_drain(BUFFER_ROWS, 10, BUFFER_ROWS, levels)
+
+            def observe(phase):
+                snapshot = capture(args.directory, backend, os.getpid())
+                if phase in {"before_export", "after_commit"}:
+                    db.execute("SELECT pg_stat_force_next_flush()")
+                    snapshot["postgres_stats"] = db.execute("""
+                        SELECT jsonb_build_object(
+                            'io', (SELECT jsonb_agg(to_jsonb(io)) FROM pg_stat_io io
+                                   WHERE io.backend_type = 'client backend'),
+                            'wal', (SELECT to_jsonb(wal) FROM pg_stat_wal wal)
+                        )
+                    """).fetchone()[0]
+                write(phases, {"iteration": i, "phase": phase, **snapshot})
+
+            monitor = observe if p.target_level >= 3 else None
+            if monitor:
+                monitor("before_export")
+            event = compact(db, events, i, False, args.threads, args.training_chunk_rows,
+                            export_mode=args.training_export, observe=monitor)
+            if monitor:
+                monitor("after_commit")
             if (not event["published"] or event["generation"] != i+1 or p.target_level != event["target_level"]
                     or p.output_points != event["entries"] or
                     event["assigned"] != p.output_points - p.target_existing_points):
@@ -150,6 +175,7 @@ def main():
                    help="refuse to start another publication below this filesystem-free threshold")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--training-chunk-rows",type=int,default=100_000)
+    p.add_argument("--training-export", choices=("range", "full", "sample"), default="sample")
     a = p.parse_args()
     if a.rows < BUFFER_ROWS or a.rows > LEVEL_FOUR_ROWS or a.rows % BUFFER_ROWS:
         p.error("rows must be a multiple of 5,000 between 5,000 and 5,500,000")

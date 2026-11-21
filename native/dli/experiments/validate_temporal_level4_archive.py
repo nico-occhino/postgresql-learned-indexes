@@ -54,11 +54,12 @@ def verify_archive(directory, submission, scheduler):
             "deployment manifest does not match the submission")
 
     hashes = {}
+    files = ARCHIVE_FILES | {"memory-phases.jsonl"} if (directory / "memory-phases.jsonl").is_file() else ARCHIVE_FILES
     for line in (directory / "ARTIFACTS.SHA256").read_text().splitlines():
         digest, name = line.split()
-        require(name in ARCHIVE_FILES and name not in hashes, "unexpected or duplicate archive member")
+        require(name in files and name not in hashes, "unexpected or duplicate archive member")
         hashes[name] = digest
-    require(hashes.keys() == ARCHIVE_FILES, "incomplete PBS archive digest set")
+    require(hashes.keys() == files, "incomplete PBS archive digest set")
     for name, digest in hashes.items():
         require(sha256(directory / name) == digest, f"archive checksum mismatch for {name}")
 

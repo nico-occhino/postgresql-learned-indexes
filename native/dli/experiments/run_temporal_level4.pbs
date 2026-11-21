@@ -41,7 +41,7 @@ persist() {
             rc=1
         fi
     done
-    for file in validation.json publications.jsonl audits.jsonl resources.jsonl ARTIFACTS.SHA256; do
+    for file in validation.json publications.jsonl audits.jsonl resources.jsonl memory-phases.jsonl ARTIFACTS.SHA256; do
         if [[ -f "$work/db-run/out/$file" ]]; then
             if [[ "$file" == ARTIFACTS.SHA256 ]]; then
                 cp -- "$work/db-run/out/$file" "$output/DRIVER.SHA256" || rc=1

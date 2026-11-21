@@ -7,7 +7,7 @@ inputs=$(realpath "$2")
 exact=$(realpath "$3")
 warmup=$(realpath "$4")
 run=$(realpath -m "$5")
-python=$(realpath "$6")
+python=$(realpath -s "$6")
 shift 6
 here=$(cd -- "$(dirname -- "$0")/../../.." && pwd)
 mkdir "$run"
