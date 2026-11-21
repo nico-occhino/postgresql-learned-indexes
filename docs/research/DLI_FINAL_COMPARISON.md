@@ -3,8 +3,10 @@
 The verified PostgreSQL 10K preflight is a v5 single-level control. At 32
 probes its buffered Recall@10 was 0.942 and its drained result was 0.858 on
 12 timed queries. The whole-index drain took 9.25 seconds on that run.
-The independent oracle, named plans and archive checks passed. Full-scale
-single-level results remain pending in the 10M results record.
+The independent oracle, named plans and archive checks passed.
+The full-scale single-level run completed with 2,520 observations and 24
+plan checks. Draining took 4h 37m and generated a 14.97 GiB WAL LSN delta.
+See the [10.12M results](DLI_10M_RESULTS.md) for the scope and resource evidence.
 
 The original Qdrant 300K run and its revised post-update run stay distinct.
 Qdrant's original pre-update Recall@10/30 was 0.7625/0.7253. The first
@@ -56,8 +58,9 @@ Latency is backend statement time. The sampled full-size plans reported
 zero shared reads. They establish a local query and maintenance trade-off.
 The complete configuration grids, post-mutation outcomes, named plans and
 artifact hashes are preserved in the local manifests. The temporal DLI
-candidate still needs an integrated access method and verified maintenance
-before any cross-method temporal conclusion or new MetaCentrum submission.
+candidate now serves its initial buffer through the access method. It
+still needs verified serving publication and selective maintenance before
+a cross-method temporal conclusion or new MetaCentrum submission.
 See the [exact reference](../../native/dli/experiments/verified_temporal300k_exact.json),
 [IVFFlat results](../../native/dli/experiments/verified_temporal300k_ivfflat.json)
 [HNSW results](../../native/dli/experiments/verified_temporal300k_hnsw.json) and

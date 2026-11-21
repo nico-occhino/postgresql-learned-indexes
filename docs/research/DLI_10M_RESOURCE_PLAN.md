@@ -26,3 +26,17 @@ duration and steady-space growth. Include the original full run's 128 GiB
 scheduler ceiling as observed evidence. Choose walltime and SSD only after
 measuring these costs. Validate checkpointed resumption if a single job cannot
 fit. Inspect the existing job before consuming another allocation.
+
+## Measured single-level reference
+
+Job 25794264 completed in 10:19:53. The one-level whole-index drain took
+4:37:27.6, generated a 14.97 GiB WAL LSN delta and finished with a 15.46 GiB
+index. The final database used 47.01 GiB. The archive does not contain the
+peak temporary space occupancy during index replacement.
+
+PBS memory accounting reached 128 GiB. The measured SQL backend high-water
+RSS was about 27.36 GiB, and the job averaged about 1.06 CPUs with serial
+index builds and scans. These measurements describe the reference job's
+resource envelope. The temporal pilot must measure total memory and
+transient space during live selective publications before reserving the
+full-scale allocation. [Reference evidence](DLI_10M_RESULTS.md)
