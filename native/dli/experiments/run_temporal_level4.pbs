@@ -9,6 +9,7 @@ umask 077
 
 if [[ ${1:-} == --inside ]]; then
     cd /lab
+    rows=${3:-5500000}
     python/bin/python3.12 -m venv venv
     venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps wheels/*.whl
     venv/bin/python -m pip check
@@ -18,10 +19,18 @@ if [[ ${1:-} == --inside ]]; then
     fi
     exec bash source/native/dli/experiments/run_native_resource_pilot.sh \
         runtime corpus.f16le queries.copy db-run venv/bin/python \
-        --rows 5500000 --scratch-reserve-gib 32 --threads 8 "${extra[@]}"
+        --rows "$rows" --scratch-reserve-gib 32 --threads 8 "${extra[@]}"
 fi
 
 : "${PBS_JOBID:?}" "${PBS_O_WORKDIR:?}" "${SCRATCHDIR:?}" "${DLI_LEVEL4_STAGE:?}" "${DLI_CANONICAL_CORPUS:?}"
+rows=${DLI_TEMPORAL_ROWS:-5500000}
+case "$rows" in
+    5500000|10120191) ;;
+    *) echo "DLI_TEMPORAL_ROWS must be 5500000 or 10120191" >&2; exit 2 ;;
+esac
+if [[ "$rows" == 10120191 ]]; then
+    : "${DLI_RESOURCE_GATE_DIR:?}" "${DLI_RESOURCE_GATE_JOB:?}"
+fi
 allocator=${DLI_LEVEL4_ALLOCATOR:-append}
 case "$allocator" in
     append|recycle) ;;
@@ -42,6 +51,9 @@ persist() {
         wait "$monitor_pid" 2>/dev/null
     fi
     local files=(host.txt revision.txt DEPLOYMENT.SHA256 resources.tsv)
+    if [[ -f "$output/resource-gate.json" ]]; then
+        files+=(resource-gate.json)
+    fi
     for file in server.log workload.log; do
         if [[ -f "$work/db-run/$file" ]]; then
             cp -- "$work/db-run/$file" "$output/" || rc=1
@@ -124,11 +136,16 @@ tar -xzf postgres18-pgvector087.tar.gz -C runtime
 tar -xzf python.tar.gz -C python
 tar -xzf wheels.tar.gz -C wheels
 tar -xzf source.tar.gz -C source
+if [[ "$rows" == 10120191 ]]; then
+    python3 source/native/dli/experiments/validate_temporal_scale_gate.py \
+        "$DLI_RESOURCE_GATE_DIR" "$DLI_RESOURCE_GATE_JOB" > "$output/resource-gate.json"
+    cat "$output/resource-gate.json"
+fi
 cp -- vector.so runtime/usr/lib/postgresql/18/lib/
 cp -- source/native/dli/extension/*.sql source/native/dli/extension/dli.control \
     runtime/usr/share/postgresql/18/extension/
 cp -- "$DLI_CANONICAL_CORPUS" corpus.f16le
 singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
-    /bin/bash /lab/source/native/dli/experiments/run_temporal_level4.pbs --inside "$allocator"
+    /bin/bash /lab/source/native/dli/experiments/run_temporal_level4.pbs --inside "$allocator" "$rows"
 (cd source && python3 -m native.dli.experiments.validate_temporal_resource_pilot "$work/db-run/out" \
-    --expected-rows 5500000) | tee "$output/independent-validation.json"
+    --expected-rows "$rows") | tee "$output/independent-validation.json"

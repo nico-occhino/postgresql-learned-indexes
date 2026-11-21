@@ -241,3 +241,35 @@ planned components. This arithmetic has no heap/index metadata, WAL,
 query temporary files, or checkpoint reserve. The 400 GiB node-local
 SSD planning request remains deliberately larger while those peaks
 remain unmeasured at level four.
+
+## Conditional temporal 10.12M run
+
+The temporal runner now accepts complete 5K publication boundaries through
+5.5M rows or the pinned 10,120,191-row corpus. Its deterministic policy replay
+for the full corpus contains 2,024 complete publications, 206 training events
+and 1,818 model-reuse events. It ends with learned-level populations
+`[0, 220000, 4400000, 5500000]`; the remaining 191 vectors stay in the mutable
+buffer. The runner inserts and verifies those 191 rows after the last complete
+publication and records relation size after the tail insert. These are
+schedule facts, not measurements from a PostgreSQL 10M execution.
+
+The first MetaCentrum validation of the opt-in recycler is queued as
+`25828252.pbs-m1.metacentrum.cz`, using 8 CPUs, 192 GiB RAM, 400 GiB local SSD
+and a 12-hour walltime. It uses the pinned SISAP23 corpus and the validated
+0.7 recycler. The full temporal campaign is being prepared as a dependent run,
+not an unconditional concurrent submission. Its startup guard will verify the
+5.5M archive checksums and independent publication replay, then require both
+PBS and sampled cgroup memory below 153 GiB and at least 80 GiB of sampled
+scratch free. Missing resource evidence or failed validation ends the
+dependent job before it copies the corpus or starts PostgreSQL. These
+thresholds retain headroom for the larger run; they do not prove a full-run
+peak bound.
+
+The current level-four PBS wrapper does not preserve a physical database
+checkpoint across allocations. The full campaign therefore uses a fresh
+10.12M build on node-local SSD after the conditional gate, rather than unsafe
+data-directory copying or an unverified continuation. A successful run still
+needs its full publication replay, exact audits, artifact checksums, final PBS
+accounting and independent resource review before its results are verified.
+This is a lifecycle and resource run, not a matched-recall comparison against
+the static 10M query benchmark.

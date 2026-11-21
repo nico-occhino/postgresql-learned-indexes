@@ -1,0 +1,22 @@
+{
+  "job_id": "25828252.pbs-m1.metacentrum.cz",
+  "scope": "Optimized 5.5M temporal DLI posting-reclamation resource gate before the conditional 10.12M run.",
+  "submitted_at_pbs": "Sat Nov 21 22:27:37 2026",
+  "pbs_state_at_recording": "Q",
+  "queue": "q_1d",
+  "resources_requested": {
+    "cpus": 8,
+    "memory_gib": 192,
+    "node_local_ssd_gib": 400,
+    "walltime": "12:00:00"
+  },
+  "allocator": "recycle",
+  "rows": 5500000,
+  "corpus_path": "/storage/budejovice1/home/nico/lmi-metacentrum/results/sisap23-matched-final-20261028-01/corpus.f16le",
+  "corpus_sha256": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
+  "stage": "stage-recycle-level4.FuqsxuxZ",
+  "deployment_sha256": "878e3bf5c179743f08b5f7f5a62cd09a5c8a23279d8dadf46bcb98c394e7bff9",
+  "deployed_source_revision": "51ebbabaf8eeb565b48bbb214476f4a991510bec",
+  "repository_head_at_submission": "d4970a543bbf09edc9a8514da29aebae5a18ac54",
+  "submission_note": "The initial submission attempt did not create a job because qsub was unavailable in that invocation. The temporary held qsub probe 25828244 was deleted. This record refers only to verified job 25828252."
+}

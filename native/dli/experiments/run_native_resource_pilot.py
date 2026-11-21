@@ -3,13 +3,19 @@ import argparse
 import json
 import os
 from pathlib import Path
-import resource
 import shutil
 import sys
 import time
 
 import numpy as np
 import psycopg
+
+try:
+    # Resource high-water accounting is available on the Linux PBS/WSL runner,
+    # while the pure schedule helpers are also imported by Windows tests.
+    import resource
+except ImportError:  # pragma: no cover - platform-specific reporting branch
+    resource = None
 
 from native.dli.compaction_plan import plan_drain
 from native.dli.experiments.preflight import digest, read_json_lines
@@ -18,7 +24,14 @@ from native.dli.experiments.run_native300k import FULL, INDEX, QUERY, compact, c
 
 DEFAULT_ROWS = 1_000_000
 LEVEL_FOUR_ROWS = 5_500_000
+FULL_CORPUS_ROWS = 10_120_191
 BUFFER_ROWS = 5_000
+
+
+def supports_row_count(rows):
+    """Allow complete publication boundaries and the pinned SISAP23 full tail."""
+    return ((BUFFER_ROWS <= rows <= LEVEL_FOUR_ROWS and rows % BUFFER_ROWS == 0)
+            or rows == FULL_CORPUS_ROWS)
 
 
 def scratch_floor(rows):
@@ -113,7 +126,16 @@ def run(db, args):
             if i % 10 == 0 or p.target_level >= 3:
                 print(f"{i * BUFFER_ROWS} rows, levels={levels}, index_bytes={event['index_bytes']}, backend_RSS_KiB={peak}",
                       flush=True)
-    if sum(levels) != args.rows or db.execute("SELECT count(*) FROM live").fetchone()[0] != args.rows:
+    # The temporal publication schedule drains only complete 5K buffers.
+    # The canonical SISAP23 corpus has a 191-row tail; keep those rows in the
+    # mutable serving buffer instead of inventing a partial learned publication.
+    published_rows = (args.rows // BUFFER_ROWS) * BUFFER_ROWS
+    tail_rows = args.rows - published_rows
+    if tail_rows:
+        db.execute("INSERT INTO live SELECT * FROM incoming WHERE id>%s AND id<=%s ORDER BY id",
+                   (published_rows, args.rows))
+    if (sum(levels) != published_rows
+            or db.execute("SELECT count(*) FROM live").fetchone()[0] != args.rows):
         raise ValueError("pilot did not ingest its full prefix")
     elapsed = time.perf_counter()-beginning
 
@@ -158,17 +180,23 @@ def run(db, args):
     census = None
     if db.execute("SELECT to_regprocedure('dli_research.temporal_page_census(regclass)') IS NOT NULL").fetchone()[0]:
         census = db.execute("SELECT dli_research.temporal_page_census('temporal_idx')").fetchone()[0]
+    # The final corpus may have a short mutable-buffer tail after the last
+    # complete 5K publication. Read the relation size after that insert so the
+    # recorded final size includes its actual pages.
+    final_index_bytes = db.execute("SELECT pg_relation_size('temporal_idx')").fetchone()[0]
     return {"status":"passed","scope":"SISAP23 temporal E1 resource pilot","rows":args.rows,"publications":len(events),
             "final_level_populations":levels,"exhaustive_sql_audits":3,
             "learned_postings_written":sum(e["entries"] for e in events),
             "training_events":sum(e["training"] is not None for e in events),
             "insert_and_maintenance_seconds":elapsed,"backend_peak_rss_kib":backend_peak,
-            "client_peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-            "index_bytes":events[-1]["index_bytes"],"maintenance_wal_bytes":sum(e["wal_bytes"] for e in events),
+            "client_peak_rss_kib":(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+                                   if resource is not None else None),
+            "index_bytes":final_index_bytes,"maintenance_wal_bytes":sum(e["wal_bytes"] for e in events),
             "deep_publications":[e for e in events if e["target_level"] >= 3],
             "scratch_reserve_bytes":args.scratch_reserve_bytes,
-            "index_peak_bytes":max(e["index_bytes"] for e in events),
-            "recycle_postings":args.recycle_postings, "final_page_census":census}
+            "index_peak_bytes":max(final_index_bytes, *(e["index_bytes"] for e in events)),
+            "recycle_postings":args.recycle_postings, "final_page_census":census,
+            "final_buffered_rows":tail_rows}
 
 
 def main():
@@ -184,8 +212,8 @@ def main():
     p.add_argument("--recycle-postings", action="store_true")
     p.add_argument("--training-export", choices=("range", "full", "sample"), default="sample")
     a = p.parse_args()
-    if a.rows < BUFFER_ROWS or a.rows > LEVEL_FOUR_ROWS or a.rows % BUFFER_ROWS:
-        p.error("rows must be a multiple of 5,000 between 5,000 and 5,500,000")
+    if not supports_row_count(a.rows):
+        p.error("rows must be a multiple of 5,000 through 5,500,000, or the full 10,120,191-row corpus")
     if a.scratch_reserve_gib < 0 or a.threads < 1:
         p.error("scratch reserve must be nonnegative and threads positive")
     a.scratch_reserve_bytes = a.scratch_reserve_gib << 30

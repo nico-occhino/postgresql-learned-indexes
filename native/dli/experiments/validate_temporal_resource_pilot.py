@@ -31,8 +31,11 @@ def validate(directory, expected_rows, *, checksum_name="ARTIFACTS.SHA256"):
     events = read_lines(directory / "publications.jsonl")
     samples = read_lines(directory / "resources.jsonl")
     audits = read_lines(directory / "audits.jsonl")
+    published_rows = 5000 * len(events)
+    buffered_rows = expected_rows - published_rows
     require(summary["status"] == "passed" and summary["rows"] == expected_rows
-            and 5000 * len(events) == expected_rows and len(events) == len(samples) == summary["publications"],
+            and 0 <= buffered_rows < 5000 and summary.get("final_buffered_rows", 0) == buffered_rows
+            and len(events) == len(samples) == summary["publications"],
             "unexpected resource run population")
 
     levels, routers = [], {}
@@ -62,11 +65,13 @@ def validate(directory, expected_rows, *, checksum_name="ARTIFACTS.SHA256"):
         levels[:level] = [0] * (level - 1) + [plan.output_points]
         routers[level] = identity
 
-    require(levels == summary["final_level_populations"] and sum(levels) == expected_rows
+    require(levels == summary["final_level_populations"] and sum(levels) == published_rows
             and sum(event["entries"] for event in events) == summary["learned_postings_written"]
             and sum(event["wal_bytes"] for event in events) == summary["maintenance_wal_bytes"]
             and sum(event["training"] is not None for event in events) == summary["training_events"]
-            and events[-1]["index_bytes"] == summary["index_bytes"]
+            and summary["index_bytes"] >= events[-1]["index_bytes"]
+            and summary["index_peak_bytes"] >= max(event["index_bytes"] for event in events)
+            and summary["index_peak_bytes"] >= summary["index_bytes"]
             and max(sample["backend_rss_kib_high_water"] for sample in samples) == summary["backend_peak_rss_kib"],
             "summary disagrees with raw evidence")
     require([audit["qid"] for audit in audits] == [1, 1001, 1002], "missing exhaustive query evidence")
