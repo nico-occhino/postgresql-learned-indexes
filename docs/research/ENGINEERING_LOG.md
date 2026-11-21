@@ -187,3 +187,17 @@ seconds. The harness, binary and raw archive identities are in the
 [1M manifest](../../native/dli/experiments/verified_native1m_resource.json).
 The full run still needs a measured level-four event and a verified
 MetaCentrum preflight and scratch reservation.
+
+### 2026-11-21 — bounded sampled export and read-only reclamation census
+
+The baseline trace implied 55 repeated payload walks at level four. The
+native sample stream moved the raw values to a PostgreSQL-owned spool in
+one payload traversal. The target-list query uses ProjectSet. Early
+integration found an INT8 array decoder mismatch and a launcher that
+resolved the Python virtual environment symlink. Both were corrected.
+The resulting 120K A/B fixture matched source, sample and model bytes.
+A cold-start experiment reproduced first-router variation in the legacy
+mode with identical source and sample hashes. The optimized 300K replay
+passed. The page census, clean-stop physical clone, sampled continuation
+and immediate restart passed. See the [scaling report](DLI_SCALING_OPTIMIZATION.md)
+for measurements and provenance.

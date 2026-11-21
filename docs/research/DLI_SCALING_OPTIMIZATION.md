@@ -98,6 +98,83 @@ took 68.7% less export wall time than ranges on this fixture. Its median
 native spool/hash traversal was 0.207 s. This comparison has no measured
 level-four walltime or memory delta.
 
+## Optimized 300K and restore verification
+
+The real optimized 300K E1 run independently passed 60 publications,
+4,140 timed observations, 35 sampled plans and 14 exhaustive audits.
+It trained seven routers and reused 53. Maintenance took 65.02 s
+including commit, with 33.90 s for native routing and bucket collection
+and 13.90 s for sealing with WAL. The final index was 4,226,580,480 bytes,
+equal to the previous E1 control. Both runs use canonical vectors and
+the same exact reference. The new run was a separate local execution,
+so the 65.02 s versus 90.10 s difference is descriptive.
+
+All seven fresh events had the same complete source and ordinal hashes
+as the historical 300K E1 run. Six fresh router hashes matched. The
+first event creates a router that is reused for the first ten
+publications. A fresh-interpreter reproduction showed variation within
+the **range** path itself, despite identical full-source, raw sample and
+ordinal hashes. Both sample repetitions and a full-stream repetition
+reproduced the historical range hash. The six locked 120K comparisons
+were byte-identical. This distinguishes proven transport equivalence
+from a global guarantee of byte-deterministic multithreaded training.
+The individual training operation responsible for the 5K variation
+remains unmeasured. The historical and optimized 300K archives returned
+identical ordered ID lists for all 4,140 timed observations.
+
+A clean-stop physical copy of the canonical 120K fixture preserved all
+file hashes. The copy took 40.58 s on the local backing disk. The
+restored 0.5 database reopened generation two and 70K buffered entries.
+After upgrading the clone to 0.6, it passed the named top-30 SQL check,
+accepted 5K more rows, and committed sampled publication three. A
+second restart, using immediate shutdown to exercise WAL replay,
+reproduced the selector, SQL results and page census.
+
+## Deep publication profile
+
+The 1M optimized pilot passed 200 publications, three exhaustive
+top-30 checks and independent ledger replay. It trained 22 routers,
+reused 178 and finished with 10K, 440K and 550K learned entries.
+Ingest and maintenance took 757.30 s, and the final 16.77 GiB index
+matched the earlier pilot's size. Backend RSS high-water was 3.14 GiB
+in both executions to two decimal places. Python RSS high-water was
+3.53 GiB in this execution and 4.72 GiB in the earlier one. These
+separate local executions give descriptive RSS observations. Small
+validation fixtures also used the same WSL host during the 1M pilot.
+
+At the first level-three event the sampled exporter read 550,000
+postings and shipped 100,000 halfvec values. The transport dropped from
+844.8 MB to 153.6 MB of vector payload. The legacy and new deep router
+and whole-source hashes matched, with the same page count and index
+size at publication. The matched source order is important because
+5.5M uses the same sampling mechanism with a larger sample.
+
+| Level-three phase | Observed wall time |
+|---|---:|
+| Header, ordinal choice, transfer and client spool | 4.38 s |
+| Backend payload traversal and spool, included in the row above | 1.98 s |
+| Sample normalization and digest | 11.78 s |
+| FAISS clustering | 87.16 s |
+| MLP fit and model export | 10.20 s |
+| Native routing and bucket collection | 60.62 s |
+| Page sealing with WAL | 18.15 s |
+| Transaction commit | 0.05 s |
+| Full publication | 193.04 s |
+
+The earlier range-based 1M pilot measured 176.68 s for this event in a
+separate run. The deeper profile establishes byte and schedule agreement
+and exposes where measured time went. It supplies no end-to-end speedup
+claim. Clustering was the largest individual stage and native routing
+and collection dominated the C portion. The native counters do not yet
+separate inference from copies or Generic WAL generation from sealing.
+
+Immediately after export the local WSL cgroup reported 20.53 GiB of
+file charge and 0.65 GiB of anonymous charge, with less than 1 MiB
+charged to swap. This was the WSL init scope, which can include other
+processes, sampled at phase boundaries. The historical cluster run's
+memory split remains unknown. Process status and I/O plus PostgreSQL
+statistics are preserved in the local resource archive.
+
 ## Physical target reclamation
 
 The final baseline publication trained a new router, replaced all source
@@ -144,3 +221,60 @@ with concurrent VACUUM and TID reuse. Interrupt the allocator before and
 after marking, reservation, overwrite and selector commit. Recovery must
 reopen every protected root and leave the free-space state consistent.
 Neither the exporter nor the page census authorizes page reuse by itself.
+
+The 125K restored fixture measured 60,156 main-fork blocks. Its active
+graph and metapage accounted for 25,096 blocks. The initial fallback
+protected 10,002 blocks, and 25,058 were outside both graphs. The page
+census reproduced these counts after immediate restart. This is actual
+page-level evidence for a fixture. The accepted 5.5M total above comes
+from the allocation ledger because the old node-local database was
+ephemeral.
+
+A deterministic full E1 replay provides scale for the reclamation
+design. One packed live posting copy at 10,120,191 rows has a roughly
+15.44 GiB floor. The largest simultaneous old active population plus
+private replacement is 14.3M postings at event 1,980, with a roughly
+21.82 GiB floor. Those arithmetic floors exclude metadata, fallback
+pages, fragmentation, and free pools. They show why physical reclamation
+could change the storage envelope, while the measured 237.84 GiB packed
+append-only projection remains the relevant starting point today.
+
+## Reproduction
+
+    bash native/lmi/tests/run_wsl.sh --learned --corruption
+    ./.venv/Scripts/python.exe -m unittest discover -s tests -q
+    bash native/dli/tests/run_trainer.sh "$runtime" "$python"
+
+On a fresh disposable PostgreSQL 18.6 cluster with the overlay and the
+pinned binary COPY input, the transport test is
+
+    python -m native.dli.tests.training_export "$inputs/corpus.copy" --threads 4 --chunk-rows 10000
+
+The canonical runners and their independent validators are
+
+    bash native/dli/experiments/run_native300k.sh "$runtime" "$inputs" "$exact" "$warmup" "$new300k" "$python" --training-export sample
+    python -m native.dli.experiments.validate_native300k "$new300k/output" "$exact"
+    bash native/dli/experiments/run_native_resource_pilot.sh "$runtime" "$corpus" "$queries" "$new1m" "$python" --training-export sample
+    python -m native.dli.experiments.validate_temporal_resource_pilot "$new1m/out" --expected-rows 1000000
+
+The restore fixture used a fast stop and checked `pg_controldata` for
+a shut-down state, with local WAL and no external tablespaces. It used
+`cp -a --reflink=auto` into a new directory and compared file SHA-256
+before starting that directory. This verifies the local clone boundary.
+Cross-allocation continuation still needs a durable archive, storage
+and restore-time measurements, and a validated input cursor and ledger.
+
+## Full-scale decision
+
+The export change passes its local correctness gates. Full submission
+remains gated on instrumented optimized level-four measurements and a
+persistent recovery drill. The accepted 5.5M scratch directory was
+ephemeral. Take a supported clean-stop or physical backup before the
+next level-four event, pin the input cursor, and replay A0 and A2 on
+the same node if capacity and walltime allow. Measure swap and cache
+pressure using both interval sampling and the publication markers.
+The earlier 128 GiB limit diagnostic precludes treating 128 GiB as
+validated headroom. The larger resource classes are planning scenarios
+until there is measured evidence.
+
+[Machine-readable scaling evidence](../../native/dli/experiments/verified_temporal_scaling.json)

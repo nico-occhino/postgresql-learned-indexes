@@ -197,3 +197,13 @@ and both checksum manifests. It replays the publication ledger locally,
 compares the replay with compute-node validation, and extracts observed
 filesystem and cgroup samples separately from PBS accounting. The verified
 manifest provides measurements for the full-scale decision.
+
+The optimization preserves the canonical schedule and makes one payload
+traversal, exporting only the selected 400K vectors at level four. The
+128 GiB reference encountered memory-plus-swap pressure. The 192 and
+256 GiB classes provide wider prospective margins but have no matched
+optimized level-four measurement. Reserve selection must account
+for cache, dirty pages, native construction memory, exact query scratch,
+and the checkpoint footprint. The allocator still appends replacement
+pages. The [scaling report](DLI_SCALING_OPTIMIZATION.md) documents the
+page census, measured A/B isolation, and recovery limits.
