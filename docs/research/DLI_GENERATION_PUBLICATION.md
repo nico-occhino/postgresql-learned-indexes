@@ -81,6 +81,10 @@ that lock. The query budgets yielded 12 candidates from one learned bucket,
 24 from a learned bucket plus the buffer, and 36 across all sources. All
 scores matched SQL on the original heap.
 
-The production AM still uses v5. Installing the selector and teaching the
-AM to resolve it, rotating the mutable anchor under maintenance locks and
-handling VACUUM and reclamation remain open.
+The temporal option places the initial generation's root in the checksum-bound
+metapage created with the index relation. The first serving generation opens
+this root for normal inserts, ordered scans and VACUUM. A regular REINDEX
+recreates the metapage and initial buffer in a new physical relation. The
+transactional selector is still required for live learned-level publication
+inside the same relation. Validate buffer rotation under the maintenance
+locks, learned-level VACUUM after publication, and reclamation before scaling.

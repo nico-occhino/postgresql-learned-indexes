@@ -248,6 +248,65 @@ SQL
     "${dli_psql[@]}" -c 'SELECT prune_check_reused_tids()'
     echo 'PASS: temporal pruning preserves live scores and rejects stale postings at reused TIDs after recovery'
 
+    "${dli_psql[@]}" -f "$dli_src/tests/temporal_am.sql" > temporal-am.log 2>&1 || { cat temporal-am.log; exit 1; }
+    grep -Fq 'Temporal DLI route: posting_slots=262 scored=240 fallbacks=0' temporal-am.log
+    "${dli_psql[@]}" > temporal-am-open.log 2>&1 <<'SQL' &
+BEGIN;
+INSERT INTO temporal_heap VALUES (302,'[1,0,0]',0);
+\! touch temporal-am-open
+SELECT pg_sleep(30);
+ROLLBACK;
+SQL
+    temporal_writer=$!
+    timeout 20 bash -c 'until [[ -f temporal-am-open ]]; do sleep .05; done'
+    "${dli_psql[@]}" -c 'SET synchronous_commit=on' -c 'INSERT INTO publication_flush VALUES (4)'
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    if wait "$temporal_writer"; then
+        echo 'expected broken temporal AM writer after immediate shutdown' >&2
+        exit 1
+    fi
+    start
+    "${dli_psql[@]}" -c 'SELECT temporal_check(241)'
+    echo 'PASS: named temporal AM scans preserve MVCC, VACUUM, reused TIDs, REINDEX, and crash visibility'
+
+    "${dli_psql[@]}" > temporal-am-snapshot.log 2>&1 <<'SQL' &
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT temporal_check(241);
+\! touch temporal-snapshot-open
+\! timeout 20 bash -c 'until [[ -f temporal-snapshot-mutated ]]; do sleep .05; done'
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM temporal_heap WHERE id=201) OR
+     EXISTS (SELECT FROM temporal_heap WHERE id=401) THEN
+    RAISE EXCEPTION 'temporal repeatable-read fixture lost its snapshot';
+  END IF;
+END $$;
+SELECT temporal_check(241);
+COMMIT;
+DO $$
+BEGIN
+  IF EXISTS (SELECT FROM temporal_heap WHERE id=201) OR
+     NOT EXISTS (SELECT FROM temporal_heap WHERE id=401) THEN
+    RAISE EXCEPTION 'fresh temporal snapshot did not see the committed change';
+  END IF;
+END $$;
+SELECT temporal_check(241);
+SQL
+    temporal_reader=$!
+    timeout 20 bash -c 'until [[ -f temporal-snapshot-open ]]; do sleep .05; done'
+    "${dli_psql[@]}" -c "BEGIN; DELETE FROM temporal_heap WHERE id=201; INSERT INTO temporal_heap VALUES (401,'[1,0.13,0.01]',0); COMMIT"
+    "${dli_psql[@]}" -c 'VACUUM temporal_heap'
+    touch temporal-snapshot-mutated
+    wait "$temporal_reader" || { cat temporal-am-snapshot.log; exit 1; }
+    "${dli_psql[@]}" -c "INSERT INTO temporal_heap SELECT i,'[1,0.11,0.13]',0 FROM generate_series(402,421)i" > temporal-am-writer-one.log 2>&1 &
+    temporal_one=$!
+    "${dli_psql[@]}" -c "INSERT INTO temporal_heap SELECT i,'[1,0.15,0.14]',0 FROM generate_series(422,441)i" > temporal-am-writer-two.log 2>&1 &
+    temporal_two=$!
+    wait "$temporal_one" || { cat temporal-am-writer-one.log; exit 1; }
+    wait "$temporal_two" || { cat temporal-am-writer-two.log; exit 1; }
+    "${dli_psql[@]}" -c 'SELECT temporal_check(281)'
+    echo 'PASS: native temporal index preserves older snapshots across concurrent VACUUM and preserves both writers'
+
     # A repeatable-read scan must retain the deleted tuple's index TID while a
     # writer inserts a replacement and VACUUM runs on a different backend.
     "${dli_psql[@]}" >dli-snapshot.log 2>&1 <<'SQL' &

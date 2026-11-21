@@ -47,6 +47,7 @@ extern bytea *lmi_learned_options(Datum options, bool validate);
 extern bytea *lmi_exact_options(Datum options, bool validate);
 extern bytea *dli_learned_options(Datum options, bool validate);
 extern int dli_probes;
+extern int dli_temporal_budget;
 extern bool dli_trace;
 extern int lmi_probes;
 extern bool lmi_trace;
@@ -59,6 +60,14 @@ static inline bool
 DliIsIndex(Relation index)
 {
     return index->rd_indam->amoptions == dli_learned_options;
+}
+
+static inline bool
+DliTemporalOption(Relation index)
+{
+    const IvfflatOptions *options = (const IvfflatOptions *) index->rd_options;
+
+    return DliIsIndex(index) && options != NULL && options->temporal;
 }
 
 static inline bool

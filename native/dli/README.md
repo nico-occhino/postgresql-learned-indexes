@@ -52,10 +52,22 @@ component roots, a transactional selector, narrow and exhaustive learned
 routing, and concurrent appends to a separately tested mutable anchor. Recovery
 tests cover committed and interrupted hierarchy publications and buffer writes.
 
-The serving AM still uses the v5 single-level layout. The temporal storage
-fixtures open roots explicitly. A production format switch, buffer rotation,
-scheduler and VACUUM integration remain prerequisites for the local temporal
-campaign. The [test matrix](tests/matrix.json) gives the exact verified scope.
+The same AM supports an explicit temporal format for logged halfvec cosine
+indexes in the pinned native runtime:
+
+    CREATE INDEX corpus_temporal ON research.corpus
+      USING dli (embedding dli_research.dli_halfvec_cosine_ops)
+      WITH (temporal = true);
+
+The initial temporal generation puts build-time and inserted rows in the
+WAL-logged buffer. Ordered scans read the generation root and score stored
+vectors. VACUUM runs the PostgreSQL dead-TID callback and skips removed slots
+on subsequent scans. Historical scans and concurrent writers passed the
+disposable regression. Existing indexes use the v5 format by default.
+Changing the format of an existing index requires REINDEX. The temporal
+option requires a logged index and a regular build. Learned-level publication,
+buffer rotation, compaction scheduling and page reuse are still pending.
+The [test matrix](tests/matrix.json) gives the verified scope.
 
 The optional trainer needs NumPy, CPU PyTorch and FAISS. Invoke it from the
 repository root with an ordered stored-halfvec matrix from an audited source

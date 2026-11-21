@@ -21,7 +21,8 @@ def edit(name, *changes):
 shutil.copyfile(Path(__file__).with_name("lmi_router.h"), src / "lmi_router.h")
 dli_fork = Path(__file__).resolve().parents[2] / "dli" / "fork"
 for name in ("dli_temporal_route.c", "dli_temporal_route.h", "dli_generation.c",
-             "dli_postings.c", "dli_postings.h", "dli_directory.c", "dli_directory.h"):
+             "dli_postings.c", "dli_postings.h", "dli_directory.c", "dli_directory.h",
+             "dli_am.c", "dli_am.h"):
     shutil.copyfile(dli_fork / name, src / name)
 edit("ivfflat.h",
      ("}			IvfflatOptions;", "	int model_offset;	/* learned AM only */\n	int digest_offset;\n}			IvfflatOptions;"),
@@ -331,8 +332,20 @@ with (src / "ivfflat.c").open("a") as stream:
 bytea *
 dli_learned_options(Datum options, bool validate)
 {
-\tbytea *result = lmi_learned_options(options, validate);
+\tstatic const relopt_parse_elt table[] = {
+\t\t{"lists", RELOPT_TYPE_INT, offsetof(IvfflatOptions, lists)},
+\t\t{"model_name", RELOPT_TYPE_STRING, offsetof(IvfflatOptions, model_offset)},
+\t\t{"model_sha256", RELOPT_TYPE_STRING, offsetof(IvfflatOptions, digest_offset)},
+\t\t{"temporal", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, temporal)},
+\t};
+\tbytea *result = (bytea *) build_reloptions(options, validate, dli_relopt_kind,
+\t\t\t\t\t\t\t\t\t sizeof(IvfflatOptions), table, lengthof(table));
 \tIvfflatOptions *opts = (IvfflatOptions *) result;
+
+\tif (validate && opts != NULL && opts->temporal &&
+\t\t(opts->lists != 1 || opts->model_offset || opts->digest_offset))
+\t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+\t\t\t\t\t errmsg("temporal DLI starts with a buffer and takes no frozen-level options")));
 
 \tif (validate && opts != NULL && opts->lists >= IVFFLAT_MAX_LISTS)
 \t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
@@ -346,6 +359,11 @@ ivf_dli_handler(PG_FUNCTION_ARGS)
 {
 \tIndexAmRoutine *am = (IndexAmRoutine *) DatumGetPointer(ivf_lmi_handler(fcinfo));
 \tam->amoptions = dli_learned_options;
+\tam->ambuild = DliBuild;
+\tam->ambuildempty = DliBuildEmpty;
+\tam->aminsert = DliInsert;
+\tam->ambulkdelete = DliBulkDelete;
+\tam->amvacuumcleanup = DliVacuumCleanup;
 \tPG_RETURN_POINTER(am);
 }
 """)
@@ -388,3 +406,86 @@ edit("ivfscan.c",
      ("\t\t\t\tscored++;", "\t\t\t\tscored++;\n\t\t\t\tif (bufferList) bufferScored++;"),
      ("\tif (lmi_trace && LmiIsIndex(scan->indexRelation))\n\t\telog(NOTICE, \"LMI route: probes=%d scored=\" UINT64_FORMAT \" fallbacks=0\",\n\t\t\t so->probes, scored);",
       "\tif (lmi_trace && LmiIsIndex(scan->indexRelation))\n\t\telog(NOTICE, \"LMI route: probes=%d scored=\" UINT64_FORMAT \" fallbacks=0\",\n\t\t\t so->probes, scored);\n\tif (dli_trace && DliIsIndex(scan->indexRelation))\n\t\telog(NOTICE, \"DLI route: learned_buckets=%d buffer_candidates=\" UINT64_FORMAT \" scored=\" UINT64_FORMAT \" fallbacks=0\",\n\t\t\t so->routeProbes, bufferScored, scored);"))
+
+# Temporal is an explicit DLI relation format. Static and v5 callers keep
+# their original physical metadata and execution callbacks.
+edit("ivfflat.h", ("\tint digest_offset;", "\tint digest_offset;\n\tbool temporal;"))
+edit("ivfflat.c",
+     ('#include "lmi_router.h"', '#include "lmi_router.h"\n#include "dli_postings.h"\n#include "dli_am.h"'),
+     ("int dli_probes;", "int dli_probes;\nint dli_temporal_budget;\nstatic relopt_kind dli_relopt_kind;"),
+     ('\tMarkGUCPrefixReserved("dli");', '''\tdli_relopt_kind = add_reloption_kind();
+\tadd_int_reloption(dli_relopt_kind, "lists", "Number of learned buckets",
+\t\t\t\t\t  1, 1, IVFFLAT_MAX_LISTS, AccessExclusiveLock);
+\tadd_string_reloption(dli_relopt_kind, "model_name", "Frozen LMI1 registry entry",
+\t\t\t\t\t\t NULL, NULL, AccessExclusiveLock);
+\tadd_string_reloption(dli_relopt_kind, "model_sha256", "Expected frozen model hash",
+\t\t\t\t\t\t NULL, NULL, AccessExclusiveLock);
+\tadd_bool_reloption(dli_relopt_kind, "temporal", "Use the temporal DLI format",
+\t\t\t\t\t   false, AccessExclusiveLock);
+\tDefineCustomIntVariable("dli.temporal_budget", "Requested temporal posting slots",
+\t\t\t\t\t\t\tNULL, &dli_temporal_budget, 2000, 1, INT_MAX,
+\t\t\t\t\t\t\tPGC_USERSET, 0, NULL, NULL, NULL);
+\tMarkGUCPrefixReserved("dli");'''),
+     ("\tbool learned;", "\tbool learned;\n\tbool dli;\n\tbool temporal;"),
+     ("\tIvfflatGetMetaPageInfo(index, &lists, NULL);\n\tlearned = LmiModelIndex(index);",
+      "\ttemporal = DliTemporalOption(index);\n\tdli = DliIsIndex(index);\n\tlists = 1;\n\tif (!temporal)\n\t\tIvfflatGetMetaPageInfo(index, &lists, NULL);\n\tlearned = LmiModelIndex(index);"),
+     ("ratio = ((double) (learned ? (DliIsIndex(index) ? dli_probes + 1 : lmi_probes) : ivfflat_probes)) / lists;",
+      "ratio = temporal ? 1.0 : ((double) (learned ? (dli ? dli_probes + 1 : lmi_probes) : ivfflat_probes)) / lists;"))
+edit("ivfscan.c",
+     ('#include "lmi_router.h"', '#include "lmi_router.h"\n#include "dli_postings.h"\n#include "dli_am.h"'),
+     ("\tIvfflatGetMetaPageInfo(index, &lists, &dimensions);",
+      "\tif (DliTemporalOption(index))\n\t{\n\t\tlists = 2;\n\t\tdimensions = DliServingDimensions(index);\n\t}\n\telse\n\t\tIvfflatGetMetaPageInfo(index, &lists, &dimensions);"),
+     ("bool\nivfflatgettuple(IndexScanDesc scan, ScanDirection dir)", '''typedef struct DliSortContext
+{
+\tIvfflatScanOpaque opaque;
+\tHalfVector *query;
+\tuint64 scored;
+} DliSortContext;
+
+extern Datum halfvec_cosine_distance(PG_FUNCTION_ARGS);
+
+static void
+DliCollectServingPosting(ItemPointer tid, HalfVector *value, void *context)
+{
+\tDliSortContext *state = context;
+\tTupleTableSlot *slot = state->opaque->vslot;
+
+\tExecClearTuple(slot);
+\tslot->tts_isnull[0] = state->query == NULL;
+\tif (state->query != NULL)
+\t\tslot->tts_values[0] = DirectFunctionCall2(halfvec_cosine_distance,
+\t\t\t\t\t\t\t\t\t\t\t PointerGetDatum(value), PointerGetDatum(state->query));
+\tslot->tts_values[1] = PointerGetDatum(tid);
+\tslot->tts_isnull[1] = false;
+\tExecStoreVirtualTuple(slot);
+\ttuplesort_puttupleslot(state->opaque->sortstate, slot);
+\tstate->scored++;
+}
+
+static void
+DliGetServingItems(IndexScanDesc scan)
+{
+\tIvfflatScanOpaque so = (IvfflatScanOpaque) scan->opaque;
+\tScanKey order = scan->orderByData;
+\tMemoryContext oldCtx = MemoryContextSwitchTo(so->tmpCtx);
+\tDliSortContext state = {so, NULL, 0};
+\tint64 examined;
+
+\tif (!(order->sk_flags & SK_ISNULL))
+\t\tstate.query = DatumGetHalfVector(order->sk_argument);
+\ttuplesort_reset(so->sortstate);
+\texamined = DliVisitServingCandidates(scan->indexRelation, state.query, DliCollectServingPosting, &state);
+\ttuplesort_performsort(so->sortstate);
+\tif (state.query != NULL && (Pointer) state.query != DatumGetPointer(order->sk_argument))
+\t\tpfree(state.query);
+\tMemoryContextSwitchTo(oldCtx);
+\tso->listIndex = so->maxProbes;
+\tif (dli_trace)
+\t\telog(NOTICE, "Temporal DLI route: posting_slots=" INT64_FORMAT " scored=" UINT64_FORMAT " fallbacks=0",
+\t\t\t examined, state.scored);
+}
+
+bool
+ivfflatgettuple(IndexScanDesc scan, ScanDirection dir)'''),
+     ('\t\tvalue = GetScanValue(scan);\n\t\tIvfflatBench("GetScanLists", GetScanLists(scan, value));\n\t\tIvfflatBench("GetScanItems", GetScanItems(scan, value));',
+      '\t\tvalue = PointerGetDatum(NULL);\n\t\tif (DliTemporalOption(scan->indexRelation))\n\t\t\tDliGetServingItems(scan);\n\t\telse\n\t\t{\n\t\t\tvalue = GetScanValue(scan);\n\t\t\tIvfflatBench("GetScanLists", GetScanLists(scan, value));\n\t\t\tIvfflatBench("GetScanItems", GetScanItems(scan, value));\n\t\t}'))

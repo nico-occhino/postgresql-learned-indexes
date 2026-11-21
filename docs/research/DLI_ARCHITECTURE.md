@@ -134,10 +134,12 @@ pages hold actual halfvec postings, per-level model bytes and directory
 roots. The hierarchy tests verify selective root reuse and the transaction
 boundary across rollback and WAL recovery.
 
-The ordinary scan and maintenance callbacks still use the v5 layout.
-Connecting the temporal format to the AM requires an active buffer,
-heap/index locking, routing through every selected level and a VACUUM
-strategy that preserves snapshot visibility and prevents stale TID reuse.
+The default callbacks continue to serve the v5 layout. The opt-in temporal
+format serves a native initial buffer through actual PostgreSQL inserts,
+ordered scans and VACUUM. It passed the named path, older snapshot, TID reuse,
+concurrent append, REINDEX and immediate recovery checks. Connecting the
+transactional selector and production compactor is required to exercise
+occupied-level reuse and learned-level VACUUM at the same serving entry point.
 See [source fidelity](SOMMEROVA_CODE_FIDELITY.md),
 [publication](DLI_GENERATION_PUBLICATION.md), and
 [selective compaction](DLI_SELECTIVE_COMPACTION.md).
