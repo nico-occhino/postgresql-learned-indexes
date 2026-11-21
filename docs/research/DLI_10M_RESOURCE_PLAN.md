@@ -117,3 +117,21 @@ compute-node preflight with verified staged inputs, generation recovery,
 and archived output. A scheduler topology check found eligible larger
 nodes without reserving one. Keep the accepted single-level job and its
 archive separate.
+
+## First level-four rehearsal command
+
+The resource pilot keeps its one-million-row default. Supply the following
+options on a node with suitable scratch to follow the faithful source-order
+E1 schedule through its first level-four publication.
+
+    bash native/dli/experiments/run_native_resource_pilot.sh \
+      "$runtime" "$canonical_corpus" "$pinned_queries" "$new_run" "$python" \
+      --rows 5500000 --scratch-reserve-gib 32
+
+The initial filesystem check includes the packed posting floor, one
+binary COPY file, and the payload of both heaps. The reserve is an
+operator-supplied threshold checked again at publication boundaries.
+It cannot bound instantaneous scratch use during a single publication.
+Keep independent filesystem and cgroup samples for that event. The
+output retains exact and named plans, publication records, and per-event
+filesystem and backend RSS evidence under an artifact checksum manifest.
