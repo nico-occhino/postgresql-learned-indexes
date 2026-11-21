@@ -73,19 +73,29 @@ BEGIN
     END IF;
 END $$;
 
+CHECKPOINT;
 CREATE TABLE compact_retained AS
-SELECT dli_fixture_hierarchy_roots('compact_index',root,generation,3) AS roots
-FROM dli_research.temporal_generations WHERE index_oid='compact_index'::regclass;
+WITH deeper AS (
+    SELECT dli_fixture_hierarchy_roots('compact_index',root,generation,3) AS roots
+    FROM dli_research.temporal_generations WHERE index_oid='compact_index'::regclass
+)
+SELECT roots, sha256(pg_read_binary_file(pg_relation_filepath('compact_index'),
+    roots[4]*8192, (roots[3]-roots[4]+1)*8192)) AS pages
+FROM deeper;
 INSERT INTO compact_heap SELECT i, ARRAY[1.0,i/100000.0,(i%31)/100.0]::float8[]::halfvec
 FROM generate_series(55001,60000)i;
 INSERT INTO compact_events SELECT dli_research.compact_temporal('compact_index',compact_test_model(10));
+CHECKPOINT;
 
 DO $$
 DECLARE roots bigint[];
 BEGIN
     SELECT dli_fixture_hierarchy_roots('compact_index',c.root,c.generation,3)
     INTO STRICT roots FROM dli_research.temporal_generations c WHERE index_oid='compact_index'::regclass;
-    IF cardinality(roots) <> 8 OR roots[5:8] IS DISTINCT FROM (SELECT r.roots FROM compact_retained r) THEN
+    IF cardinality(roots) <> 8 OR roots[5:8] IS DISTINCT FROM (SELECT r.roots FROM compact_retained r)
+       OR sha256(pg_read_binary_file(pg_relation_filepath('compact_index'),
+           roots[8]*8192, (roots[7]-roots[8]+1)*8192)) IS DISTINCT FROM (SELECT pages FROM compact_retained)
+    THEN
         RAISE EXCEPTION 'untouched deeper level did not preserve its roots';
     END IF;
 END $$;

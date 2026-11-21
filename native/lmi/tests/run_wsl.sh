@@ -345,6 +345,24 @@ SELECT compact_check(64990);
 SQL
     echo 'PASS: interrupted real temporal publication keeps the prior buffer selected and can be retried'
 
+    "${dli_psql[@]}" > temporal-compaction-snapshot.log 2>&1 <<'SQL' &
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT count(*) FROM publication_flush;
+\! touch temporal-compaction-snapshot-ready
+\! timeout 30 bash -c 'until [[ -f temporal-compaction-snapshot-published ]]; do sleep .05; done'
+SELECT compact_check(64990);
+COMMIT;
+SELECT compact_check(69989);
+SQL
+    old_snapshot=$!
+    timeout 30 bash -c 'until [[ -f temporal-compaction-snapshot-ready ]]; do sleep .05; done'
+    "${dli_psql[@]}" -c "DELETE FROM compact_heap WHERE id=500" \
+       -c "INSERT INTO compact_heap SELECT i, '[1,0.2,0.3]' FROM generate_series(65001,70000)i" \
+       -c "SELECT dli_research.compact_temporal('compact_index')"
+    touch temporal-compaction-snapshot-published
+    wait "$old_snapshot" || { cat temporal-compaction-snapshot.log; exit 1; }
+    echo 'PASS: the latest published graph preserves an older heap snapshot across selective compaction'
+
     # A repeatable-read scan must retain the deleted tuple's index TID while a
     # writer inserts a replacement and VACUUM runs on a different backend.
     "${dli_psql[@]}" >dli-snapshot.log 2>&1 <<'SQL' &
