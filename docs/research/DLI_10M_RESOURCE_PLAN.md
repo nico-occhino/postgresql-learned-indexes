@@ -256,14 +256,18 @@ schedule facts, not measurements from a PostgreSQL 10M execution.
 The first MetaCentrum validation of the opt-in recycler is queued as
 `25828252.pbs-m1.metacentrum.cz`, using 8 CPUs, 192 GiB RAM, 400 GiB local SSD
 and a 12-hour walltime. It uses the pinned SISAP23 corpus and the validated
-0.7 recycler. The full temporal campaign is being prepared as a dependent run,
-not an unconditional concurrent submission. Its startup guard will verify the
+0.7 recycler. The full temporal 10.12M job is submitted as
+`25828450.pbs-m1.metacentrum.cz` and is held by PBS in state `H` with an
+`afterok` dependency on the 5.5M gate. Its startup guard will verify the
 5.5M archive checksums and independent publication replay, then require both
 PBS and sampled cgroup memory below 153 GiB and at least 80 GiB of sampled
 scratch free. Missing resource evidence or failed validation ends the
 dependent job before it copies the corpus or starts PostgreSQL. These
 thresholds retain headroom for the larger run; they do not prove a full-run
-peak bound.
+peak bound. The immutable deployment manifest SHA-256 is
+`dc19e174b9ff0a0eda87feb76815b3cdde69e0ed9c047c905a4d4a21a3b15e24`; the
+[submission manifest](../../native/dli/experiments/metacentrum_temporal_full10m_submission.json)
+records the exact PBS resource request, dependency and inputs.
 
 The current level-four PBS wrapper does not preserve a physical database
 checkpoint across allocations. The full campaign therefore uses a fresh
