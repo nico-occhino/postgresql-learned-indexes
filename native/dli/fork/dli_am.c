@@ -2,9 +2,21 @@
 #include "postgres.h"
 
 #include "access/generic_xlog.h"
+#include "access/genam.h"
+#include "access/table.h"
+#include "catalog/index.h"
+#include "catalog/namespace.h"
+#include "catalog/pg_class_d.h"
+#include "catalog/pg_type_d.h"
+#include "executor/tuptable.h"
+#include "utils/acl.h"
+#include "utils/lsyscache.h"
+#include "utils/memutils.h"
+#include "utils/snapmgr.h"
 #include "access/tableam.h"
 #include "common/sha2.h"
 #include "port/pg_crc32c.h"
+#include "port/pg_bswap.h"
 
 #include "ivfflat.h"
 #include "lmi_router.h"
@@ -69,6 +81,53 @@ ReadMeta(Relation index)
         meta.dimensions < 1 || meta.dimensions > IVFFLAT_MAX_DIM || meta.generation <= 0 ||
         !EQ_CRC32C(meta.crc, MetaChecksum(&meta)))
         ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("invalid temporal DLI metapage identity")));
+    return meta;
+}
+
+static Oid
+SelectorRelation(void)
+{
+    return get_relname_relid("temporal_generations", get_namespace_oid("dli_research", false));
+}
+
+/* Readers already hold the index relation lock. Maintenance holds the
+ * exclusive lock until transaction end. SnapshotSelf finds the current
+ * selector even when the caller's heap snapshot predates publication. */
+static DliServingMeta
+ReadCurrent(Relation index)
+{
+    DliServingMeta meta = ReadMeta(index);
+    Oid catalogOid = SelectorRelation();
+
+    if (OidIsValid(catalogOid))
+    {
+        Relation catalog = table_open(catalogOid, AccessShareLock);
+        TableScanDesc scan = table_beginscan(catalog, SnapshotSelf, 0, NULL);
+        TupleTableSlot *slot = table_slot_create(catalog, NULL);
+
+        while (table_scan_getnextslot(scan, ForwardScanDirection, slot))
+        {
+            bool isnull;
+            Oid owner = DatumGetObjectId(slot_getattr(slot, 1, &isnull));
+            Oid file = DatumGetObjectId(slot_getattr(slot, 2, &isnull));
+
+            if (owner == RelationGetRelid(index) && file == index->rd_locator.relNumber)
+            {
+                int64 root;
+
+                meta.generation = DatumGetInt64(slot_getattr(slot, 3, &isnull));
+                root = DatumGetInt64(slot_getattr(slot, 4, &isnull));
+                if (meta.generation <= 1 || root <= 0 || root >= InvalidBlockNumber)
+                    ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("invalid temporal DLI selector")));
+                meta.root = (BlockNumber) root;
+                break;
+            }
+            ExecClearTuple(slot);
+        }
+        ExecDropSingleTupleTableSlot(slot);
+        table_endscan(scan);
+        table_close(catalog, AccessShareLock);
+    }
     return meta;
 }
 
@@ -181,7 +240,7 @@ DliInsert(Relation index, Datum *values, bool *isnull, ItemPointer tid,
         return ivfflatinsert(index, values, isnull, tid, heap, unique, unchanged, indexInfo);
     if (isnull[0])
         return false;
-    meta = ReadMeta(index);
+    meta = ReadCurrent(index);
     levels = DliReadHierarchy(index, meta.root, meta.generation, meta.dimensions, &nlevels, &buffer);
     pfree(levels);
     if (buffer.root == 0)
@@ -199,7 +258,7 @@ DliServingDimensions(Relation index)
 int64
 DliVisitServingCandidates(Relation index, HalfVector *query, DliPostingVisitor visit, void *context)
 {
-    DliServingMeta meta = ReadMeta(index);
+    DliServingMeta meta = ReadCurrent(index);
 
     bool isNull = query == NULL;
     int64 slots;
@@ -229,7 +288,7 @@ DliBulkDelete(IndexVacuumInfo *info, IndexBulkDeleteResult *stats,
     if (stats == NULL)
         stats = palloc0_object(IndexBulkDeleteResult);
     stats->num_index_tuples = 0;
-    meta = ReadMeta(index);
+    meta = ReadCurrent(index);
     levels = DliReadHierarchy(index, meta.root, meta.generation, meta.dimensions, &nlevels, &buffer);
     if (buffer.root != 0)
     {
@@ -269,4 +328,321 @@ DliVacuumCleanup(IndexVacuumInfo *info, IndexBulkDeleteResult *stats)
     if (stats != NULL)
         stats->num_pages = RelationGetNumberOfBlocks(info->index);
     return stats;
+}
+
+#define DLI_BUFFER_CAPACITY 5000
+#define DLI_ARITY 10
+
+typedef struct DliBucketBuild
+{
+    DliPostingInput *entries;
+    int count;
+    int capacity;
+} DliBucketBuild;
+
+typedef struct DliMerge
+{
+    DliBucketBuild *buckets;
+    LmiModel *router;
+    int retainedBucket;
+    int64 assigned;
+} DliMerge;
+
+static void
+CountLive(ItemPointer tid, HalfVector *value, void *context)
+{
+    (*(int64 *) context)++;
+}
+
+static void
+StoreMerged(ItemPointer tid, HalfVector *value, void *context)
+{
+    DliMerge *merge = context;
+    int bucket = merge->retainedBucket;
+    DliBucketBuild *build;
+    Size bytes = HALFVEC_SIZE(value->dim);
+    HalfVector *copy;
+
+    if (bucket < 0)
+    {
+        Datum normalized = DirectFunctionCall1(halfvec_l2_normalize, PointerGetDatum(value));
+
+        bucket = LmiAssign(merge->router, normalized);
+        pfree(DatumGetPointer(normalized));
+        merge->assigned++;
+    }
+    build = &merge->buckets[bucket];
+    if (build->count == build->capacity)
+    {
+        int capacity = build->capacity ? build->capacity * 2 : 64;
+
+        if (build->entries)
+            build->entries = repalloc_array(build->entries, DliPostingInput, capacity);
+        else
+            build->entries = palloc_array(DliPostingInput, capacity);
+        build->capacity = capacity;
+    }
+    copy = palloc(bytes);
+    memcpy(copy, value, bytes);
+    build->entries[build->count++] = (DliPostingInput) {*tid, copy};
+}
+
+/* The visitor handles only postings that VACUUM has not certified dead.
+ * Heap visibility belongs to the executor. In particular, compaction never
+ * discards postings merely because the maintainer cannot see their versions. */
+static void
+VisitLevel(Relation index, const DliLevelRoot *level, int dimensions,
+           DliPostingVisitor visit, void *context, bool retain)
+{
+    DliBucketRoot *buckets = DliReadLevelDirectory(index, dimensions, level);
+    DliPostingKey key = {0};
+
+    key.component = level->component;
+    memcpy(key.model, level->modelDigest, sizeof(key.model));
+    for (int b = 0; b < level->buckets; b++)
+    {
+        key.bucket = b;
+        if (retain)
+            ((DliMerge *) context)->retainedBucket = b;
+        if (DliVisitPostings(index, &key, buckets[b].root, dimensions, visit, context) != buckets[b].rows)
+            elog(ERROR, "temporal DLI compaction found a posting count mismatch");
+    }
+    pfree(buckets);
+}
+
+static void
+PublishGeneration(Relation index, int64 generation, BlockNumber root)
+{
+    Oid types[4] = {OIDOID, OIDOID, INT8OID, INT8OID};
+    Datum values[4] = {ObjectIdGetDatum(RelationGetRelid(index)),
+                       ObjectIdGetDatum(index->rd_locator.relNumber),
+                       Int64GetDatum(generation), Int64GetDatum(root)};
+
+    if (SPI_connect() != SPI_OK_CONNECT ||
+        SPI_execute_with_args(
+            "INSERT INTO dli_research.temporal_generations VALUES ($1,$2,$3,$4) "
+            "ON CONFLICT (index_oid, physical_file) DO UPDATE "
+            "SET generation=EXCLUDED.generation, root=EXCLUDED.root",
+            4, types, values, NULL, false, 0) != SPI_OK_INSERT ||
+        SPI_processed != 1 || SPI_finish() != SPI_OK_FINISH)
+        elog(ERROR, "could not publish temporal DLI generation");
+}
+
+typedef struct DliTrainingExport
+{
+    char *next;
+    int64 copied;
+} DliTrainingExport;
+
+static void
+ExportTrainingVector(ItemPointer tid, HalfVector *value, void *context)
+{
+    DliTrainingExport *data = context;
+
+    for (int i = 0; i < value->dim; i++)
+    {
+        uint16 bits;
+        memcpy(&bits, &value->x[i], sizeof(bits));
+        bits = pg_hton16(bits);
+        memcpy(data->next, &bits, sizeof(bits));
+        data->next += sizeof(bits);
+    }
+    data->copied++;
+}
+
+static Datum
+MaintainTemporal(FunctionCallInfo fcinfo, bool export)
+{
+    Oid indexOid;
+    Oid heapOid;
+    Relation heap;
+    Relation index;
+    DliServingMeta meta;
+    DliLevelRoot *levels;
+    DliLevelRoot destination = {0};
+    DliLevelRoot output[DLI_MAX_LEVELS];
+    DliBufferRoot buffer;
+    DliBucketRoot *roots;
+    DliMerge merge = {0};
+    DliPostingKey key = {0};
+    int64 incoming = 0;
+    int64 capacity = DLI_BUFFER_CAPACITY;
+    int64 retained = 0;
+    int64 generation;
+    int64 before;
+    int nlevels;
+    int existing = 0;
+    int position = 0;
+    int buckets = 1;
+    int outCount = 0;
+    bool reuse;
+    int retrainArg = export ? 1 : 2;
+    bool retrain = !PG_ARGISNULL(retrainArg) && PG_GETARG_BOOL(retrainArg);
+    BlockNumber root;
+    char modelHash[2 * PG_SHA256_DIGEST_LENGTH + 1];
+
+    if (PG_ARGISNULL(0))
+        elog(ERROR, "a temporal DLI index is required");
+    indexOid = PG_GETARG_OID(0);
+    if (!object_ownercheck(RelationRelationId, indexOid, GetOuterUserId()))
+        aclcheck_error(ACLCHECK_NOT_OWNER, OBJECT_INDEX, get_rel_name(indexOid));
+
+    /* Follow ordinary heap-before-index lock ordering. Retain both locks
+     * until commit so no writer can target the retired buffer. */
+    heapOid = IndexGetRelation(indexOid, false);
+    heap = table_open(heapOid, ShareLock);
+    index = index_open(indexOid, AccessExclusiveLock);
+    if (!DliTemporalOption(index) || IndexGetRelation(indexOid, false) != heapOid ||
+        !object_ownercheck(RelationRelationId, indexOid, GetOuterUserId()))
+        elog(ERROR, "expected an owned temporal DLI index");
+
+    meta = ReadCurrent(index);
+    levels = DliReadHierarchy(index, meta.root, meta.generation, meta.dimensions, &nlevels, &buffer);
+    DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, CountLive, &incoming);
+    if (incoming < DLI_BUFFER_CAPACITY)
+    {
+        index_close(index, AccessExclusiveLock);
+        table_close(heap, ShareLock);
+        if (export)
+            PG_RETURN_BYTEA_P((bytea *) cstring_to_text(""));
+        PG_RETURN_DATUM(DirectFunctionCall1(jsonb_in,
+            CStringGetDatum(psprintf("{\"published\":false,\"buffer\":%lld}", (long long) incoming))));
+    }
+
+    /* Descend until the buffer and each shallower level fit in the target.
+     * Stored counts include retired slots, so count valid TIDs for planning. */
+    for (;; position++)
+    {
+        retained = 0;
+        if (buckets > IVFFLAT_MAX_LISTS / DLI_ARITY)
+            elog(ERROR, "temporal DLI compaction exceeds the native router bucket limit");
+        buckets *= DLI_ARITY;
+        capacity *= DLI_ARITY;
+        if (existing < nlevels && levels[existing].position == position)
+            VisitLevel(index, &levels[existing], meta.dimensions, CountLive, &retained, false);
+        if (incoming <= capacity - retained)
+            break;
+        incoming += retained;
+        if (existing < nlevels && levels[existing].position == position)
+            existing++;
+    }
+    reuse = retained > 0 && !retrain;
+    if (export)
+    {
+        int64 rows = incoming + retained;
+        Size width = meta.dimensions * sizeof(half);
+        uint32 header[3];
+        bytea *bytes;
+        DliTrainingExport training;
+        Size size;
+
+        if (reuse)
+        {
+            index_close(index, NoLock);
+            table_close(heap, NoLock);
+            PG_RETURN_BYTEA_P((bytea *) cstring_to_text(""));
+        }
+        if (rows <= 0 || rows > (MaxAllocSize - VARHDRSZ - sizeof(header)) / width)
+            elog(ERROR, "temporal DLI training export is too large for one PostgreSQL bytea");
+        size = VARHDRSZ + sizeof(header) + rows * width;
+        bytes = palloc(size);
+        SET_VARSIZE(bytes, size);
+        header[0] = pg_hton32(meta.dimensions);
+        header[1] = pg_hton32(buckets);
+        header[2] = pg_hton32((uint32) rows);
+        memcpy(VARDATA(bytes), header, sizeof(header));
+        training = (DliTrainingExport) {VARDATA(bytes) + sizeof(header), 0};
+        DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, ExportTrainingVector, &training);
+        for (int i = 0; i < nlevels && levels[i].position <= position; i++)
+            VisitLevel(index, &levels[i], meta.dimensions, ExportTrainingVector, &training, false);
+        if (training.copied != rows)
+            elog(ERROR, "temporal DLI training export changed while locked");
+        /* Keep this snapshot quiescent until the caller installs the model
+         * through compact_temporal in the same transaction. */
+        index_close(index, NoLock);
+        table_close(heap, NoLock);
+        PG_RETURN_BYTEA_P(bytes);
+    }
+    if (reuse && !PG_ARGISNULL(1))
+        elog(ERROR, "occupied temporal DLI destination reuses its installed router");
+    if (!reuse && PG_ARGISNULL(1))
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+                        errmsg("temporal DLI compaction requires a trained model for level %d with %d buckets",
+                               position + 1, buckets)));
+
+    before = RelationGetNumberOfBlocks(index);
+    if (meta.generation >= (PG_INT64_MAX - 2) / 2)
+        elog(ERROR, "temporal DLI generation identity overflow");
+    generation = meta.generation + 1;
+    destination.component = 2 * generation;
+    destination.buckets = buckets;
+    destination.position = position;
+    destination.rows = incoming + retained;
+    if (reuse)
+    {
+        const DliLevelRoot *source = &levels[existing];
+
+        destination.modelRoot = source->modelRoot;
+        destination.modelComponent = source->modelComponent;
+        memcpy(destination.modelDigest, source->modelDigest, sizeof(destination.modelDigest));
+    }
+    else
+    {
+        bytea *model = PG_GETARG_BYTEA_PP(1);
+
+        destination.modelRoot = DliWriteLevelModel(index, meta.dimensions, &destination,
+                              (unsigned char *) VARDATA_ANY(model), VARSIZE_ANY_EXHDR(model));
+    }
+    merge.router = DliReadLevelModel(index, meta.dimensions, &destination);
+    merge.buckets = palloc0_array(DliBucketBuild, buckets);
+    merge.retainedBucket = -1;
+    DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, StoreMerged, &merge);
+    for (int i = 0; i < nlevels && levels[i].position <= position; i++)
+        VisitLevel(index, &levels[i], meta.dimensions, StoreMerged, &merge,
+                   reuse && levels[i].position == position);
+
+    roots = palloc0_array(DliBucketRoot, buckets);
+    key.component = destination.component;
+    memcpy(key.model, destination.modelDigest, sizeof(key.model));
+    for (int b = 0; b < buckets; b++)
+    {
+        key.bucket = b;
+        roots[b].rows = merge.buckets[b].count;
+        roots[b].root = DliSealPostings(index, &key, meta.dimensions,
+                                        merge.buckets[b].entries, merge.buckets[b].count);
+    }
+    destination.directory = DliWriteLevelDirectory(index, meta.dimensions, &destination, roots);
+    output[outCount++] = destination;
+    for (int i = 0; i < nlevels; i++)
+        if (levels[i].position > position)
+            output[outCount++] = levels[i];
+    buffer.component = 2 * generation + 1;
+    buffer.root = DliCreateMutableBuffer(index, buffer.component, meta.dimensions);
+    root = DliWriteHierarchy(index, generation, meta.dimensions, output, outCount, &buffer);
+    PublishGeneration(index, generation, root);
+    before = RelationGetNumberOfBlocks(index) - before;
+    for (int i = 0; i < PG_SHA256_DIGEST_LENGTH; i++)
+        snprintf(modelHash + 2 * i, 3, "%02x", (unsigned int) destination.modelDigest[i]);
+    index_close(index, NoLock);
+    table_close(heap, NoLock);
+    PG_RETURN_DATUM(DirectFunctionCall1(jsonb_in, CStringGetDatum(psprintf(
+        "{\"published\":true,\"generation\":%lld,\"target_level\":%d,\"buckets\":%d,"
+        "\"entries\":%lld,\"assigned\":%lld,\"model_reused\":%s,\"model_root\":%u,"
+        "\"model_sha256\":\"%s\",\"new_pages\":%lld,\"retained_levels\":%d}", (long long) generation, position + 1, buckets,
+        (long long) destination.rows, (long long) merge.assigned, reuse ? "true" : "false",
+        destination.modelRoot, modelHash, (long long) before, outCount - 1))));
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_compact_temporal);
+Datum
+dli_compact_temporal(PG_FUNCTION_ARGS)
+{
+    return MaintainTemporal(fcinfo, false);
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_temporal_training);
+Datum
+dli_temporal_training(PG_FUNCTION_ARGS)
+{
+    return MaintainTemporal(fcinfo, true);
 }

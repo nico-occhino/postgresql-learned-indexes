@@ -41,7 +41,8 @@
     "An occupied-level replacement reuses the exact router page, preserves the unaffected level and writes only three posting pages plus two directory pages; it reopens after WAL recovery",
     "Callback-supplied dead TIDs are pruned from both learned and mutable chains with Generic WAL; pruning is idempotent, and 250 live IDs and scores remain exact through actual heap TID reuse and immediate recovery",
     "Opt-in temporal CREATE INDEX uses a named ordered halfvec scan and the real VACUUM callback; 262 physical slots yield 240 scores after prune and TID reuse, with exact SQL scores through REINDEX and immediate recovery",
-    "The real temporal index preserves a repeatable-read snapshot during a committed delete and insert plus concurrent VACUUM; two writers then append 40 rows and a named scan returns 281 unique live IDs"
+    "The real temporal index preserves a repeatable-read snapshot during a committed delete and insert plus concurrent VACUUM; two writers then append 40 rows and a named scan returns 281 unique live IDs",
+    "The named temporal path serves 12 real publications, 9 occupied router reuses, a cascade, retained deeper roots and VACUUM; an interrupted next publication preserves the previous selector and succeeds on retry"
   ],
   "not_tested": [
     "Sustained or high-contention multi-writer workload and long-duration resource/leak behavior",

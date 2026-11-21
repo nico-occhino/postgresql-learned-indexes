@@ -81,10 +81,25 @@ that lock. The query budgets yielded 12 candidates from one learned bucket,
 24 from a learned bucket plus the buffer, and 36 across all sources. All
 scores matched SQL on the original heap.
 
-The temporal option places the initial generation's root in the checksum-bound
-metapage created with the index relation. The first serving generation opens
-this root for normal inserts, ordered scans and VACUUM. A regular REINDEX
-recreates the metapage and initial buffer in a new physical relation. The
-transactional selector is still required for live learned-level publication
-inside the same relation. Validate buffer rotation under the maintenance
-locks, learned-level VACUUM after publication, and reclamation before scaling.
+## Serving publication in extension 0.2
+
+The metapage supplies generation one and its buffer. Extension 0.2 adds
+a transactional selector keyed by index OID and physical file. Ordered
+scans, inserts and VACUUM resolve it under their existing index locks.
+Regular REINDEX creates a new physical file and starts at generation one.
+
+Explicit maintenance takes a heap ShareLock before taking the index
+AccessExclusiveLock. It counts postings that have survived VACUUM, including
+older versions still reachable by a valid heap snapshot. It seals a private
+replacement, opens a fresh buffer and selects the new graph by updating the
+catalog. These locks stay held through transaction end. Selection uses
+SnapshotSelf so an older heap snapshot can still read the latest complete
+index graph, with PostgreSQL applying the query snapshot to heap tuples.
+
+The 65K SQL fixture exercises real publication, explicit rollback,
+interrupted publication after an unrelated commit flushed WAL, recovery of
+the prior selector and successful retry. The compactor retains the deeper
+level's roots across a subsequent lower-level flush. Physical retirement
+and reuse of obsolete pages remain open. The first implementation retains
+orphaned and retired pages and blocks readers and writers during training
+and maintenance.

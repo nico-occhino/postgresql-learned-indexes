@@ -56,3 +56,26 @@ The storage fixture opens hierarchies explicitly. The serving AM still reads
 v5 postings. A production selector, buffer rotation, multilevel scans and
 VACUUM integration are required before temporal scaling. Whole-index v5
 REINDEX remains an independent control.
+
+## Integrated explicit maintenance
+
+The native maintainer uses buffer capacity 5,000 and arity 10. For each
+candidate target it counts intact TIDs after VACUUM. It cascades across
+shallower occupied targets until the accumulated input fits. If the
+destination has a router and E1 is selected, existing destination entries
+stay in their original buckets and the existing model root and SHA-256
+remain. Only incoming entries are assigned. Empty levels and E1R require
+a new model. The training export and publication share one transaction
+and its locks, so an external trainer sees the same physical input the
+backend will merge.
+
+The fixture verifies a named ordered path after twelve publications, nine
+occupied-level reuse events, a cascade, real VACUUM and recovery. It also
+interrupts a new publication and successfully retries it. Fixture routers
+exercise the native data path. The SISAP23 driver supplies actually
+trained routers and records their provenance.
+
+The active graph keeps untouched roots. The implementation still appends
+replacement pages and retains retired and orphaned pages. The training
+export is currently one bytea, so its PostgreSQL size limit is an explicit
+constraint for deeper resource pilots.

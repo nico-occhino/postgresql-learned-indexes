@@ -307,6 +307,44 @@ SQL
     "${dli_psql[@]}" -c 'SELECT temporal_check(281)'
     echo 'PASS: native temporal index preserves older snapshots across concurrent VACUUM and preserves both writers'
 
+    "${dli_psql[@]}" -f "$dli_src/tests/compact_temporal.sql" > temporal-compaction.log 2>&1 || { tail -70 temporal-compaction.log; exit 1; }
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    start
+    "${dli_psql[@]}" -c 'SELECT compact_check(59990)'
+    echo 'PASS: named multilevel SQL scans preserve selective publication, router reuse, VACUUM and WAL replay'
+
+    "${dli_psql[@]}" -c "INSERT INTO compact_heap SELECT i, '[1,0.2,0.3]' FROM generate_series(60001,65000)i"
+    "${dli_psql[@]}" -c 'CHECKPOINT'
+    "${dli_psql[@]}" > temporal-compactor-open.log 2>&1 <<'SQL' &
+BEGIN;
+SELECT dli_research.compact_temporal('compact_index');
+SELECT compact_check(64990);
+\! touch temporal-compactor-open
+SELECT pg_sleep(30);
+ROLLBACK;
+SQL
+    compactor=$!
+    timeout 30 bash -c 'until [[ -f temporal-compactor-open ]]; do sleep .05; done'
+    "${dli_psql[@]}" -c 'SET synchronous_commit=on' -c 'INSERT INTO publication_flush VALUES (5)'
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    if wait "$compactor"; then
+        echo 'expected interrupted native temporal compaction' >&2
+        exit 1
+    fi
+    start
+    "${dli_psql[@]}" -f - <<'SQL'
+DO $$
+BEGIN
+  IF (SELECT generation FROM dli_research.temporal_generations WHERE index_oid='compact_index'::regclass) <> 13 THEN
+    RAISE EXCEPTION 'interrupted compactor changed the live selector';
+  END IF;
+END $$;
+SELECT compact_check(64990);
+SELECT dli_research.compact_temporal('compact_index');
+SELECT compact_check(64990);
+SQL
+    echo 'PASS: interrupted real temporal publication keeps the prior buffer selected and can be retried'
+
     # A repeatable-read scan must retain the deleted tuple's index TID while a
     # writer inserts a replacement and VACUUM runs on a different backend.
     "${dli_psql[@]}" >dli-snapshot.log 2>&1 <<'SQL' &
