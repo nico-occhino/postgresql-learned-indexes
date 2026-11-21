@@ -80,41 +80,75 @@ and the scratch samples are spaced about 20 seconds apart. Neither
 provides a total-memory or instantaneous disk ceiling on a compute node.
 [1M manifest](../../native/dli/experiments/verified_native1m_resource.json)
 
-## Remaining full-run gates
+## Verified first level-four publication
 
-The first level-four publication is event 1,100. It trains 10,000 buckets
-from a planned 400K sample and assigns 5.5M live vectors. The source
-matrix is 8.448 GB. A single bytea would exceed PostgreSQL's allocation
-limit. At the pilot's range size this requires 55 export chunks, each
-currently traversing the locked source graph. The transport passed at
-550K rows. Measure level four directly before reserving walltime or
-memory. The 1M result precludes a linear walltime estimate from 300K.
+Job 25820777 ran on vinca1 for 3:18:32 and exited 0. Both checksum
+manifests passed on MetaCentrum and the transferred archive passed the
+local verifier. It replayed 1,100 committed publications and three
+exhaustive comparisons against sequential SQL. All ordered top-30 IDs
+matched. The final generation was 1,101, with 5.5M entries in level four
+and an empty buffer. The three named EXPLAIN ANALYZE scans ran in 8.59–8.92
+seconds each on this node. The exact plan was collected without ANALYZE.
+These checks establish exhaustive scoring agreement on three queries.
+[Verified manifest](../../native/dli/experiments/verified_temporal_level4.json)
 
-Retired pages remain in the append-only relation. The approximately
-238 GiB posting-only estimate excludes the heap, corpus copy, WAL
-retention, model directories, and temporary files. A 400 GiB node-local
-SSD is a candidate for preflight. Measure filesystem and cgroup high
-water marks, time under publication locks, and recoverable checkpoint
-boundaries. Demonstrate a conservative stop-before-full bound, or add
-safe reclamation and prove it with WAL and old-snapshot tests.
+| Measurement | Observed |
+|---|---:|
+| Ingestion and maintenance | 3:06:25 |
+| Final index | 134.47 GiB |
+| Maximum sampled working directory | 181.00 GiB |
+| Cumulative maintenance WAL generated | 121.38 GiB |
+| Last publication | 2:20:46 |
+| Last publication index growth | 8.44 GiB |
+| Last publication WAL generated | 8.09 GiB |
+| Maximum sampled job-cgroup usage | 127.995 GiB |
+| SQL backend / Python process RSS high-water marks | 12.74 / 22.83 GiB |
 
-Replaying just the first 1,100 publications gives a packed posting floor
-of 144,179,200,000 bytes (134.28 GiB). On November 21 the local Ubuntu
-virtual disk reported more logical free space than its Windows host.
-The Ubuntu distribution was confirmed to live on C:, which reported
-about 145.16 GiB free. The experiment would also need the incoming and
-live heaps, the binary COPY staging file, and transient WAL. A full
-local level-four rehearsal would exceed the backing disk.
+Publication 1,100 trained a 10,000-bucket router on 400,000 sampled
+vectors and assigned 5.5M postings. The client exported the 8.448 GB
+source in 55 chunks of up to 100,000 rows. Sampling took 5.44 s, FAISS
+clustering 1,753.50 s and model fitting and export 172.89 s. The other
+6,514.33 s cover the untimed stages together. Each range export currently
+revisits the locked source graph. Native routing, page writes and WAL also
+contribute during this transaction. The run did not time them separately.
+This event accounted for 75.5% of ingestion and maintenance elapsed time.
+Maintenance held the publication locks from the initial export until
+commit, with no concurrent writer latency measurement.
 
-The MetaCentrum login host reported Python 3.13.5. The inspected local
-wheel closure uses CPython 3.12, so the preflight must supply a matching
-interpreter or rebuild and verify the closure for the chosen runtime.
-The earlier container and base PostgreSQL archive remain available.
+PBS recorded 128 GiB and a Cgroup memsw limit exceeded diagnostic.
+472 of 1,179 samples were at or above 95% of 128 GiB. The cgroup sample
+is a job-wide memory charge that can include file cache. The diagnostic
+concerns the combined memory and swap limit. This run captured neither
+the anonymous/cache split nor the combined charge history. The two
+process RSS high-water marks are separate observations.
+[Linux cgroup v1 memory documentation](https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v1/memory.html)
 
-The portable interpreter and pinned PostgreSQL/pgvector runtime passed
-the 15K compute-node preflight. The full-size reservation remains gated
-on verified level-four measurements and a measured scratch and recovery
-envelope. Keep the accepted single-level job and its archive separate.
+## Full-run planning
+
+The deterministic E1 replay has 924 further publications through
+10,120,191 rows. They use levels one through three and retain the
+5.5M-entry level four. Combining the observed per-level training/reuse
+means with those remaining event counts gives about 38 minutes of
+additional maintenance as a planning scenario. It excludes later
+ingestion, exact references, query sweeps, and any cache or I/O changes
+as the database grows. It supplies no end-to-end walltime bound.
+
+The full packed posting floor is 237.84 GiB. Adding the incremental
+posting floor and the payload of the extra two heaps and one COPY file
+to the 181 GiB sampled peak gives about 304 GiB as a first scratch
+estimate for the E1 build. That estimate carries forward observed peak
+overhead and leaves transient WAL, page rounding, exact-query scratch,
+and recovery headroom uncertain. A 400 GiB SSD class is plausible if the
+job verifies usable free space and stages a bounded reserve. The sampler
+cannot prove the instantaneous high-water mark.
+
+The 5.5M correctness gate passed. The existing 128 GiB memory class
+offers insufficient demonstrated margin for the full run. The next
+allocation should use a larger memory class and record cgroup cache,
+anonymous memory, combined memory/swap pressure, and per-phase timing.
+Verify a checkpoint-based retry before a full submission. Page retirement
+remains append-only, and the latest-stage database would need separate
+persistent storage to resume in a different PBS allocation.
 
 ## First level-four rehearsal command
 

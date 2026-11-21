@@ -144,10 +144,11 @@ the candidate budget, and the cost of sorting those candidates.
 
 ## 10M gate
 
-The local E1 and E1R 300K runs passed. The 1M E1 pilot verified bounded
-transport on 550K postings and finished with a 16.77 GiB index. The
-300K timings and the three-query 1M correctness check do not establish
-10M serving performance. The 10M campaign remains pending direct
-level-four resource evidence, a safe scratch and recovery plan, and a
-compute-node preflight with the pinned runtime.
+The 5.5M canonical E1 rehearsal passed its independent replay and three
+exhaustive SQL comparisons. The first level-four publication took
+2:20:46. The final index was 134.47 GiB and sampled scratch peaked at
+181.00 GiB. PBS reported memory-plus-swap pressure at the 128 GiB
+reservation. The full 10.12M experiment remains pending a resource and
+recovery decision. The rehearsal establishes neither 10M recall nor
+latency at a tunable ANN operating point.
 [Resource plan](DLI_10M_RESOURCE_PLAN.md)
