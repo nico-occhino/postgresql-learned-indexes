@@ -144,3 +144,9 @@ every publication and verifies the archived exhaustive score order.
 This request bounds the rehearsal allocation and does not project
 10M runtime. No 10.12M temporal submission is authorized by this result
 alone.
+
+PBS accepted the bounded rehearsal as job 25820777. Its
+[submission manifest](../../native/dli/experiments/metacentrum_temporal_level4_submission.json)
+pins the deployed commit, deployment checksum, and resource request.
+The full campaign remains gated on independently verified level-four
+output and a measured scratch and recovery envelope.
