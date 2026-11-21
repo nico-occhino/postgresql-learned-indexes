@@ -67,6 +67,10 @@ def verify_archive(directory, submission, scheduler):
     require(replay == json.loads((directory / "independent-validation.json").read_text()),
             "local replay disagrees with compute-node validation")
     summary = json.loads((directory / "validation.json").read_text())
+    allocator = submission.get("allocator", "append")
+    require(allocator in {"append", "recycle"}
+            and summary.get("recycle_postings", False) == (allocator == "recycle"),
+            "workload allocator mode does not match the submission")
     require(summary["scratch_reserve_bytes"] == submission["scratch_reserve_gib"] << 30
             and replay["verified_publications"] == submission["target_publication"],
             "workload bounds disagree with the submitted job")

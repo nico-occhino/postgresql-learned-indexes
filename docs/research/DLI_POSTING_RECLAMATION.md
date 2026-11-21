@@ -141,3 +141,80 @@ recycling arm. For a fresh canonical 1M pair, run the resource pilot
 launcher once per arm with the same option. The independent validators
 cross-check extent growth, publication counts, and eligible stock
 against the final PostgreSQL page census.
+
+The current writer places new hierarchy and buffer metadata at the
+relation tail. A large reusable interior range does not create a free
+suffix. Returning disk space would require a separately validated
+format or relocation strategy and a WAL-safe truncation boundary.
+
+The local benchmark commands were
+
+    bash native/dli/experiments/run_native300k.sh "$runtime" "$inputs" "$exact" "$warmup" "$append300k" "$python"
+    bash native/dli/experiments/run_native300k.sh "$runtime" "$inputs" "$exact" "$warmup" "$recycle300k" "$python" --recycle-postings
+    bash native/dli/experiments/run_native_resource_pilot.sh "$runtime" "$corpus" "$queries" "$append1m" "$python"
+    bash native/dli/experiments/run_native_resource_pilot.sh "$runtime" "$corpus" "$queries" "$recycle1m" "$python" --recycle-postings
+    python -m native.dli.experiments.validate_temporal_resource_pilot "$recycle1m/out" --expected-rows 1000000
+
+The canonical run does not change global PostgreSQL settings.
+Benchmark launcher settings apply only to each disposable cluster.
+
+## Measured canonical 1M
+
+Both arms passed 200 publications and three exhaustive top-30 audits.
+They used the same binary and canonical prefix, with append-only first.
+All 22 fresh training events agreed on source, sampled bytes and
+permutation hashes. Twenty-one router byte hashes matched. The single
+difference was publication one, when there was no free pool and the
+router bytes were produced before the allocator could run. The standing
+trainer variation is documented in the earlier cold-start experiment.
+The complete independent score sequences agreed across both arms.
+
+| Observed | Append only | Recycling |
+|---|---:|---:|
+| Final and peak index size | 16.77 GiB | 3.72 GiB |
+| Peak sampled working directory | 22.33 GiB | 9.28 GiB |
+| Sealed blocks recycled | 0 | 1,710,290 |
+| Pages appended during publication | 1,997,546 | 287,256 |
+| Maintenance time | 460.36 s | 427.48 s |
+| Insert and maintenance time | 515.13 s | 481.26 s |
+| Maintenance WAL generated | 15,753,262,408 bytes | 15,754,030,368 bytes |
+| Pool SQL WAL LSN delta | 0 bytes | 757,056 bytes |
+| Pool reserve and retirement wall time | 0 s | 0.341 s |
+| First level-three publication | 156.89 s | 154.95 s |
+| Final free extents / total pool relation bytes | 0 / 8,192 | 33 / 90,112 |
+
+The focal publication spent 50.36 and 51.83 s in native routing and
+bucket collection respectively. The three named exhaustive scans
+took 1.06–2.33 s on the append-only arm and 0.85–1.72 s on the recycling
+arm. These are individual audit latencies in sequential runs with
+unmatched cache histories. They do not establish a search speedup.
+
+The two process RSS high-water marks were 3.14 / 4.25 GiB
+(PostgreSQL/Python) on the append arm and 3.14 / 3.65 GiB on the
+recycling arm. Sampled WSL scope file charges reached 20.23 and
+20.55 GiB at the deep publication boundaries. Anonymous charges reached
+1.70 and 0.84 GiB, and swap charges reached 39.52 and 124.89 MiB.
+The scope included other WSL activity and retained filesystem cache.
+These phase samples and the two process high-water marks do not provide
+an optimized compute-node peak memory requirement.
+
+The final recycling census reconciled 85,039 eligible blocks, 1,002
+fallback-protected blocks, and 200,551 unclassified blocks. The
+publication ledger recorded 1,795,329 retirements and 1,710,290 reused
+blocks. The same census and an archived exact result survived the
+separate immediate-restart check. The additional partial-extent test
+restored the original catalog grant after its first block had been
+advanced by an uncommitted reservation, then checked the committed suffix
+and a named query on retry. All twelve offline tests and the native
+lifecycle/corruption suites passed.
+
+## Optimized level-four handoff
+
+The 5.5M recycling deployment is staged at `stage-recycle-level4.FuqsxuxZ`.
+The remote SHA-256 manifest matched the new release binary, pinned
+source and query inputs, and all four runtime/dependency archives. The
+plan uses the separate explicit recycling setting and a fresh PBS
+archive. The stage has no PBS job ID. Full-scale scheduling remains
+gated on optimized level-four memory and resource measurements and
+physical continuation in a different allocation.
+[Verified raw evidence and hashes](../../native/dli/experiments/verified_posting_reclamation.json)

@@ -183,3 +183,41 @@ echo 'PASS: real heap TID reuse after recycled posting publication and VACUUM'
     -c "SELECT 1 / (pg_relation_filenode('recycle_index') <> file)::int FROM recycle_old_file" \
     -c "SELECT 1 / ((recycle_check(1,19999)->>'reusable_pages')::int=0)::int"
 echo 'PASS: allocated posting blocks, committed retirement, protected roots, older snapshot, VACUUM, REINDEX and recovery'
+
+# Force a partial extent by reserving a small replacement after VACUUM
+# depleted a much larger committed level. Its metadata split must roll back.
+"${psql[@]}" > "$work/split-setup.log" <<'SQL'
+SELECT dli_research.compact_temporal('recycle_index',
+   decode('4c4d493103000000010000000a000000'||repeat('00',4*(4+2*10)),'hex'));
+SELECT recycle_insert(30001);
+SELECT dli_research.compact_temporal('recycle_index');
+DELETE FROM recycle_heap WHERE id NOT IN (SELECT id FROM recycle_heap ORDER BY id LIMIT 1000);
+VACUUM (INDEX_CLEANUP ON) recycle_heap;
+SELECT recycle_insert(35001);
+CREATE TABLE recycle_split_prior AS
+SELECT first_block,end_block,retired_component,retired_generation
+FROM dli_research.temporal_posting_pool WHERE physical_file=pg_relation_filenode('recycle_index')
+ORDER BY first_block;
+SELECT 1 / ((SELECT end_block-first_block FROM recycle_split_prior ORDER BY first_block LIMIT 1) > 12)::int;
+SELECT recycle_check(3,6000);
+SQL
+crash_at after_reservation -c "SELECT dli_research.compact_temporal('recycle_index')"
+"${psql[@]}" > "$work/split-validation.log" <<'SQL'
+WITH current_grants AS (
+   SELECT first_block,end_block,retired_component,retired_generation
+   FROM dli_research.temporal_posting_pool WHERE physical_file=pg_relation_filenode('recycle_index')
+)
+SELECT 1 / ((SELECT jsonb_agg(to_jsonb(current_grants) ORDER BY first_block) FROM current_grants)
+     IS NOT DISTINCT FROM
+    (SELECT jsonb_agg(to_jsonb(recycle_split_prior) ORDER BY first_block) FROM recycle_split_prior))::int;
+SELECT recycle_check(3,6000);
+CREATE TABLE recycle_split_publication AS SELECT dli_research.compact_temporal('recycle_index') AS event;
+SELECT 1 / ((event->>'posting_pages_reused')::int > 0)::int FROM recycle_split_publication;
+SELECT 1 / (EXISTS (
+    SELECT FROM dli_research.temporal_posting_pool p JOIN recycle_split_prior original
+       ON p.end_block=original.end_block AND p.retired_component=original.retired_component
+    WHERE p.physical_file=pg_relation_filenode('recycle_index') AND p.first_block>original.first_block
+))::int;
+SELECT recycle_check(4,6000);
+SQL
+echo 'PASS: partly consumed extent restored on rollback and split after retry'

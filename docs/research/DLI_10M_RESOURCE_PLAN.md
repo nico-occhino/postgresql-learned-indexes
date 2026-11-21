@@ -232,3 +232,12 @@ measure the real envelope. Preserve the peak and combined-memory
 diagnostic and collect the per-phase cgroup and PostgreSQL counters.
 A clean local 125K restore passes. A durable checkpoint restored in a
 different PBS allocation remains a separate gate.
+
+If staged on node-local scratch, four raw Float16 payloads at 10.12M
+represent about 57.91 GiB. They cover the canonical source, the COPY
+stream, and the incoming and live heaps before page and tuple
+overhead. Adding the recycling posting floor gives about 95.16 GiB of
+planned components. This arithmetic has no heap/index metadata, WAL,
+query temporary files, or checkpoint reserve. The 400 GiB node-local
+SSD planning request remains deliberately larger while those peaks
+remain unmeasured at level four.

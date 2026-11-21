@@ -206,3 +206,10 @@ for measurements and provenance.
 
 0.7 passed opt-in fault recovery at eight publication boundaries and after forced VACUUM interruption. A blocked reader held the reservation barrier. The fixture reused 3,498 heap TIDs. The restored 125K run retained its deeper roots and fallback across three new publications, reused 1,004 sealed blocks, and reopened after immediate shutdown.
 [Reclamation ADR](DLI_POSTING_RECLAMATION.md)
+
+Matched release runs now verify 346,320 recycled blocks at 300K and
+1,710,290 at 1M. Their final append/recycle sizes were 3.94/1.29 GiB
+and 16.77/3.72 GiB. The 1M recycled index reopened after immediate
+shutdown, and the separately interrupted partial-extent split restored
+its original free-space grant. The optimized 5.5M deployment is staged
+with a verified checksum manifest.
