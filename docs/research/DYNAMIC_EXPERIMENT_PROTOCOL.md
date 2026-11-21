@@ -98,3 +98,22 @@ model caching on, with five warm-up queries distinct from both panels.
 Its training sample predates the workload and may include future rows
 from the stream. Cache-off runs and candidate coverage were outside this
 single-run control. [Frozen LMI manifest](../../native/dli/experiments/verified_temporal300k_lmi.json)
+
+## Reproduce the native local arms
+
+Build the pinned disposable runtime with the native regression. Run the
+existing exact reference preparation first. From the project root in WSL,
+set PYTHONPATH as needed for the isolated Psycopg 3.2.13 install and use
+the CPU PyTorch/FAISS environment with the pinned trainer:
+
+    bash native/dli/tests/run_wsl.sh --learned --corruption
+    bash native/dli/experiments/run_native300k.sh "$runtime" "$inputs" "$exact" \
+      "$warmup_copy" "$new_run_directory" "$python"
+
+Pass --retrain for E1R, in a separate cluster. The launcher creates a
+unique archive directory and runs a second validator against the accepted
+exact output. Five distinct warm-up queries are excluded from timing.
+Timed query settings are interleaved in a fixed seeded order. Candidate
+counts are from EXPLAIN samples outside timed queries. Production
+compaction runs under the same locks as the explicit synchronous trainer
+handoff, so reported maintenance time includes blocking for training.

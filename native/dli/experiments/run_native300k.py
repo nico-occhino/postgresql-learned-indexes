@@ -1,0 +1,223 @@
+"""Drive native PostgreSQL E1 against the verified local SISAP23 references."""
+import argparse
+from collections import defaultdict
+import hashlib
+import json
+from pathlib import Path
+import random
+import re
+import struct
+import time
+
+import numpy as np
+import psycopg
+
+from native.dli.train_router import train
+from native.dli.experiments.preflight import digest, plan_nodes, read_json_lines
+
+BUDGETS = (2000, 8000, 32000)
+FULL = 2**31 - 1
+INDEX = "temporal_idx"
+QUERY = "SELECT ARRAY(SELECT id FROM live ORDER BY embedding <=> %s::halfvec LIMIT 30)"
+
+
+def copy_into(db, table, path):
+    with path.open("rb") as source, db.cursor() as cursor:
+        with cursor.copy(f"COPY {table} FROM STDIN (FORMAT binary)") as stream:
+            while data := source.read(1024 * 1024):
+                stream.write(data)
+
+
+def write(stream, row):
+    stream.write(json.dumps(row, allow_nan=False) + "\n")
+    stream.flush()
+
+
+def compact(db, events, iteration, retrain, threads):
+    # The training export and publication share the same transaction and
+    # heap/index locks. The sample therefore comes from the actual postings.
+    with db.transaction():
+        started = time.perf_counter()
+        wal = db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
+        payload = db.execute("SELECT dli_research.temporal_training(%s::regclass,%s)",
+                             (INDEX, retrain), binary=True).fetchone()[0]
+        training = None
+        model = None
+        if payload:
+            dims, buckets, rows = struct.unpack_from(">III", payload)
+            data = np.frombuffer(payload, dtype=">f2", offset=12).reshape(rows, dims)
+            original = hashlib.sha256(payload).hexdigest()
+            model, training = train(data.astype("<f2"), buckets, 42 + iteration, threads)
+            training["export_sha256"] = original
+        event = db.execute("SELECT dli_research.compact_temporal(%s::regclass,%s,%s)",
+                           (INDEX, model, retrain)).fetchone()[0]
+        size, wal_bytes = db.execute(
+            "SELECT pg_relation_size(%s),pg_wal_lsn_diff(pg_current_wal_insert_lsn(),%s)",
+            (INDEX, wal)).fetchone()
+        if event["published"]:
+            if (training is None) != event["model_reused"]:
+                raise ValueError("training and model-reuse markers disagree")
+            if training and training["model_sha256"] != event["model_sha256"]:
+                raise ValueError("trained model does not match the published router")
+        event.update(iteration=iteration, index_bytes=size, wal_bytes=int(wal_bytes),
+                     maintenance_ms=1000 * (time.perf_counter() - started), training=training)
+    write(events, event)
+    return event
+
+
+def scan_names(plan):
+    return {(n["Node Type"], n.get("Index Name")) for n in plan_nodes(plan[0]["Plan"])
+            if n["Node Type"].endswith("Scan")}
+
+
+def measure(db, phase, expected, queries, warmup, truth, out):
+    if db.execute("SELECT count(*) FROM live").fetchone()[0] != expected:
+        raise ValueError(f"wrong row count at {phase}")
+    qids = [qid for (p, qid) in truth if p == phase]
+    if not qids:
+        raise ValueError(f"missing independent ground truth for {phase}")
+    point_data = defaultdict(list)
+    notices = []
+    with db.transaction():
+        default = db.execute("EXPLAIN (FORMAT JSON) " + QUERY, (queries[1001],)).fetchone()[0]
+        write(out["plans"], {"phase":phase, "budget":"default", "plan":default})
+        db.execute("SET LOCAL enable_seqscan=off")
+        for budget in (*BUDGETS, FULL):
+            db.execute("SELECT set_config('dli.temporal_budget',%s,true)", (str(budget),))
+            def capture(diagnostic):
+                match = re.search(r"posting_slots=(\d+) scored=(\d+) fallbacks=(\d+)",
+                                  diagnostic.message_primary or "")
+                if match:
+                    notices.append([int(value) for value in match.groups()])
+
+            notices.clear()
+            db.add_notice_handler(capture)
+            try:
+                db.execute("SET LOCAL dli.trace=on")
+                plan = db.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + QUERY,
+                                  (queries[1001],)).fetchone()[0]
+                db.execute("SET LOCAL dli.trace=off")
+            finally:
+                db.remove_notice_handler(capture)
+            if len(notices) != 1 or notices[0][2] != 0:
+                raise ValueError(f"missing or unexpected candidate accounting: {notices}")
+            if scan_names(plan) != {("Index Scan",INDEX)}:
+                raise ValueError(f"not a named ordered scan at {phase}/{budget}")
+            write(out["plans"], {"phase":phase,"budget":budget,"plan":plan,"candidate_trace":notices[0]})
+            if budget == FULL:
+                if notices[0][1] != expected:
+                    raise ValueError(f"full-route physical candidates disagree at {phase}")
+                for qid in (1001, next(q for q in qids if q != 1001)):
+                    actual = db.execute(QUERY, (queries[qid],)).fetchone()[0]
+                    expected_ids = truth[phase,qid]
+                    if len(actual) != 30 or len(set(actual)) != 30:
+                        raise ValueError("exhaustive route underfilled")
+                    # Use the heap operator to disambiguate equal-score ties.
+                    if set(actual) != set(expected_ids):
+                        scores = "SELECT array_agg(embedding <=> %s::halfvec ORDER BY 1) FROM live WHERE id=ANY(%s)"
+                        def ranked(ids):
+                            return sorted(db.execute(scores, (queries[qid],ids)).fetchone()[0])
+                        if ranked(actual) != ranked(expected_ids):
+                            raise ValueError(f"exhaustive search disagrees at {phase}/{qid}")
+                    write(out["audits"], {"phase":phase,"qid":qid,"ids":actual})
+                continue
+            for probe in warmup:
+                db.execute(QUERY, (probe,)).fetchone()
+        order = [(qid,budget) for qid in qids for budget in BUDGETS]
+        random.Random(20261121).shuffle(order)
+        current = None
+        for qid, budget in order:
+            if current != budget:
+                db.execute("SELECT set_config('dli.temporal_budget',%s,true)", (str(budget),))
+                current = budget
+            ms, ids = db.execute("SELECT * FROM measure_temporal(%s::halfvec)", (queries[qid],)).fetchone()
+            if len(ids) != len(set(ids)) or any(i < 1 or i > 300000 for i in ids):
+                raise ValueError("invalid returned IDs")
+            if phase == "post_update" and any(129 <= i <= 256 for i in ids):
+                raise ValueError("returned a deleted ID")
+            ref = truth[phase,qid]
+            recall = [len(set(ids[:k]) & set(ref[:k]))/k for k in (10,30)]
+            panel = "validation" if qid > 1000 else "qdrant"
+            point_data[budget,panel].append((ms,*recall))
+            write(out["queries"],{"phase":phase,"budget":budget,"qid":qid,"ids":ids,"ms":ms})
+    for (budget,panel), rows in sorted(point_data.items()):
+        lat,r10,r30 = np.asarray(rows).T
+        write(out["summary"],{"phase":phase,"budget":budget,"panel":panel,
+                              "queries":len(rows),"p50_p95_p99_ms":np.percentile(lat,[50,95,99]).tolist(),
+                              "recall_at_10":float(r10.mean()),"recall_at_30":float(r30.mean())})
+
+
+def run(db, args):
+    for command in (
+        "CREATE EXTENSION vector",
+        "CREATE EXTENSION lmi VERSION '0.4'",
+        "CREATE EXTENSION dli",
+        "SET jit=off",
+        "SET track_io_timing=on",
+        "SET max_parallel_workers_per_gather=0",
+        "SET work_mem='96MB'",
+        "CREATE TABLE incoming(id int PRIMARY KEY, embedding halfvec(768) NOT NULL)",
+        "CREATE TABLE queries(LIKE incoming INCLUDING ALL)",
+        "CREATE TABLE warmup(LIKE incoming INCLUDING ALL)",
+        "CREATE TABLE live(LIKE incoming INCLUDING ALL)",
+        "CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops) WITH(temporal=true)",
+        """CREATE FUNCTION measure_temporal(q halfvec) RETURNS TABLE(ms float8, ids int[])
+        LANGUAGE plpgsql AS $$
+        DECLARE started timestamptz := clock_timestamp();
+        BEGIN
+          EXECUTE 'SELECT ARRAY(SELECT id FROM live ORDER BY embedding <=> $1 LIMIT 30)'
+              INTO ids USING q;
+          ms := extract(epoch FROM clock_timestamp()-started)*1000;
+          RETURN NEXT;
+        END $$""",
+    ):
+        db.execute(command)
+    copy_into(db, "incoming", args.inputs / "corpus.copy")
+    copy_into(db, "queries", args.inputs / "queries.copy")
+    copy_into(db, "warmup", args.warmup)
+    queries = dict(db.execute("SELECT id,embedding::text FROM queries").fetchall())
+    warmup = [probe for probe, in db.execute("SELECT embedding::text FROM warmup ORDER BY id")]
+    truth = {(r["phase"],r["qid"]):r["ids"] for r in read_json_lines(args.exact / "exact_results.jsonl")}
+    outputs = {name:(args.out / f"{name}.jsonl").open("x")
+               for name in ("publications","mutations","queries","plans","audits","summary")}
+    try:
+        for end in range(5000,300001,5000):
+            t = time.perf_counter()
+            db.execute("INSERT INTO live SELECT * FROM incoming WHERE id>%s AND id<=%s ORDER BY id",
+                       (end-5000,end))
+            write(outputs["mutations"],{"end":end,"insert_ms":1000*(time.perf_counter()-t)})
+            event = compact(db,outputs["publications"],end//5000,args.retrain,args.threads)
+            if not event["published"]:
+                raise ValueError("a full committed buffer did not publish")
+            if end % 50000 == 0:
+                db.execute("ANALYZE live")
+                print(f"Checkpoint {end}", flush=True)
+                measure(db,str(end),end,queries,warmup,truth,outputs)
+        db.execute("UPDATE live l SET embedding=s.embedding FROM incoming s WHERE s.id=l.id AND l.id<=128")
+        db.execute("DELETE FROM live WHERE id BETWEEN 129 AND 256")
+        # AUTO can skip the index when few heap pages contain dead TIDs.
+        db.execute("VACUUM (INDEX_CLEANUP ON, ANALYZE ON) live")
+        measure(db,"post_update",299872,queries,warmup,truth,outputs)
+    finally:
+        for stream in outputs.values():
+            stream.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("inputs","exact","warmup","out"):
+        parser.add_argument(name,type=Path)
+    parser.add_argument("--threads",type=int,default=4)
+    parser.add_argument("--retrain",action="store_true")
+    args = parser.parse_args()
+    args.out.mkdir()
+    exact = json.loads((args.exact / "exact_validation.json").read_text())
+    if exact["status"] != "passed" or any(digest(args.exact / k) != v for k,v in exact["artifacts_sha256"].items()):
+        raise ValueError("independent exact archive did not verify")
+    with psycopg.connect("",autocommit=True) as db:
+        run(db,args)
+    (args.out / "COMPLETE").write_text("All 300K temporal checkpoints finished.\n")
+
+
+if __name__ == "__main__":
+    main()

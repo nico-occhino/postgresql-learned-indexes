@@ -65,8 +65,15 @@ vectors. VACUUM runs the PostgreSQL dead-TID callback and skips removed slots
 on subsequent scans. Historical scans and concurrent writers passed the
 disposable regression. Existing indexes use the v5 format by default.
 Changing the format of an existing index requires REINDEX. The temporal
-option requires a logged index and a regular build. Learned-level publication,
-buffer rotation, compaction scheduling and page reuse are still pending.
+option requires a logged index and a regular build. Extension 0.2 enables
+committed learned-level publication and buffer rotation. An external
+maintenance client calls temporal_training and compact_temporal with the
+same logged index and the same transaction. The former holds the snapshot
+locks while the CPU model is trained. The latter schedules the target based
+on eligible postings, retains an occupied E1 router, and commits the active
+generation. The Python experiment driver calls it after every 5K batch.
+Ordinary inserts continue into the active buffer if the maintainer lags.
+Page reclamation and autonomous background scheduling remain open.
 The [test matrix](tests/matrix.json) gives the verified scope.
 
 The optional trainer needs NumPy, CPU PyTorch and FAISS. Invoke it from the

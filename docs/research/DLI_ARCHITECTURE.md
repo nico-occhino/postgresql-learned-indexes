@@ -137,9 +137,12 @@ boundary across rollback and WAL recovery.
 The default callbacks continue to serve the v5 layout. The opt-in temporal
 format serves a native initial buffer through actual PostgreSQL inserts,
 ordered scans and VACUUM. It passed the named path, older snapshot, TID reuse,
-concurrent append, REINDEX and immediate recovery checks. Connecting the
-transactional selector and production compactor is required to exercise
-occupied-level reuse and learned-level VACUUM at the same serving entry point.
+concurrent append, REINDEX and immediate recovery checks. Extension 0.2
+connects the selector to all temporal callbacks, publishes the selective
+merge and rotates the buffer under transaction-held locks. The real 300K
+E1 run passed all 60 publications and query checkpoints. The remaining
+scale limits are retention of physical generations, the training exchange,
+and maintenance lag outside a serialized client.
 See [source fidelity](SOMMEROVA_CODE_FIDELITY.md),
 [publication](DLI_GENERATION_PUBLICATION.md), and
 [selective compaction](DLI_SELECTIVE_COMPACTION.md).

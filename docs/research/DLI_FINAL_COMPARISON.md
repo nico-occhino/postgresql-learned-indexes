@@ -57,26 +57,63 @@ These were single sequential WSL runs over the same stored representations.
 Latency is backend statement time. The sampled full-size plans reported
 zero shared reads. They establish a local query and maintenance trade-off.
 The complete configuration grids, post-mutation outcomes, named plans and
-artifact hashes are preserved in the local manifests. The temporal DLI
-candidate now serves its initial buffer through the access method. It
-still needs verified serving publication and selective maintenance before
-a cross-method temporal conclusion or new MetaCentrum submission.
+artifact hashes are preserved in the local manifests. The controls ran separately from the native E1 workload below.
 See the [exact reference](../../native/dli/experiments/verified_temporal300k_exact.json),
 [IVFFlat results](../../native/dli/experiments/verified_temporal300k_ivfflat.json)
 [HNSW results](../../native/dli/experiments/verified_temporal300k_hnsw.json) and
 [frozen LMI results](../../native/dli/experiments/verified_temporal300k_lmi.json).
 
-## Go or no-go for the new MetaCentrum campaign
+## Verified native 300K E1
 
-The local sources, exact references and three incremental controls are
-reproducible from their archived hashes. Each ANN control passed 4,140
-observations and 21 named plan checks. The six 50K stages plus the deletion
-stage establish control behavior at the required scale.
+The native E1 run processed six ordered 50K batches with a committed
+publication at each 5K boundary. It used the same stored vectors, original
+1,000 pre-update queries, original 100 post-update queries, and separate
+40 validation queries as the accepted exact/control archives. The input,
+binary, trainer and driver hashes are recorded in the
+[E1 manifest](../../native/dli/experiments/verified_temporal300k_e1.json).
 
-The temporal DLI fixture validates the stored candidate graph and its
-bounded recovery cases. The AM serving callbacks, occupied-destination
-maintenance through that API and VACUUM integration still need a full local
-correctness and maintenance run. Measurements of native selective write cost,
-training work, retained index size, reclaimable pages and blocking remain
-necessary for the 10M allocation. The temporal MetaCentrum campaign is
-therefore a no-go at this checkpoint.
+The validator reconciled 60 publications, 4,140 timed observations, 35
+sampled plans (28 named routes and 7 default-planner samples) and 14
+exhaustive query audits. The full-route trace scored every live entry with
+zero fallback at all seven checkpoints. The final learned populations were
+25,000 and 275,000 with an empty buffer at the end of ingestion.
+
+| Candidate budget | Recall@10 | Recall@30 | p50 (ms) | p95 (ms) | p99 (ms) |
+|---|---:|---:|---:|---:|---:|
+| 2,000 | 0.6050 | 0.5886 | 7.19 | 12.42 | 15.37 |
+| 8,000 | 0.8009 | 0.7754 | 15.97 | 21.94 | 25.16 |
+| 32,000 | 0.9420 | 0.9280 | 40.70 | 57.78 | 60.94 |
+
+These are the held-out results before mutation. On the separate validation
+cohort, the highest budget reached 0.9475 Recall@10 and 0.9317 Recall@30.
+It qualified at the 0.90/0.88 target. No measured E1 point passed the
+0.95/0.92 validation target, so the stricter comparison has no E1 operating
+point. The 32K budget scored 32,107 physical entries in the sampled 300K
+plan. After mutations this setting reached 0.9230/0.9117 on the 100-query
+panel at a 40.01 ms median.
+
+There were seven training events and 53 exact model-root/hash reuses.
+The 85,000 selected training points took 12.24 seconds of sampling,
+clustering, and model fitting. The maintainer assigned 550,000 entries and
+wrote 2,275,000 learned postings because it also copied retained destination
+members. Combined maintenance took 90.10 seconds and advanced the WAL
+insert LSN by 3.35 GiB. The sum of 5K insertion batches was 16.10 seconds
+including their commits and excluding maintenance. The final index reached
+3.94 GiB with retired pages preserved.
+
+The first attempt reached 300K and failed the post-update physical
+candidate assertion. PostgreSQL's AUTO cleanup left 300,128 scored
+postings for 299,872 live rows. Running VACUUM with INDEX_CLEANUP ON on
+the stopped attempt's disposable cluster removed 256 dead index entries.
+The corrected full run then passed with 299,872 scored entries. The
+independent heap remains the visibility and score reference.
+
+## 10M gate
+
+The 300K native E1 result is validated. The new 10M submission remains
+gated on a bounded export and an index-space strategy. The measured
+postings footprint and the same 5K schedule project a minimum of about
+238 GiB of posting pages alone. The level-four event asks for a training
+source matrix of 5.5M vectors, beyond the current single-bytea transport.
+See the [resource plan](DLI_10M_RESOURCE_PLAN.md) for the estimates and
+required pilot.

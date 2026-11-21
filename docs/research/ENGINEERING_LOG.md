@@ -142,3 +142,21 @@ Prove generation/model/posting integrity with DLI-specific page corruption and c
   The fixture supplies the known-dead array explicitly. Temporal serving
   VACUUM must wire the actual AM callback and generation locks. Reclamation
   of empty space and stale generation roots remains open.
+
+### Serving compaction and local SISAP23
+
+- Implemented transactional serving selection, native scheduling, an external
+  trainer handshake, occupied-target assignment reuse and rotation through
+  the real PostgreSQL index access method. The extended suite checks real
+  publication rollback and interruption, older heap snapshots, VACUUM and
+  identical page bytes for an untouched learned level.
+- The initial 300K attempt stopped after AUTO VACUUM skipped its index
+  pass. It produced 300,128 scored postings for 299,872 visible rows.
+  Explicit INDEX_CLEANUP ON removed the 256 dead index entries in the
+  isolated reproduction. The corrected 300K E1 rerun passed all 4,140
+  timed results, 35 plan samples and 14 exhaustive audits. The failed
+  run and its ordinary and forced VACUUM logs were preserved in WSL.
+- The 10M append-only projection exceeds the prior scratch allocation.
+  The level-four source additionally exceeds the training transport
+  limit. A measured resource pilot and a separate HPC preflight are
+  required before a new 10M submission.

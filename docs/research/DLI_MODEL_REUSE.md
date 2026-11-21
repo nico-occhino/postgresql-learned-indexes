@@ -40,3 +40,11 @@ The index grew by exactly five 8 KiB blocks in this fixture. Three are the
 hierarchy. This verifies physical reuse for a prepared replacement. The
 serving maintenance scheduler still has to invoke the reuse path for real
 occupied destinations and report assignments, training work and WAL.
+
+In the verified real SISAP23 E1 workload, the serving maintainer used seven
+fresh models and reused 53 occupied routers. Independent replay matches
+each event to the expected level, assignment count and unchanged model
+root and SHA-256. Existing destination entries are written into their
+original buckets. Deeper levels keep their complete physical graph. The
+60000-row fixture hashes the untouched deeper model, directory and its
+posting-page range before and after the replacement.

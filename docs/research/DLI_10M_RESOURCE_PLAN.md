@@ -40,3 +40,33 @@ index builds and scans. These measurements describe the reference job's
 resource envelope. The temporal pilot must measure total memory and
 transient space during live selective publications before reserving the
 full-scale allocation. [Reference evidence](DLI_10M_RESULTS.md)
+
+## Projection from actual 300K E1
+
+The 60-publication local run wrote 2,275,000 learned posting entries and
+300,000 buffer entries. At halfvec(768), a posting occupies 1,542 payload
+bytes and a page packs up to five entries. Packed posting pages predict
+3.93 GiB, close to the 3.94 GiB measured index size. The difference covers
+page rounding and directory, model and buffer metadata.
+
+The corresponding exact schedule for 10,120,191 inputs assigns 33,180,000
+entries and writes 145,750,000 learned slots plus 10,120,191 initial
+buffer slots. With the current append-only format these consume about
+237.84 GiB before directories, models, heap, WAL or scratch copies.
+Cumulative maintenance WAL scaled by the observed 300K bytes per written
+entry is approximately 214 GiB. This is a projection for WAL generated
+over the run, with local retention governed by checkpointing. These
+figures reject the previous 200 GiB scratch request for this implementation.
+The final live populations, before post-ingest mutations, are 0, 220,000,
+4,400,000 and 5,500,000 in learned levels, plus 191 buffered.
+
+The first level-four publication is event 1,100 and includes 5.5M
+source vectors. Materializing the entire raw training export asks for
+8.448 GB, exceeding PostgreSQL's roughly 1 GiB single-varlena allocation
+limit. The 1M pilot reaches a 550K-vector level-three training source
+(844.8 MB). It can measure the level-three execution, memory and write
+path. A bounded source sampler or streamed export is required before
+level four. A safe reclamation mechanism or a lossless checkpointed
+space strategy must be measured before committing node-local storage.
+The 300K elapsed time is insufficient to project the deeper CPU and lock
+costs. [300K E1 manifest](../../native/dli/experiments/verified_temporal300k_e1.json)
