@@ -184,14 +184,14 @@ ReadPostingPage(Relation index, Page page, BlockNumber block, const DliPostingKe
         BadPosting(block);
 }
 
-int64
-DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
-                 int dimensions, DliPostingVisitor visit, void *context)
+static int64
+VisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
+              int dimensions, DliPostingVisitor visit, DliBlockVisitor visitBlock, void *context)
 {
     Size width = PostingWidth(dimensions);
     BlockNumber blocks = RelationGetNumberOfBlocks(index);
     BlockNumber block = first;
-    HalfVector *value = InitHalfVector(dimensions);
+    HalfVector *value = visit != NULL ? InitHalfVector(dimensions) : NULL;
     char *copy = palloc(BLCKSZ);
     int64 count = 0;
 
@@ -214,6 +214,8 @@ DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
         payload = (const char *) PageGetContents(page) + sizeof(header);
         memcpy(copy, payload, bytes);
         UnlockReleaseBuffer(buffer);
+        if (visitBlock != NULL)
+            visitBlock(block, context);
 
         for (int i = 0; i < header.entries; i++)
         {
@@ -225,15 +227,33 @@ DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
                 continue;
             if (!ValidTid(&tid))
                 BadPosting(block);
-            memcpy(value->x, item + sizeof(tid), sizeof(half) * dimensions);
-            visit(&tid, value, context);
+            if (visit != NULL)
+            {
+                memcpy(value->x, item + sizeof(tid), sizeof(half) * dimensions);
+                visit(&tid, value, context);
+            }
         }
         count += header.entries;
         block = header.next;
     }
     pfree(copy);
-    pfree(value);
+    if (value != NULL)
+        pfree(value);
     return count;
+}
+
+int64
+DliVisitPostings(Relation index, const DliPostingKey *key, BlockNumber first,
+                 int dimensions, DliPostingVisitor visit, void *context)
+{
+    return VisitPostings(index, key, first, dimensions, visit, NULL, context);
+}
+
+int64
+DliVisitPostingPages(Relation index, const DliPostingKey *key, BlockNumber first,
+                     int dimensions, DliBlockVisitor visit, void *context)
+{
+    return VisitPostings(index, key, first, dimensions, NULL, visit, context);
 }
 
 DliPostingPruneStats
@@ -463,9 +483,9 @@ DliAppendMutableBuffer(Relation index, BlockNumber root, int64 component, int di
     UnlockReleaseBuffer(anchor);
 }
 
-int64
-DliVisitMutableBuffer(Relation index, BlockNumber root, int64 component, int dimensions,
-                      DliPostingVisitor visit, void *context)
+static int64
+VisitMutableBuffer(Relation index, BlockNumber root, int64 component, int dimensions,
+                   DliPostingVisitor visit, DliBlockVisitor visitBlock, void *context)
 {
     DliBufferState state;
     DliPostingKey key = {0};
@@ -474,11 +494,27 @@ DliVisitMutableBuffer(Relation index, BlockNumber root, int64 component, int dim
 
     anchor = LockBufferState(index, root, component, dimensions, BUFFER_LOCK_SHARE, &state);
     key.component = component;
-    count = DliVisitPostings(index, &key, state.head, dimensions, visit, context);
+    if (visitBlock != NULL)
+        visitBlock(root, context);
+    count = VisitPostings(index, &key, state.head, dimensions, visit, visitBlock, context);
     UnlockReleaseBuffer(anchor);
     if (count != state.entries)
         BadPosting(root);
     return count;
+}
+
+int64
+DliVisitMutableBuffer(Relation index, BlockNumber root, int64 component, int dimensions,
+                      DliPostingVisitor visit, void *context)
+{
+    return VisitMutableBuffer(index, root, component, dimensions, visit, NULL, context);
+}
+
+int64
+DliVisitMutablePages(Relation index, BlockNumber root, int64 component, int dimensions,
+                     DliBlockVisitor visit, void *context)
+{
+    return VisitMutableBuffer(index, root, component, dimensions, NULL, visit, context);
 }
 
 DliPostingPruneStats

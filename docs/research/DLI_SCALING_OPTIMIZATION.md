@@ -73,6 +73,31 @@ and process snapshots at deep publication phase boundaries preserve
 unavailable counters as null. The archived first run lacks these counters
 and cannot be retrospectively apportioned.
 
+## Fixed-source export comparison
+
+The local fixture used 120,000 canonical SISAP23 rows. A real 50K
+publication built the first learned level. The next 70K were buffered
+without publishing a replacement. All exporters inspected that same
+locked physical snapshot and trained the same 100,000-row sample. The
+range arm used 10,000-row RPCs to exercise 12 repeated walks on the smaller
+fixture. Two repetitions ran in reverse order on the same host. The table
+includes the initial plan handshake and ordinal preparation, but excludes
+FAISS and MLP training. This is a warm fixed-source comparison.
+
+| Export mode | Median export wall time | Payload callback visits | Vector payload sent |
+|---|---:|---:|---:|
+| A0 bounded ranges | 2.249 s | 1,440,000 | 184.32 MB |
+| A1 one-pass full | 0.770 s | 120,000 | 184.32 MB |
+| A2 one-pass sample | 0.704 s | 120,000 | 153.60 MB |
+
+All six runs matched the complete source digest, sample bytes in original
+Torch order, and complete router bytes. Invalid ordinals were rejected.
+The native query plan was `ProjectSet`, and stopping the stream at
+`LIMIT 1` allowed another command in the same backend. Sampled export
+took 68.7% less export wall time than ranges on this fixture. Its median
+native spool/hash traversal was 0.207 s. This comparison has no measured
+level-four walltime or memory delta.
+
 ## Physical target reclamation
 
 The final baseline publication trained a new router, replaced all source
@@ -88,14 +113,18 @@ commits from aborted allocation at the individual-block level, or
 certify any of those blocks reusable. The current allocator recycles
 none of them.
 
-Physical reuse is feasible as a separate format milestone. First build a
-read-only mark traversal under the maintenance lock barrier. Follow the
-actual selector and the protected metapage fallback, then walk and
-classify its buffer, learned posting, model and directory chains. Mark
-by physical block plus component identity, and flag duplicate ownership.
-Report unreachable blocks separately until an allocation/retirement
-ledger can distinguish uncommitted orphans from superseded pages.
-Cross-check against relation size and archived publication totals.
+Physical reuse is feasible as a separate format milestone. Extension 0.6
+implements the read-only mark traversal under the maintenance lock barrier.
+It validates and follows the actual selector and the protected metapage
+fallback, then walks the buffer, learned posting, model and directory
+chains. It validates each component identity and rejects duplicate
+physical block references. Blocks outside both graphs are unclassified,
+and an allocation/retirement ledger is still needed to distinguish
+uncommitted orphans from superseded pages. The SQL fixture reconciles
+the categories with relation size, checks orphaned pages after rollback
+and verifies the same census after immediate shutdown and recovery.
+
+    SELECT dli_research.temporal_page_census('temporal_idx');
 
 Start reuse with sealed posting pages. The current readers require
 descending next-block links. Directory and hierarchy pages must also

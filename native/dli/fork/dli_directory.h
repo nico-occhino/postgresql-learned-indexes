@@ -30,6 +30,13 @@ typedef struct DliLevelRoot
     uint8 modelDigest[PG_SHA256_DIGEST_LENGTH];
 } DliLevelRoot;
 
+typedef void (*DliBlockVisitor)(BlockNumber block, void *context);
+
+extern LmiModel *DliReadLevelModelWithPages(Relation index, int dimensions, const DliLevelRoot *level,
+                                           DliBlockVisitor visit, void *context);
+extern DliBucketRoot *DliReadLevelDirectoryWithPages(Relation index, int dimensions, const DliLevelRoot *level,
+                                                    DliBlockVisitor visit, void *context);
+
 extern BlockNumber DliWriteLevelModel(Relation index, int dimensions, DliLevelRoot *level,
                                       unsigned char *raw, Size bytes);
 extern LmiModel *DliReadLevelModel(Relation index, int dimensions, const DliLevelRoot *level);

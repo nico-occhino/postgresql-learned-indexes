@@ -311,6 +311,8 @@ SQL
     "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
     start
     "${dli_psql[@]}" -c 'SELECT compact_check(59990)'
+    "${dli_psql[@]}" -c 'SELECT 1 / (compact_census_check(13,true) = census)::int FROM compact_census_before_restart'
+    echo 'PASS: page census reconciles current and fallback roots, protects rollback orphans, and agrees after crash recovery'
     echo 'PASS: named multilevel SQL scans preserve selective publication, router reuse, VACUUM and WAL replay'
 
     "${dli_psql[@]}" -c "INSERT INTO compact_heap SELECT i, '[1,0.2,0.3]' FROM generate_series(60001,65000)i"

@@ -914,3 +914,126 @@ dli_temporal_status(PG_FUNCTION_ARGS)
         (long long) meta.generation, levels, (long long) slots, (long long) entries,
         DLI_BUFFER_CAPACITY, entries >= DLI_BUFFER_CAPACITY ? "true" : "false"))));
 }
+
+typedef enum DliCensusKind
+{
+    DLI_CENSUS_META,
+    DLI_CENSUS_HIERARCHY,
+    DLI_CENSUS_BUFFER,
+    DLI_CENSUS_MODEL,
+    DLI_CENSUS_DIRECTORY,
+    DLI_CENSUS_POSTINGS,
+    DLI_CENSUS_FALLBACK,
+    DLI_CENSUS_KIND_COUNT
+} DliCensusKind;
+
+typedef struct DliCensus
+{
+    BlockNumber blocks;
+    uint8 *seen;
+    DliCensusKind kind;
+    int64 counts[DLI_CENSUS_KIND_COUNT];
+} DliCensus;
+
+static void
+MarkCensusBlock(BlockNumber block, void *context)
+{
+    DliCensus *census = context;
+    uint8 bit = 1 << (block % 8);
+
+    if (block >= census->blocks || (census->seen[block / 8] & bit) != 0)
+        ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED),
+                        errmsg("temporal DLI census found duplicate or invalid block %u", block)));
+    census->seen[block / 8] |= bit;
+    census->counts[census->kind]++;
+}
+
+static void
+CensusHierarchy(Relation index, const DliServingMeta *meta, DliCensus *census, bool fallback)
+{
+    DliBufferRoot buffer;
+    DliLevelRoot *levels;
+    int nlevels;
+
+    levels = DliReadHierarchy(index, meta->root, meta->generation, meta->dimensions, &nlevels, &buffer);
+    census->kind = fallback ? DLI_CENSUS_FALLBACK : DLI_CENSUS_HIERARCHY;
+    MarkCensusBlock(meta->root, census);
+    census->kind = fallback ? DLI_CENSUS_FALLBACK : DLI_CENSUS_BUFFER;
+    DliVisitMutablePages(index, buffer.root, buffer.component, meta->dimensions, MarkCensusBlock, census);
+    for (int position = 0; position < nlevels; position++)
+    {
+        DliLevelRoot *level = &levels[position];
+        DliBucketRoot *buckets;
+        LmiModel *model;
+        DliPostingKey key = {0};
+
+        census->kind = fallback ? DLI_CENSUS_FALLBACK : DLI_CENSUS_MODEL;
+        model = DliReadLevelModelWithPages(index, meta->dimensions, level, MarkCensusBlock, census);
+        pfree(model);
+        census->kind = fallback ? DLI_CENSUS_FALLBACK : DLI_CENSUS_DIRECTORY;
+        buckets = DliReadLevelDirectoryWithPages(index, meta->dimensions, level, MarkCensusBlock, census);
+        census->kind = fallback ? DLI_CENSUS_FALLBACK : DLI_CENSUS_POSTINGS;
+        key.component = level->component;
+        memcpy(key.model, level->modelDigest, sizeof(key.model));
+        for (int bucket = 0; bucket < level->buckets; bucket++)
+        {
+            key.bucket = bucket;
+            if (DliVisitPostingPages(index, &key, buckets[bucket].root, meta->dimensions,
+                                     MarkCensusBlock, census) != buckets[bucket].rows)
+                ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED),
+                                errmsg("temporal DLI census found a posting count mismatch")));
+        }
+        pfree(buckets);
+    }
+    pfree(levels);
+}
+
+/* This is a protected reachability measurement. Unclassified pages have no
+ * precise retirement or allocation provenance in the current format. */
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_temporal_page_census);
+Datum
+dli_temporal_page_census(PG_FUNCTION_ARGS)
+{
+    Oid oid = PG_GETARG_OID(0);
+    Oid heapOid;
+    Relation heap;
+    Relation index;
+    DliServingMeta fallback;
+    DliServingMeta current;
+    DliCensus census = {0};
+    int64 accounted = 0;
+
+    if (!object_ownercheck(RelationRelationId, oid, GetOuterUserId()))
+        elog(ERROR, "expected an owned temporal DLI index");
+    heapOid = IndexGetRelation(oid, false);
+    heap = table_open(heapOid, ShareLock);
+    index = index_open(oid, AccessExclusiveLock);
+    if (!DliTemporalOption(index) || IndexGetRelation(oid, false) != heapOid ||
+        !object_ownercheck(RelationRelationId, oid, GetOuterUserId()))
+        elog(ERROR, "expected an owned temporal DLI index");
+
+    fallback = ReadMeta(index);
+    current = ReadCurrent(index);
+    census.blocks = RelationGetNumberOfBlocks(index);
+    census.seen = palloc0(((Size) census.blocks + 7) / 8);
+    census.kind = DLI_CENSUS_META;
+    MarkCensusBlock(0, &census);
+    CensusHierarchy(index, &current, &census, false);
+    if (current.root != fallback.root)
+        CensusHierarchy(index, &fallback, &census, true);
+    for (int kind = 0; kind < DLI_CENSUS_KIND_COUNT; kind++)
+        accounted += census.counts[kind];
+
+    index_close(index, AccessExclusiveLock);
+    table_close(heap, ShareLock);
+    PG_RETURN_DATUM(DirectFunctionCall1(jsonb_in, CStringGetDatum(psprintf(
+        "{\"generation\":%lld,\"block_bytes\":%d,\"main_pages\":%u,"
+        "\"metapage_pages\":%lld,\"active_hierarchy_pages\":%lld,\"active_buffer_pages\":%lld,"
+        "\"active_model_pages\":%lld,\"active_directory_pages\":%lld,\"active_posting_pages\":%lld,"
+        "\"fallback_pages\":%lld,\"unclassified_unreachable_pages\":%lld,\"reusable_pages\":0}",
+        (long long) current.generation, BLCKSZ, census.blocks,
+        (long long) census.counts[DLI_CENSUS_META], (long long) census.counts[DLI_CENSUS_HIERARCHY],
+        (long long) census.counts[DLI_CENSUS_BUFFER], (long long) census.counts[DLI_CENSUS_MODEL],
+        (long long) census.counts[DLI_CENSUS_DIRECTORY], (long long) census.counts[DLI_CENSUS_POSTINGS],
+        (long long) census.counts[DLI_CENSUS_FALLBACK], (long long) (census.blocks - accounted)))));
+}

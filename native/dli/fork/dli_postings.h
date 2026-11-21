@@ -1,6 +1,8 @@
 #ifndef DLI_POSTINGS_H
 #define DLI_POSTINGS_H
 
+#include "dli_directory.h"
+
 /* Physical identity of a sealed bucket within a learned component.
  * Different hierarchy generations can reuse the same immutable component. */
 typedef struct DliPostingKey
@@ -33,6 +35,12 @@ extern void DliAppendMutableBuffer(Relation index, BlockNumber root, int64 compo
                                   const DliPostingInput *input);
 extern int64 DliVisitMutableBuffer(Relation index, BlockNumber root, int64 component, int dimensions,
                                  DliPostingVisitor visit, void *context);
+
+/* Census variants validate the same pages without decoding vector values. */
+extern int64 DliVisitPostingPages(Relation index, const DliPostingKey *key, BlockNumber first,
+                                 int dimensions, DliBlockVisitor visit, void *context);
+extern int64 DliVisitMutablePages(Relation index, BlockNumber root, int64 component, int dimensions,
+                                 DliBlockVisitor visit, void *context);
 
 typedef struct DliPostingPruneStats
 {

@@ -71,6 +71,26 @@ BEGIN
         RAISE EXCEPTION 'rollback published a hierarchy';
     END IF;
 END $$;
+CREATE FUNCTION compact_census_check(wanted_generation bigint, have_fallback boolean) RETURNS jsonb
+LANGUAGE plpgsql AS $$
+DECLARE
+    census jsonb := dli_research.temporal_page_census('compact_index');
+    pages bigint := (census->>'main_pages')::bigint;
+    subtotal bigint;
+BEGIN
+    SELECT sum(value::bigint) INTO subtotal FROM jsonb_each_text(census)
+    WHERE key LIKE '%_pages' AND key <> 'main_pages';
+    IF pages <> subtotal
+       OR pages * (census->>'block_bytes')::bigint <> pg_relation_size('compact_index')
+       OR (census->>'generation')::bigint <> wanted_generation
+       OR ((census->>'fallback_pages')::bigint > 0) <> have_fallback
+       OR (census->>'unclassified_unreachable_pages')::bigint <= 0
+       OR (census->>'reusable_pages')::bigint <> 0 THEN
+        RAISE EXCEPTION 'invalid temporal page census: %', census;
+    END IF;
+    RETURN census;
+END $$;
+SELECT compact_census_check(1, false);
 INSERT INTO compact_events SELECT dli_research.compact_temporal('compact_index',compact_test_model(10));
 SELECT compact_check(5000);
 DO $$
@@ -122,3 +142,4 @@ SELECT compact_check(60000);
 DELETE FROM compact_heap WHERE id<=10;
 VACUUM compact_heap;
 SELECT compact_check(59990);
+CREATE TABLE compact_census_before_restart AS SELECT compact_census_check(13, true) AS census;

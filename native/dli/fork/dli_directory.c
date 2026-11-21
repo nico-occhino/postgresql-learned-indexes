@@ -235,7 +235,8 @@ DliWriteLevelModel(Relation index, int dimensions, DliLevelRoot *level,
 }
 
 LmiModel *
-DliReadLevelModel(Relation index, int dimensions, const DliLevelRoot *level)
+DliReadLevelModelWithPages(Relation index, int dimensions, const DliLevelRoot *level,
+                           DliBlockVisitor visit, void *context)
 {
     BlockNumber block = level->modelRoot;
     unsigned char *raw = NULL;
@@ -265,6 +266,8 @@ DliReadLevelModel(Relation index, int dimensions, const DliLevelRoot *level)
         }
         if (header.total != bytes)
             BadDirectory();
+        if (visit != NULL)
+            visit(block, context);
         memcpy(raw + offset, chunk, header.count);
         offset += header.count;
         block = header.next;
@@ -279,6 +282,12 @@ DliReadLevelModel(Relation index, int dimensions, const DliLevelRoot *level)
     model->raw = NULL;
     model->half_input = true;
     return model;
+}
+
+LmiModel *
+DliReadLevelModel(Relation index, int dimensions, const DliLevelRoot *level)
+{
+    return DliReadLevelModelWithPages(index, dimensions, level, NULL, NULL);
 }
 
 BlockNumber
@@ -321,7 +330,8 @@ DliWriteLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level
 }
 
 DliBucketRoot *
-DliReadLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level)
+DliReadLevelDirectoryWithPages(Relation index, int dimensions, const DliLevelRoot *level,
+                               DliBlockVisitor visit, void *context)
 {
     BlockNumber block = level->directory;
     int offset = 0;
@@ -344,6 +354,8 @@ DliReadLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level)
             header.modelComponent != level->modelComponent ||
             memcmp(header.modelDigest, level->modelDigest, sizeof(header.modelDigest)) != 0)
             BadDirectory();
+        if (visit != NULL)
+            visit(block, context);
         offset += header.count;
         block = header.next;
     } while (BlockNumberIsValid(block));
@@ -351,6 +363,12 @@ DliReadLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level)
         BadDirectory();
     CheckBuckets(level, buckets, level->directory);
     return buckets;
+}
+
+DliBucketRoot *
+DliReadLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level)
+{
+    return DliReadLevelDirectoryWithPages(index, dimensions, level, NULL, NULL);
 }
 
 BlockNumber
