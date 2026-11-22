@@ -23,4 +23,5 @@ trap '"$bin/pg_ctl" -D "$run/db" -m fast -w stop' EXIT
   -o "-h '' -k $PGHOST -c shared_buffers=2GB -c autovacuum=off" -w start
 "$python" -m native.dli.experiments.run_native_resource_pilot \
   "$corpus" "$queries" "$run/out" "$@" 2>&1 | tee "$run/workload.log"
-(cd "$run/out" && sha256sum validation.json publications.jsonl audits.jsonl resources.jsonl > ARTIFACTS.SHA256)
+(cd "$run/out" && sha256sum validation.json publications.jsonl audits.jsonl resources.jsonl \
+    $(ls quality-*.jsonl 2>/dev/null) > ARTIFACTS.SHA256)

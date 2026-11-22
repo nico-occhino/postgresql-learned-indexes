@@ -17,6 +17,9 @@ if [[ ${1:-} == --inside ]]; then
     if [[ "$2" == recycle ]]; then
         extra+=(--recycle-postings)
     fi
+    if [[ ${4:-} == quality ]]; then
+        extra+=(--quality /lab/quality)
+    fi
     exec bash source/native/dli/experiments/run_native_resource_pilot.sh \
         runtime corpus.f16le queries.copy db-run venv/bin/python \
         --rows "$rows" --scratch-reserve-gib 32 --threads 8 "${extra[@]}"
@@ -32,6 +35,12 @@ if [[ "$rows" == 10120191 ]]; then
     : "${DLI_RESOURCE_GATE_DIR:?}" "${DLI_RESOURCE_GATE_JOB:?}"
 fi
 allocator=${DLI_LEVEL4_ALLOCATOR:-append}
+# Optional preregistered query-quality phase (PREREGISTRATION_TEMPORAL_QUALITY.md).
+quality=${DLI_TEMPORAL_QUALITY:-0}
+case "$quality" in
+    0|1) ;;
+    *) echo "DLI_TEMPORAL_QUALITY must be 0 or 1" >&2; exit 2 ;;
+esac
 case "$allocator" in
     append|recycle) ;;
     *) echo "allocator must be append or recycle" >&2; exit 2 ;;
@@ -62,7 +71,11 @@ persist() {
             rc=1
         fi
     done
-    for file in validation.json publications.jsonl audits.jsonl resources.jsonl memory-phases.jsonl ARTIFACTS.SHA256; do
+    local outputs=(validation.json publications.jsonl audits.jsonl resources.jsonl memory-phases.jsonl)
+    if [[ "$quality" == 1 ]]; then
+        outputs+=(quality-exact.jsonl quality-timed.jsonl quality-work.jsonl quality-plans.jsonl)
+    fi
+    for file in "${outputs[@]}" ARTIFACTS.SHA256; do
         if [[ -f "$work/db-run/out/$file" ]]; then
             if [[ "$file" == ARTIFACTS.SHA256 ]]; then
                 cp -- "$work/db-run/out/$file" "$output/DRIVER.SHA256" || rc=1
@@ -77,6 +90,9 @@ persist() {
     done
     if (( rc == 0 )); then
         files+=(independent-validation.json)
+        if [[ "$quality" == 1 ]]; then
+            files+=(quality-validation.json)
+        fi
         (cd "$output" && sha256sum -c DRIVER.SHA256 &&
             sha256sum -- "${files[@]}" > ARTIFACTS.SHA256 && sha256sum -c ARTIFACTS.SHA256) || rc=1
     fi
@@ -98,6 +114,7 @@ trap 'exit 143' TERM INT
     findmnt -T "$SCRATCHDIR" -o SOURCE,FSTYPE,TARGET
     cat /proc/self/cgroup
     printf 'allocator=%s\n' "$allocator"
+    printf 'quality=%s\n' "$quality"
 } > "$output/host.txt"
 case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in
     nfs*|cifs|fuse*|"") echo "node-local scratch required" >&2; exit 1 ;;
@@ -129,6 +146,9 @@ monitor_pid=$!
 
 cp -- "$DLI_LEVEL4_STAGE/"{DEPLOYMENT.SHA256,revision.txt} "$output/"
 cp -- "$DLI_LEVEL4_STAGE/"{DEPLOYMENT.SHA256,revision.txt,ubuntu-26.04.sif,postgres18-pgvector087.tar.gz,python.tar.gz,wheels.tar.gz,source.tar.gz,vector.so,queries.copy,run_temporal_level4.pbs} "$work/"
+if [[ "$quality" == 1 ]]; then
+    cp -- "$DLI_LEVEL4_STAGE/quality.tar.gz" "$work/"
+fi
 cd "$work"
 sha256sum -c DEPLOYMENT.SHA256
 mkdir runtime python wheels source
@@ -136,6 +156,11 @@ tar -xzf postgres18-pgvector087.tar.gz -C runtime
 tar -xzf python.tar.gz -C python
 tar -xzf wheels.tar.gz -C wheels
 tar -xzf source.tar.gz -C source
+if [[ "$quality" == 1 ]]; then
+    grep -q ' quality.tar.gz$' DEPLOYMENT.SHA256 || { echo "quality inputs are not in the deployment manifest" >&2; exit 1; }
+    mkdir quality
+    tar -xzf quality.tar.gz -C quality
+fi
 if [[ "$rows" == 10120191 ]]; then
     python3 source/native/dli/experiments/validate_temporal_scale_gate.py \
         "$DLI_RESOURCE_GATE_DIR" "$DLI_RESOURCE_GATE_JOB" > "$output/resource-gate.json"
@@ -146,6 +171,12 @@ cp -- source/native/dli/extension/*.sql source/native/dli/extension/dli.control 
     runtime/usr/share/postgresql/18/extension/
 cp -- "$DLI_CANONICAL_CORPUS" corpus.f16le
 singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
-    /bin/bash /lab/source/native/dli/experiments/run_temporal_level4.pbs --inside "$allocator" "$rows"
+    /bin/bash /lab/source/native/dli/experiments/run_temporal_level4.pbs --inside "$allocator" "$rows" \
+    "$([[ "$quality" == 1 ]] && echo quality || echo none)"
 (cd source && python3 -m native.dli.experiments.validate_temporal_resource_pilot "$work/db-run/out" \
     --expected-rows "$rows") | tee "$output/independent-validation.json"
+if [[ "$quality" == 1 ]]; then
+    singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif /bin/bash -c \
+        "cd /lab/source && /lab/venv/bin/python -m native.dli.experiments.validate_temporal_quality \
+            /lab/db-run/out /lab/quality --expected-rows $rows" | tee "$output/quality-validation.json"
+fi

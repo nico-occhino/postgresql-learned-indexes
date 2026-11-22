@@ -24,12 +24,16 @@ def require(condition, message):
 
 def validate(directory, expected_rows, *, checksum_name="ARTIFACTS.SHA256"):
     artifact_names = {"validation.json", "publications.jsonl", "audits.jsonl", "resources.jsonl"}
+    # The optional query-quality phase adds its own files; validate_temporal_quality checks them.
+    optional_names = {f"quality-{kind}.jsonl" for kind in ("exact", "timed", "work", "plans")}
     hashes = {}
     for line in (directory / checksum_name).read_text().splitlines():
         sha, name = line.split()
-        require(name in artifact_names and name not in hashes, "unexpected or duplicate artifact")
+        require(name in artifact_names | optional_names and name not in hashes, "unexpected or duplicate artifact")
         hashes[name] = sha
-    require(hashes.keys() == artifact_names, "missing artifact digest")
+    require(artifact_names <= hashes.keys(), "missing artifact digest")
+    require(not (hashes.keys() & optional_names) or optional_names <= hashes.keys(),
+            "incomplete quality artifact set")
     for name, sha in hashes.items():
         with (directory / name).open("rb") as stream:
             require(hashlib.file_digest(stream, "sha256").hexdigest() == sha, f"checksum mismatch for {name}")

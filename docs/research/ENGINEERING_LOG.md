@@ -213,3 +213,18 @@ and 16.77/3.72 GiB. The 1M recycled index reopened after immediate
 shutdown, and the separately interrupted partial-extent split restored
 its original free-space grant. The optimized 5.5M deployment is staged
 with a verified checksum manifest.
+
+## Audit and 10M quality preparation (22 November)
+
+CI had failed on every recent PR #2 run because the container lacked
+`psycopg`, so the native suite never ran there; the workflow now installs
+it. The census's unclassified pages were decoded page by page: on a 100K
+recycled run they are exactly 19 drained mutable buffers (19,019 pages)
+plus 87 stale hierarchy, directory and model pages, with no leaked learned
+posting. The fix (retiring drained buffers) is scheduled after the quality
+job so the validated native binary stays unchanged. The router hash
+mismatch was two separate Qdrant trainings; PostgreSQL's imported model is
+bit-identical in function to the accepted router (0 ULP on 128 probes).
+A preregistered quality phase now measures the final 10M temporal
+hierarchy on the Qdrant Emma-path cohorts, gold and budget grid.
+[Audit](AUDIT_2026-11-22.md), [preregistration](PREREGISTRATION_TEMPORAL_QUALITY.md)

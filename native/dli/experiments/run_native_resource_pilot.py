@@ -176,6 +176,12 @@ def run(db, args):
                             "ordered_ids_match": actual == exact,
                             "actual_scores": actual_scores, "exact_scores": exact_scores,
                             "exact_plan": exact_plan, "plan": plan})
+    quality = None
+    if args.quality:
+        # Preregistered query-quality phase on the final hierarchy (see temporal_quality.py).
+        from native.dli.experiments.temporal_quality import measure_quality
+        quality = measure_quality(db, args.quality, args.directory, args.rows, tail_rows,
+                                  budgets=args.quality_budgets, log=lambda m: print(m, flush=True))
     events = read_json_lines(args.directory / "publications.jsonl")
     census = None
     if db.execute("SELECT to_regprocedure('dli_research.temporal_page_census(regclass)') IS NOT NULL").fetchone()[0]:
@@ -196,7 +202,7 @@ def run(db, args):
             "scratch_reserve_bytes":args.scratch_reserve_bytes,
             "index_peak_bytes":max(final_index_bytes, *(e["index_bytes"] for e in events)),
             "recycle_postings":args.recycle_postings, "final_page_census":census,
-            "final_buffered_rows":tail_rows}
+            "final_buffered_rows":tail_rows, "quality":quality}
 
 
 def main():
@@ -211,7 +217,13 @@ def main():
     p.add_argument("--training-chunk-rows",type=int,default=100_000)
     p.add_argument("--recycle-postings", action="store_true")
     p.add_argument("--training-export", choices=("range", "full", "sample"), default="sample")
+    p.add_argument("--quality", type=Path,
+                   help="run the preregistered query-quality phase with this hash-checked input directory")
+    p.add_argument("--quality-budgets", type=lambda v: [int(x) for x in v.split(",")],
+                   help="override the manifest budgets (local smoke tests only)")
     a = p.parse_args()
+    if a.quality_budgets and not a.quality:
+        p.error("--quality-budgets requires --quality")
     if not supports_row_count(a.rows):
         p.error("rows must be a multiple of 5,000 through 5,500,000, or the full 10,120,191-row corpus")
     if a.scratch_reserve_gib < 0 or a.threads < 1:
