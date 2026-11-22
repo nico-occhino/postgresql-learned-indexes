@@ -4,6 +4,15 @@
 **Branch baseline:** `feature/native-dli`, branched from verified static commit `4c94905742d7f33a8ff8991e0db211bea4aa1e8b`
 **Purpose:** reconcile accepted evidence without rerunning the 10M campaign. This document separates directly observed facts from qualification and inference.
 
+> **Amendment, 22 November 2026.** The router-hash discrepancy is resolved
+> ([audit §5](AUDIT_2026-11-22.md)). `35df7ec2…` belongs to the 5 October Phase-G Qdrant
+> collection `sisap2023_10m_f16_lmi` whose `queries.full.jsonl` this audit paired against;
+> `332bf5a2…` is the accepted 28 October generation that PostgreSQL imported. They are
+> separate trainings with the same configuration, not two encodings of one model.
+> PostgreSQL's imported model is bit-identical in function to the accepted Qdrant router
+> (0 ULP on 128 probes, `tools/router_parity_audit.py`). The Qdrant column below is
+> therefore a different router's output; read it as same-configuration evidence only.
+
 ## Decision in brief
 
 The archived Qdrant and PostgreSQL query outputs can be paired on **120 identical SISAP23 source query rows** (40 validation rows 1000–1039 and 80 held-out rows 2000–2079). We reanalyzed these files offline; no database or Qdrant server was queried and no benchmark was rerun. PostgreSQL exact halfvec top-10 sets overlap the official SISAP gold by 99.625% on the held-out cohort (77/80 query sets are identical; minimum per-query overlap is 9/10). The four non-identical test sets are therefore preserved as numerical-contract evidence, not “fixed” by changing ground truth.
