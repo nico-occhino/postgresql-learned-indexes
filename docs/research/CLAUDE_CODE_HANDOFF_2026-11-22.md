@@ -1,9 +1,13 @@
 # Claude Code handoff: temporal DLI reclamation and 10M run
 
-**Prepared:** 2026-11-22 (Europe/Rome)  
-**Repository:** `C:\Users\nicoo\Workspace\Learning stuff\PostgreSQL-Learned-Indexes`  
-**Branch:** `feature/native-dli`  
-**Last verified repository HEAD and origin head:** `7eab03845d417d5915e8e9855a8172bd2d8c3207`  
+**Prepared:** 2026-11-22 (Europe/Rome)
+
+**Repository:** `C:\Users\nicoo\Workspace\Learning stuff\PostgreSQL-Learned-Indexes`
+
+**Branch:** `feature/native-dli`
+
+**Last verified repository HEAD and origin head:** `7eab03845d417d5915e8e9855a8172bd2d8c3207`
+
 **Pull request:** [#2](https://github.com/nico-occhino/postgresql-learned-indexes/pull/2), open draft against `master`, not merged.
 
 ## Immediate mission
@@ -61,7 +65,8 @@ Both records below are last known states from the prior session, not verified cu
 
 The 10M job is intended to start only if the gate job exits successfully **and** its own preflight passes. The full job's startup validator requires the gate archive checksums and independent publication replay, PBS and sampled cgroup memory both below 153 GiB, and at least 80 GiB sampled scratch free. Missing evidence fails closed before it copies the corpus or starts PostgreSQL. If the 5.5M job failed, PBS `afterok` should prevent a normal launch, but verify both jobs rather than assuming.
 
-5.5M submission record: [`metacentrum_temporal_reclamation_level4_submission.json`](../../native/dli/experiments/metacentrum_temporal_reclamation_level4_submission.json).  
+5.5M submission record: [`metacentrum_temporal_reclamation_level4_submission.json`](../../native/dli/experiments/metacentrum_temporal_reclamation_level4_submission.json).
+
 10M submission record: [`metacentrum_temporal_full10m_submission.json`](../../native/dli/experiments/metacentrum_temporal_full10m_submission.json).
 
 ## Immutable staged inputs
