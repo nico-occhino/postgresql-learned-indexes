@@ -7,6 +7,7 @@ from native.dli.experiments.run_native_resource_pilot import (
     FULL_CORPUS_ROWS,
     supports_row_count,
 )
+from native.dli.experiments.validate_temporal_resource_pilot import supports_expected_rows
 from native.dli.experiments.validate_temporal_scale_gate import parse_memory_bytes
 
 
@@ -19,6 +20,12 @@ class FullScaleTemporalScheduleTests(unittest.TestCase):
         self.assertFalse(supports_row_count(5_505_000))
         self.assertFalse(supports_row_count(FULL_CORPUS_ROWS - 1))
         self.assertFalse(supports_row_count(FULL_CORPUS_ROWS + 5_000))
+
+    def test_independent_validator_accepts_the_full_corpus_tail(self):
+        self.assertTrue(supports_expected_rows(FULL_CORPUS_ROWS))
+        self.assertTrue(supports_expected_rows(5_500_000))
+        self.assertFalse(supports_expected_rows(FULL_CORPUS_ROWS - 1))
+        self.assertFalse(supports_expected_rows(FULL_CORPUS_ROWS + 5_000))
 
     def test_full_schedule_keeps_the_191_row_tail_out_of_publications(self):
         rows = FULL_CORPUS_ROWS

@@ -9,6 +9,13 @@ from native.dli.experiments.validate_temporal_compute_preflight import read_line
 from native.dli.temporal_policy import sample_size
 from native.dli.experiments.recycling_evidence import validate_recycling
 
+FULL_CORPUS_ROWS = 10_120_191
+
+
+def supports_expected_rows(rows):
+    """Accept complete 5K prefixes and the canonical corpus's 191-row tail."""
+    return rows >= 5_000 and (rows % 5_000 == 0 or rows == FULL_CORPUS_ROWS)
+
 
 def require(condition, message):
     if not condition:
@@ -100,7 +107,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--expected-rows", type=int, required=True)
+    parser.add_argument("--checksum-name", default="ARTIFACTS.SHA256",
+                        help="checksum manifest filename (PBS archives rename the driver's manifest)")
     args = parser.parse_args()
-    if args.expected_rows < 5000 or args.expected_rows % 5000:
-        parser.error("expected rows must be a positive 5,000-row multiple")
-    print(json.dumps(validate(args.directory, args.expected_rows)))
+    if not supports_expected_rows(args.expected_rows):
+        parser.error("expected rows must be a positive 5,000-row multiple or the full 10,120,191-row corpus")
+    print(json.dumps(validate(args.directory, args.expected_rows, checksum_name=args.checksum_name)))
