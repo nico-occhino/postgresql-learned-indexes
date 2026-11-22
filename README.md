@@ -7,8 +7,8 @@ An MSc thesis research project evaluating learned routing and vector indexes acr
 - **Baseline 01:** introductory exact-search SQL example.
 - **Baseline 02:** deterministic 10K synthetic cosine benchmark for exact pgvector, IVFFlat and HNSW.
 - **Static LMI:** implemented as a PostgreSQL access method over the pinned pgvector 0.8.7 IVF page/callback infrastructure. SISAP23 300K and 10.12M halfvec campaigns are documented with independent exact references, plans and raw artifacts retained outside Git.
-- **DLI prototype:** `native/dli` registers a separate `dli` access method with one frozen learned base level and a WAL-backed insertion-list implementation. DLI-specific regressions cover buffer routing, rollback, indexed update/delete, VACUUM, committed-buffer crash recovery, repeatable-read visibility through concurrent delete/insert and VACUUM, two concurrent writer backends, model-registry independence, interrupted REINDEX publication, physical model-page corruption rejection and recycled heap TIDs. This remains a correctness prototype: it has no multi-level hierarchy, capacity scheduler, posting/directory corruption or mixed-generation fault matrix, or compaction, and has no performance claims.
-- **Cross-engine audit:** existing Qdrant and PostgreSQL outputs were paired offline for 120 shared SISAP23 query rows. Recall references are retained separately; router-file identity and performance timing remain qualified. See [static comparability](docs/research/STATIC_CROSS_ENGINE_COMPARABILITY.md), [rerun decision](docs/research/STATIC_EXPERIMENT_GAP_DECISION.md), and the [DLI prototype guide](native/dli/README.md).
+- **Dynamic LMI (DLI):** `native/dli` registers a separate `dli` access method. Version 0.1 is a single frozen level plus a WAL-backed insertion buffer (10.12M build/append/drain run, job 25794264). The temporal hierarchy (extension 0.7) implements Sommerová's E1 schedule: 5K buffer, arity 10, Bentley–Saxe cascade, router reuse on occupied levels, transactional publication and an opt-in WAL-backed posting recycler. It is validated at 300K (E1 and E1R against IVFFlat, HNSW and frozen LMI) and ingested all 10,120,191 rows at 10M (job 25840511: 2,024 publications, three exhaustive audits). The 10M run measured ingestion and resources, not query quality; the preregistered quality run is [PREREGISTRATION_TEMPORAL_QUALITY.md](docs/research/PREREGISTRATION_TEMPORAL_QUALITY.md). Known limits: drained buffers are not yet recycled (about 40% of the file, see the [audit](docs/research/AUDIT_2026-11-22.md)); the default planner does not choose the index; maintenance and training are invoked from outside the server; no filtered-search fallback.
+- **Cross-engine audit:** existing Qdrant and PostgreSQL outputs were paired offline for 120 shared SISAP23 query rows. Recall references are retained separately; router-file identity and performance timing remain qualified. See [static comparability](docs/research/STATIC_CROSS_ENGINE_COMPARABILITY.md), [rerun decision](docs/research/STATIC_EXPERIMENT_GAP_DECISION.md), and the [DLI prototype guide](native/dli/README.md). Router function identity with the accepted Qdrant generation is proven bit for bit; the paired Qdrant query archive comes from a different (5 October) training ([audit §5](docs/research/AUDIT_2026-11-22.md)).
 
 ## Reproduce local checks
 
@@ -22,7 +22,7 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Run the bounded native regression in WSL from the project root:
+Run the bounded native regression in WSL from the project root (work from a WSL clone, not the `C:` checkout):
 
 ```bash
 bash native/lmi/tests/run_wsl.sh --learned

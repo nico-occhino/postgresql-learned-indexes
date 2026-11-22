@@ -1,2 +1,6 @@
+# Repository text is LF everywhere, including Windows checkouts used from WSL.
+* text=auto eol=lf
 *.sh text eol=lf
 *.pbs text eol=lf
+*.ps1 text eol=crlf
+*.json text eol=lf

@@ -1,4 +1,4 @@
-name: Native LMI checks
+name: Native LMI and DLI checks
 
 on:
   pull_request:
@@ -10,14 +10,14 @@ permissions:
 jobs:
   native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Build and test in Ubuntu 26.04
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -w /src ubuntu:26.04 bash -euxc '
             apt-get update
-            apt-get install -y --no-install-recommends               gcc libc6-dev python3 python3-numpy curl ca-certificates               libssl3t64 libgssapi-krb5-2 liblz4-1 libselinux1 libsystemd0               libuuid1 libzstd1 libreadline8t64 zlib1g
+            apt-get install -y --no-install-recommends               gcc libc6-dev python3 python3-numpy python3-psycopg curl ca-certificates               libssl3t64 libgssapi-krb5-2 liblz4-1 libselinux1 libsystemd0               libuuid1 libzstd1 libreadline8t64 zlib1g
             useradd --create-home --shell /bin/bash tester
             export PYTHONDONTWRITEBYTECODE=1
             runuser -u tester -- python3 -m unittest discover -s tests -v
