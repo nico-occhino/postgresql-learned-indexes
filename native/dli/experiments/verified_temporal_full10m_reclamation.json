@@ -1,0 +1,99 @@
+{
+  "job_id": "25828450.pbs-m1.metacentrum.cz",
+  "gate_job_id": "25828252.pbs-m1.metacentrum.cz",
+  "source_revision": "c31eb20a002eab6eb247997b05c95052d416c77c",
+  "deployment_manifest_sha256": "dc19e174b9ff0a0eda87feb76815b3cdde69e0ed9c047c905a4d4a21a3b15e24",
+  "pbs": {
+    "Exit_status": 2,
+    "job_state": "F",
+    "Stageout_status": 1,
+    "queue": "q_1d",
+    "exec_host": "alfrid2/12*8",
+    "resources_used": {
+      "cpupercent": 133,
+      "cput": "04:03:52",
+      "diag_messages": "'{}'",
+      "mem": "131330448kb",
+      "ncpus": 8,
+      "vmem": "131330448kb",
+      "walltime": "03:00:31"
+    }
+  },
+  "resource_gate": {
+    "cgroup_sample_peak_bytes": 100884074496,
+    "gate_artifact_sha256": "26b1ed5d32c3b7d07afacb3c6bf7ee7f3094264819a33492bb3e0ba47a6197ce",
+    "gate_job_id": "25828252.pbs-m1.metacentrum.cz",
+    "gate_rows": 5500000,
+    "limitation": "Cgroup and scratch samples are periodic; PBS memory accounting is an independent peak signal.",
+    "max_accepted_memory_bytes": 164282499072,
+    "maximum_sampled_work_directory_bytes": 73267593216,
+    "minimum_sampled_scratch_free_bytes": 1574632955904,
+    "pbs_accounting_memory_bytes": 102720311296,
+    "recycle_postings": true,
+    "required_minimum_scratch_free_bytes": 85899345920,
+    "resource_samples": 1484,
+    "status": "passed"
+  },
+  "driver": {
+    "status": "passed",
+    "scope": "SISAP23 temporal E1 resource pilot",
+    "rows": 10120191,
+    "publications": 2024,
+    "final_level_populations": [
+      0,
+      220000,
+      4400000,
+      5500000
+    ],
+    "exhaustive_sql_audits": 3,
+    "learned_postings_written": 145750000,
+    "training_events": 206,
+    "insert_and_maintenance_seconds": 10132.582219303004,
+    "backend_peak_rss_kib": 13367572,
+    "client_peak_rss_kib": 18536644,
+    "index_bytes": 40183824384,
+    "maintenance_wal_bytes": 230254256992,
+    "scratch_reserve_bytes": 34359738368,
+    "index_peak_bytes": 40183824384,
+    "recycle_postings": true,
+    "final_page_census": {
+      "generation": 2025,
+      "main_pages": 4905252,
+      "block_bytes": 8192,
+      "fallback_pages": 1002,
+      "metapage_pages": 1,
+      "reusable_pages": 835400,
+      "active_model_pages": 861,
+      "active_buffer_pages": 40,
+      "active_posting_pages": 2028519,
+      "pending_retired_pages": 0,
+      "active_directory_pages": 23,
+      "active_hierarchy_pages": 1,
+      "unclassified_unreachable_pages": 2039405
+    },
+    "final_buffered_rows": 191,
+    "canonical_corpus_sha256": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
+    "prefix_copy_sha256": "af3a1f52b5ffc0b30170315850ece413729e3e7853af6bb3dc9799627eb586ab",
+    "scratch_floor_bytes": 302011567616
+  },
+  "pbs_wrapper_error": "expected rows must be a positive 5,000-row multiple",
+  "original_archive": {
+    "FAILED": true,
+    "COMPLETE": false,
+    "independent_validation_empty": true
+  },
+  "local_independent_replay": {
+    "status": "passed",
+    "rows": 10120191,
+    "verified_publications": 2024,
+    "verified_exhaustive_score_orders": 3,
+    "tie_permutations": 0,
+    "largest_level": 4
+  },
+  "driver_manifest_sha256": "0d36b1321d82e375c262584aa2400a1b1ef0dd6f3d1b3b588a5e0166af518d0d",
+  "sampled_resources": {
+    "samples": 1075,
+    "peak_work_directory_bytes": 112674074624,
+    "peak_cgroup_bytes": 132594147328
+  }
+}

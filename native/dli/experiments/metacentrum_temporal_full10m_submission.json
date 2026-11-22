@@ -40,5 +40,39 @@
     "pbs_script_sha256": "6b98eea94579c83236468c75bbb84ef8cfef3230db6a14fdaeac8d185eebf566",
     "source_revision": "c31eb20a002eab6eb247997b05c95052d416c77c"
   },
-  "submission_note": "This is a fresh 10.12M run; no physical data-directory checkpoint is used. The job is held by PBS until the resource gate job finishes successfully, and its startup guard independently enforces the measured headroom thresholds."
+  "submission_note": "This is a fresh 10.12M run; no physical data-directory checkpoint is used. The job is held by PBS until the resource gate job finishes successfully, and its startup guard independently enforces the measured headroom thresholds.",
+  "final_pbs_accounting": {
+    "Exit_status": 2,
+    "job_state": "F",
+    "Stageout_status": 1,
+    "queue": "q_1d",
+    "exec_host": "alfrid2/12*8",
+    "resources_used": {
+      "cpupercent": 133,
+      "cput": "04:03:52",
+      "diag_messages": "'{}'",
+      "mem": "131330448kb",
+      "ncpus": 8,
+      "vmem": "131330448kb",
+      "walltime": "03:00:31"
+    }
+  },
+  "retry": {
+    "job_id": "25840511.pbs-m1.metacentrum.cz",
+    "job_name": "pg-dli-10m-recycle-retry",
+    "pbs_state_at_verification": "Q",
+    "queue": "q_1d",
+    "source_revision": "1865196cf21937f4eafac4e246eb330b556cd55a",
+    "stage": "stage-temporal-full10m-1865196.O8SPjBDx",
+    "deployment_manifest_sha256": "a3cfaad6328ac5eeff6ea0d79291087503e3a1d66b40e761283b0a7f5d05bfa2",
+    "source_archive_sha256": "fec6aa07d3afb18ae0a91de3db7fc4837d4a84e6a06ef909107409a077bbef07",
+    "pre_submission_validation": {
+      "offline_unittests_passed": 16,
+      "remote_gate_check": "passed",
+      "remote_original_full_archive_replay": "passed",
+      "remote_bash_syntax_check": "passed",
+      "remote_deployment_hash_check": "passed"
+    },
+    "gate": "Revalidated at startup from the completed 5.5M job archive and final PBS accounting. The retry has no scheduler dependency because the gate already finished."
+  }
 }

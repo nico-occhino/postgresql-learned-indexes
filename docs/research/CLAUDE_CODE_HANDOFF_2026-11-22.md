@@ -1,3 +1,19 @@
+# Temporal DLI checkpoint, 2026-11-22
+
+This checkpoint supersedes the earlier handoff below. Work continues on
+feature/native-dli. The active WSL SSH socket was
+/home/nicoo/.ssh/metacentrum-control (master PID 501 when verified).
+PBS job 25828252 passed its 5.5M gate. PBS job 25828450 returned Exit 2
+after successful ingestion and shutdown because the published validator
+rejected 10,120,191 as a command-line argument. The corrected local validator
+passed replay of all 2,024 publications and three exhaustive audits.
+Use [the updated resource report](DLI_10M_RESOURCE_PLAN.md) and
+[verified run record](../../native/dli/experiments/verified_temporal_full10m_reclamation.json)
+for the diagnosis, metrics and artifact provenance. The earlier handoff
+is retained as historical context and its job states have been superseded.
+
+---
+
 # Claude Code handoff: temporal DLI reclamation and 10M run
 
 **Prepared:** 2026-11-22 (Europe/Rome)

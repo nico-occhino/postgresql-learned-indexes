@@ -253,27 +253,101 @@ buffer. The runner inserts and verifies those 191 rows after the last complete
 publication and records relation size after the tail insert. These are
 schedule facts, not measurements from a PostgreSQL 10M execution.
 
-The first MetaCentrum validation of the opt-in recycler is queued as
-`25828252.pbs-m1.metacentrum.cz`, using 8 CPUs, 192 GiB RAM, 400 GiB local SSD
-and a 12-hour walltime. It uses the pinned SISAP23 corpus and the validated
-0.7 recycler. The full temporal 10.12M job is submitted as
-`25828450.pbs-m1.metacentrum.cz` and is held by PBS in state `H` with an
-`afterok` dependency on the 5.5M gate. Its startup guard will verify the
-5.5M archive checksums and independent publication replay, then require both
-PBS and sampled cgroup memory below 153 GiB and at least 80 GiB of sampled
-scratch free. Missing resource evidence or failed validation ends the
-dependent job before it copies the corpus or starts PostgreSQL. These
-thresholds retain headroom for the larger run; they do not prove a full-run
-peak bound. The immutable deployment manifest SHA-256 is
-`dc19e174b9ff0a0eda87feb76815b3cdde69e0ed9c047c905a4d4a21a3b15e24`; the
-[submission manifest](../../native/dli/experiments/metacentrum_temporal_full10m_submission.json)
-records the exact PBS resource request, dependency and inputs.
+The 5.5M resource and correctness gate completed successfully as PBS job
+`25828252.pbs-m1.metacentrum.cz` on `zenon25`. PBS recorded Exit 0,
+4:10:20 wall time, 4:57:30 CPU time, and 100,312,804 KiB memory. The
+independent archive replay verified all 1,100 publications and three
+exhaustive SQL score-order audits with zero tie permutations. Its 1,484
+resource samples observed a 100,884,074,496-byte cgroup peak and a
+73,267,593,216-byte working-directory peak. The gate accepted those values
+under its 153 GiB memory and 80 GiB sampled free-scratch thresholds. The
+sampled free-space number is filesystem-level evidence, not a per-job quota
+measurement. [Submission record](../../native/dli/experiments/metacentrum_temporal_reclamation_level4_submission.json)
 
-The current level-four PBS wrapper does not preserve a physical database
-checkpoint across allocations. The full campaign therefore uses a fresh
-10.12M build on node-local SSD after the conditional gate, rather than unsafe
-data-directory copying or an unverified continuation. A successful run still
-needs its full publication replay, exact audits, artifact checksums, final PBS
-accounting and independent resource review before its results are verified.
-This is a lifecycle and resource run, not a matched-recall comparison against
-the static 10M query benchmark.
+The dependent full run `25828450.pbs-m1.metacentrum.cz` then ran on
+`alfrid2` and reached all 10,120,191 input rows. PBS recorded state F,
+Exit 2, 3:00:31 wall time, 4:03:52 CPU time, and 131,330,448 KiB memory
+(about 125.25 GiB). The driver wrote a successful internal validation
+summary, 2,024 committed publication records, the expected 191-row final
+buffer, and three exhaustive SQL audits. The full archive's
+`DRIVER.SHA256` manifest verified locally. The independent replay then
+verified all 2,024 publication records and all three exact score orders,
+with zero tie permutations and largest level 4.
+
+Exit 2 came from the post-run shell wrapper, after PostgreSQL had shut down:
+the independent validator's CLI accepted only row counts divisible by 5,000,
+while the canonical corpus has a legitimate 191-row tail
+(`10,120,191 = 2,024 × 5,000 + 191`). It rejected the expected-row argument
+before replay began, leaving the archived `independent-validation.json`
+empty and the PBS archive with a `FAILED` marker instead of `COMPLETE`.
+This is a validator-interface defect, not evidence of an index crash or a
+failed DLI publication. The local validator now explicitly accepts only the
+5,000-row boundaries or this pinned full-corpus size, and accepts the PBS
+archive's `DRIVER.SHA256` manifest name. The corrected command passed the
+independent replay on the preserved archive. The remote marker and PBS exit
+status remain unchanged; the PBS job itself was not rerun.
+
+| Full-run observation | Measured |
+|---|---:|
+| Rows / committed publications | 10,120,191 / 2,024 |
+| Training / model-reuse events | 206 / 1,818 |
+| Learned postings written | 145,750,000 |
+| Insert and maintenance elapsed time | 10,132.58 s |
+| Final index / observed index peak | 40,183,824,384 B |
+| Cumulative maintenance WAL LSN delta | 230,254,256,992 B |
+| Backend / client high-water RSS | 13,367,572 / 18,536,644 KiB |
+| Maximum sampled working-directory allocation | 112,674,074,624 B |
+
+The 1,075 periodic samples recorded a peak cgroup charge of
+132,594,147,328 bytes (123.49 GiB). The final page census reports 835,400 reusable pages,
+2,028,519 active posting pages, 861 active model pages, 40 active buffer
+pages, 23 directory pages, one hierarchy page, zero pending retired pages,
+and 2,039,405 unclassified unreachable pages. Unclassified pages are not
+counted as reclaimable. No physical truncation or operating-system space
+return was attempted.
+
+The corpus SHA-256 is
+`f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5`.
+The deployment manifest SHA-256 is
+`dc19e174b9ff0a0eda87feb76815b3cdde69e0ed9c047c905a4d4a21a3b15e24`.
+The run's source revision was
+`c31eb20a002eab6eb247997b05c95052d416c77c`. The tracked
+[verified result manifest](../../native/dli/experiments/verified_temporal_full10m_reclamation.json)
+separates PBS status, driver status, and local replay status. Raw archives,
+corpora, and logs remain excluded from Git.
+
+This establishes successful full-corpus temporal ingestion, publication,
+recycling, and the recorded exhaustive audits for this execution, subject to
+the post-run packaging defect. It is not the requested static 10M
+matched-recall comparison, does not compare against Qdrant, IVFFlat or HNSW,
+and does not measure query recall or latency. It also does not establish crash
+recovery across a node failure or a portable checkpoint for continuing this
+database in a new PBS allocation. The final PBS resource record shows 125.25
+GiB accounting memory under a 192 GiB request; periodic cgroup/resource
+samples and filesystem-wide free space do not bound instantaneous per-job
+scratch use or prove allocator/recovery behavior at every point. The PBS
+Exit 2 must remain visible in reports even though local replay of the driver
+artifacts passed.
+
+The wrapper already passes the requested row count and validates against the
+driver manifest in node-local scratch. The validator fix therefore needs a
+new source archive and deployment manifest. Local replay passes with the
+original driver manifest copied as DRIVER.SHA256. A fresh PBS run will
+exercise the original invocation, archive packaging, and completion marker.
+
+The next reclamation investigation should classify the 2,039,405 unreachable
+pages by owner and generation before considering further reuse. Full-scale
+crash recovery and matched-recall query measurements remain separate
+experiments.
+
+## Corrected full-scale retry
+
+MetaCentrum accepted job 25840511.pbs-m1.metacentrum.cz on 2026-11-22.
+The scheduler showed state Q in q_1d. The job uses the same 8 CPUs,
+192 GiB RAM, 400 GiB node-local SSD and 24-hour limit. The stage preserves
+the prior executable, SQL extension, runtime, query input and corpus.
+Revision 1865196 contains the validator change. All 16 offline tests passed.
+On MetaCentrum, the staged revision passed the 5.5M startup gate and replayed
+the original full archive. The new execution must still finish and produce
+a valid COMPLETE marker, both checksum manifests and independent validation
+for the full 10,120,191 rows.

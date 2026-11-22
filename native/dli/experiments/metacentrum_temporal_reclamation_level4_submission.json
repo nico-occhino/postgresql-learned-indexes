@@ -18,5 +18,21 @@
   "deployment_sha256": "878e3bf5c179743f08b5f7f5a62cd09a5c8a23279d8dadf46bcb98c394e7bff9",
   "deployed_source_revision": "51ebbabaf8eeb565b48bbb214476f4a991510bec",
   "repository_head_at_submission": "d4970a543bbf09edc9a8514da29aebae5a18ac54",
-  "submission_note": "The initial submission attempt did not create a job because qsub was unavailable in that invocation. The temporary held qsub probe 25828244 was deleted. This record refers only to verified job 25828252."
+  "submission_note": "The initial submission attempt did not create a job because qsub was unavailable in that invocation. The temporary held qsub probe 25828244 was deleted. This record refers only to verified job 25828252.",
+  "final_pbs_accounting": {
+    "Exit_status": 0,
+    "job_state": "F",
+    "Stageout_status": 1,
+    "queue": "q_1d",
+    "exec_host": "zenon25/6*8",
+    "resources_used": {
+      "cpupercent": 118,
+      "cput": "04:57:30",
+      "diag_messages": "'{}'",
+      "mem": "100312804kb",
+      "ncpus": 8,
+      "vmem": "100312804kb",
+      "walltime": "04:10:20"
+    }
+  }
 }
