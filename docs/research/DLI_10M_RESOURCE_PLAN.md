@@ -348,6 +348,12 @@ The scheduler showed state Q in q_1d. The job uses the same 8 CPUs,
 the prior executable, SQL extension, runtime, query input and corpus.
 Revision 1865196 contains the validator change. All 16 offline tests passed.
 On MetaCentrum, the staged revision passed the 5.5M startup gate and replayed
-the original full archive. The new execution must still finish and produce
-a valid COMPLETE marker, both checksum manifests and independent validation
-for the full 10,120,191 rows.
+the original full archive. The retry subsequently completed successfully. Its measured result is recorded below.
+
+### Retry result
+
+Job 25840511 completed on alfrid2 with PBS Exit 0. Wall time was 5:11:23, CPU time was 14:23:27 and PBS memory accounting was 124,612,608 KiB (about 118.84 GiB). The output contains COMPLETE, and both driver and outer artifact checksum manifests verify. Local independent replay passed all 2,024 publications and three exact ordered score audits with zero tie permutations. The run inserted and maintained all 10,120,191 halfvec vectors, with 206 trainings and 1,818 router reuses.
+
+The driver recorded 17970.91 seconds for insertion and maintenance, final index size 40,183,824,384 bytes, maintenance WAL 230,254,306,072 bytes, backend peak RSS 13,373,832 KiB, and client peak RSS 18,133,592 KiB. Across 1,854 periodic samples, working-directory allocation peaked at 109,874,647,040 bytes and cgroup memory at 125,695,717,376 bytes. These are sampled resource observations.
+
+The prior attempt remains recorded as PBS Exit 2 from validator argument parsing. This successful retry confirms the correction through the PBS wrapper and archive completion path. This is a temporal DLI lifecycle/resource experiment, not a static ANN recall/latency comparison.
