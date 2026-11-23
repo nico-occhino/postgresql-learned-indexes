@@ -1,8 +1,8 @@
 # R3 pilot checkpoint — 23 November 2026
 
-**Status:** local engineering validation passed. MetaCentrum accepted three
-validation-only jobs. Cluster parity, known-answer, target brackets and timing
-evidence are pending. The [draft](PREREGISTRATION_R3_REPLICATION.md) was approved
+**Status:** local engineering validation passed. The first cluster attempts failed during planner setup.
+Corrected validation-only retries are queued. Cluster parity, known-answer,
+target brackets and timing evidence are pending. The [draft](PREREGISTRATION_R3_REPLICATION.md) was approved
 for this validation stage. Primary runs still require a separate freeze.
 
 ## Local validation
@@ -80,3 +80,39 @@ A completed pilot needs both the scheduler record and archived validation.
 After completion, check parity, live ledgers, named plans, strict known-answer
 results and target brackets, then use observed planning, build, publication and
 search costs to estimate primary runtime. Verify artifact hashes after transfer.
+
+## First cluster attempts and corrected retries
+
+All three initial PBS jobs finished with Exit 1. The deployment and corpus
+SHA-256 checks had passed, then the inherited Qdrant Rust build check stopped
+at `protoc: command not found`. The original Qdrant wrapper loads a Protobuf
+module for its Rust build. R3 only runs the Python planner, so the build
+check added an unnecessary startup dependency. The jobs produced neither
+regenerated plans nor PostgreSQL replay measurements. Each failed archive's
+`ARTIFACTS.SHA256` verified on MetaCentrum.
+
+| Scenario | Original job | Node | Wall time | CPU time | PBS memory (KiB) |
+|---|---|---|---:|---:|---:|
+| shift | 25888794 | alfrid2 | 00:01:53 | 00:00:19 | 31,390,712 |
+| insert_only | 25888796 | galdor2 | 00:09:27 | 00:00:20 | 31,354,152 |
+| constant_r | 25888797 | tyra2 | 00:05:03 | 00:00:19 | 31,353,568 |
+
+Revision `0ad81cb` calls the original planner interpreter directly, checks
+Python 3.12.15 and NumPy 1.26.4, and records numerical library configuration.
+It captures planner stderr in the planner log. The same planner entry point
+generated a 2,000-row smoke plan on the MetaCentrum frontend with `protoc`
+absent. Its three batch records contained 200, 1,100 and 2,000 live IDs.
+Bash syntax checks, all 28 offline tests and the replacement deployment's
+checksums passed. Full plan hash parity remains a gate for each replacement.
+
+| Scenario | Replacement job | State at submission check |
+|---|---|---|
+| shift | [25889133](https://my.metacentrum.cz/jobs/25889133.pbs-m1.metacentrum.cz) | Queued in q_4h |
+| insert_only | [25889136](https://my.metacentrum.cz/jobs/25889136.pbs-m1.metacentrum.cz) | Queued in q_4h |
+| constant_r | [25889138](https://my.metacentrum.cz/jobs/25889138.pbs-m1.metacentrum.cz) | Queued in q_4h |
+
+Each replacement is limited to three PostgreSQL snapshots, validation panels,
+eight CPUs, 64 GiB RAM, 65 GiB local SSD and four hours. It uses the original
+planner source and reference manifests, the pinned PostgreSQL binary, and the
+same acceptance thresholds. Scheduler completion and cluster acceptance
+measurements are pending.

@@ -104,5 +104,81 @@
         "min_tie_excluded": 1
       }
     ]
+  },
+  "planner_preflight_incident": {
+    "cause": "Inherited Rust build environment check required protoc before the Python planner ran.",
+    "failed_phase": "planner environment preflight after deployment and corpus checksums, before plan generation and PostgreSQL startup",
+    "original_attempts": [
+      {
+        "scenario": "shift",
+        "job_id": "25888794.pbs-m1.metacentrum.cz",
+        "node": "alfrid2",
+        "walltime": "00:01:53",
+        "cpu_time": "00:00:19",
+        "memory_kib": 31390712,
+        "pbs_state": "F",
+        "exit_status": 1,
+        "artifact_manifest_verified": true,
+        "postgresql_started": false
+      },
+      {
+        "scenario": "insert_only",
+        "job_id": "25888796.pbs-m1.metacentrum.cz",
+        "node": "galdor2",
+        "walltime": "00:09:27",
+        "cpu_time": "00:00:20",
+        "memory_kib": 31354152,
+        "pbs_state": "F",
+        "exit_status": 1,
+        "artifact_manifest_verified": true,
+        "postgresql_started": false
+      },
+      {
+        "scenario": "constant_r",
+        "job_id": "25888797.pbs-m1.metacentrum.cz",
+        "node": "tyra2",
+        "walltime": "00:05:03",
+        "cpu_time": "00:00:19",
+        "memory_kib": 31353568,
+        "pbs_state": "F",
+        "exit_status": 1,
+        "artifact_manifest_verified": true,
+        "postgresql_started": false
+      }
+    ],
+    "retry": {
+      "source_revision": "0ad81cb643f53f259aa3d81967ebf96e7aa7d378",
+      "source_archive_sha256": "4b0792bab40d9da43e643d72c547508b0cd5b2c3d27ae620375cdf81e864ace1",
+      "stage": "stage-r3-pilot-0ad81cb.Gd3WAWkk",
+      "deployment_manifest_sha256": "e60f9e64cd81aaa5a4e3e2b3da8804bfbf1b4d7847a7409557f68c941c83dc8c",
+      "planner_smoke": {
+        "rows": 2000,
+        "python": "3.12.15",
+        "numpy": "1.26.4",
+        "protoc_present": false,
+        "plan_manifest_sha256": "c327e09693bc757b42e0e7564ccc656ebe44ee4dcb4252d02e0cedbe93dfb4b4"
+      },
+      "offline_tests_passed": 28,
+      "jobs": [
+        {
+          "scenario": "shift",
+          "job_id": "25889133.pbs-m1.metacentrum.cz",
+          "state": "Q",
+          "queue": "q_4h"
+        },
+        {
+          "scenario": "insert_only",
+          "job_id": "25889136.pbs-m1.metacentrum.cz",
+          "state": "Q",
+          "queue": "q_4h"
+        },
+        {
+          "scenario": "constant_r",
+          "job_id": "25889138.pbs-m1.metacentrum.cz",
+          "state": "Q",
+          "queue": "q_4h"
+        }
+      ]
+    }
   }
 }
