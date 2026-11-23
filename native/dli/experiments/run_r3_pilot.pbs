@@ -8,6 +8,31 @@
 set -euo pipefail
 umask 077
 
+generate_plan() {
+    local scenario=$1 rows=$2 batches=$3 test_queries=$4
+    # Use the archived Qdrant planner's Python/NumPy pair. Its Rust build
+    # preflight also requires protoc, which this pure Python step never uses.
+    local planner_python=/storage/budejovice1/home/nico/lmi-metacentrum/envs/py312-torch251/bin/python
+    "$planner_python" -I - <<'PYTHON'
+import sys
+import numpy as np
+
+if sys.version_info[:3] != (3, 12, 15) or np.__version__ != "1.26.4":
+    raise SystemExit(f"unexpected planner runtime: Python {sys.version}, NumPy {np.__version__}")
+print(f"planner Python {sys.version.split()[0]}, NumPy {np.__version__}")
+np.show_config()
+PYTHON
+    "$planner_python" -I phase3_plan.py --corpus corpus.f16le --queries queries.f32 \
+        --rows "$rows" --scenario "$scenario" --seed 20261121 --batches "$batches" \
+        --test-queries "$test_queries" --out plan
+}
+
+# Exercise the production planner entry point on a tiny input without PBS.
+if [[ ${1:-} == --planner-smoke ]]; then
+    generate_plan insert_only 2000 2 2
+    exit
+fi
+
 if [[ ${1:-} == --inside ]]; then
     cd /lab
     scenario=$2
@@ -79,15 +104,9 @@ sha256sum -c DEPLOYMENT.SHA256
 cp "$R3_CORPUS" corpus.f16le
 printf '%s  %s\n' f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5 corpus.f16le | sha256sum -c
 
-# The Qdrant plan generator runs with the original reference environment.
-# Gold creation is input parity work. The PostgreSQL replay only loads validation panels.
-(
-    source /storage/budejovice1/home/nico/lmi-metacentrum/development-search-timeout-24900597-20261026/sisap23-build-environment-v1.sh
-    sisap23_export_build_environment
-    sisap23_check_build_environment
-    "$SISAP23_PYTHON_ENV/bin/python" -I phase3_plan.py --corpus corpus.f16le --queries queries.f32 \
-        --rows 1000000 --scenario "$R3_SCENARIO" --seed 20261121 --batches 20 --test-queries 1000 --out plan
-) | tee planner.log
+# Gold generation is input parity work. The PostgreSQL replay only loads
+# validation panels, and refuses a regenerated plan that differs from its pin.
+generate_plan "$R3_SCENARIO" 1000000 20 1000 2>&1 | tee planner.log
 
 mkdir runtime python wheels source
 tar -xzf postgres18-pgvector087.tar.gz -C runtime
