@@ -251,8 +251,12 @@ def build_control(db, arm):
 
 
 def run(db, args, plan, out):
+    # Match the established PostgreSQL control protocol. The pinned overlay
+    # crashed in an IVFFlat parallel build during the local R3 validation.
     for ddl in ("CREATE EXTENSION vector", "CREATE EXTENSION lmi VERSION '0.4'",
-                "CREATE EXTENSION dli", "SET jit=off", "SET max_parallel_workers_per_gather=0"):
+                "CREATE EXTENSION dli", "SET jit=off", "SET max_parallel_workers_per_gather=0",
+                "SET max_parallel_maintenance_workers=0", "SET hnsw.iterative_scan=off",
+                "SET ivfflat.iterative_scan=off"):
         db.execute(ddl)
     corpus = np.memmap(args.corpus, dtype="<f2", mode="r").reshape(-1, DIM)[:plan["rows"]]
     if len(corpus) != plan["rows"]:
