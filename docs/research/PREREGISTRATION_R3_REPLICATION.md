@@ -68,9 +68,8 @@ Require exact equality of each regenerated filename-to-hash map and the batch le
 metadata, and hash the generated payloads against that map. Whole manifest bytes may
 differ because input paths are serialized. A mismatch blocks workload parity.
 The previously reported Pilot 2 Shift regeneration used seed 20261301 and does not
-supply primary-plan parity. The Insert-only plan is present. Its aggregate completion
-marker was absent at draft inspection, so verify the archive and the complete E1 test
-grid before claiming any paired result.
+supply primary-plan parity. The author cancelled Qdrant Insert-only after E1C completed. E1, E1R and E1C
+completed. See the provenance correction in §6.
 
 For every table and measured batch, apply planned 1-based inserts and deletes in the
 recorded order, publish scheduled maintenance and assert live count and SHA-256 of
@@ -182,3 +181,118 @@ The PostgreSQL [dynamic protocol](DYNAMIC_EXPERIMENT_PROTOCOL.md),
 [engineering audit](AUDIT_2026-11-22.md) provide prior implementation context.
 Qdrant's frozen Phase 3 preregistration, Shift and Deletes results,
 `SHIFT_MECHANISM.md` and `MULTILEVEL_DIAGNOSIS.md` remain historical source evidence.
+
+## 6. Pre-data amendment proposal (23 November 2026) — awaiting freeze
+
+The author authorized the late timing pilot and the following design work.
+This section proposes the primary configuration for review. PostgreSQL R3
+has used validation queries only. Primary submission and publication require
+separate author approval.
+
+### Reference provenance and scope
+
+Qdrant Insert-only job `25859945` was **cancelled by the author after E1C
+completed**, using `qdel`. PBS Exit 271 represents SIGTERM (256 + 15).
+E1, E1R and E1C each have 21 batch ledger records and a summary. E1C50
+could not finish in the remaining walltime. Cancellation explains the
+absence of an in-job analysis, `COMPLETE.json` and `SHA256SUMS`. Source:
+Qdrant `research/dli-emma-path-20261120` at
+`3d53f0ec09d4df0ddeb9a0ff8f6b92024ccdb1a9`,
+`research/dli/emma_path/RESULTS_PHASE3_PARTB.md` and `PBS_MANIFEST.json`.
+An independent structural check found the E1 ledger matched the plan and
+all 273,000 requested test rows were present (21 × 1,000 × 13). SHA-256 of
+the raw batch row files concatenated in batch order:
+`4d71114a5091b75795b727b3c37295e72c6d98516da0792379400f57613ef643`.
+
+For interpretation, Part B consolidation used a work ratio of 0.841
+[0.831, 0.852], short of the preregistered 20% reduction. Calibrated
+allocation's ratio was 0.929, short of 10%. E1R gained 0.54 pp on
+Insert-only and 11.44 pp on Shift MQ. Qdrant froze DLI-best as E1 plus
+vacuum, consolidation (rho = 0.25), and calibrated allocation. R3's
+learned arms remain E1 and E1R under the original workload allocation;
+DLI-best is outside R3. See Qdrant's `DLI_BEST_RULE.md`.
+
+### Panel, target and timing rules
+
+- **Shift:** MQ is confirmatory for R3a. IDS and OOD are descriptive.
+  Run one same-node job per panel with both E1 and E1R. If projected
+  walltime exceeds about 20 hours including headroom, split that panel
+  into contiguous evaluation windows. Each job must reproduce the
+  full preceding ingestion prefix. Combine all 20 ordered snapshots once
+  for the preregistered estimand. Preserve same-job latency pairing.
+- **Extended E1/E1R grid:** append 113K, 160K, 226K and 320K to the
+  original 13 settings. Qdrant E1 Shift MQ at 50K fell to about
+  0.59–0.66 in batches 6–10. Keep 50K for R3a. Flag 0.90 not attained
+  where the extended grid does not reach it. Preserve the original 13
+  settings as the Phase 3 cross-engine pairing grid unless matching
+  extended observations and all pairing keys are verified separately.
+- **R3b:** report max bucket size divided by mean bucket size for every
+  occupied learned level and batch, including zero-size allocated buckets
+  in the mean denominator. Capture occupied-level router identity, sizes,
+  and the number of buckets the budget buys. The Qdrant level-2 contrast
+  (roughly 10–16× under reuse vs roughly 2× under retraining) is an
+  exploratory reference. The current R3 driver reports publication
+  identities and index census; it needs a verified per-bucket read-only
+  export before collecting R3b primary evidence. Correlation is descriptive.
+- **Insert-only:** default HNSW stays the main baseline. Include ef=30
+  as the lowest proposed effort and retain the original grid. Require 30
+  unique live results at any eligible setting. Where the first valid
+  setting already exceeds 0.90, report that achieved recall and its measured
+  latency as the **first-point upper bound** on the latency required to
+  meet the target. Label it as a feasible measured point, with no
+  interpolation below the tested range. The m=4, ef_construction=64
+  graph is a separate sensitivity arm. Run E1, IVFFlat and both HNSW
+  configurations in one job per evaluation window on one node.
+- **Constant-R:** report as descriptive. Currently E1 uses index-cleanup
+  VACUUM. An E1 counterpart without index-cleanup VACUUM may be added
+  if its cost and correctness can be demonstrated before freeze. Until
+  then the proposed primary arm is the measured VACUUM policy only,
+  and the VACUUM effect is not isolated.
+- **Latencies:** use the same warm-cache protocol for all compared arms
+  on the same node and in the same job. Report within-job timing only.
+  Use vectors actually scored as the portable work metric where available.
+- **Ties:** record the pre-primary deterministic secondary ID ordering
+  in untimed SQL exact and exhaustive DLI checks. Verify the named DLI
+  plan and scored count. Keep the raw and exact rank-30-tie-excluded
+  0.995 thresholds. Timed ANN ordering remains unchanged.
+
+### Proposed equivalence margin and precision
+
+Recommend **±2 pp, paired TOST with a 90% interval**, on PostgreSQL E1
+minus Qdrant E1 R@30 at 50K, per batch. Pair identical query IDs and
+plan bytes. Claim across-stream equivalence only if every prespecified
+batch qualifies. This is distinct from R3a's within-PostgreSQL H5
+contrast. Benchmarks that use different panels cannot be paired.
+
+Paired `mq_val` against `mq_val` at 50K on the first three Shift batches
+gives the following validation-only precision check.
+
+| Batch | Pairs | Difference (pp) | SD of per-query differences (pp) | Projected 90% half-width at n=1,000 (pp) |
+|---:|---:|---:|---:|---:|
+| 0 | 32 | +0.3125 | 0.9871 | 0.0514 |
+| 1 | 32 | -0.5208 | 5.8112 | 0.3023 |
+| 2 | 32 | +0.7292 | 13.7237 | 0.7139 |
+
+The projected half-width is 1.645 × pilot SD / sqrt(1,000). It informs
+precision only. It does not predict the size or variation of later
+differences. ±2 pp matches the preexisting Shift practical-effect scale
+and is not tuned to the pilot differences. The author chooses the margin.
+
+### Runtime gate
+
+The single authorized timing pilot uses the verified 1M Shift plan, seed
+20261121, ingests all 20 batches in both arms, and queries only batch 19
+on the 32-query `mq_val` panel with the extended grid. It makes one paired
+exact/full DLI check on the same non-tied query in both arms. It records
+server query time, trace time, capture wall time and all ingestion ledgers.
+The known-answer check is diagnostic at one query. No test queries are run.
+
+The [runtime JSON](../../native/dli/experiments/r3_runtime_evidence.json)
+records measured inputs and the submission. Use the measured late query,
+trace, exact/full and ingestion timings to price each Shift panel. Use
+earlier same-job control timings to price Insert-only, with the late DLI
+cost as a sensitivity envelope and explicit uncertainty for late pgvector
+costs. Use Constant-R pilot rates for the fixed 100K live population,
+with separate build/VACUUM allowance. Keep the rough target at 20 hours
+with headroom below the 24-hour queue. The 2.4 h early MQ estimate covers
+only timed queries on the old grid; it is not a walltime projection.

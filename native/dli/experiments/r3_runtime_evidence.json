@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-23",
+  "status": "late timing pending",
+  "shift_early": {
+    "job_id": "25893679.pbs-m1.metacentrum.cz",
+    "snapshots": 3,
+    "mq_queries_per_snapshot": 32,
+    "settings": 13,
+    "arms": 2,
+    "mq_timed_server_seconds": 41.391,
+    "all_panels_postgres_start_to_stop_seconds": 570.419,
+    "timed_mq_hours_flat_early_rate_old_grid": 2.3953125
+  },
+  "proposal": {
+    "shift_timed_rows_per_panel": 680000,
+    "shift_budgets": [
+      1000,
+      2000,
+      3500,
+      5000,
+      7000,
+      10000,
+      14000,
+      20000,
+      28000,
+      40000,
+      50000,
+      56000,
+      80000,
+      113000,
+      160000,
+      226000,
+      320000
+    ],
+    "insert_only_timed_rows_if_both_hnsw_arms_and_ef30": 819000,
+    "constant_r_timed_rows_vacuum_only_assuming_extended_grid": 357000,
+    "split_threshold_hours": 20,
+    "primary_authorization": false
+  },
+  "mq_val_pairs": [
+    {
+      "batch": 0,
+      "n": 32,
+      "mean_difference_pp": 0.3125,
+      "sd_pp": 0.9871486
+    },
+    {
+      "batch": 1,
+      "n": 32,
+      "mean_difference_pp": -0.52083333,
+      "sd_pp": 5.81120997
+    },
+    {
+      "batch": 2,
+      "n": 32,
+      "mean_difference_pp": 0.72916667,
+      "sd_pp": 13.72370408
+    }
+  ]
+}
