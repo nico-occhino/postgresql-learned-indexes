@@ -239,3 +239,10 @@ the existing stopped 1M relation. The 10M archive confirms 15.56 GiB outside
 the current graph, protected fallback and pool, with its page-type split
 inferred from smaller runs. No new reclamation is authorized by the evidence.
 See [the correctness gate](POSTGRESQL_CORRECTNESS_GATE_2026-11.md).
+
+## R3 PostgreSQL pilot results (23 November)
+
+The local replay reproduced the cluster summaries. Shift verified the gold
+tie order in exhaustive scans. Default HNSW remained above the target at
+minimum effort; the separate m=4 arm bracketed it. Constant-R passed
+three snapshots with index-cleanup VACUUM. See [the report](R3_PILOT_RESULTS.md).

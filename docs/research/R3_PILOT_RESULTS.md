@@ -1,7 +1,6 @@
 # R3 pilot checkpoint — 23 November 2026
 
-**Status:** local engineering validation and the Constant-R pilot passed.
-Second replacements for Shift and Insert-only are queued. The [draft](PREREGISTRATION_R3_REPLICATION.md) was approved
+**Status:** verified validation evidence for all three workloads. Primary design and resource review are pending. The [draft](PREREGISTRATION_R3_REPLICATION.md) was approved
 for this validation stage. Primary runs still require a separate freeze.
 
 ## Local validation
@@ -152,3 +151,86 @@ Both use validation panels, three snapshots, eight CPUs, 64 GiB RAM, 65 GiB
 local SSD, and a four-hour limit. Source revision `17a510b` passed 28
 offline tests, both local fixtures and deployment checksum verification.
 Constant-R was kept as completed evidence.
+
+## Verified results
+
+The three accepted archives have PBS Exit 0 and completion markers. They
+and the prior failed Shift and Insert-only archives were copied to
+`C:/Users/nicoo/Workspace/Research-Results/2026-11-23-pg-r3/`. All five
+archived checksum manifests verified after transfer. The regenerated plan
+manifests matched the archived file-hash maps and batch ledgers (205 Shift,
+130 Insert-only, and 86 Constant-R files). Local replay reproduced all four
+available cluster validation summaries from the archived query and publication
+records.
+
+| Job | Node | PBS time | PBS memory | Known-answer | R@30=.90 brackets |
+|---|---|---:|---:|---|---:|
+| 25893679 Shift | turin10 | 37:53 | 41.19 GiB | Passed | 18/18 |
+| 25893680 Insert-only HNSW m=4 | turin14 | 43:05 | 35.28 GiB | Passed | 3/3 |
+| 25889138 Constant-R | turin11 | 5:45 | 27.30 GiB | Passed | 3/3 |
+| 25889136 Insert-only original | turin11 | 49:53 | 29.92 GiB | Passed | 6/9, PBS Exit 1 |
+
+### Shift
+
+All raw and tie-excluded known-answer panels scored 1.000. Both E1 and E1R
+returned all 30 gold IDs for batch 2 IDS validation query 14, the query
+that previously failed due to duplicate vectors. The query is still
+classified as an exact tie. The tie order applies to the untimed checks.
+Timed ANN queries retain distance-only ordering.
+
+| Batch | Live vectors | E1 MQ R@30 at 50K | E1R MQ R@30 at 50K | E1 scores at 0.90 | E1R scores at 0.90 |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 45,025 | 100.00% | 99.90% | 28,065 | 21,492 |
+| 1 | 90,050 | 96.25% | 98.13% | 35,421 | 30,647 |
+| 2 | 135,076 | 92.92% | 96.35% | 42,960 | 36,473 |
+
+Each arm published 27 times. E1 reused the occupied router 23 times.
+E1R retrained on those 23 occasions. Trainer wall time summed to 9.49 s
+for E1 and 81.73 s for E1R. Publication maintenance summed to 36.38 s
+and 162.34 s. At batch 2 retraining used 15.1% fewer scores on MQ and
+34.6% fewer on IDS at matched recall. It used 5.2% more on OOD. The first
+50K point covers the whole first snapshot. These early validation
+panels do not decide H5 or identify the cause of the differences.
+
+### Insert-only
+
+| Batch | Live vectors | E1 scores at 0.90 | IVFFlat estimated mean ms at 0.90 | Default HNSW R@30 at ef=40 | HNSW m=4 estimated mean ms at 0.90 |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 100,000 | 14,761 | 3.279 | 97.19% | 0.663 |
+| 1 | 145,000 | 11,664 | 5.040 | 96.77% | 1.289 |
+| 2 | 190,000 | 11,391 | 7.672 | 96.56% | 1.667 |
+
+Default HNSW is above the target across its tested grid, so its 0.90
+crossing remains left-censored. The m=4 arm brackets the target in
+all snapshots and reaches 95.5–96.9% at ef=1000. It is a distinct graph
+configuration. Each latency estimate uses linear interpolation within
+its own run. The m=4 job ran on a different node from the original
+Insert-only job, so comparing their latencies directly would confound
+configuration with host. Primary comparison needs fresh same-node
+measurements with the final arms fixed. The evidence JSON retains the
+p50 and p95 at the 50K or lowest measured effort alongside the recall
+grid and matched-target estimates.
+
+### Constant-R
+
+All six exact and exhaustive known-answer panels scored 1.000. Each
+snapshot had 100,000 live vectors with matching live-ID hashes. E1
+published 38 times and reused occupied routers 33 times. Estimated work
+at the target was **14,761 / 8,912 / 6,515 scores**. After the first
+deletes the nominal 50K budget yielded about 35K actual scores, so
+nominal effort would misstate work here. The index grew from 395,378,688
+to 788,692,992 bytes. This pilot used explicit index-cleanup VACUUM and
+had no corresponding no-VACUUM arm.
+
+### Primary readiness
+
+The validation pipeline passed. The primary design still requires
+review and freeze. The Shift server ran for 9:30 during the 37:53 PBS
+run. Keeping all three panels and both arms while going from three
+32-query snapshots to 20 snapshots of 1,000 queries raises timed Shift
+rows from 7,488 to 1,560,000, plus untimed queries. Early runtime alone
+does not establish that the full workload fits 24 hours. Price the
+confirmatory MQ run separately and check late-snapshot costs before
+approving a resource envelope. For Insert-only, decide whether to keep
+default HNSW as a measured curve with a left-censored crossing and
+include m=4 as a separate arm. No primary job was submitted.
