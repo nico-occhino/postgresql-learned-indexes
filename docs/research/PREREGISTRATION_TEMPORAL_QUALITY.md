@@ -111,4 +111,6 @@ is unchanged. Submission requires the user's explicit approval.
 
 ## 7. Amendments
 
-None.
+None to the design. Operational note: MetaCentrum refuses direct submission to `q_1d`; the
+job was submitted without `-q` and routed to `q_1d` (job 25859979). Results:
+[DLI_10M_QUALITY_RESULTS.md](DLI_10M_QUALITY_RESULTS.md).

@@ -37,12 +37,26 @@
   "pre_submission_validation": {
     "offline_unittests_passed": 23,
     "ci_native_regression": "passed (33 checks, run 45060682310)",
-    "local_rehearsals": ["100K through the container inner runner, both validators passed", "1M full cohort and budget grid, quality phase 1,030 s, validator passed"],
+    "local_rehearsals": [
+      "100K through the container inner runner, both validators passed",
+      "1M full cohort and budget grid, quality phase 1,030 s, validator passed"
+    ],
     "remote_deployment_hash_check": "passed",
     "remote_reused_file_identity": "passed (6/6 equal to the validated stage)",
     "remote_pbs_matches_source": "passed",
     "remote_gate_check": "passed",
     "stage_read_only": true
   },
-  "expected_outputs": "runs/25859979.pbs-m1.metacentrum.cz/: COMPLETE or FAILED, validation.json, independent-validation.json, quality-validation.json, quality-{exact,timed,work,plans}.jsonl, ARTIFACTS.SHA256"
+  "expected_outputs": "runs/25859979.pbs-m1.metacentrum.cz/: COMPLETE or FAILED, validation.json, independent-validation.json, quality-validation.json, quality-{exact,timed,work,plans}.jsonl, ARTIFACTS.SHA256",
+  "final_pbs_accounting": {
+    "job_state": "F",
+    "Exit_status": 0,
+    "exec_host": "haldan11/5*8",
+    "resources_used": {
+      "walltime": "02:47:37",
+      "cput": "03:36:22",
+      "mem": "132498340kb"
+    }
+  },
+  "result": "COMPLETE; see docs/research/DLI_10M_QUALITY_RESULTS.md and verified_temporal_quality10m.json"
 }
