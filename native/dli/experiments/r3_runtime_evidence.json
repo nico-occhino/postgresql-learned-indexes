@@ -56,5 +56,29 @@
       "mean_difference_pp": 0.72916667,
       "sd_pp": 13.72370408
     }
-  ]
+  ],
+  "late_timing_submission": {
+    "job_id": "25897055.pbs-m1.metacentrum.cz",
+    "state_at_check": "Q",
+    "queue": "q_4h",
+    "source_revision": "fb344cf0ead29dae19cbf9439542d945aeb1358a",
+    "source_archive_sha256": "9b5ea8d1cdcf9628a254f7f11e72aab6aea4f30e99e7835282c236353f8c9841",
+    "stage": "stage-r3-late-fb344cf.mZDpSjTr",
+    "deployment_sha256": "fae2ea371eb70a722e88647e16dfb4486d0b15e5c3e26833f18d37d10f196633",
+    "resources": {
+      "cpus": 8,
+      "ram_gib": 64,
+      "scratch_ssd_gib": 65,
+      "walltime": "04:00:00"
+    },
+    "local_validation": {
+      "offline_tests": 28,
+      "timing_smoke": {
+        "snapshots_ingested": 2,
+        "measured_snapshot": 1,
+        "timed_rows_per_arm": 68,
+        "exhaustive_checks_per_arm": 1
+      }
+    }
+  }
 }

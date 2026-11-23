@@ -234,3 +234,8 @@ confirmatory MQ run separately and check late-snapshot costs before
 approving a resource envelope. For Insert-only, decide whether to keep
 default HNSW as a measured curve with a left-censored crossing and
 include m=4 as a separate arm. No primary job was submitted.
+
+## Late Shift timing pilot
+
+The author approved one timing pilot before primary review. Job
+[25897055](https://my.metacentrum.cz/jobs/25897055.pbs-m1.metacentrum.cz) was queued in `q_4h` at submission. It runs both E1 and E1R through all 20 Shift batches, queries only batch 19 on `mq_val`, and includes one paired exact/exhaustive check per arm. It uses the 17-setting grid through 320K. The immutable stage, checksums, and resource request are recorded in the [runtime evidence JSON](../../native/dli/experiments/r3_runtime_evidence.json). Final measurements are pending.
