@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# R3 evaluation is intentionally limited to validation cohorts and three snapshots.
+# R3 evaluation is intentionally limited to validation cohorts and one of two bounded pilot modes.
 #PBS -N pg-dli-r3-pilot
 #PBS -l select=1:ncpus=8:mem=64gb:scratch_ssd=65gb
 #PBS -l walltime=04:00:00
@@ -36,6 +36,7 @@ fi
 if [[ ${1:-} == --inside ]]; then
     cd /lab
     scenario=$2
+    mode=$3
     python/bin/python3.12 -m venv venv
     venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps wheels/*.whl
     venv/bin/python -m pip check
@@ -53,15 +54,27 @@ if [[ ${1:-} == --inside ]]; then
         shift) arms+=(e1r) ;;
         insert_only) arms=(hnsw_m4) ;;
     esac
-    venv/bin/python -m native.dli.experiments.r3_validation plan corpus.f16le replay \
-        --reference "$scenario.reference.json" --snapshots 3 --arms "${arms[@]}"
-    venv/bin/python -m native.dli.experiments.validate_r3_validation replay plan/plan.json \
-        --snapshots 3 --arms "${arms[@]}" --require-brackets | tee validation.json
+    if [[ "$mode" == late_timing ]]; then
+        venv/bin/python -m native.dli.experiments.r3_validation plan corpus.f16le replay \
+            --reference "$scenario.reference.json" --snapshots 20 --arms e1 e1r --late-timing
+        venv/bin/python -m native.dli.experiments.validate_r3_validation replay plan/plan.json \
+            --snapshots 20 --arms e1 e1r --late-timing | tee validation.json
+    else
+        venv/bin/python -m native.dli.experiments.r3_validation plan corpus.f16le replay \
+            --reference "$scenario.reference.json" --snapshots 3 --arms "${arms[@]}"
+        venv/bin/python -m native.dli.experiments.validate_r3_validation replay plan/plan.json \
+            --snapshots 3 --arms "${arms[@]}" --require-brackets | tee validation.json
+    fi
     exit
 fi
 
 : "${PBS_JOBID:?}" "${PBS_O_WORKDIR:?}" "${SCRATCHDIR:?}" "${R3_STAGE:?}" "${R3_CORPUS:?}" "${R3_SCENARIO:?}"
 case "$R3_SCENARIO" in shift|insert_only|constant_r) ;; *) exit 2 ;; esac
+mode=${R3_MODE:-early_validation}
+case "$mode:$R3_SCENARIO" in
+    early_validation:*|late_timing:shift) ;;
+    *) echo "invalid pilot mode/scenario" >&2; exit 2 ;;
+esac
 output="$PBS_O_WORKDIR/runs/$PBS_JOBID"
 work=$(mktemp -d "$SCRATCHDIR/pg-dli-r3.XXXXXXXX")
 mkdir "$output"
@@ -116,4 +129,4 @@ tar -xzf source.tar.gz -C source
 cp vector.so runtime/usr/lib/postgresql/18/lib/
 cp source/native/dli/extension/*.sql source/native/dli/extension/dli.control runtime/usr/share/postgresql/18/extension/
 singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
-    /bin/bash /lab/run_r3_pilot.pbs --inside "$R3_SCENARIO"
+    /bin/bash /lab/run_r3_pilot.pbs --inside "$R3_SCENARIO" "$mode"

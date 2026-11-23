@@ -7,7 +7,7 @@ import statistics
 
 import numpy as np
 
-from native.dli.experiments.r3_validation import CONTROLS, PANELS, effort_grid, first_crossing, recall
+from native.dli.experiments.r3_validation import CONTROLS, LATE_BUDGETS, PANELS, effort_grid, first_crossing, recall
 
 
 def read(path):
@@ -15,7 +15,7 @@ def read(path):
         return [json.loads(line) for line in stream]
 
 
-def validate(directory, plan, arms, snapshots):
+def validate(directory, plan, arms, snapshots, *, late_timing=False):
     scenario = plan["scenario"]
     expected = {(arm, batch["index"]): batch for arm in arms for batch in plan["batches"][:snapshots]}
     batches = {}
@@ -55,13 +55,16 @@ def validate(directory, plan, arms, snapshots):
         publications[arm] = {"count": len(events), "trained_occupied": trained_occupied,
                              "reused_occupied": reused_occupied, "final_router_sha256": active}
 
+    measured = ({(arm, snapshots - 1): expected[(arm, snapshots - 1)] for arm in arms}
+                if late_timing else expected)
+    panels = ("mq_val",) if late_timing else PANELS[scenario]
     known = {}
     for row in read(directory / "known.jsonl"):
         key = row["arm"], row["batch"]
         name = row["panel"]
         identity = (*key, row["setting"], name, row["query"])
-        count = expected[key]["sets"][name]["n"]
-        if (identity in known or name not in PANELS[scenario] or not 0 <= row["query"] < count
+        count = measured[key]["sets"][name]["n"]
+        if (identity in known or name not in panels or not 0 <= row["query"] < count
                 or row["recall"] != recall(row["ids"], row["gold"])):
             raise ValueError(f"invalid known answer {identity}")
         known[identity] = row
@@ -69,21 +72,30 @@ def validate(directory, plan, arms, snapshots):
     for row in read(directory / "rows.jsonl"):
         key = row["arm"], row["batch"]
         panel, query = row["panel"], row["query"]
-        exact = known[(*key, "exact", panel, query)]
-        if row["recall"] != recall(row["ids"], exact["gold"]):
+        if key not in measured or panel not in panels:
+            raise ValueError(f"query outside the measured scope: {key}/{panel}")
+        gold = row["gold"] if late_timing else known[(*key, "exact", panel, query)]["gold"]
+        if row["recall"] != recall(row["ids"], gold):
             raise ValueError(f"recall disagrees with raw IDs for {key}")
         group = curves[(*key, panel, row["setting"])]
         if query in group:
             raise ValueError(f"duplicate query {key}")
         group[query] = row
     outcomes, pass_known, pass_brackets = [], True, True
-    for (arm, batch_num), batch in expected.items():
+    for (arm, batch_num), batch in measured.items():
         temporal = arm not in CONTROLS
         _, grid = effort_grid(arm, plan["rows"])
-        for name in PANELS[scenario]:
+        if late_timing:
+            grid = LATE_BUDGETS
+        for name in panels:
             n = batch["sets"][name]["n"]
             for kind in ("exact", "full") if temporal else ("exact",):
-                rows = [known[(arm, batch_num, kind, name, i)] for i in range(n)]
+                if late_timing:
+                    rows = [r for k, r in known.items() if k[:4] == (arm, batch_num, kind, name)]
+                    if len(rows) != 1:
+                        raise ValueError(f"late timing expected one {kind} check per arm")
+                else:
+                    rows = [known[(arm, batch_num, kind, name, i)] for i in range(n)]
                 raw = statistics.mean(r["recall"] for r in rows)
                 kept = [r["recall"] for r in rows if not r["exact_tie"]]
                 pass_known &= bool(kept) and min(raw, statistics.mean(kept)) >= .995
@@ -103,8 +115,25 @@ def validate(directory, plan, arms, snapshots):
                              "mean_work_or_ms": work, "p50_ms": p50, "p95_ms": p95,
                              "target_cost": cost, "bracket": status,
                              "cost_unit": "scores" if temporal else "ms"})
-    return {"scenario": scenario, "snapshots": snapshots, "arms": arms, "known_answer_pass": pass_known,
-            "brackets_pass": pass_brackets, "publications": publications, "curves": outcomes}
+    report = {"scenario": scenario, "snapshots": snapshots, "arms": arms, "known_answer_pass": pass_known,
+              "brackets_pass": pass_brackets, "publications": publications, "curves": outcomes}
+    if late_timing:
+        timing = read(directory / "timing.jsonl")
+        if {(row["arm"], row["batch"]) for row in timing} != measured.keys() or len(timing) != len(arms):
+            raise ValueError("incomplete capture timing")
+        for row in timing:
+            arm, batch = row["arm"], row["batch"]
+            exact, full = ([r for k,r in known.items() if k[:3] == (arm, batch, kind)][0]
+                           for kind in ("exact", "full"))
+            if exact["query"] != full["query"] or exact["ids"] != full["ids"]:
+                raise ValueError("late exhaustive check disagrees with exact SQL")
+            timed = [r for k,group in curves.items() if k[:2] == (arm,batch) for r in group.values()]
+            row.update(timed_rows=len(timed), timed_server_s=sum(r["ms"] for r in timed)/1000,
+                       trace_wall_s=sum(r["trace_wall_s"] for r in timed),
+                       exact_wall_s=exact["wall_s"], full_wall_s=full["wall_s"],
+                       ingestion_wall_s=sum(r["maintenance_and_build_s"] for (a,_),r in batches.items() if a==arm))
+        report["timing"] = timing
+    return report
 
 
 def main():
@@ -114,8 +143,9 @@ def main():
     p.add_argument("--arms", required=True, nargs="+")
     p.add_argument("--snapshots", required=True, type=int)
     p.add_argument("--require-brackets", action="store_true")
+    p.add_argument("--late-timing", action="store_true")
     args = p.parse_args()
-    report = validate(args.directory, json.loads(args.plan.read_text()), args.arms, args.snapshots)
+    report = validate(args.directory, json.loads(args.plan.read_text()), args.arms, args.snapshots, late_timing=args.late_timing)
     print(json.dumps(report, indent=2, allow_nan=False))
     if not report["known_answer_pass"] or (args.require_brackets and not report["brackets_pass"]):
         raise SystemExit(1)

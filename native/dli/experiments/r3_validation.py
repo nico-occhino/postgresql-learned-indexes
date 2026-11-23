@@ -26,6 +26,7 @@ KNOWN_QUERY = ("SELECT ARRAY(SELECT id FROM live "
                "ORDER BY embedding <=> %s::halfvec, id LIMIT 30)")
 
 BUDGETS = (1000, 2000, 3500, 5000, 7000, 10000, 14000, 20000, 28000, 40000, 50000, 56000, 80000)
+LATE_BUDGETS = (*BUDGETS, 113000, 160000, 226000, 320000)
 CONTROLS = {"ivfflat": ("ivfflat.probes", (1, 2, 4, 8, 16, 32, 64)),
             "hnsw": ("hnsw.ef_search", (40, 80, 120, 200, 400)),
             "hnsw_m4": ("hnsw.ef_search", (30, 40, 60, 80, 120, 200, 400, 800, 1000))}
@@ -186,8 +187,10 @@ def tie_flags(corpus, ids, queries):
 def capture(db, args, batch, arm, corpus, live, out):
     temporal = arm in ("e1", "e1r")
     setting, grid = effort_grid(arm, args.source_rows)
+    if args.late_timing:
+        grid = LATE_BUDGETS
     records = []
-    for panel in PANELS[args.scenario]:
+    for panel in ('mq_val',) if args.late_timing else PANELS[args.scenario]:
         entry = batch["sets"][panel]
         queries = np.fromfile(args.plan / entry["queries"], "<f4").reshape(-1, DIM)
         gold = np.fromfile(args.plan / entry["gold"], "<u8").reshape(-1, 30)
@@ -202,6 +205,11 @@ def capture(db, args, batch, arm, corpus, live, out):
     default = db.execute("EXPLAIN (FORMAT JSON) " + QUERY, (first,)).fetchone()[0]
     write(out["plans"], {**meta, "setting": "default", "plan": default})
     known = {}
+    known_records = records
+    if args.late_timing:
+        # Use the same first non-tied query in both arms. One paired
+        # exact/full check is diagnostic, rather than a panel estimate.
+        known_records = [next(record for record in records if not record[-1])]
     for kind in ("exact", "full") if temporal else ("exact",):
         with db.transaction():
             configure(db, exact=kind == "exact")
@@ -215,7 +223,8 @@ def capture(db, args, batch, arm, corpus, live, out):
             if scan_names(plan) != {want}:
                 raise ValueError(f"wrong {kind} plan")
             write(out["plans"], {**meta, "setting": kind, "plan": plan})
-            for panel, i, q, gold, tie in records:
+            for panel, i, q, gold, tie in known_records:
+                began = time.perf_counter()
                 if kind == "full":
                     (ids,), (_, scored, _) = traced(db, KNOWN_QUERY, (q,))
                     if scored != len(live):
@@ -225,6 +234,8 @@ def capture(db, args, batch, arm, corpus, live, out):
                 checked_ids(ids, live)
                 row = {**meta, "setting": kind, "panel": panel, "query": i,
                        "ids": ids, "gold": gold, "recall": recall(ids, gold), "exact_tie": tie}
+                if args.late_timing:
+                    row.update(wall_s=time.perf_counter()-began)
                 write(out["known"], row)
                 known.setdefault((kind, panel), []).append(row)
     failures = []
@@ -259,12 +270,16 @@ def capture(db, args, batch, arm, corpus, live, out):
                 ms, ids = db.execute("SELECT * FROM measure_temporal(%s::halfvec)", (q,)).fetchone()
                 checked_ids(ids, live)
                 scores = None
+                trace_start = time.perf_counter()
                 if temporal:
                     (untimed,), (_, scores, _) = traced(db, QUERY, (q,))
                     if ids != untimed:
                         raise ValueError("timed and traced IDs differ")
-                write(out["rows"], {**meta, "setting": value, "panel": panel, "query": i,
-                                    "ms": ms, "scored": scores, "ids": ids, "recall": recall(ids, gold)})
+                row = {**meta, "setting": value, "panel": panel, "query": i,
+                       "ms": ms, "scored": scores, "ids": ids, "recall": recall(ids, gold)}
+                if args.late_timing:
+                    row.update(gold=gold, trace_wall_s=time.perf_counter()-trace_start)
+                write(out["rows"], row)
 
 
 def build_control(db, arm, rows):
@@ -319,7 +334,12 @@ def run(db, args, plan, out):
                                   "live_sha256": batch["live_sha256"], "index_bytes": size,
                                   "wal_bytes": int(wal_bytes), "maintenance_and_build_s": time.perf_counter()-started,
                                   "build_seconds": build_seconds, "census": census})
-            capture(db, args, batch, arm, corpus, ids, out)
+            if not args.late_timing or batch is plan["batches"][args.snapshots - 1]:
+                started = time.perf_counter()
+                capture(db, args, batch, arm, corpus, ids, out)
+                if args.late_timing:
+                    write(out["timing"], {"arm": arm, "batch": batch["index"],
+                                          "capture_wall_s": time.perf_counter()-started})
             print(f"{args.scenario} {arm} batch={batch['index']} live={len(ids)} publications={iteration}", flush=True)
         if arm == "e1r" and not occupied_training:
             raise ValueError("E1R did not train an occupied destination")
@@ -330,7 +350,8 @@ def main():
     for name in ("plan", "corpus", "out"):
         p.add_argument(name, type=Path)
     p.add_argument("--reference", type=Path)
-    p.add_argument("--snapshots", type=int, choices=range(1, 6), required=True)
+    p.add_argument("--snapshots", type=int, required=True)
+    p.add_argument("--late-timing", action="store_true")
     p.add_argument("--arms", nargs="+", choices=INDEXES, required=True)
     p.add_argument("--threads", type=int, choices=range(1, 9), default=4)
     args = p.parse_args()
@@ -339,16 +360,23 @@ def main():
     args.source_rows = plan["rows"]
     if len(set(args.arms)) != len(args.arms) or args.scenario not in PANELS:
         p.error("invalid arm or scenario")
+    if args.late_timing:
+        if (plan["rows"], plan["scenario"], plan["seed"], args.snapshots, len(plan["batches"]),
+            plan["batches"][-1]["index"], args.arms) != (1_000_000, "shift", 20261121, 20, 20, 19, ["e1", "e1r"]):
+            p.error("late timing requires the full pinned Shift plan and E1/E1R")
+    elif not 1 <= args.snapshots <= (3 if plan["rows"] >= 1_000_000 else 5):
+        p.error("invalid snapshot count")
     if plan["rows"] >= 1_000_000 and (
-        args.reference is None or args.snapshots > 3 or plan["rows"] != 1_000_000
+        args.reference is None or plan["rows"] != 1_000_000
         or sha256(args.corpus) != "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5"
     ):
-        p.error("1M pilot requires pinned corpus, archive parity and at most three snapshots")
+        p.error("1M pilot requires a pinned corpus and archive parity")
     args.out.mkdir()
     with ExitStack() as stack:
         streams = {name: stack.enter_context((args.out / f"{name}.jsonl").open("x"))
                    for name in ("plans", "known", "gates", "batches", "rows",
-                                *(f"publications-{arm}" for arm in args.arms))}
+                                *(f"publications-{arm}" for arm in args.arms),
+                                *(("timing",) if args.late_timing else ()))}
         # Prepared plans can survive planner-GUC changes. A fresh EXPLAIN
         # would then inspect a different plan from the cached execution.
         if not Path(os.environ.get("PGHOST", "")).is_absolute():
