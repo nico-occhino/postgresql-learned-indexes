@@ -1,8 +1,7 @@
 # R3 pilot checkpoint — 23 November 2026
 
-**Status:** local engineering validation passed. The first cluster attempts failed during planner setup.
-Corrected validation-only retries are queued. Cluster parity, known-answer,
-target brackets and timing evidence are pending. The [draft](PREREGISTRATION_R3_REPLICATION.md) was approved
+**Status:** local engineering validation and the Constant-R pilot passed.
+Second replacements for Shift and Insert-only are queued. The [draft](PREREGISTRATION_R3_REPLICATION.md) was approved
 for this validation stage. Primary runs still require a separate freeze.
 
 ## Local validation
@@ -116,3 +115,40 @@ eight CPUs, 64 GiB RAM, 65 GiB local SSD and four hours. It uses the original
 planner source and reference manifests, the pinned PostgreSQL binary, and the
 same acceptance thresholds. Scheduler completion and cluster acceptance
 measurements are pending.
+
+## Planner retry results and second replacements
+
+The corrected planner reached PostgreSQL in all three jobs. All three archive
+manifests passed checksum verification. The Constant-R result is accepted for
+this pilot scope. The two failures represent different acceptance checks.
+
+| Scenario | Job | Exit | Verified outcome |
+|---|---:|---:|---|
+| Constant-R | 25889138 | 0 | Three snapshots passed the known-answer and target bracket gates. E1 performed 38 publications and 33 occupied-router reuses. |
+| Shift | 25889133 | 1 | E1 exhaustive batch 2 IDS validation raw recall was 0.982292 and tie-excluded recall was 1.0. The one affected query was index 14. The 17 gold omissions and 17 replacements all have identical Float16 vector bytes. |
+| Insert-only | 25889136 | 1 | All known-answer checks passed. E1 and IVFFlat bracketed 0.90 on all three snapshots. Default HNSW was already at 0.9656–0.9719 at ef_search=40, its cheapest measured point. |
+
+Shift now specifies ascending ID as its secondary sort key for untimed SQL
+and exhaustive DLI checks, matching the gold tie rule. The 0.995 raw and
+tie-excluded thresholds stay in force. The named DLI plan and exhaustive
+trace are required. Timed ANN SQL remains unchanged. A disposable fixture
+inserted 80 identical vectors in descending ID order. The named DLI scan
+scored all 80 and returned IDs 1–30 with the secondary key.
+
+Insert-only repeats only the missing bracket experiment using a separately
+labeled HNSW validation arm (`m=4`, `ef_construction=64`, ef_search
+30–1000). On the 6,000-row local fixture its recall was 0.8698 at effort 40
+and 0.9052 at 60. That verifies the grid locally. The original default HNSW
+remains a valid left-censored result, and the tuned graph is a separate
+configuration. Measurements across these jobs cannot support a same-node
+latency comparison. No primary build parameters have been frozen.
+
+| Scenario | Second replacement | Last PBS state |
+|---|---|---|
+| shift | [25893679](https://my.metacentrum.cz/jobs/25893679.pbs-m1.metacentrum.cz) | Queued in q_4h |
+| insert_only | [25893680](https://my.metacentrum.cz/jobs/25893680.pbs-m1.metacentrum.cz) | Queued in q_4h |
+
+Both use validation panels, three snapshots, eight CPUs, 64 GiB RAM, 65 GiB
+local SSD, and a four-hour limit. Source revision `17a510b` passed 28
+offline tests, both local fixtures and deployment checksum verification.
+Constant-R was kept as completed evidence.

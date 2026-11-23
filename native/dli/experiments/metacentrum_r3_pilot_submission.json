@@ -180,5 +180,56 @@
         }
       ]
     }
+  },
+  "acceptance_retry": {
+    "shift": {
+      "job": "25889133.pbs-m1.metacentrum.cz",
+      "exit_status": 1,
+      "batch": 2,
+      "panel": "ids_val",
+      "query": 14,
+      "raw_recall": 0.9822916666666667,
+      "tie_excluded_recall": 1,
+      "swapped_pairs": 17,
+      "distinct_raw_vectors_among_swapped_ids": 1
+    },
+    "insert_only": {
+      "job": "25889136.pbs-m1.metacentrum.cz",
+      "exit_status": 1,
+      "known_answer_pass": true,
+      "brackets_pass": false,
+      "hnsw_ef40_recall": [
+        0.971875,
+        0.9677083333333333,
+        0.965625
+      ]
+    },
+    "constant_r": {
+      "job": "25889138.pbs-m1.metacentrum.cz",
+      "exit_status": 0,
+      "known_answer_pass": true,
+      "brackets_pass": true,
+      "publications": 38,
+      "occupied_reuses": 33
+    },
+    "archived_checksums_verified": true,
+    "source_revision": "17a510b2a3fb554adc1c60dfb4dfa38ffa986a11",
+    "source_archive_sha256": "3e7caf317900d8744511ebf10189359c6e46a1c2797b51a46f94eb91390f2494",
+    "stage": "stage-r3-pilot-17a510b.jRa8lorM",
+    "deployment_manifest_sha256": "1a9c9d52e8e6abab4287e5f69ce49c6e93ed7c33720efb794e5e6f2a5427ef39",
+    "jobs": [
+      {
+        "scenario": "shift",
+        "job_id": "25893679.pbs-m1.metacentrum.cz",
+        "state": "Q",
+        "queue": "q_4h"
+      },
+      {
+        "scenario": "insert_only",
+        "job_id": "25893680.pbs-m1.metacentrum.cz",
+        "state": "Q",
+        "queue": "q_4h"
+      }
+    ]
   }
 }
