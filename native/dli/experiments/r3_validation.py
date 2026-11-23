@@ -20,11 +20,17 @@ import psycopg
 from native.dli.experiments.run_native300k import FULL, INDEX, QUERY, compact, scan_names
 from native.dli.experiments.temporal_quality import MEASURE_FUNCTION, literal, sha256, traced, write
 
+# The shared gold breaks exact score ties by smaller ID. Apply the same
+# secondary key only to untimed known-answer queries. Timed ANN stays unchanged.
+KNOWN_QUERY = ("SELECT ARRAY(SELECT id FROM live "
+               "ORDER BY embedding <=> %s::halfvec, id LIMIT 30)")
+
 BUDGETS = (1000, 2000, 3500, 5000, 7000, 10000, 14000, 20000, 28000, 40000, 50000, 56000, 80000)
 CONTROLS = {"ivfflat": ("ivfflat.probes", (1, 2, 4, 8, 16, 32, 64)),
-            "hnsw": ("hnsw.ef_search", (40, 80, 120, 200, 400))}
+            "hnsw": ("hnsw.ef_search", (40, 80, 120, 200, 400)),
+            "hnsw_m4": ("hnsw.ef_search", (30, 40, 60, 80, 120, 200, 400, 800, 1000))}
 PANELS = {"shift": ("mq_val", "ids_val", "ood_val"), "insert_only": ("val",), "constant_r": ("val",)}
-INDEXES = {"e1": INDEX, "e1r": INDEX, "ivfflat": "ivf_idx", "hnsw": "hnsw_idx"}
+INDEXES = {"e1": INDEX, "e1r": INDEX, "ivfflat": "ivf_idx", "hnsw": "hnsw_idx", "hnsw_m4": "hnsw_idx"}
 DIM = 768
 
 
@@ -200,19 +206,22 @@ def capture(db, args, batch, arm, corpus, live, out):
         with db.transaction():
             configure(db, exact=kind == "exact")
             if kind == "full":
+                # Prefer an incremental sort on the named index's distance
+                # order. Every exhaustive query must still emit a DLI trace.
+                db.execute("SET LOCAL enable_sort=off")
                 db.execute("SELECT set_config('dli.temporal_budget',%s,true)", (str(FULL),))
-            plan = db.execute("EXPLAIN (FORMAT JSON) " + QUERY, (first,)).fetchone()[0]
+            plan = db.execute("EXPLAIN (FORMAT JSON) " + KNOWN_QUERY, (first,)).fetchone()[0]
             want = ("Seq Scan", None) if kind == "exact" else ("Index Scan", INDEX)
             if scan_names(plan) != {want}:
                 raise ValueError(f"wrong {kind} plan")
             write(out["plans"], {**meta, "setting": kind, "plan": plan})
             for panel, i, q, gold, tie in records:
                 if kind == "full":
-                    (ids,), (_, scored, _) = traced(db, QUERY, (q,))
+                    (ids,), (_, scored, _) = traced(db, KNOWN_QUERY, (q,))
                     if scored != len(live):
                         raise ValueError("exhaustive DLI did not score every live vector")
                 else:
-                    ids = db.execute(QUERY, (q,)).fetchone()[0]
+                    ids = db.execute(KNOWN_QUERY, (q,)).fetchone()[0]
                 checked_ids(ids, live)
                 row = {**meta, "setting": kind, "panel": panel, "query": i,
                        "ids": ids, "gold": gold, "recall": recall(ids, gold), "exact_tie": tie}
@@ -264,6 +273,8 @@ def build_control(db, arm, rows):
                f"WITH (lists={ivf_lists(rows)})")
     else:
         ddl = "CREATE INDEX hnsw_idx ON live USING hnsw(embedding halfvec_cosine_ops)"
+        if arm == "hnsw_m4":
+            ddl += " WITH (m=4, ef_construction=64)"
     db.execute(ddl)
 
 

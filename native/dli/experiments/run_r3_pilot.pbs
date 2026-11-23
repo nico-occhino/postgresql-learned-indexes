@@ -51,7 +51,7 @@ if [[ ${1:-} == --inside ]]; then
     arms=(e1)
     case "$scenario" in
         shift) arms+=(e1r) ;;
-        insert_only) arms+=(ivfflat hnsw) ;;
+        insert_only) arms=(hnsw_m4) ;;
     esac
     venv/bin/python -m native.dli.experiments.r3_validation plan corpus.f16le replay \
         --reference "$scenario.reference.json" --snapshots 3 --arms "${arms[@]}"
