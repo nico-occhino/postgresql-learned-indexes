@@ -106,7 +106,9 @@ def main():
               "buffer_pages": kinds["buffer_posting"] + kinds["buffer_anchor"]}
     if census:
         generation = census["generation"]
-        current_buffer = 2 * generation - 1  # buffer.component = 2*g+1 for the publishing g = generation-1
+        # Initialize uses component 1. MaintainTemporal assigns 2*g+1
+        # to the buffer of the new (already incremented) generation g.
+        current_buffer = 1 if generation == 1 else 2 * generation + 1
         current = components.get(current_buffer, 0)
         superseded_buffer = report["buffer_pages"] - census["active_buffer_pages"]
         # The protected fallback is the build-time hierarchy page plus its buffer chain.

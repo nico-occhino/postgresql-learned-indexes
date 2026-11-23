@@ -199,6 +199,11 @@ DliSealPostingsRecycled(Relation index, const DliPostingKey *key, int dimensions
         UnlockReleaseBuffer(buffer);
         if (recycled && pool->used == 1)
             DliRecycleFault("page_wal");
+#ifdef DLI_RECLAIM_TEST_FAULTS
+        /* Crash with a WAL-logged tail, before the rest of this new chain. */
+        if (pool == NULL && end == count && begin > 0)
+            DliRecycleFault("append_chain_tail_wal");
+#endif
         next = header.self;
         end = begin;
     }

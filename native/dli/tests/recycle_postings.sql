@@ -26,7 +26,8 @@ DECLARE
     actual float8[];
     plan jsonb;
     total bigint;
-    distinct_ids bigint;
+    exact_ids integer[];
+    actual_ids integer[];
 BEGIN
     IF (census->>'generation')::int <> wanted_generation OR
        (census->>'main_pages')::bigint * (census->>'block_bytes')::bigint <> pg_relation_size('recycle_index') OR
@@ -38,7 +39,12 @@ BEGIN
     PERFORM set_config('enable_indexscan','off',true);
     PERFORM set_config('enable_indexonlyscan','off',true);
     PERFORM set_config('enable_bitmapscan','off',true);
-    EXECUTE 'SELECT array_agg(distance) FROM ('||query||' LIMIT 30) x' INTO exact USING q;
+    EXECUTE 'EXPLAIN (FORMAT JSON) '||query||' LIMIT 30' INTO plan USING q;
+    IF NOT jsonb_path_exists(plan,'$.**."Node Type" ? (@ == "Seq Scan")') THEN
+        RAISE EXCEPTION 'recycle reference did not use a sequential scan: %',plan;
+    END IF;
+    SELECT array_agg(id ORDER BY id) INTO exact_ids FROM recycle_heap;
+    EXECUTE 'SELECT array_agg(distance ORDER BY distance) FROM ('||query||' LIMIT 30) x' INTO exact USING q;
     PERFORM set_config('enable_seqscan','off',true);
     PERFORM set_config('enable_indexscan','on',true);
     PERFORM set_config('dli.temporal_budget','2147483647',true);
@@ -46,10 +52,12 @@ BEGIN
     IF NOT jsonb_path_exists(plan,'$.**."Index Name" ? (@ == "recycle_index")') THEN
         RAISE EXCEPTION 'recycle fixture did not use named DLI scan: %',plan;
     END IF;
-    EXECUTE 'SELECT array_agg(distance) FROM ('||query||' LIMIT 30) x' INTO actual USING q;
-    EXECUTE 'SELECT count(*),count(DISTINCT id) FROM ('||query||' LIMIT '||(wanted_rows+1)||') x'
-      INTO total,distinct_ids USING q;
-    IF exact IS DISTINCT FROM actual OR total <> wanted_rows OR distinct_ids <> wanted_rows THEN
+    EXECUTE 'SELECT array_agg(distance ORDER BY distance) FROM ('||query||' LIMIT 30) x' INTO actual USING q;
+    -- Compare complete ID multisets so a stale or missing tuple cannot hide
+    -- behind a matching count or a tied top-30 score.
+    EXECUTE 'SELECT count(*),array_agg(id ORDER BY id) FROM ('||query||' LIMIT '||(wanted_rows+1)||') x'
+      INTO total,actual_ids USING q;
+    IF exact IS DISTINCT FROM actual OR total <> wanted_rows OR actual_ids IS DISTINCT FROM exact_ids THEN
         RAISE EXCEPTION 'exact SQL, top-30 or live population differs after recycling';
     END IF;
     RETURN census;

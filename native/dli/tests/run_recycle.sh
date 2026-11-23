@@ -64,6 +64,14 @@ crash_at() {
 stop immediate
 start
 check_before_retry
+
+# Interrupt an append-only multi-page chain after its tail entered WAL.
+# Existing free grants and the current selector must survive unchanged.
+"${psql[@]}" -c 'ALTER INDEX recycle_index SET (recycle_postings=false)'
+crash_at append_chain_tail_wal -c "SELECT dli_research.compact_temporal('recycle_index')"
+check_before_retry
+"${psql[@]}" -c 'ALTER INDEX recycle_index SET (recycle_postings=true)'
+
 for stage in before_reservation reservation_write after_reservation page_image page_wal \
              before_selector before_retirement after_retirement; do
     crash_at "$stage" -c "SELECT dli_research.compact_temporal('recycle_index')"
