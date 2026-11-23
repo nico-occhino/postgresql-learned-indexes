@@ -7,7 +7,7 @@ import statistics
 
 import numpy as np
 
-from native.dli.experiments.r3_validation import BUDGETS, CONTROLS, PANELS, first_crossing, recall
+from native.dli.experiments.r3_validation import CONTROLS, PANELS, effort_grid, first_crossing, recall
 
 
 def read(path):
@@ -79,7 +79,7 @@ def validate(directory, plan, arms, snapshots):
     outcomes, pass_known, pass_brackets = [], True, True
     for (arm, batch_num), batch in expected.items():
         temporal = arm not in CONTROLS
-        grid = BUDGETS if temporal else CONTROLS[arm][1]
+        _, grid = effort_grid(arm, plan["rows"])
         for name in PANELS[scenario]:
             n = batch["sets"][name]["n"]
             for kind in ("exact", "full") if temporal else ("exact",):

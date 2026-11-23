@@ -28,6 +28,21 @@ INDEXES = {"e1": INDEX, "e1r": INDEX, "ivfflat": "ivf_idx", "hnsw": "hnsw_idx"}
 DIM = 768
 
 
+def ivf_lists(rows):
+    # The local delete fixture begins with only 6,000 live vectors. A
+    # 100-list build can return fewer than 30 even before the first delete.
+    return 16 if rows < 1_000_000 else 100
+
+
+def effort_grid(arm, rows):
+    if arm not in CONTROLS:
+        return "dli.temporal_budget", BUDGETS
+    name, sizes = CONTROLS[arm]
+    if arm == "ivfflat":
+        sizes = tuple(size for size in sizes if size < ivf_lists(rows))
+    return name, sizes
+
+
 def load_plan(directory, reference):
     plan = json.loads((directory / "plan.json").read_text())
     if reference:
@@ -143,7 +158,8 @@ def configure(db, exact=False):
 
 def checked_ids(ids, live):
     if len(ids) != 30 or len(set(ids)) != 30 or not set(ids) <= live:
-        raise ValueError("underfilled, duplicated or non-live query result")
+        raise ValueError(f"invalid top-30: returned {len(ids)}, unique {len(set(ids))}, "
+                         f"non-live {len(set(ids) - live)}")
 
 
 def recall(actual, gold):
@@ -163,7 +179,7 @@ def tie_flags(corpus, ids, queries):
 
 def capture(db, args, batch, arm, corpus, live, out):
     temporal = arm in ("e1", "e1r")
-    setting, grid = ("dli.temporal_budget", BUDGETS) if temporal else CONTROLS[arm]
+    setting, grid = effort_grid(arm, args.source_rows)
     records = []
     for panel in PANELS[args.scenario]:
         entry = batch["sets"][panel]
@@ -242,9 +258,10 @@ def capture(db, args, batch, arm, corpus, live, out):
                                     "ms": ms, "scored": scores, "ids": ids, "recall": recall(ids, gold)})
 
 
-def build_control(db, arm):
+def build_control(db, arm, rows):
     if arm == "ivfflat":
-        ddl = "CREATE INDEX ivf_idx ON live USING ivfflat(embedding halfvec_cosine_ops) WITH (lists=100)"
+        ddl = ("CREATE INDEX ivf_idx ON live USING ivfflat(embedding halfvec_cosine_ops) "
+               f"WITH (lists={ivf_lists(rows)})")
     else:
         ddl = "CREATE INDEX hnsw_idx ON live USING hnsw(embedding halfvec_cosine_ops)"
     db.execute(ddl)
@@ -280,7 +297,7 @@ def run(db, args, plan, out):
             build_seconds = None
             if batch["index"] == 0 and arm in CONTROLS:
                 build_start = time.perf_counter()
-                build_control(db, arm)
+                build_control(db, arm, plan["rows"])
                 build_seconds = time.perf_counter()-build_start
             size, wal_bytes = db.execute("SELECT pg_relation_size(%s), "
                                          "pg_wal_lsn_diff(pg_current_wal_insert_lsn(),%s)",
@@ -308,6 +325,7 @@ def main():
     args = p.parse_args()
     plan = load_plan(args.plan, args.reference)
     args.scenario = plan["scenario"]
+    args.source_rows = plan["rows"]
     if len(set(args.arms)) != len(args.arms) or args.scenario not in PANELS:
         p.error("invalid arm or scenario")
     if plan["rows"] >= 1_000_000 and (
