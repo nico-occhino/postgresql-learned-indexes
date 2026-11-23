@@ -228,3 +228,14 @@ bit-identical in function to the accepted router (0 ULP on 128 probes).
 A preregistered quality phase now measures the final 10M temporal
 hierarchy on the Qdrant Emma-path cohorts, gold and budget grid.
 [Audit](AUDIT_2026-11-22.md), [preregistration](PREREGISTRATION_TEMPORAL_QUALITY.md)
+
+## Publication, recovery and page ownership gate (November 2026)
+
+The native and recycling suites passed in disposable PostgreSQL 18.6
+clusters. The new append-only interruption probe recovered the previous
+committed graph after WAL flush, and exhaustive scans matched the complete
+live ID set. Physical classification reconciled the recovered fixture and
+the existing stopped 1M relation. The 10M archive confirms 15.56 GiB outside
+the current graph, protected fallback and pool, with its page-type split
+inferred from smaller runs. No new reclamation is authorized by the evidence.
+See [the correctness gate](POSTGRESQL_CORRECTNESS_GATE_2026-11.md).
