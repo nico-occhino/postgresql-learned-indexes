@@ -1,0 +1,108 @@
+{
+  "scope": "Approved R3 validation-only pilot. 1M reference plan, first three snapshots, validation queries only.",
+  "submitted_date": "2026-11-23",
+  "source_revision": "80e87a40418f47a330c8566f70b68ad6d2ccbcee",
+  "stage": "stage-r3-pilot-80e87a4.mbL1q77c",
+  "deployment_manifest_sha256": "b3a648c547713c9e880ff05a6ff8129c9329f0a5cc519327f3c908ee4850c74f",
+  "source_archive_sha256": "01f2b82101e0bc063730ae9215406299ef23629489f39c48fef84e83f89cfa29",
+  "vector_so_sha256": "ec88687c6738d3cd9f48215ebf82b109122081d6c195b74a247396834ba57631",
+  "resources_requested": {
+    "cpus": 8,
+    "memory_gib": 64,
+    "node_local_ssd_gib": 65,
+    "walltime": "04:00:00"
+  },
+  "jobs": [
+    {
+      "scenario": "shift",
+      "job_id": "25888794.pbs-m1.metacentrum.cz",
+      "queue": "q_4h",
+      "pbs_state_at_submission_check": "Q"
+    },
+    {
+      "scenario": "insert_only",
+      "job_id": "25888796.pbs-m1.metacentrum.cz",
+      "queue": "q_4h",
+      "pbs_state_at_submission_check": "Q"
+    },
+    {
+      "scenario": "constant_r",
+      "job_id": "25888797.pbs-m1.metacentrum.cz",
+      "queue": "q_4h",
+      "pbs_state_at_submission_check": "Q"
+    }
+  ],
+  "local_gates": {
+    "offline_tests_passed": 28,
+    "fixtures": [
+      {
+        "scenario": "shift",
+        "snapshots": 4,
+        "arms": [
+          "e1",
+          "e1r"
+        ],
+        "known_answer_pass": true,
+        "brackets_pass": true,
+        "publications": {
+          "e1": {
+            "count": 10,
+            "trained_occupied": 0,
+            "reused_occupied": 9,
+            "final_router_sha256": {
+              "1": "4add5ec77ce6218a5a633f7749cf32f5ed1a367ac1c1773b6db593991c7c3755"
+            }
+          },
+          "e1r": {
+            "count": 10,
+            "trained_occupied": 9,
+            "reused_occupied": 0,
+            "final_router_sha256": {
+              "1": "4fa3b0a329332242198b44fddf236ffd522c5c1f3fe96842f28ec4c280142a8d"
+            }
+          }
+        },
+        "bracket_counts": {
+          "ok": 24
+        },
+        "path": "/var/tmp/pg-r3-local.GCIhJZal",
+        "summary_sha256": "f56f9e7106624f30e2f8c225930f3b9c1d191cc0c36e01c3153740ac39011f9e",
+        "rows": 9984,
+        "gates": 48,
+        "min_raw": 0.996875,
+        "min_tie_excluded": 1
+      },
+      {
+        "scenario": "constant_r",
+        "snapshots": 4,
+        "arms": [
+          "e1",
+          "ivfflat",
+          "hnsw"
+        ],
+        "known_answer_pass": true,
+        "brackets_pass": false,
+        "publications": {
+          "e1": {
+            "count": 8,
+            "trained_occupied": 0,
+            "reused_occupied": 7,
+            "final_router_sha256": {
+              "1": "7b77d5976857acf1ff51d0575d8e8d695ab3e63c99701e92e3ddadab0fa7d47b"
+            }
+          }
+        },
+        "bracket_counts": {
+          "ok": 8,
+          "below_range": 4
+        },
+        "path": "/var/tmp/pg-r3-local.zcNXdt4y",
+        "summary_sha256": "9da5b6357e5cd10f3b74aac67c407c47d2fc45754873f8f96ba2b51de340e53f",
+        "rows": 2816,
+        "gates": 16,
+        "min_raw": 0.9979166666666667,
+        "min_tie_excluded": 1
+      }
+    ]
+  }
+}

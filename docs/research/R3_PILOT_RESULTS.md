@@ -1,0 +1,82 @@
+# R3 pilot checkpoint — 23 November 2026
+
+**Status:** local engineering validation passed. MetaCentrum accepted three
+validation-only jobs. Cluster parity, known-answer, target brackets and timing
+evidence are pending. The [draft](PREREGISTRATION_R3_REPLICATION.md) was approved
+for this validation stage. Primary runs still require a separate freeze.
+
+## Local validation
+
+Disposable WSL PostgreSQL 18.6 clusters used the same release binary as the
+prior 10M quality run (SHA-256 `ec88687c…`). The 60K plans used the pinned Qdrant
+generator with a separate seed (20261124), four measured snapshots and only
+validation panels. The Shift plan withheld part of the 60K corpus, ending at
+54,304 live vectors. Constant-R retained 6,000 live vectors per snapshot.
+It used an explicit index-cleanup VACUUM after each batch of deletes.
+No run used the existing research database.
+
+| Fixture | Arms | Query-setting rows | Minimum raw full-search/SQL recall | Minimum tie-excluded recall |
+|---|---|---:|---:|---:|
+| Shift | E1, E1R | 9,984 | 0.996875 | 1.000000 |
+| Constant-R | E1, IVFFlat, HNSW | 2,816 | 0.997917 | 1.000000 |
+
+- All recorded batch live-ID hashes agreed with their plan. The independent replay
+  reconciled the measured grids and recall from raw IDs. Named scan plans and
+  DLI trace/timed ID agreement passed in the runner.
+- Shift E1 and E1R both published 10 times. E1 reused its occupied router nine
+  times, and E1R trained occupied levels nine times. Router hashes agreed with
+  their publication records. Constant-R E1 published eight times with seven reuses.
+- Shift bracketed 0.90 in all 24 local panel/arm/snapshot curves. Constant-R
+  bracketed it in eight of 12. Four curves started above the target. Those bounds
+  are recorded without extrapolation. The small local controls validate the
+  pipeline. The pilot measures target brackets at its own scale.
+- All 28 offline tests passed with
+  `python -m unittest discover -s tests -q`. The PBS wrapper passed `bash -n`.
+  Raw successful local evidence remains under
+  `/var/tmp/pg-r3-local.GCIhJZal` (Shift) and
+  `/var/tmp/pg-r3-local.zcNXdt4y` (Constant-R), including `verified-final.json`.
+
+## Failures found during validation
+
+1. A fresh `EXPLAIN` showed the named DLI scan while the subsequent repeated SQL
+   returned no trace after toggling planner settings. The failure was consistent
+   with reuse of an automatically prepared exact plan. Turning off Psycopg
+   automatic preparation resolved it. The earlier run remains at
+   `/var/tmp/pg-r3-local.2xsYtgdy`.
+2. The uniform plan initially rejected a trimmed query export. The replacement
+   10,000-row input matched the archived Qdrant query hash
+   `03ef80fafa40bf09f69562e6304b90a3c1329588a79c5130abb64f691b435bb6`.
+3. The first IVFFlat parallel build crashed in a PostgreSQL worker (signal 11).
+   The server log is in `/var/tmp/pg-r3-local.UpxmJrJM/constant_r-server.log`.
+   The overlay adds `lmiModel` to IVFFlat's build state. In the inspected source
+   the worker calls `InitBuildState` and bypasses the leader's model import.
+   Investigate initialization with a dedicated parallel-build reproducer before
+   claiming a root cause. R3 sets `max_parallel_maintenance_workers=0` in its
+   session, matching prior PostgreSQL control runs. Build times are serial.
+4. Even serially, the first 100-list, one-probe control returned fewer than 30
+   IDs on the 6,000-row fixture before deletes. That failure remains in
+   `/var/tmp/pg-r3-local.UBwJI5ZF`. A 16-list local index passed all four
+   snapshots at 1/2/4/8 probes. The 1M pilot retains 100 lists and the full
+   proposed grid. The strict top-30 gate stays in force.
+
+## Submitted pilots
+
+| Workload | PBS job | State at check |
+|---|---|---|
+| shift | [25888794](https://my.metacentrum.cz/jobs/25888794.pbs-m1.metacentrum.cz) | Queued |
+| insert_only | [25888796](https://my.metacentrum.cz/jobs/25888796.pbs-m1.metacentrum.cz) | Queued |
+| constant_r | [25888797](https://my.metacentrum.cz/jobs/25888797.pbs-m1.metacentrum.cz) | Queued |
+
+Each job requests 8 CPUs, 64 GiB RAM, 65 GiB node-local SSD and four hours in
+`q_4h`. Jobs regenerate their 1M plans with the archived reference environment
+and must match the archived payload map before PostgreSQL evaluates the first
+three snapshots. PostgreSQL executes validation panels only. The release stage
+`stage-r3-pilot-80e87a4.mbL1q77c` passed its checksum manifest check.
+The [submission manifest](../../native/dli/experiments/metacentrum_r3_pilot_submission.json)
+records the exact revision, hashes and local evidence. Earlier staging
+directories remain preserved.
+
+A completed pilot needs both the scheduler record and archived validation.
+After completion, check parity, live ledgers, named plans, strict known-answer
+results and target brackets, then use observed planning, build, publication and
+search costs to estimate primary runtime. Verify artifact hashes after transfer.
