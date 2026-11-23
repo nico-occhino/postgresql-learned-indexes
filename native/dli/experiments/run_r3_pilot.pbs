@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# R3 evaluation is intentionally limited to validation cohorts and three snapshots.
+#PBS -N pg-dli-r3-pilot
+#PBS -l select=1:ncpus=8:mem=64gb:scratch_ssd=65gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -S /bin/bash
+set -euo pipefail
+umask 077
+
+if [[ ${1:-} == --inside ]]; then
+    cd /lab
+    scenario=$2
+    python/bin/python3.12 -m venv venv
+    venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps wheels/*.whl
+    venv/bin/python -m pip check
+    export LD_LIBRARY_PATH="/lab/runtime/extra-libs:/lab/runtime/usr/lib/x86_64-linux-gnu"
+    export PGHOST=/lab/socket PGDATABASE=postgres
+    export PYTHONPATH=/lab/source OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+    mkdir -m 700 "$PGHOST"
+    bin=/lab/runtime/usr/lib/postgresql/18/bin
+    "$bin/initdb" -D db -L /lab/runtime/usr/share/postgresql/18 --no-locale --encoding=UTF8 \
+        --auth-local=trust --auth-host=reject > initdb.log
+    "$bin/pg_ctl" -D db -l /lab/server.log -o "-h '' -k $PGHOST -c autovacuum=off" -w start
+    trap '"$bin/pg_ctl" -D db -m fast -w stop' EXIT
+    arms=(e1)
+    case "$scenario" in
+        shift) arms+=(e1r) ;;
+        insert_only) arms+=(ivfflat hnsw) ;;
+    esac
+    venv/bin/python -m native.dli.experiments.r3_validation plan corpus.f16le replay \
+        --reference "$scenario.reference.json" --snapshots 3 --arms "${arms[@]}"
+    venv/bin/python -m native.dli.experiments.validate_r3_validation replay plan/plan.json \
+        --snapshots 3 --arms "${arms[@]}" --require-brackets | tee validation.json
+    exit
+fi
+
+: "${PBS_JOBID:?}" "${PBS_O_WORKDIR:?}" "${SCRATCHDIR:?}" "${R3_STAGE:?}" "${R3_CORPUS:?}" "${R3_SCENARIO:?}"
+case "$R3_SCENARIO" in shift|insert_only|constant_r) ;; *) exit 2 ;; esac
+output="$PBS_O_WORKDIR/runs/$PBS_JOBID"
+work=$(mktemp -d "$SCRATCHDIR/pg-dli-r3.XXXXXXXX")
+mkdir "$output"
+exec > >(tee "$output/job.log") 2>&1
+persist() {
+    local rc=$? file
+    trap - EXIT
+    set +e
+    for file in plan/plan.json "$R3_SCENARIO.reference.json" DEPLOYMENT.SHA256 revision.txt \
+                host.txt planner.log initdb.log server.log validation.json replay; do
+        if [[ -e "$work/$file" ]]; then
+            if [[ "$file" == plan/plan.json ]]; then
+                cp "$work/$file" "$output/regenerated-plan.json" || rc=1
+            else
+                cp -r "$work/$file" "$output/" || rc=1
+            fi
+        fi
+    done
+    (
+        cd "$output" || exit 1
+        find . -type f ! -name ARTIFACTS.SHA256 ! -name job.log -print0 \
+          | sort -z | xargs -0 -r sha256sum > ARTIFACTS.SHA256 &&
+        sha256sum -c ARTIFACTS.SHA256
+    ) || rc=1
+    if (( rc == 0 )); then
+        printf '%s\n' "$PBS_JOBID" > "$output/COMPLETE"
+    else
+        printf '%s\n' "$rc" > "$output/FAILED"
+    fi
+    exit "$rc"
+}
+trap persist EXIT
+trap 'exit 143' TERM INT
+{ hostname -f; date -u +%FT%TZ; lscpu; df -PB1 "$SCRATCHDIR"; } | tee "$work/host.txt"
+case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in nfs*|cifs|fuse*|"") exit 1 ;; esac
+df -PB1 "$SCRATCHDIR" | awk 'NR==2 {exit !($4 >= 55*1024^3)}'
+cp "$R3_STAGE/"{ubuntu-26.04.sif,postgres18-pgvector087.tar.gz,python.tar.gz,wheels.tar.gz,vector.so,source.tar.gz,phase3_plan.py,queries.f32,*.reference.json,run_r3_pilot.pbs,revision.txt,DEPLOYMENT.SHA256} "$work/"
+cd "$work"
+sha256sum -c DEPLOYMENT.SHA256
+cp "$R3_CORPUS" corpus.f16le
+printf '%s  %s\n' f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5 corpus.f16le | sha256sum -c
+
+# The Qdrant plan generator runs with the original reference environment.
+# Gold creation is input parity work. The PostgreSQL replay only loads validation panels.
+(
+    source /storage/budejovice1/home/nico/lmi-metacentrum/development-search-timeout-24900597-20261026/sisap23-build-environment-v1.sh
+    sisap23_export_build_environment
+    sisap23_check_build_environment
+    "$SISAP23_PYTHON_ENV/bin/python" -I phase3_plan.py --corpus corpus.f16le --queries queries.f32 \
+        --rows 1000000 --scenario "$R3_SCENARIO" --seed 20261121 --batches 20 --test-queries 1000 --out plan
+) | tee planner.log
+
+mkdir runtime python wheels source
+tar -xzf postgres18-pgvector087.tar.gz -C runtime
+tar -xzf python.tar.gz -C python
+tar -xzf wheels.tar.gz -C wheels
+tar -xzf source.tar.gz -C source
+cp vector.so runtime/usr/lib/postgresql/18/lib/
+cp source/native/dli/extension/*.sql source/native/dli/extension/dli.control runtime/usr/share/postgresql/18/extension/
+singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
+    /bin/bash /lab/run_r3_pilot.pbs --inside "$R3_SCENARIO"
