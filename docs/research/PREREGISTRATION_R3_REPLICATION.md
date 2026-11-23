@@ -1,0 +1,184 @@
+# R3 preregistration draft — PostgreSQL replication of Qdrant Phase 3
+
+**Status: DRAFT for author review, 2026-11-23.** This checks archived inputs and prior
+evidence. No new PostgreSQL R3 measurements have been collected. Draft approval opens
+local validation and the bounded validation-only pilot. Freeze and approval for primary
+jobs are separate decisions after the pilot. Record any amendments with date, rationale
+and whether primary data existed. A 10M run requires separate approval.
+
+## 1. Scope and provenance
+
+Qdrant is the thesis benchmark engine. R3 tests external validity in PostgreSQL with
+native temporal DLI and pgvector controls. DLI-S is Sommerová's temporal hierarchy:
+E1 uses a 5,000-row buffer, arity 10, a^i buckets at one-based level i, occupied-router
+reuse and `mdn_code` ordering. E1R changes the occupied-router decision to retraining.
+DLI-F is Forgáč's class-incremental method. CLI is Jakubík's Continually Learned Index.
+R3 evaluates DLI-S and the stated pgvector controls.
+
+The Windows `feature/native-dli` checkout and GitHub matched at
+`43d643a87bdd335c3d71c16a00875c615f569a13` before this draft. The separate WSL checkout
+was at `d8d4bc7`. Build from a fresh WSL staging copy of the reviewed source and
+normalize script line endings there. No native delta from `43d643a` was present at
+inspection, so the [correctness gate](POSTGRESQL_CORRECTNESS_GATE_2026-11.md) runners
+were not rerun. Rerun them if native code changes. Archive hashes of the actual R3
+binary, source, runtime, dependencies, inputs and execution scripts before any run.
+The archived 10M quality-stage `vector.so` hash was independently checked as
+`ec88687c6738d3cd9f48215ebf82b109122081d6c195b74a247396834ba57631`.
+That hash identifies prior evidence. A separately staged R3 binary must have its own
+record and must exclude debug fault hooks.
+
+Qdrant reference `research/dli-emma-path-20261120` was read at
+`edf36eb8ac7d834330d3f338f7f34d1a39a73177`. Copy its scripts into PostgreSQL staging
+with revision and hashes. Keep the original scripts intact and record any adaptation.
+
+| Reference file in Qdrant `research/dli/emma_path/` | SHA-256 at inspected commit |
+|---|---|
+| `phase3_plan.py` | `b6d46be1d646a41e8a16849fa10c461f70dd908739a6a3db34d082eb5408bec4` |
+| `analyze_phase3.py` | `6a0861dbd4ec46f623e455cf7a7dbcba530de66918a87ce77a3aab6fcab170e4` |
+
+The prior [10M quality run](DLI_10M_QUALITY_RESULTS.md) established a 2.35× matched-recall
+work penalty over the matched static baseline (95% CI [1.88, 3.19]). Qdrant's
+`MULTILEVEL_DIAGNOSIS.md` associates that gap with coarse buckets using an oracle-cost
+decomposition. R3 studies the Shift imbalance signal. Its observational measurements
+cannot assign the entire gap to imbalance or independently determine how much comes
+from bucket ranking.
+
+## 2. Input parity and gold
+
+Use the first 1,000,000 rows of the SISAP23 CLIP-768 Float16 corpus at
+`/storage/budejovice1/home/nico/lmi-metacentrum/results/sisap23-matched-final-20261028-01/corpus.f16le`.
+Verify the full corpus SHA-256 in-job
+`f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5`.
+Generate the three primary plans with seed 20261121, planner argument `--batches 20`
+and 1,000 test queries. Pin the archived Float32 input queries for uniform workloads.
+Record the NumPy, BLAS and thread environment, as hash parity can depend on it.
+
+The plan root is
+`/storage/budejovice1/home/nico/lmi-metacentrum/dli-emma-path-20261120/results/`,
+under `phase3-primary-<scenario>-<job>.pbs-m1.metacentrum.cz/plans/<scenario>/plan.json`.
+The following archived manifests were read and hashed during drafting.
+
+| Scenario | Job | Batch records | Payload files | Archived plan SHA-256 |
+|---|---:|---:|---:|---|
+| Shift | 25859944 | 20 (0–19) | 205 | `32395bddbc1f20741a75ed78f6c535d6bc04fdec12702e0175ac374fc2079760` |
+| Insert-only | 25859945 | 21 (initial + 20) | 130 | `e0c90ac4bbce99ecb854f285f01c790d63d9a82433352dc34773e95584cd2ea2` |
+| Constant-R | 25859940 | 21 (initial + 20) | 86 | `1c5941b81d8c32bfefcfc7392011b92119f73359b09bef730516415990045513` |
+
+Require exact equality of each regenerated filename-to-hash map and the batch ledger
+metadata, and hash the generated payloads against that map. Whole manifest bytes may
+differ because input paths are serialized. A mismatch blocks workload parity.
+The previously reported Pilot 2 Shift regeneration used seed 20261301 and does not
+supply primary-plan parity. The Insert-only plan is present. Its aggregate completion
+marker was absent at draft inspection, so verify the archive and the complete E1 test
+grid before claiming any paired result.
+
+For every table and measured batch, apply planned 1-based inserts and deletes in the
+recorded order, publish scheduled maintenance and assert live count and SHA-256 of
+sorted little-endian u32 IDs. Do not substitute a count for the hash. Record model
+digest, generation, level and training/reuse events per publication.
+
+Shared gold is the planner's top 30 by Float64 cosine using stored source Float16 rows
+and the plan's Float32 queries, over that batch's live set, with smaller IDs breaking
+ties. PostgreSQL uses its native stored-halfvec scoring. Also record forced sequential
+SQL exact results so storage/scoring differences can be distinguished from routing
+misses. Preserve raw IDs and both references. Hold the representation fixed across
+PostgreSQL arms.
+
+## 3. Estimands and frozen-design proposals
+
+| ID | Workload and arms | Estimand and decision |
+|---|---|---|
+| R3a, confirmatory | Shift, E1R vs E1 | Equal-weight mean over all 20 batches of paired MQ test Recall@30 difference at B* = 50,000 nominal candidates. Support if Δ ≥ +2 pp and paired 95% CI lower bound > 0. Otherwise inconclusive if the 95% CI half-width exceeds 2 pp, and not supported otherwise. Report training time ratio and realized work for both arms. Qdrant reference +11.44 pp [11.20, 11.68]. |
+| R3b, descriptive | Shift, same E1 and E1R snapshots | Report largest / mean physical bucket size by batch and level, including all allocated buckets in the denominator, plus raw max, mean, occupancy and router age. Relate the paired recall gap to the level-2 imbalance where both arms have that level. Report number of eligible batches and correlation as descriptive. Distinguish missing levels from empty buckets. |
+| R3c, descriptive | Insert-only, E1 vs IVFFlat and HNSW | Per-batch warm server-side latency and recall curves on the shared `test` panel. Build both pgvector indexes after the archived batch-0 load (100,000 rows); maintain by ordinary inserts with IVFFlat centroids fixed. Use separate equivalent tables and verify the actual named index scan for each setting. Compare E1 work against Qdrant E1 on the same `test` panel. |
+| R3d, optional descriptive | Constant-R, E1 | Per-batch recall and realized work on `test`; report dead TIDs, VACUUM choices and effects where observable. Use a frozen maintenance policy and label any alternative separately. PostgreSQL MVCC visibility, pruning and TID reuse differ from Qdrant soft deletes. No delete-equivalence claim. |
+
+Use the fixed 50K nominal budget for R3a because it reproduces H5. For efficiency
+comparisons, the primary metric is vectors actually scored at mean R@30 = 0.90.
+E1 work includes learned and buffer scores. Cross-engine comparisons pair by scenario,
+batch, panel and query identity on shared budgets 1K, 2K, 3.5K, 5K, 7K, 10K, 14K,
+20K, 28K, 40K, 50K, 56K and 80K, with Qdrant policy `mdn_code`. Keep work units
+visible and report differences due to the engines' independently trained routers and
+query representation. Match the Qdrant report by interpolating linearly in realized
+mean work between the adjacent measured settings at the first upward crossing.
+Exact equality at a measured setting uses that point. Record left-censored or
+unreachable targets explicitly and report the jointly eligible batch count.
+No extrapolation. Preserve measured curves and report whether paired bootstrap
+resamples lose their brackets, including how many. Treat sparsely bracketed ratios as
+descriptive and report their scope.
+
+For each batch and contrast, resample query indices jointly across arms and grid
+points within the batch, 10,000 times with seed 20261121. Use equal batch weights for
+the H5 replication. Report that these CIs measure query sampling under the specified
+scheme on this stream, not variance across seeds, nodes or training runs. MQ repeats
+the same query panel, so include a sensitivity CI resampling the same MQ query indices
+across batches. Verify the ported analysis with known-answer fixtures covering paired
+differences, the crossing and unbracketed endpoints.
+
+**Proposed equivalence rule for review:** ±2 pp (TOST, 90% CI) for paired PostgreSQL E1
+minus Qdrant E1 Recall@30 at B* on the same panel, per batch. Claim equivalence across
+all prespecified batches only if each batch passes. Show individual batch intervals,
+the equal-weight overall difference as a summary, and any missing grid explicitly.
+A wide CI or unavailable pairing is inconclusive. This secondary rule awaits approval.
+
+## 4. Measurement and correctness gates
+
+- Force named ordered plans in isolated transaction/session scope. Inspect plans at
+  each batch and setting and verify sequential SQL reference plans. Record default
+  planner choice separately. Record timed and untimed traced IDs and check that they
+  agree. Require unique live IDs, the expected top-k size and zero silent fallbacks.
+- Sweep DLI budgets, IVFFlat probes and HNSW ef_search independently. Propose validation
+  sweeps of IVFFlat 1/2/4/8/16/32/64 (bounded by lists) and HNSW 40/80/120/200/400.
+  Use validation to set list count, HNSW build parameters and final grid before freeze.
+  Keep the research E1/E1R configuration fixed. A Shift fixed-centroid IVFFlat arm is
+  optional if the pilot shows enough headroom. REINDEX is a separately approved arm.
+- Time only server-side query execution and result capture at a documented common
+  boundary, using a warm cache, recorded query order and separate warm-ups. Report
+  p50/p95 and curves at measured settings. Use one fixed node for a latency contrast.
+  Measure work from actual E1 trace counts. Report IVFFlat scored vectors only if the
+  instrumentation establishes the scored unit under the tested visibility conditions.
+  Otherwise the pgvector comparison uses latency and recall. Record build and maintenance
+  time, WAL LSN deltas during isolated phases, relation size, and temporal ownership
+  census categories. Report active, protected, reusable and unreachable bytes separately.
+- **Proposed full-search gate for review:** require mean Recall@30 ≥ 0.995 for both
+  raw and exact-tie-excluded reports, per evaluated validation panel and snapshot.
+  The second report excludes only queries with an independently established exact
+  rank-30/31 score tie in the shared Float64 gold. Record excluded query IDs, counts
+  and both denominators. Classify score precision differences separately. If the raw
+  gate fails and tie-excluded passes, stop and return both results for review. Keep
+  the threshold and frozen gold unchanged. Any exception needs an explicit dated
+  amendment before primary data. Apply the exhaustive known-answer gate to the DLI
+  exhaustive path and SQL reference. pgvector ANN grids are measured separately from
+  that check.
+
+## 5. Release gates and stopping rule
+
+1. **Review this draft.** No implementation or R3 jobs at this checkpoint.
+2. **Local WSL validation after review.** Use a separate approximately 60K plan
+   (Shift and Constant-R, 3–4 batches, reduced query panels). Check identical ledgers,
+   successful E1/E1R publication, and an actual occupied-level E1R training event with
+   model provenance. Ensure plan sequencing exercises an occupied destination.
+   Confirm both pgvector sweeps and known-answer analysis tests. Archive failures.
+3. **Bounded MetaCentrum pilot after local gates pass.** Use the verified 1M plans,
+   score only the first 2–3 snapshots and only `mq_val`, `ids_val`, `ood_val` or
+   `val` as applicable. At most 8 CPUs and 4 h walltime per approved pilot job.
+   Check plan hashes, per-arm live ledgers, named plans, known-answer scores and grids
+   bracketing 0.90 for intended matched-target contrasts. Expand a grid only on
+   validation with source and rationale recorded. If the buffer or index floor
+   prevents bracketing, report that limitation and return to the author for a design
+   decision. Early snapshots do not establish late-stream training cost. Use observed
+   build/search rates, publication schedules and explicit slack to project primary
+   walltime. A projection over 24 h per job requires a proposed split or a stop.
+4. **Pilot report and explicit freeze.** Write `R3_PILOT_RESULTS.md`. Primary
+   submission requires author approval of the final design, including the equivalence
+   margin, tie rule, arm list and frozen grids. Stop on parity, correctness, integrity
+   or resource gate failure. Keep failed archives. Use unique `runs/<jobid>/`
+   directories, a completion record and SHA-256 manifests. Copy to dated local
+   research-results folders and verify after transfer. PBS exit 0 is only one input
+   to acceptance.
+
+The PostgreSQL [dynamic protocol](DYNAMIC_EXPERIMENT_PROTOCOL.md),
+[Sommerová fidelity note](SOMMEROVA_CODE_FIDELITY.md) and
+[engineering audit](AUDIT_2026-11-22.md) provide prior implementation context.
+Qdrant's frozen Phase 3 preregistration, Shift and Deletes results,
+`SHIFT_MECHANISM.md` and `MULTILEVEL_DIAGNOSIS.md` remain historical source evidence.
