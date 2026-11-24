@@ -1,11 +1,21 @@
 """Poll and maintain an owned temporal DLI index using PostgreSQL's environment."""
 import argparse
+from contextlib import ExitStack, closing
 import sys
 import time
 
 import psycopg
 
 from native.dli.experiments.run_native300k import compact, write
+
+
+def wait_for_write(listener, heap, interval):
+    """Wake for our heap while retaining the periodic readiness check."""
+    # Close the generator before doing any other work on this connection.
+    with closing(listener.notifies(timeout=interval)) as notifications:
+        for notice in notifications:
+            if notice.payload == heap:
+                return
 
 
 def main():
@@ -16,11 +26,24 @@ def main():
     parser.add_argument("--training-chunk-rows", type=int, default=100_000)
     parser.add_argument("--training-export", choices=("range", "full", "sample"), default="range")
     parser.add_argument("--once", action="store_true")
+    parser.add_argument("--listen", action="store_true",
+                        help="wake on an installed statement trigger, with polling as a backstop")
     args = parser.parse_args()
     if args.interval <= 0 or args.threads < 1 or args.training_chunk_rows < 1:
         parser.error("interval, threads and training chunk rows must be positive")
 
-    with psycopg.connect("", autocommit=True) as db:
+    with ExitStack() as stack:
+        db = stack.enter_context(psycopg.connect("", autocommit=True))
+        listener = None
+        if args.listen and not args.once:
+            heap = db.execute("SELECT indrelid::text FROM pg_catalog.pg_index WHERE indexrelid=%s::regclass",
+                              (args.index,)).fetchone()
+            if heap is None:
+                parser.error("index must identify a PostgreSQL index")
+            listener = stack.enter_context(psycopg.connect("", autocommit=True))
+            # LISTEN commits before the initial readiness check, so no write
+            # between startup and the first sleep can be missed.
+            listener.execute("LISTEN dli_temporal_maintenance")
         # Polling is advisory. An idle worker does not take the maintenance
         # locks. compact() takes fresh locks and rechecks even after races.
         while True:
@@ -33,7 +56,10 @@ def main():
                 write(sys.stdout, {"published":False, **status})
             if args.once:
                 return
-            time.sleep(args.interval)
+            if listener is None:
+                time.sleep(args.interval)
+            else:
+                wait_for_write(listener, heap[0], args.interval)
 
 
 if __name__ == "__main__":
