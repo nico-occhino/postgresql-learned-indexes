@@ -263,7 +263,7 @@ The owner-only census reads the committed hierarchy under heap and index
 locks. It exports every allocated bucket, including empty buckets, with
 physical slots, non-tombstoned entries and router identity. The opt-in
 scan notice records the actual ordered purchases and generation. It is
-enabled for the untimed 50K trace. It adds no work to timed scans.
+enabled for the untimed 50K trace. Timed scans avoid trace formatting.
 
 The release 60K Shift replay ended with 54,304 live rows per arm across
 four snapshots. All eight SQL bucket censuses matched the independent
@@ -280,3 +280,12 @@ has no level 2 and cannot validate the 1M mechanism.
 - Native and corruption suite: 33 PASS lines. Posting reuse and recovery suite: 15 PASS lines. The release binary also reopened a disposable 125K fixture, published three more generations and passed WAL recovery.
 - Primary-window rehearsal: both local Shift arms replayed their prefix and evaluated only batch 1 on MQ and MQ validation. The final archive-schema rehearsal independently checked 1,360 measurements and 80 purchased-bucket traces with archived timed and traced IDs. Only the scope check was substituted in the fixture to admit the reduced plan and windows. Offline tests checked the actual frozen scope and grids.
 - The first 60K diagnostic attempt stopped on the offline decoder's end-of-chain marker. The corrected decoder interprets PostgreSQL's invalid block number as the terminator, and the four-snapshot rerun passed.
+
+### Frozen Shift MQ analysis known answer
+
+The confirmatory contrast requires all 20 batches and all 1,000 paired
+MQ queries per batch. The Qdrant job 25859944 reference archive reproduced
++11.4425 pp with a 95% interval [11.2018, 11.6845] pp at 50K using the
+preregistered seed and resample count. The shared-query-index sensitivity
+interval was [10.9628, 11.9110] pp. These are Qdrant checks of the
+analysis code. No PostgreSQL primary measurements enter them.
