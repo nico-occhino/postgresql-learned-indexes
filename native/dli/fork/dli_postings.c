@@ -126,13 +126,13 @@ PostingBuffer(Relation index, DliRecycle *pool, BlockNumber next, int dimensions
 }
 
 int64
-DliPostingPagesNeeded(int dimensions, int count)
+DliPostingPagesNeeded(int dimensions, int64 count)
 {
     int capacity = (BLCKSZ - DLI_PAYLOAD_START - sizeof(DliPostingHeader)) / PostingWidth(dimensions);
 
     if (capacity <= 0 || count < 0)
         elog(ERROR, "invalid temporal DLI posting page geometry");
-    return ((int64) count + capacity - 1) / capacity;
+    return count / capacity + (count % capacity != 0);
 }
 
 BlockNumber
@@ -588,6 +588,21 @@ DliVisitMutablePages(Relation index, BlockNumber root, int64 component, int dime
                      DliBlockVisitor visit, void *context)
 {
     return VisitMutableBuffer(index, root, component, dimensions, NULL, visit, context);
+}
+
+/* Planner estimate only. Read the anchor, never its posting chain. */
+int64
+DliMutablePostingSlots(Relation index, const DliBufferRoot *buffer, int dimensions)
+{
+    DliBufferState state;
+    Buffer anchor;
+
+    if (buffer->root == 0)
+        return 0;
+    anchor = LockBufferState(index, buffer->root, buffer->component, dimensions,
+                             BUFFER_LOCK_SHARE, &state);
+    UnlockReleaseBuffer(anchor);
+    return state.entries;
 }
 
 DliPostingPruneStats

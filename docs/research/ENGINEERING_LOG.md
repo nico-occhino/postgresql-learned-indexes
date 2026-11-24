@@ -289,3 +289,11 @@ MQ queries per batch. The Qdrant job 25859944 reference archive reproduced
 preregistered seed and resample count. The shared-query-index sensitivity
 interval was [10.9628, 11.9110] pp. These are Qdrant checks of the
 analysis code. No PostgreSQL primary measurements enter them.
+
+## Temporal planner costing in the isolated engineering branch
+
+The 300K serial and parallel controls both switched to the named DLI
+index at the tested 2K and 32K budgets and retained sequential search
+at 200K and exhaustive effort. Forced ordered IDs and scores were
+unchanged. Native, recovery and offline suites passed. The frozen R3
+implementation is separate. See [the planner milestone](DLI_PLANNER_MILESTONE.md).

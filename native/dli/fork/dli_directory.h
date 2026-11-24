@@ -40,6 +40,8 @@ extern DliBucketRoot *DliReadLevelDirectoryWithPages(Relation index, int dimensi
 extern BlockNumber DliWriteLevelModel(Relation index, int dimensions, DliLevelRoot *level,
                                       unsigned char *raw, Size bytes);
 extern LmiModel *DliReadLevelModel(Relation index, int dimensions, const DliLevelRoot *level);
+extern int DliEstimateRouterIO(Relation index, int dimensions, const DliLevelRoot *level,
+                               int *modelBytes);
 extern BlockNumber DliWriteLevelDirectory(Relation index, int dimensions,
                                           const DliLevelRoot *level, const DliBucketRoot *buckets);
 extern DliBucketRoot *DliReadLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level);

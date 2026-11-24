@@ -25,7 +25,8 @@ typedef void (*DliPostingVisitor)(ItemPointer tid, HalfVector *value, void *cont
 
 extern BlockNumber DliSealPostings(Relation index, const DliPostingKey *key, int dimensions,
                                    const DliPostingInput *input, int count);
-extern int64 DliPostingPagesNeeded(int dimensions, int count);
+extern int64 DliPostingPagesNeeded(int dimensions, int64 count);
+extern int64 DliMutablePostingSlots(Relation index, const DliBufferRoot *buffer, int dimensions);
 extern BlockNumber DliSealPostingsRecycled(Relation index, const DliPostingKey *key, int dimensions,
                                            const DliPostingInput *input, int count, DliRecycle *pool);
 extern int64 DliVisitPostingsCollectPages(Relation index, const DliPostingKey *key, BlockNumber first,

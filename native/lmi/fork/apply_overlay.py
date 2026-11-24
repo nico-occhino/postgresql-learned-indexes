@@ -438,6 +438,8 @@ edit("ivfflat.c",
      ("\tbool learned;", "\tbool learned;\n\tbool dli;\n\tbool temporal;"),
      ("\tIvfflatGetMetaPageInfo(index, &lists, NULL);\n\tlearned = LmiModelIndex(index);",
       "\ttemporal = DliTemporalOption(index);\n\tdli = DliIsIndex(index);\n\tlists = 1;\n\tif (!temporal)\n\t\tIvfflatGetMetaPageInfo(index, &lists, NULL);\n\tlearned = LmiModelIndex(index);"),
+     ("\tindex_close(index, NoLock);\n\n\t/* Get the ratio of lists that we need to visit */",
+      "\tif (temporal && DliEstimateTemporalCost(index, root, path, indexStartupCost, indexTotalCost, indexPages))\n\t{\n\t\t*indexSelectivity = costs.indexSelectivity;\n\t\t*indexCorrelation = 0;\n\t\tindex_close(index, NoLock);\n\t\treturn;\n\t}\n\tindex_close(index, NoLock);\n\n\t/* Get the ratio of lists that we need to visit */"),
      ("ratio = ((double) (learned ? (DliIsIndex(index) ? dli_probes + 1 : lmi_probes) : ivfflat_probes)) / lists;",
       "ratio = temporal ? 1.0 : ((double) (learned ? (dli ? dli_probes + 1 : lmi_probes) : ivfflat_probes)) / lists;"))
 edit("ivfscan.c",

@@ -284,6 +284,27 @@ DliReadLevelModelWithPages(Relation index, int dimensions, const DliLevelRoot *l
     return model;
 }
 
+/* Read the first chunk to price the model and directory without following
+ * either chain. The executor is responsible for validating their full contents. */
+int
+DliEstimateRouterIO(Relation index, int dimensions, const DliLevelRoot *level,
+                    int *modelBytes)
+{
+    DliDirectoryHeader header;
+    unsigned char chunk[DLI_DIRECTORY_CAPACITY];
+
+    ReadPage(index, level->modelRoot, DLI_LEVEL_MODEL, level->modelComponent, dimensions,
+             DLI_DIRECTORY_CAPACITY, 1, &header, chunk);
+    if (header.first != 0 || header.count <= 0 || header.count > header.total ||
+        header.total < 16 || header.total > LMI_MAX_BYTES ||
+        memcmp(header.modelDigest, level->modelDigest, sizeof(header.modelDigest)) != 0)
+        BadDirectory();
+
+    *modelBytes = header.total;
+    return (header.total + DLI_DIRECTORY_CAPACITY - 1) / DLI_DIRECTORY_CAPACITY +
+        (level->buckets - 1) / (DLI_DIRECTORY_CAPACITY / sizeof(DliBucketRoot)) + 1;
+}
+
 LmiModel *
 DliReadLevelModel(Relation index, int dimensions, const DliLevelRoot *level)
 {

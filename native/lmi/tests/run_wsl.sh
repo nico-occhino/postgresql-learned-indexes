@@ -316,6 +316,7 @@ SQL
     start
     "${dli_psql[@]}" -c 'SELECT compact_check(59990)'
     "${dli_psql[@]}" -c 'SELECT 1 / (compact_census_check(13,true) = census)::int FROM compact_census_before_restart'
+    "${dli_psql[@]}" -c 'SELECT 1 / (compact_planner_cost(2000) = low AND compact_planner_cost(2147483647) = high)::int FROM compact_planner_before_restart'
     echo 'PASS: page census reconciles current and fallback roots, protects rollback orphans, and agrees after crash recovery'
     echo 'PASS: named multilevel SQL scans preserve selective publication, router reuse, VACUUM and WAL replay'
 

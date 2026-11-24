@@ -1,8 +1,11 @@
 /* Opt-in WAL-logged temporal layout. Build starts with its insertion buffer. */
 #include "postgres.h"
 
+#include <math.h>
+
 #include "access/generic_xlog.h"
 #include "access/genam.h"
+#include "access/stratnum.h"
 #include "access/table.h"
 #include "access/xact.h"
 #include "access/xlog.h"
@@ -11,8 +14,13 @@
 #include "catalog/pg_class_d.h"
 #include "catalog/pg_type_d.h"
 #include "miscadmin.h"
+#include "optimizer/cost.h"
+#include "optimizer/optimizer.h"
 #include "executor/tuptable.h"
 #include "utils/acl.h"
+#include "utils/fmgroids.h"
+#include "utils/relcache.h"
+#include "utils/spccache.h"
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
 #include "utils/snapmgr.h"
@@ -138,6 +146,126 @@ ReadCurrent(Relation index)
     }
     return meta;
 }
+
+/* Planning must not walk the selector heap. Resolve the maintained primary
+ * key and look up exactly the relation/file pair under the serving snapshot. */
+static bool
+ReadPlannerMeta(Relation index, DliServingMeta *meta)
+{
+    Oid catalogOid = SelectorRelation();
+    Relation catalog;
+    Relation primary;
+    Oid primaryOid;
+    ScanKeyData keys[2];
+    IndexScanDesc scan;
+    TupleTableSlot *slot;
+
+    *meta = ReadMeta(index);
+    if (!OidIsValid(catalogOid))
+        return true;
+    catalog = table_open(catalogOid, AccessShareLock);
+    primaryOid = RelationGetPrimaryKeyIndex(catalog, false);
+    primary = OidIsValid(primaryOid) ? try_index_open(primaryOid, AccessShareLock) : NULL;
+    if (primary == NULL || !primary->rd_index->indisvalid)
+    {
+        if (primary != NULL)
+            index_close(primary, AccessShareLock);
+        table_close(catalog, AccessShareLock);
+        return false;
+    }
+
+    ScanKeyInit(&keys[0], 1, BTEqualStrategyNumber, F_OIDEQ,
+                ObjectIdGetDatum(RelationGetRelid(index)));
+    ScanKeyInit(&keys[1], 2, BTEqualStrategyNumber, F_OIDEQ,
+                ObjectIdGetDatum(index->rd_locator.relNumber));
+    slot = table_slot_create(catalog, NULL);
+    scan = index_beginscan(catalog, primary, SnapshotSelf, NULL, 2, 0);
+    index_rescan(scan, keys, 2, NULL, 0);
+    if (index_getnext_slot(scan, ForwardScanDirection, slot))
+    {
+        bool isnull;
+        int64 block;
+
+        meta->generation = DatumGetInt64(slot_getattr(slot, 3, &isnull));
+        block = DatumGetInt64(slot_getattr(slot, 4, &isnull));
+        if (isnull || meta->generation <= 1 || block <= 0 || block >= InvalidBlockNumber)
+            elog(ERROR, "invalid temporal DLI planner selector");
+        meta->root = (BlockNumber) block;
+    }
+    index_endscan(scan);
+    ExecDropSingleTupleTableSlot(slot);
+    index_close(primary, AccessShareLock);
+    table_close(catalog, AccessShareLock);
+    return true;
+}
+
+bool
+DliEstimateTemporalCost(Relation index, PlannerInfo *root, IndexPath *path,
+                        Cost *startup, Cost *total, double *pages)
+{
+    DliServingMeta meta;
+    DliLevelRoot *levels;
+    DliBufferRoot buffer;
+    int nlevels;
+    int64 bufferSlots;
+    double slots, target, avgBucket = 0, buckets = 0;
+    double metadataPages = 2;
+    double weights = 0;
+    double randomCost;
+    Cost inputCost;
+    Path sortPath = {0};
+    QualCost distanceCost;
+
+    if (!ReadPlannerMeta(index, &meta))
+        return false;
+    levels = DliReadHierarchy(index, meta.root, meta.generation, meta.dimensions,
+                              &nlevels, &buffer);
+    bufferSlots = DliMutablePostingSlots(index, &buffer, meta.dimensions);
+    metadataPages += buffer.root != 0;
+    slots = bufferSlots;
+    for (int i = 0; i < nlevels; i++)
+    {
+        int bytes;
+
+        metadataPages += DliEstimateRouterIO(index, meta.dimensions, &levels[i], &bytes);
+        weights += (bytes - 16) / sizeof(float);
+        slots += levels[i].rows;
+        buckets += levels[i].buckets;
+        avgBucket = Max(avgBucket, (double) levels[i].rows / levels[i].buckets);
+    }
+    pfree(levels);
+
+    /* Budget counts physical slots. A whole buffer or bucket can overshoot
+     * the target. Use the largest level mean as an estimate for the final
+     * bucket, since the plan has no query-specific bucket distribution. */
+    target = Min(slots, (double) dli_temporal_budget + Max(bufferSlots, avgBucket));
+    if (target > PG_INT64_MAX / 2)
+        return false;
+    *pages = metadataPages + DliPostingPagesNeeded(meta.dimensions, (int64) ceil(target));
+    if (slots > bufferSlots)
+    {
+        /* Charge for one partial tail page per estimated selected bucket. */
+        const double average = (slots - bufferSlots) / buckets;
+
+        *pages += Min(buckets, ceil(target / average));
+    }
+
+    get_tablespace_page_costs(path->indexinfo->reltablespace, &randomCost, NULL);
+    cost_qual_eval(&distanceCost, path->indexorderbys, root);
+    inputCost = *pages * randomCost + distanceCost.startup +
+        target * (cpu_index_tuple_cost + distanceCost.per_tuple) +
+        (weights + buckets) * cpu_operator_cost;
+
+    /* Temporal DLI visits and sorts the whole candidate set before it emits
+     * a TID. Use the core unbounded sort estimate, including work_mem spill,
+     * even for LIMIT. The core planner adds heap fetch and residual-qual cost. */
+    cost_sort(&sortPath, root, NIL, 0, inputCost, target,
+              sizeof(float8) + sizeof(ItemPointerData), 0, work_mem, -1);
+    *startup = sortPath.startup_cost;
+    *total = sortPath.total_cost;
+    return true;
+}
+
 
 static void
 Initialize(Relation index, DliBuildState *build)
