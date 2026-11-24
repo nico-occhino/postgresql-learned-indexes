@@ -1,4 +1,4 @@
-"""Validation-only R3 replay on an isolated PostgreSQL runtime.
+"""R3 pilot and frozen-window replay on an isolated PostgreSQL runtime.
 
 The planner's row order and live-set digests govern ingestion. Each arm gets
 its own schema and heap. Exact SQL, timed index scans and DLI work traces use
@@ -17,6 +17,7 @@ import time
 import numpy as np
 import psycopg
 
+from native.dli.experiments.r3_primary_spec import panel_pair, validate_scope
 from native.dli.experiments.run_native300k import FULL, INDEX, QUERY, compact, scan_names
 from native.dli.experiments.temporal_quality import MEASURE_FUNCTION, literal, sha256, traced, write
 
@@ -41,12 +42,14 @@ def ivf_lists(rows):
     return 16 if rows < 1_000_000 else 100
 
 
-def effort_grid(arm, rows):
+def effort_grid(arm, rows, *, primary=False):
     if arm not in CONTROLS:
-        return "dli.temporal_budget", BUDGETS
+        return "dli.temporal_budget", (LATE_BUDGETS if primary else BUDGETS)
     name, sizes = CONTROLS[arm]
     if arm == "ivfflat":
         sizes = tuple(size for size in sizes if size < ivf_lists(rows))
+    if primary and arm == "hnsw":
+        sizes = (30, *sizes)
     return name, sizes
 
 
@@ -179,18 +182,77 @@ def tie_flags(corpus, ids, queries):
     ref /= np.linalg.norm(ref, axis=1, keepdims=True)
     q = queries.astype(np.float64)
     q /= np.linalg.norm(q, axis=1, keepdims=True)
-    top = np.partition(q @ ref.T, -31, axis=1)[:, -31:]
-    smallest = np.partition(top, 1, axis=1)[:, :2]
-    return smallest[:, 0] == smallest[:, 1]
+    # Bound score and partition workspace for the 1,000-query panel.
+    flags = []
+    for offset in range(0, len(q), 32):
+        top = np.partition(q[offset:offset+32] @ ref.T, -31, axis=1)[:, -31:]
+        smallest = np.partition(top, 1, axis=1)[:, :2]
+        flags.extend(smallest[:, 0] == smallest[:, 1])
+    return flags
 
 
-def capture(db, args, batch, arm, corpus, live, out):
+def capture_bucket_census(db, ids, ownership):
+    census = db.execute("SELECT dli_research.temporal_bucket_census('temporal_idx')").fetchone()[0]
+    if census["generation"] != ownership["generation"]:
+        raise ValueError("bucket and ownership censuses used different generations")
+    population = census["buffer_live"]
+    for level in census["levels"]:
+        live = [b["live"] for b in level["buckets"]]
+        if not live or not sum(live):
+            raise ValueError("empty learned level in Shift bucket census")
+        level["max_over_mean"] = max(live) * len(live) / sum(live)
+        population += sum(live)
+    if population != len(ids):
+        raise ValueError("Shift bucket census disagrees with heap live population")
+    return census
+
+
+def trace_buckets(db, q, census):
+    notices = []
+    prefix = "Temporal DLI buckets: generation="
+
+    def collect(diagnostic):
+        message = diagnostic.message_primary or ""
+        if message.startswith(prefix):
+            gen, _, payload = message[len(prefix):].partition(" ")
+            notices.append((int(gen), json.loads(payload)))
+
+    db.add_notice_handler(collect)
+    try:
+        db.execute("SET LOCAL dli.temporal_trace_buckets=on")
+        result, accounting = traced(db, QUERY, (q,))
+        db.execute("SET LOCAL dli.temporal_trace_buckets=off")
+    finally:
+        db.remove_notice_handler(collect)
+    if len(notices) != 1 or notices[0][0] != census["generation"]:
+        raise ValueError("missing bucket purchases for the current generation")
+    selected = notices[0][1]
+    counts = {(level["level"], b["bucket"]): (b["slots"], b["live"])
+              for level in census["levels"] for b in level["buckets"]}
+    counts[0, 0] = census["buffer_slots"], census["buffer_live"]
+    seen = set()
+    slots = scored = 0
+    for level, bucket, count in selected:
+        key = (level, bucket)
+        if key in seen or key not in counts or counts[key][0] != count or count <= 0:
+            raise ValueError("invalid purchased bucket")
+        seen.add(key)
+        slots += count
+        scored += counts[key][1]
+    if [slots, scored] != list(accounting[:2]):
+        raise ValueError("purchased buckets disagree with scan accounting")
+    return result, accounting, selected
+
+
+def capture(db, args, batch, arm, corpus, live, out, bucket_census=None):
     temporal = arm in ("e1", "e1r")
-    setting, grid = effort_grid(arm, args.source_rows)
+    setting, grid = effort_grid(arm, args.source_rows, primary=bool(args.primary_window))
     if args.late_timing:
         grid = LATE_BUDGETS
     records = []
-    for panel in ('mq_val',) if args.late_timing else PANELS[args.scenario]:
+    panels = (("mq_val",) if args.late_timing else
+              panel_pair(args.scenario, args.primary_panel) if args.primary_window else PANELS[args.scenario])
+    for panel in panels:
         entry = batch["sets"][panel]
         queries = np.fromfile(args.plan / entry["queries"], "<f4").reshape(-1, DIM)
         gold = np.fromfile(args.plan / entry["gold"], "<u8").reshape(-1, 30)
@@ -246,7 +308,7 @@ def capture(db, args, batch, arm, corpus, live, out):
         result = {**meta, "kind": kind, "panel": panel, "raw": float(raw),
                   "tie_excluded": adjusted, "queries": len(rows), "excluded": len(rows)-len(kept)}
         write(out["gates"], result)
-        if adjusted is None or min(raw, adjusted) < .995:
+        if adjusted is None or adjusted < .995 or (raw < .995 and not args.primary_window):
             failures.append(result)
     if failures:
         raise ValueError(f"known-answer gate failed: {failures}")
@@ -272,11 +334,19 @@ def capture(db, args, batch, arm, corpus, live, out):
                 scores = None
                 trace_start = time.perf_counter()
                 if temporal:
-                    (untimed,), (_, scores, _) = traced(db, QUERY, (q,))
+                    if bucket_census is not None and value == 50_000:
+                        (untimed,), (slots, scores, fallbacks), selected = trace_buckets(db, q, bucket_census)
+                        write(out["bucket_selections"], {**meta, "panel": panel, "query": i,
+                                                        "generation": bucket_census["generation"],
+                                                        "selected": selected, "scored": scores})
+                    else:
+                        (untimed,), (slots, scores, fallbacks) = traced(db, QUERY, (q,))
                     if ids != untimed:
                         raise ValueError("timed and traced IDs differ")
                 row = {**meta, "setting": value, "panel": panel, "query": i,
                        "ms": ms, "scored": scores, "ids": ids, "recall": recall(ids, gold)}
+                if args.primary_window and temporal:
+                    row.update(posting_slots=slots, fallbacks=fallbacks, trace_ids=untimed)
                 if args.late_timing:
                     row.update(gold=gold, trace_wall_s=time.perf_counter()-trace_start)
                 write(out["rows"], row)
@@ -334,9 +404,29 @@ def run(db, args, plan, out):
                                   "live_sha256": batch["live_sha256"], "index_bytes": size,
                                   "wal_bytes": int(wal_bytes), "maintenance_and_build_s": time.perf_counter()-started,
                                   "build_seconds": build_seconds, "census": census})
-            if not args.late_timing or batch is plan["batches"][args.snapshots - 1]:
+            if args.primary_window:
+                measure = args.primary_window[0] <= batch["index"] <= args.primary_window[1]
+            else:
+                measure = not args.late_timing or batch is plan["batches"][args.snapshots - 1]
+            if measure:
                 started = time.perf_counter()
-                capture(db, args, batch, arm, corpus, ids, out)
+                bucket_census = None
+                if args.bucket_fixture:
+                    from tools.classify_dli_pages import verify_active_buckets
+
+                    bucket_census = capture_bucket_census(db, ids, census)
+                    db.execute("CHECKPOINT")
+                    datadir, relation = db.execute(
+                        "SELECT current_setting('data_directory'), pg_relation_filepath('temporal_idx')"
+                    ).fetchone()
+                    decoded = verify_active_buckets(Path(datadir) / relation, bucket_census,
+                                                    census["active_posting_pages"])
+                    write(out["bucket_census"], {"arm": arm, "batch": batch["index"],
+                                                 "decoded_active_pages": decoded, **bucket_census})
+                if args.primary_window and args.scenario == "shift":
+                    bucket_census = capture_bucket_census(db, ids, census)
+                    write(out["bucket_census"], {"arm": arm, "batch": batch["index"], **bucket_census})
+                capture(db, args, batch, arm, corpus, ids, out, bucket_census)
                 if args.late_timing:
                     write(out["timing"], {"arm": arm, "batch": batch["index"],
                                           "capture_wall_s": time.perf_counter()-started})
@@ -352,6 +442,9 @@ def main():
     p.add_argument("--reference", type=Path)
     p.add_argument("--snapshots", type=int, required=True)
     p.add_argument("--late-timing", action="store_true")
+    p.add_argument("--bucket-fixture", action="store_true")
+    p.add_argument("--primary-window", type=int, nargs=2, metavar=("FIRST", "LAST"))
+    p.add_argument("--primary-panel")
     p.add_argument("--arms", nargs="+", choices=INDEXES, required=True)
     p.add_argument("--threads", type=int, choices=range(1, 9), default=4)
     args = p.parse_args()
@@ -360,11 +453,23 @@ def main():
     args.source_rows = plan["rows"]
     if len(set(args.arms)) != len(args.arms) or args.scenario not in PANELS:
         p.error("invalid arm or scenario")
+    if args.bucket_fixture and (args.late_timing or plan["rows"] != 60_000 or
+                                args.scenario != "shift" or args.arms != ["e1", "e1r"]):
+        p.error("bucket fixture requires a local 60K Shift plan and E1/E1R")
+    if args.primary_window:
+        if args.late_timing or args.bucket_fixture or args.reference is None:
+            p.error("primary requires its pinned archived reference and exclusive mode")
+        try:
+            validate_scope(plan, args.arms, args.snapshots, args.primary_window, args.primary_panel)
+        except ValueError as error:
+            p.error(str(error))
+    elif args.primary_panel is not None:
+        p.error("primary panel requires a primary window")
     if args.late_timing:
         if (plan["rows"], plan["scenario"], plan["seed"], args.snapshots, len(plan["batches"]),
             plan["batches"][-1]["index"], args.arms) != (1_000_000, "shift", 20261121, 20, 20, 19, ["e1", "e1r"]):
             p.error("late timing requires the full pinned Shift plan and E1/E1R")
-    elif not 1 <= args.snapshots <= (3 if plan["rows"] >= 1_000_000 else 5):
+    elif not args.primary_window and not 1 <= args.snapshots <= (3 if plan["rows"] >= 1_000_000 else 5):
         p.error("invalid snapshot count")
     if plan["rows"] >= 1_000_000 and (
         args.reference is None or plan["rows"] != 1_000_000
@@ -372,11 +477,13 @@ def main():
     ):
         p.error("1M pilot requires a pinned corpus and archive parity")
     args.out.mkdir()
+    bucket_export = args.bucket_fixture or (args.primary_window and args.scenario == "shift")
     with ExitStack() as stack:
         streams = {name: stack.enter_context((args.out / f"{name}.jsonl").open("x"))
                    for name in ("plans", "known", "gates", "batches", "rows",
                                 *(f"publications-{arm}" for arm in args.arms),
-                                *(("timing",) if args.late_timing else ()))}
+                                *(("timing",) if args.late_timing else ()),
+                                *(("bucket_census", "bucket_selections") if bucket_export else ()))}
         # Prepared plans can survive planner-GUC changes. A fresh EXPLAIN
         # would then inspect a different plan from the cached execution.
         if not Path(os.environ.get("PGHOST", "")).is_absolute():

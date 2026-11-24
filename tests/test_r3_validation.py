@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from native.dli.experiments.r3_primary_spec import ARMS, WINDOWS, validate_scope
 from native.dli.experiments.r3_validation import effort_grid, first_crossing, id_digest, load_plan, paired_batch_difference
 
 
@@ -11,6 +12,27 @@ class R3ValidationTests(unittest.TestCase):
     def test_ivfflat_effort_matches_fixture_or_pilot_size(self):
         self.assertEqual(effort_grid("ivfflat", 60000), ("ivfflat.probes", (1, 2, 4, 8)))
         self.assertEqual(effort_grid("ivfflat", 1000000), ("ivfflat.probes", (1, 2, 4, 8, 16, 32, 64)))
+
+    def test_primary_scope_requires_frozen_window_prefix_and_panel(self):
+        for scenario, windows in WINDOWS.items():
+            panel = "mq" if scenario == "shift" else "test"
+            validation = "mq_val" if scenario == "shift" else "val"
+            batches = [{"sets": {panel: {"n": 1000}, validation: {"n": 32}}}
+                       for _ in range(windows[-1][1] + 1)]
+            plan = {"scenario": scenario, "rows": 1_000_000, "seed": 20261121, "batches": batches}
+            for window in windows:
+                self.assertEqual(validate_scope(plan, ARMS[scenario], window[1]+1, window, panel),
+                                 (panel, validation))
+            with self.assertRaisesRegex(ValueError, "frozen 1M design"):
+                validate_scope(plan, ARMS[scenario], 1, windows[1], panel)
+            with self.assertRaisesRegex(ValueError, "invalid primary panel"):
+                validate_scope(plan, ARMS[scenario], windows[0][1]+1, windows[0], "val")
+
+    def test_primary_effort_keeps_extended_dli_and_hnsw_floor(self):
+        self.assertEqual(effort_grid("e1", 1_000_000, primary=True)[1][-4:],
+                         (113000, 160000, 226000, 320000))
+        self.assertEqual(effort_grid("hnsw", 1_000_000, primary=True)[1],
+                         (30, 40, 80, 120, 200, 400))
 
     def test_first_crossing(self):
         self.assertAlmostEqual(first_crossing([.7, .95, .94], [100, 200, 300])[0], 180)

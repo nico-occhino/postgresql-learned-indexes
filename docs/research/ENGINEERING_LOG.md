@@ -256,3 +256,27 @@ stress scenario in addition to the 20% job contingency. Their late
 costs remain extrapolations. The checklist records the earlier author
 decisions and the review and release gates.
 See [the freeze checklist](PREREGISTRATION_R3_REPLICATION.md#7-freeze-checklist-and-submission-gate-2026-11-24-pre-data).
+
+## R3b export and primary rehearsal (24 November 2026)
+
+The owner-only census reads the committed hierarchy under heap and index
+locks. It exports every allocated bucket, including empty buckets, with
+physical slots, non-tombstoned entries and router identity. The opt-in
+scan notice records the actual ordered purchases and generation. It is
+enabled for the untimed 50K trace. It adds no work to timed scans.
+
+The release 60K Shift replay ended with 54,304 live rows per arm across
+four snapshots. All eight SQL bucket censuses matched the independent
+offline posting-chain decoder and the ownership census. Bucket slots and
+non-tombstoned counts matched scan accounting for all 768 recorded 50K
+selections. The independent replay validator passed known answers and
+bracketing across 9,984 query-setting observations. The final 60K level-1
+largest-to-mean ratios were 6.576 for E1 and 1.877 for E1R. This fixture
+has no level 2 and cannot validate the 1M mechanism.
+
+- Fixture plan SHA-256: `65959d9746716d81ad74a7a8915e31bafd6a872d3cf722b93d81faa62cdf4243`.
+- Bucket census and selection SHA-256: `f4ab70b0a45332129c74d9053079e974ca6d1ab14c0503a098fb065fbeb72f3b` and `1b6ba47ef046ce90b640baca0e64e8ec2d1c0762c08427720efebdd055f70ae9`.
+- Release vector.so SHA-256: `d12671f7fe2226f318474f65d1bd2190285f963600619293c7cf9c1bf5e32164`. Built without the test macro. Disassembly confirmed the fault function returns immediately.
+- Native and corruption suite: 33 PASS lines. Posting reuse and recovery suite: 15 PASS lines. The release binary also reopened a disposable 125K fixture, published three more generations and passed WAL recovery.
+- Primary-window rehearsal: both local Shift arms replayed their prefix and evaluated only batch 1 on MQ and MQ validation. The final archive-schema rehearsal independently checked 1,360 measurements and 80 purchased-bucket traces with archived timed and traced IDs. Only the scope check was substituted in the fixture to admit the reduced plan and windows. Offline tests checked the actual frozen scope and grids.
+- The first 60K diagnostic attempt stopped on the offline decoder's end-of-chain marker. The corrected decoder interprets PostgreSQL's invalid block number as the terminator, and the four-snapshot rerun passed.

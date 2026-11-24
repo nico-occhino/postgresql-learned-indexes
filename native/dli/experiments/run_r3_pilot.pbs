@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# R3 evaluation is intentionally limited to validation cohorts and one of two bounded pilot modes.
+# Replay the bounded pilots or a preregistered R3 primary evaluation window.
 #PBS -N pg-dli-r3-pilot
 #PBS -l select=1:ncpus=8:mem=64gb:scratch_ssd=65gb
 #PBS -l walltime=04:00:00
@@ -37,6 +37,9 @@ if [[ ${1:-} == --inside ]]; then
     cd /lab
     scenario=$2
     mode=$3
+    panel=${4:-}
+    first=${5:-}
+    last=${6:-}
     python/bin/python3.12 -m venv venv
     venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps wheels/*.whl
     venv/bin/python -m pip check
@@ -54,7 +57,18 @@ if [[ ${1:-} == --inside ]]; then
         shift) arms+=(e1r) ;;
         insert_only) arms=(hnsw_m4) ;;
     esac
-    if [[ "$mode" == late_timing ]]; then
+    if [[ "$mode" == primary ]]; then
+        case "$scenario" in
+            shift) arms=(e1 e1r) ;;
+            insert_only) arms=(e1 ivfflat hnsw hnsw_m4) ;;
+            constant_r) arms=(e1) ;;
+        esac
+        options=(--reference "$scenario.reference.json" --snapshots "$((last+1))"
+                 --arms "${arms[@]}" --primary-window "$first" "$last" --primary-panel "$panel")
+        venv/bin/python -m native.dli.experiments.r3_validation plan corpus.f16le replay "${options[@]}"
+        venv/bin/python -m native.dli.experiments.validate_r3_validation replay plan/plan.json \
+            "${options[@]}" | tee validation.json
+    elif [[ "$mode" == late_timing ]]; then
         venv/bin/python -m native.dli.experiments.r3_validation plan corpus.f16le replay \
             --reference "$scenario.reference.json" --snapshots 20 --arms e1 e1r --late-timing
         venv/bin/python -m native.dli.experiments.validate_r3_validation replay plan/plan.json \
@@ -73,6 +87,10 @@ case "$R3_SCENARIO" in shift|insert_only|constant_r) ;; *) exit 2 ;; esac
 mode=${R3_MODE:-early_validation}
 case "$mode:$R3_SCENARIO" in
     early_validation:*|late_timing:shift) ;;
+    primary:*)
+        : "${R3_PANEL:?}" "${R3_FIRST:?}" "${R3_LAST:?}"
+        [[ $R3_FIRST =~ ^(0|[1-9][0-9]?)$ && $R3_LAST =~ ^(0|[1-9][0-9]?)$ ]]
+        ;;
     *) echo "invalid pilot mode/scenario" >&2; exit 2 ;;
 esac
 output="$PBS_O_WORKDIR/runs/$PBS_JOBID"
@@ -84,7 +102,7 @@ persist() {
     trap - EXIT
     set +e
     for file in plan/plan.json "$R3_SCENARIO.reference.json" DEPLOYMENT.SHA256 revision.txt \
-                host.txt planner.log initdb.log server.log validation.json replay; do
+                host.txt planner.log initdb.log server.log validation.json request.tsv freeze-revision.txt replay; do
         if [[ -e "$work/$file" ]]; then
             if [[ "$file" == plan/plan.json ]]; then
                 cp "$work/$file" "$output/regenerated-plan.json" || rc=1
@@ -93,32 +111,48 @@ persist() {
             fi
         fi
     done
+    if [[ "$mode" == primary && -f "$work/plan/plan.json" ]]; then
+        cp -r "$work/plan" "$output/plan" || rc=1
+    fi
+    if (( rc == 0 )); then
+        printf '%s\n' "$PBS_JOBID" > "$output/COMPLETE" || rc=1
+    else
+        printf '%s\n' "$rc" > "$output/FAILED"
+    fi
     (
         cd "$output" || exit 1
         find . -type f ! -name ARTIFACTS.SHA256 ! -name job.log -print0 \
           | sort -z | xargs -0 -r sha256sum > ARTIFACTS.SHA256 &&
         sha256sum -c ARTIFACTS.SHA256
     ) || rc=1
-    if (( rc == 0 )); then
-        printf '%s\n' "$PBS_JOBID" > "$output/COMPLETE"
-    else
+    # Remove a success marker if the archive could not be hashed and read back.
+    if (( rc != 0 )) && [[ -e "$output/COMPLETE" ]]; then
+        mv "$output/COMPLETE" "$output/UNVERIFIED"
         printf '%s\n' "$rc" > "$output/FAILED"
     fi
     exit "$rc"
 }
 trap persist EXIT
 trap 'exit 143' TERM INT
+if [[ "$mode" == primary ]]; then
+    printf '%s\t%s\t%s\t%s\t%s\n' "$PBS_JOBID" "$R3_SCENARIO" "$R3_PANEL" "$R3_FIRST" "$R3_LAST" > "$work/request.tsv"
+fi
 { hostname -f; date -u +%FT%TZ; lscpu; df -PB1 "$SCRATCHDIR"; } | tee "$work/host.txt"
 case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in nfs*|cifs|fuse*|"") exit 1 ;; esac
 df -PB1 "$SCRATCHDIR" | awk 'NR==2 {exit !($4 >= 55*1024^3)}'
+if [[ "$mode" == primary ]]; then
+    grep -Eq '^Vendor ID:[[:space:]]+AuthenticAMD$' "$work/host.txt"
+fi
 cp "$R3_STAGE/"{ubuntu-26.04.sif,postgres18-pgvector087.tar.gz,python.tar.gz,wheels.tar.gz,vector.so,source.tar.gz,phase3_plan.py,queries.f32,*.reference.json,run_r3_pilot.pbs,revision.txt,DEPLOYMENT.SHA256} "$work/"
+if [[ "$mode" == primary ]]; then
+    cp "$R3_STAGE/freeze-revision.txt" "$work/"
+fi
 cd "$work"
 sha256sum -c DEPLOYMENT.SHA256
 cp "$R3_CORPUS" corpus.f16le
 printf '%s  %s\n' f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5 corpus.f16le | sha256sum -c
 
-# Gold generation is input parity work. The PostgreSQL replay only loads
-# validation panels, and refuses a regenerated plan that differs from its pin.
+# The PostgreSQL replay refuses regenerated plans that differ from the archive.
 generate_plan "$R3_SCENARIO" 1000000 20 1000 2>&1 | tee planner.log
 
 mkdir runtime python wheels source
@@ -129,4 +163,4 @@ tar -xzf source.tar.gz -C source
 cp vector.so runtime/usr/lib/postgresql/18/lib/
 cp source/native/dli/extension/*.sql source/native/dli/extension/dli.control runtime/usr/share/postgresql/18/extension/
 singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
-    /bin/bash /lab/run_r3_pilot.pbs --inside "$R3_SCENARIO" "$mode"
+    /bin/bash /lab/run_r3_pilot.pbs --inside "$R3_SCENARIO" "$mode" "${R3_PANEL:-}" "${R3_FIRST:-}" "${R3_LAST:-}"
