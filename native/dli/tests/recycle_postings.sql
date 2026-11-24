@@ -7,6 +7,9 @@ CREATE TABLE recycle_heap(id integer PRIMARY KEY, v halfvec(3) NOT NULL, marker 
 WITH (fillfactor=80, autovacuum_enabled=false);
 CREATE INDEX recycle_index ON recycle_heap USING dli(v dli_research.dli_halfvec_cosine_ops)
 WITH (temporal=true, recycle_postings=true);
+\if :drained_buffer
+ALTER INDEX recycle_index SET (recycle_drained_buffer=true);
+\endif
 CREATE TABLE recycle_flush(id integer);
 CREATE TABLE recycle_events(event jsonb);
 
@@ -89,6 +92,16 @@ SELECT recycle_insert(10001);
 SELECT 1 / ((dli_research.compact_temporal('recycle_index')->>'posting_pages_reused')::int = 0)::int;
 ROLLBACK TO further_publication;
 COMMIT;
+\if :drained_buffer
+-- Generation 2's drained chain has component 5. Its anchor and the
+-- entire generation-one fallback must remain outside the reusable pool.
+SELECT 1 / (EXISTS (
+    SELECT FROM dli_research.temporal_posting_pool
+    WHERE retired_component=5 AND retired_generation=3
+) AND NOT EXISTS (
+    SELECT FROM dli_research.temporal_posting_pool WHERE retired_component=1
+))::int;
+\endif
 VACUUM (INDEX_CLEANUP ON) recycle_heap;
 SELECT recycle_insert(10001);
 CREATE TABLE recycle_prior AS SELECT recycle_check(3,15000) AS census;

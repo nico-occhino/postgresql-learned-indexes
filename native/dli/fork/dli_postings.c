@@ -95,11 +95,14 @@ PostingBuffer(Relation index, DliRecycle *pool, BlockNumber next, int dimensions
               Size width, int64 newComponent, bool *recycled)
 {
     int64 retiredComponent = 0;
-    BlockNumber block = DliTakePostingPage(pool, &retiredComponent);
+    int64 retiredGeneration = 0;
+    BlockNumber block = DliTakePostingPage(pool, &retiredComponent, &retiredGeneration);
     DliPostingHeader old;
     DliPostingHeader checked;
     Buffer buffer;
     Page page;
+    bool mutableImage;
+    bool bufferGrant;
     static const uint8 noModel[PG_SHA256_DIGEST_LENGTH] = {0};
 
     *recycled = BlockNumberIsValid(block);
@@ -114,14 +117,22 @@ PostingBuffer(Relation index, DliRecycle *pool, BlockNumber next, int dimensions
     ReadPostingPage(index, page, block, &old.key, dimensions, width, &checked);
     /* The free-space grant survives an aborted physical overwrite. A high
      * component may be that private image. All active components are still
-     * forbidden, and mutable posting pages never have a model identity. */
-    if (old.key.component == newComponent ||
+     * forbidden. A drained-buffer grant encodes the old low odd component
+     * and its successor generation. Component 1 is always protected. */
+    mutableImage = memcmp(old.key.model, noModel, sizeof(noModel)) == 0;
+    bufferGrant = retiredGeneration >= 3 && retiredComponent > 1 &&
+        retiredComponent < DLI_RECYCLE_COMPONENT_MIN && (retiredComponent & 1) != 0 &&
+        retiredComponent / 2 == retiredGeneration - 1;
+    if (old.key.component == 1 || old.key.component == pool->activeBuffer ||
+        old.key.component == newComponent ||
         (old.key.component != retiredComponent && old.key.component < DLI_RECYCLE_COMPONENT_MIN) ||
-        memcmp(old.key.model, noModel, sizeof(noModel)) == 0)
+        (mutableImage && (!bufferGrant || old.key.component != retiredComponent || old.key.bucket != 0)))
         elog(ERROR, "recycled temporal DLI page has an unexpected physical owner");
     for (int i = 0; i < pool->nactive; i++)
         if (old.key.component == pool->active[i].component)
             elog(ERROR, "recycled temporal DLI page is still active");
+    if (bufferGrant)
+        pool->bufferUsed++;
     return buffer;
 }
 
@@ -163,6 +174,9 @@ DliSealPostingsRecycled(Relation index, const DliPostingKey *key, int dimensions
         DliPostingHeader header;
         char *payload;
         bool recycled;
+#ifdef DLI_RECLAIM_TEST_FAULTS
+        int64 bufferUsedBefore = pool != NULL ? pool->bufferUsed : 0;
+#endif
 
         CHECK_FOR_INTERRUPTS();
         buffer = PostingBuffer(index, pool, next, dimensions, width, key->component, &recycled);
@@ -200,6 +214,8 @@ DliSealPostingsRecycled(Relation index, const DliPostingKey *key, int dimensions
         if (recycled && pool->used == 1)
             DliRecycleFault("page_wal");
 #ifdef DLI_RECLAIM_TEST_FAULTS
+        if (bufferUsedBefore == 0 && pool != NULL && pool->bufferUsed == 1)
+            DliRecycleFault("drained_buffer_page_wal");
         /* Crash with a WAL-logged tail, before the rest of this new chain. */
         if (pool == NULL && end == count && begin > 0)
             DliRecycleFault("append_chain_tail_wal");
@@ -588,6 +604,32 @@ DliVisitMutablePages(Relation index, BlockNumber root, int64 component, int dime
                      DliBlockVisitor visit, void *context)
 {
     return VisitMutableBuffer(index, root, component, dimensions, NULL, visit, context);
+}
+
+/* Retire only the sealed-off posting chain, never the mutable anchor.
+ * The initial chain belongs to the protected generation-one fallback. */
+void
+DliRememberDrainedBuffer(Relation index, const DliBufferRoot *buffer,
+                         int dimensions, int64 generation, DliRecycle *pool)
+{
+    DliBufferState state;
+    DliPostingKey key = {0};
+    Buffer anchor;
+    int64 slots;
+
+    if (generation == 1)
+        return;
+    if (buffer->component <= 1 || buffer->component >= DLI_RECYCLE_COMPONENT_MIN ||
+        (buffer->component & 1) == 0 || buffer->component / 2 != generation)
+        elog(ERROR, "inconsistent temporal DLI drained buffer generation");
+    anchor = LockBufferState(index, buffer->root, buffer->component, dimensions,
+                             BUFFER_LOCK_SHARE, &state);
+    pool->sourceComponent = key.component = buffer->component;
+    slots = DliVisitPostingPages(index, &key, state.head, dimensions,
+                                 DliRememberRetiredPosting, pool);
+    UnlockReleaseBuffer(anchor);
+    if (slots != state.entries)
+        BadPosting(buffer->root);
 }
 
 /* Planner estimate only. Read the anchor, never its posting chain. */

@@ -304,3 +304,11 @@ residual predicates. The 25K plain IVFFlat parallel build failure
 reproduced with two workers. Initializing the overlay's model pointer
 in shared build state fixed that reproducer and the native regression.
 See [the planner milestone](DLI_PLANNER_MILESTONE.md).
+
+## Drained buffer posting-chain reuse
+
+The opt-in engineering change grants drained buffer posting chains at
+selector commit and preserves their anchors and the protected fallback.
+The focused crash-after-WAL test and both recycling suites passed. The
+paired 60K fixture saved 9,000 physical blocks while maintaining the same
+active and protected pages. See [the ownership proof and measurement](DLI_DRAINED_BUFFER_REUSE.md).

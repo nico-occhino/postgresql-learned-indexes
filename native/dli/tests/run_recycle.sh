@@ -3,6 +3,8 @@
 set -euo pipefail
 umask 077
 runtime=$(realpath "$1")
+drained=false
+if [[ ${2:-} == --drained-buffer ]]; then drained=true; fi
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 work=$(mktemp -d /var/tmp/dli-recycle-faults.XXXXXXXX)
 echo "Recycling evidence: $work"
@@ -17,7 +19,7 @@ stop() { "$bin/pg_ctl" -D "$work/db" -m "$1" -w stop; }
 trap 'if [[ -e "$work/db/postmaster.pid" ]]; then stop fast; fi' EXIT
 start
 psql=("$bin/psql" -X -v ON_ERROR_STOP=1)
-"${psql[@]}" -f "$here/recycle_postings.sql" > "$work/setup.log"
+"${psql[@]}" -v drained_buffer="$drained" -f "$here/recycle_postings.sql" > "$work/setup.log"
 
 check_before_retry() {
     "${psql[@]}" -At -c "SELECT 1 / (
@@ -67,16 +69,20 @@ check_before_retry
 
 # Interrupt an append-only multi-page chain after its tail entered WAL.
 # Existing free grants and the current selector must survive unchanged.
-"${psql[@]}" -c 'ALTER INDEX recycle_index SET (recycle_postings=false)'
+"${psql[@]}" -c 'ALTER INDEX recycle_index SET (recycle_drained_buffer=false, recycle_postings=false)'
 crash_at append_chain_tail_wal -c "SELECT dli_research.compact_temporal('recycle_index')"
 check_before_retry
-"${psql[@]}" -c 'ALTER INDEX recycle_index SET (recycle_postings=true)'
+"${psql[@]}" -c "ALTER INDEX recycle_index SET (recycle_postings=true, recycle_drained_buffer=$drained)"
 
 for stage in before_reservation reservation_write after_reservation page_image page_wal \
              before_selector before_retirement after_retirement; do
     crash_at "$stage" -c "SELECT dli_research.compact_temporal('recycle_index')"
     check_before_retry
 done
+if [[ $drained == true ]]; then
+    crash_at drained_buffer_page_wal -c "SELECT dli_research.compact_temporal('recycle_index')"
+    check_before_retry
+fi
 "${psql[@]}" > "$work/forged-pool.log" <<'SQL'
 DO $$
 BEGIN
@@ -165,6 +171,11 @@ timeout 30 bash -c 'until test -f "$1/snapshot-started"; do sleep .05; done' _ "
     -c "SELECT 1 / ((event->>'posting_pages_reused')::int > 0)::int
         FROM recycle_events WHERE (event->>'generation')::int=4"
 touch "$work/published"
+if [[ $drained == true ]]; then
+    "${psql[@]}" -At -c "SELECT 1 / ((event->>'buffer_posting_pages_reused')::int > 0)::int
+       FROM recycle_events WHERE (event->>'generation')::int=4"
+    echo 'PASS: committed drained buffer posting pages reused'
+fi
 wait "$old" || { cat "$work/older-snapshot.log"; exit 1; }
 "${psql[@]}" -At -c 'SELECT recycle_check(4,14999)' \
     -c 'SELECT recycle_insert(15001)' \

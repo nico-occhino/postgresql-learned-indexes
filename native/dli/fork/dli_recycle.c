@@ -154,7 +154,7 @@ DliReservePostingPages(Relation index, int64 generation, int64 wanted, DliRecycl
 }
 
 BlockNumber
-DliTakePostingPage(DliRecycle *pool, int64 *component)
+DliTakePostingPage(DliRecycle *pool, int64 *component, int64 *generation)
 {
     DliRecycleRange *range;
     BlockNumber block;
@@ -163,6 +163,7 @@ DliTakePostingPage(DliRecycle *pool, int64 *component)
         return InvalidBlockNumber;
     range = &pool->ranges[pool->cursor];
     *component = range->component;
+    *generation = range->generation;
     block = range->first++;
     if (range->first == range->end)
         pool->cursor++;

@@ -919,11 +919,12 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
          * Refuse to infer eligibility if that invariant ever changes. */
         pfree(DliReadHierarchy(index, fallback.root, fallback.generation,
                               fallback.dimensions, &fallbackLevels, &fallbackBuffer));
-        if (fallbackLevels != 0)
+        if (fallbackLevels != 0 || fallbackBuffer.component != 1)
             elog(ERROR, "temporal DLI posting recycling found a learned fallback");
         destination.component = DliNewRecycleComponent();
         pool.active = levels;
         pool.nactive = nlevels;
+        pool.activeBuffer = buffer.component;
         merge.pool = &pool;
     }
     else
@@ -957,6 +958,9 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         VisitLevel(index, &levels[i], meta.dimensions, StoreMerged, &merge,
                    reuse && levels[i].position == position, recycle ? RememberReplacedPage : NULL);
     }
+
+    if (recycle && ((IvfflatOptions *) index->rd_options)->recycle_drained_buffer)
+        DliRememberDrainedBuffer(index, &buffer, meta.dimensions, meta.generation, &pool);
 
     assignMs = EndPhase(&stage);
     if (recycle)
@@ -1024,14 +1028,14 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         "\"entries\":%lld,\"assigned\":%lld,\"model_reused\":%s,\"model_root\":%u,"
         "\"model_sha256\":\"%s\",\"new_pages\":%lld,\"retained_levels\":%d,"
         "\"retained_entries_copied\":%lld,\"posting_pages_reused\":%lld,\"posting_pages_retired\":%d,"
-        "\"posting_pool_wal_bytes\":%llu,\"native_wall_ms\":{\"reserve_postings\":%.6f,\"record_retirement\":%.6f,"
+        "\"buffer_posting_pages_reused\":%lld,\"posting_pool_wal_bytes\":%llu,\"native_wall_ms\":{\"reserve_postings\":%.6f,\"record_retirement\":%.6f,"
         "\"lock_acquire\":%.6f,\"hierarchy\":%.6f,\"source_count\":%.6f,\"model_write_load\":%.6f,"
         "\"routing_and_collect\":%.6f,\"seal_with_wal\":%.6f,\"directory_and_hierarchy\":%.6f,"
         "\"selector\":%.6f}}", (long long) generation, position + 1, buckets,
         (long long) destination.rows, (long long) merge.assigned, reuse ? "true" : "false",
         destination.modelRoot, modelHash, (long long) before, outCount - 1,
         (long long) (destination.rows - merge.assigned), (long long) pool.used, pool.nretired,
-        (unsigned long long) (reserveWal + retirementWal), reserveMs, retirementMs, lockMs, hierarchyMs, countMs,
+        (long long) pool.bufferUsed, (unsigned long long) (reserveWal + retirementWal), reserveMs, retirementMs, lockMs, hierarchyMs, countMs,
         modelMs, assignMs, sealMs, metadataMs, selectorMs))));
 }
 
