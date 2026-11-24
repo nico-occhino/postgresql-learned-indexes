@@ -59,7 +59,12 @@ periodic readiness checks, and the publisher still acquires locks and
 rechecks under them. The fixture observed no notification before commit
 or after rollback. The first publication completed 4.73 seconds after
 commit with a 45 second polling interval. A separate short run also
-observed notification-driven progress.
+observed notification-driven progress. With no trigger installed, an
+integration check published through the one-second polling backstop in
+4.787 seconds including training. A restarted worker with a 45 second
+interval published an already-committed backlog in 0.421 seconds, during
+the initial readiness check. Both used isolated fixtures. The restart
+test evidence is under /var/tmp/dli-worker-restart.qHlO5WrL.
 
 Two paced 30 second query windows used one reader and subsequently one
 concurrent writer with an active maintenance process. Synthetic vectors
