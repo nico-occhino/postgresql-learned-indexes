@@ -91,12 +91,13 @@ BEGIN
     RETURN census;
 END $$;
 SELECT compact_census_check(1, false);
-CREATE FUNCTION compact_planner_cost(budget int) RETURNS float8 LANGUAGE plpgsql AS $$
+CREATE FUNCTION compact_planner_cost(budget int, restricted boolean DEFAULT false) RETURNS float8 LANGUAGE plpgsql AS $$
 DECLARE plan jsonb;
 BEGIN
     PERFORM set_config('dli.temporal_budget',budget::text,true);
     PERFORM set_config('enable_seqscan','off',true);
     EXECUTE 'EXPLAIN (FORMAT JSON) SELECT id FROM compact_heap ' ||
+            CASE WHEN restricted THEN 'WHERE id % 2 = 0 ' ELSE '' END ||
             'ORDER BY v <=> ''[1,0.123,0.21]''::halfvec LIMIT 30' INTO plan;
     IF NOT jsonb_path_exists(plan,'$.**."Index Name" ? (@ == "compact_index")') THEN
         RAISE EXCEPTION 'planner diagnostic lost its named path: %', plan;
@@ -170,5 +171,8 @@ DO $$
 BEGIN
     IF NOT (SELECT low < high FROM compact_planner_before_restart) THEN
         RAISE EXCEPTION 'published hierarchy must cost less work at lower budget';
+    END IF;
+    IF compact_planner_cost(2000, true) IS DISTINCT FROM compact_planner_cost(2147483647, true) THEN
+        RAISE EXCEPTION 'residual filters must retain conservative costing';
     END IF;
 END $$;

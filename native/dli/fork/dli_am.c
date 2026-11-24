@@ -216,6 +216,10 @@ DliEstimateTemporalCost(Relation index, PlannerInfo *root, IndexPath *path,
     Path sortPath = {0};
     QualCost distanceCost;
 
+    /* Residual predicates can exhaust the fixed candidate set before LIMIT.
+     * Preserve the existing estimate until the AM models that behavior. */
+    if (path->indexinfo->indrestrictinfo != NIL || path->path.param_info != NULL)
+        return false;
     if (!ReadPlannerMeta(index, &meta))
         return false;
     levels = DliReadHierarchy(index, meta.root, meta.generation, meta.dimensions,

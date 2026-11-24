@@ -50,7 +50,7 @@ Sources. [PostgreSQL AM costing](https://www.postgresql.org/docs/18/index-cost-e
 ## Disposable 300K before/after
 
 PostgreSQL 18.6 under WSL. One real 768-dimensional SISAP23 halfvec query
-chosen by the lowest live ID, 299,886 live rows, cosine distance. JIT and
+chosen by the lowest live ID, 299,872 live rows (catalog estimate 299,886), cosine distance. JIT and
 autovacuum were disabled for this fixture. Each ANALYZE plan follows one
 execution of that statement. Costs are PostgreSQL units. Results below
 use unforced scan flags with serial execution. These are single-query,
@@ -101,3 +101,73 @@ reuse covers retired sealed postings. Obsolete buffer and metadata
 pages still need explicit ownership and retirement evidence. Filtered
 underfill, sustained concurrent throughput and automatic maintenance
 remain separate integration problems.
+
+## Filter feasibility and rollout scope
+
+On the same copied heap, use one query, nominal budget 32,000 and LIMIT
+30. Pseudorandom membership uses a deterministic ID hash. The correlated
+predicate uses distance to a separate fixed embedding as neighborhood
+membership. The thresholds give 29,988 / 2,999 / 300 eligible rows. The
+Float64 oracle ranks a binary export of the stored halfvec coordinates
+within each exact predicate set. Its top 30 agreed with sequential SQL
+on all cases. An initial attempt to join live IDs to an external corpus
+failed the coordinate parity check. No results from that attempt enter
+the table.
+
+| Predicate | Selectivity | Forced DLI returned | Hits among exact top 30 |
+|---|---:|---:|---:|
+| None | 100% | 30 | 29 |
+| ID hash | 10% | 30 | 30 |
+| ID hash | 1% | 30 | 26 |
+| ID hash | 0.1% | 24 | 6 |
+| Correlated neighborhood | 10% | 30 | 30 |
+| Correlated neighborhood | 1% | 30 | 29 |
+| Correlated neighborhood | 0.1% | 30 | 6 |
+
+Forced DLI visited 32,852 slots and scored 32,840 vectors in every
+case. There were zero fallbacks. The predicate runs after the index
+sort and heap visibility check, so filtering does not expand the
+candidate budget. A full result count can still conceal low recall.
+In the unrestricted estimator test, the default chose DLI at 0.1%
+and took 141.47 ms for the hash case, versus 89.33 ms for the
+separately forced exact scan in that pass.
+
+The follow-up keeps the previous estimator for residual restrictions
+and parameterized paths. In this fixture, ordinary planning selected
+exact sequential search for all six selective cases, returning 30/30
+oracle neighbors. It still selected DLI at 100%. Forced DLI returned
+the same IDs and scored the same work in both rounds. This preserves
+the previous costing behavior. It does not guarantee exact results on
+every filtered plan. Iterative expansion would require tracking newly
+visited buckets and preserving distance order while handling executor
+rejections. It remains a separate scan-path design. The small probe is
+not a throughput or latency benchmark.
+
+## Ownership follow-up
+
+Independent physical decoding of the stopped 300K copy reconciled all
+59,426 unreachable blocks. There were 59,059 superseded buffer blocks
+and 367 stale hierarchy, directory or model blocks. No sealed posting
+pages lay outside active or reusable ownership. The archived 60K E1
+fixture grew from 1,003 to 9,027 unreachable pages over eight further
+publications. E1R grew from 1,053 to 9,477. This bounded evidence shows
+the remaining growth tracks publication count on those fixtures.
+
+A reclamation change should start with drained buffers. Enumerate the
+old buffer anchor and chain under the publication locks, prove their
+ownership and absence from the new graph and protected fallback, then
+record an exact per-kind retirement grant in the selector transaction.
+A different committed transaction may consume it under the same
+generation and ownership checks, logging any rewritten page. An aborted
+publication must never overwrite pages that the old selector can still
+reach. Reused routers and retained levels require explicit shared-root
+tracking before considering their metadata. Orphans left by aborted
+allocations need separate accounting. A recovery suite must cover
+retirement and reuse interruption, rollback, restart, VACUUM, old
+snapshots, and repeated publication. Reuse can slow future relation
+growth while still generating WAL. The prototype does not alter storage
+ownership.
+
+Raw filter outputs and physical reconciliation are archived next to
+the planner captures as filtered-heap.jsonl, filtered-guard.jsonl and
+ownership-physical.json. The binary heap export stays outside Git.
