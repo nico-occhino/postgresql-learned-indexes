@@ -9,6 +9,8 @@ extern IndexBulkDeleteResult *DliBulkDelete(IndexVacuumInfo *info, IndexBulkDele
                                             IndexBulkDeleteCallback callback, void *context);
 extern IndexBulkDeleteResult *DliVacuumCleanup(IndexVacuumInfo *info, IndexBulkDeleteResult *stats);
 extern int DliServingDimensions(Relation index);
+extern bool dli_temporal_trace_buckets;
+
 extern int64 DliVisitServingCandidates(Relation index, HalfVector *query, DliPostingVisitor visit, void *context);
 
 #endif

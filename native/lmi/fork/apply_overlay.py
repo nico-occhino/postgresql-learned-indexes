@@ -416,7 +416,7 @@ edit("ivfscan.c",
 edit("ivfflat.h", ("\tint digest_offset;", "\tint digest_offset;\n\tbool temporal;\n\tbool recycle_postings;"))
 edit("ivfflat.c",
      ('#include "lmi_router.h"', '#include "lmi_router.h"\n#include "dli_postings.h"\n#include "dli_am.h"'),
-     ("int dli_probes;", "int dli_probes;\nint dli_temporal_budget;\nstatic relopt_kind dli_relopt_kind;"),
+     ("int dli_probes;", "int dli_probes;\nint dli_temporal_budget;\nbool dli_temporal_trace_buckets;\nstatic relopt_kind dli_relopt_kind;"),
      ('\tMarkGUCPrefixReserved("dli");', '''\tdli_relopt_kind = add_reloption_kind();
 \tadd_int_reloption(dli_relopt_kind, "lists", "Number of learned buckets",
 \t\t\t\t\t  1, 1, IVFFLAT_MAX_LISTS, AccessExclusiveLock);
@@ -431,6 +431,9 @@ edit("ivfflat.c",
 \tDefineCustomIntVariable("dli.temporal_budget", "Requested temporal posting slots",
 \t\t\t\t\t\t\tNULL, &dli_temporal_budget, 2000, 1, INT_MAX,
 \t\t\t\t\t\t\tPGC_USERSET, 0, NULL, NULL, NULL);
+\tDefineCustomBoolVariable("dli.temporal_trace_buckets", "Emit purchased temporal buckets",
+\t\t\t\t\t\t\t NULL, &dli_temporal_trace_buckets, false, PGC_USERSET,
+\t\t\t\t\t\t\t 0, NULL, NULL, NULL);
 \tMarkGUCPrefixReserved("dli");'''),
      ("\tbool learned;", "\tbool learned;\n\tbool dli;\n\tbool temporal;"),
      ("\tIvfflatGetMetaPageInfo(index, &lists, NULL);\n\tlearned = LmiModelIndex(index);",

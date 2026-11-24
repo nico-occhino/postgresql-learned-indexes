@@ -71,6 +71,46 @@ def classify(page):
     return kind, None
 
 
+def verify_active_buckets(path, census, active_posting_pages):
+    """Recount active chains on a quiescent, checkpointed x86-64 relation."""
+    wanted = {(level["component"], bucket["bucket"]): (level["model_sha256"], bucket)
+              for level in census["levels"] for bucket in level["buckets"]}
+    active = {}
+    for block, page in enumerate(pages(path)):
+        if struct.unpack_from("<I", page, CONTENTS)[0] != 0x444C4950:
+            continue
+        component, bucket = struct.unpack_from("<qi", page, 56)
+        key = (component, bucket)
+        if key not in wanted:
+            continue
+        digest, _ = wanted[key]
+        own, next_block = struct.unpack_from("<II", page, 48)
+        dim, entries = struct.unpack_from("<HH", page, 104)
+        width = 6 + 2 * dim
+        if own != block or dim == 0 or page[68:100].hex() != digest or not 0 < entries <= (BLCKSZ - 112) // width:
+            raise ValueError(f"invalid active posting header at {block}")
+        live = sum(any(page[start:start + 6])
+                   for start in range(112, 112 + entries * width, width))
+        active[block] = key, next_block, entries, live
+
+    visited = set()
+    for key, (_, bucket) in wanted.items():
+        block = bucket["root"]
+        slots = live = 0
+        while block != 0xFFFFFFFF:
+            if block in visited or block not in active or active[block][0] != key:
+                raise ValueError(f"invalid active posting chain at {block}")
+            visited.add(block)
+            _, block, entries, present = active[block]
+            slots += entries
+            live += present
+        if (slots, live) != (bucket["slots"], bucket["live"]):
+            raise ValueError(f"decoded bucket population mismatch for {key}")
+    if len(visited) != active_posting_pages or visited != active.keys():
+        raise ValueError("decoded active postings disagree with ownership census")
+    return len(visited)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--file", type=Path)

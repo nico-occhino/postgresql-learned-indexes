@@ -614,7 +614,7 @@ DliPruneMutableBuffer(Relation index, BlockNumber root, int64 component, int dim
 int64
 DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, HalfVector *query,
                      int arity, int64 budget, bool density, bool exhaustive,
-                     DliPostingVisitor visit, void *context)
+                     DliPostingVisitor visit, void *context, StringInfo selection)
 {
     int nlevels;
     DliBufferRoot buffer;
@@ -660,6 +660,19 @@ DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, H
         anchor = LockBufferState(index, buffer.root, buffer.component, query->dim,
                                  BUFFER_LOCK_SHARE, &bufferState);
     plan = DliRouteSelect(input, totalBuckets, arity, bufferState.entries, budget, density, exhaustive);
+    if (selection != NULL)
+    {
+        /* Preserve the selector's purchase order. Level zero is the buffer. */
+        for (int i = 0; i < plan.count; i++)
+        {
+            const DliRouteBucket *bucket = &plan.buckets[i];
+            int ordinal = bucket->level == 0 ? 0 :
+                bucket->ordinal - 1 - startByPosition[bucket->level - 1];
+
+            appendStringInfo(selection, "%s[%d,%d," INT64_FORMAT "]",
+                             i == 0 ? "" : ",", bucket->level, ordinal, bucket->entries);
+        }
+    }
     if (BufferIsValid(anchor))
     {
         for (int i = 0; i < plan.count; i++)
@@ -987,7 +1000,7 @@ dli_test_routed_hierarchy_scores(PG_FUNCTION_ARGS)
     rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
     state = (DliFixtureScore) {rsinfo->setDesc, rsinfo->setResult, query};
     DliVisitTemporalCandidates(index, root, generation, query, PG_GETARG_INT32(4), PG_GETARG_INT64(5),
-                        PG_GETARG_BOOL(6), PG_GETARG_BOOL(7), CollectScore, &state);
+                        PG_GETARG_BOOL(6), PG_GETARG_BOOL(7), CollectScore, &state, NULL);
     index_close(index, AccessShareLock);
     return (Datum) 0;
 }

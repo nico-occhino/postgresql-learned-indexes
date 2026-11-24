@@ -1,6 +1,8 @@
 #ifndef DLI_POSTINGS_H
 #define DLI_POSTINGS_H
 
+#include "lib/stringinfo.h"
+
 #include "dli_directory.h"
 #include "dli_recycle.h"
 
@@ -36,7 +38,7 @@ extern int64 DliVisitPostings(Relation index, const DliPostingKey *key, BlockNum
 
 extern int64 DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, HalfVector *query,
                                   int arity, int64 budget, bool density, bool exhaustive,
-                                  DliPostingVisitor visit, void *context);
+                                  DliPostingVisitor visit, void *context, StringInfo selection);
 
 extern BlockNumber DliCreateMutableBuffer(Relation index, int64 component, int dimensions);
 extern void DliAppendMutableBuffer(Relation index, BlockNumber root, int64 component, int dimensions,

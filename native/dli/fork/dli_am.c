@@ -10,6 +10,7 @@
 #include "catalog/namespace.h"
 #include "catalog/pg_class_d.h"
 #include "catalog/pg_type_d.h"
+#include "miscadmin.h"
 #include "executor/tuptable.h"
 #include "utils/acl.h"
 #include "utils/lsyscache.h"
@@ -269,11 +270,19 @@ DliVisitServingCandidates(Relation index, HalfVector *query, DliPostingVisitor v
 
     bool isNull = query == NULL;
     int64 slots;
+    StringInfo selection = dli_temporal_trace_buckets ? makeStringInfo() : NULL;
 
     if (isNull)
         query = InitHalfVector(meta.dimensions);
     slots = DliVisitTemporalCandidates(index, meta.root, meta.generation, query,
-                                       10, dli_temporal_budget, false, isNull, visit, context);
+                                       10, dli_temporal_budget, false, isNull, visit, context, selection);
+    if (selection != NULL)
+    {
+        elog(NOTICE, "Temporal DLI buckets: generation=" INT64_FORMAT " [%s]",
+             meta.generation, selection->data);
+        pfree(selection->data);
+        pfree(selection);
+    }
     if (isNull)
         pfree(query);
     return slots;
@@ -1140,4 +1149,87 @@ dli_temporal_page_census(PG_FUNCTION_ARGS)
         (long long) census.counts[DLI_CENSUS_DIRECTORY], (long long) census.counts[DLI_CENSUS_POSTINGS],
         (long long) census.counts[DLI_CENSUS_FALLBACK], (long long) (census.blocks - accounted),
         (long long) census.counts[DLI_CENSUS_REUSABLE], (long long) census.counts[DLI_CENSUS_PENDING]))));
+}
+
+/* Count physical slots and non-tombstone TIDs in the current graph.
+ * Heap MVCC can hide non-tombstoned TIDs. Shift reconciles with the heap. */
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_temporal_bucket_census);
+Datum
+dli_temporal_bucket_census(PG_FUNCTION_ARGS)
+{
+    Oid oid = PG_GETARG_OID(0);
+    Oid heapOid;
+    Relation heap;
+    Relation index;
+    DliServingMeta meta;
+    DliBufferRoot buffer;
+    DliLevelRoot *levels;
+    int nlevels;
+    int64 bufferLive = 0;
+    int64 bufferSlots = 0;
+    StringInfoData report;
+
+    if (!object_ownercheck(RelationRelationId, oid, GetOuterUserId()))
+        elog(ERROR, "expected an owned temporal DLI index");
+    /* Match maintenance's lock order and exclude mutation and publication. */
+    heapOid = IndexGetRelation(oid, false);
+    heap = table_open(heapOid, ShareLock);
+    index = index_open(oid, AccessExclusiveLock);
+    if (!DliTemporalOption(index) || IndexGetRelation(oid, false) != heapOid ||
+        !object_ownercheck(RelationRelationId, oid, GetOuterUserId()))
+        elog(ERROR, "expected an owned temporal DLI index");
+
+    meta = ReadCurrent(index);
+    levels = DliReadHierarchy(index, meta.root, meta.generation, meta.dimensions,
+                              &nlevels, &buffer);
+    if (buffer.root != 0)
+        bufferSlots = DliVisitMutableBuffer(index, buffer.root, buffer.component,
+                                            meta.dimensions, CountLive, &bufferLive);
+
+    initStringInfo(&report);
+    appendStringInfo(&report, "{\"generation\":" INT64_FORMAT
+                     ",\"buffer_slots\":" INT64_FORMAT ",\"buffer_live\":" INT64_FORMAT
+                     ",\"levels\":[", meta.generation, bufferSlots, bufferLive);
+    for (int i = 0; i < nlevels; i++)
+    {
+        const DliLevelRoot *level = &levels[i];
+        DliBucketRoot *buckets = DliReadLevelDirectory(index, meta.dimensions, level);
+        DliPostingKey key = {0};
+        int64 totalSlots = 0;
+
+        key.component = level->component;
+        memcpy(key.model, level->modelDigest, sizeof(key.model));
+        appendStringInfo(&report, "%s{\"level\":%d,\"component\":" INT64_FORMAT
+                         ",\"model_component\":" INT64_FORMAT ",\"model_sha256\":\"",
+                         i == 0 ? "" : ",", level->position + 1, level->component,
+                         level->modelComponent);
+        for (int b = 0; b < (int) sizeof(key.model); b++)
+            appendStringInfo(&report, "%02x", (unsigned int) key.model[b]);
+        appendStringInfoString(&report, "\",\"buckets\":[");
+        for (int b = 0; b < level->buckets; b++)
+        {
+            int64 live = 0;
+            int64 slots;
+
+            CHECK_FOR_INTERRUPTS();
+            key.bucket = b;
+            slots = DliVisitPostings(index, &key, buckets[b].root, meta.dimensions,
+                                     CountLive, &live);
+            if (slots != buckets[b].rows)
+                elog(ERROR, "temporal DLI bucket census disagrees with directory");
+            totalSlots += slots;
+            appendStringInfo(&report, "%s{\"bucket\":%d,\"root\":%u,\"slots\":"
+                             INT64_FORMAT ",\"live\":" INT64_FORMAT "}",
+                             b == 0 ? "" : ",", b, buckets[b].root, slots, live);
+        }
+        if (totalSlots != level->rows)
+            elog(ERROR, "temporal DLI bucket census disagrees with level population");
+        appendStringInfoString(&report, "]}");
+        pfree(buckets);
+    }
+    appendStringInfoString(&report, "]}");
+    pfree(levels);
+    index_close(index, AccessExclusiveLock);
+    table_close(heap, ShareLock);
+    PG_RETURN_DATUM(DirectFunctionCall1(jsonb_in, CStringGetDatum(report.data)));
 }
