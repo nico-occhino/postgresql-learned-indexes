@@ -238,4 +238,39 @@ include m=4 as a separate arm. No primary job was submitted.
 ## Late Shift timing pilot
 
 The author approved one timing pilot before primary review. Job
-[25897055](https://my.metacentrum.cz/jobs/25897055.pbs-m1.metacentrum.cz) was queued in `q_4h` at submission. It runs both E1 and E1R through all 20 Shift batches, queries only batch 19 on `mq_val`, and includes one paired exact/exhaustive check per arm. It uses the 17-setting grid through 320K. The immutable stage, checksums, and resource request are recorded in the [runtime evidence JSON](../../native/dli/experiments/r3_runtime_evidence.json). Final measurements are pending.
+[25897055](https://my.metacentrum.cz/jobs/25897055.pbs-m1.metacentrum.cz) was queued in `q_4h` at submission. It runs both E1 and E1R through all 20 Shift batches, queries only batch 19 on `mq_val`, and includes one paired exact/exhaustive check per arm. It uses the 17-setting grid through 320K. The immutable stage, checksums, and resource request are recorded in the [runtime evidence JSON](../../native/dli/experiments/r3_runtime_evidence.json).
+
+The job completed on Alfrid2 (AMD EPYC 9554) with PBS exit 0 in **1:04:38**. PBS reported 1:39:30 CPU time and 52.42 GiB peak memory against the 64 GiB request. Both completion markers were present. All 18 checksums matched on MetaCentrum and again in the local `2026-11-23-pg-r3` archive. The deployment manifest matched the submission record. The regenerated and Qdrant reference plan agreed on scenario, seed, rows, metadata, gold rule, batch records and the filename-to-hash map. Rerunning the validator reproduced the archived JSON exactly.
+
+### Batch 19 results
+
+Both arms ingested all 20 batches and ended with 900,508 live vectors. All 40 live-ID ledgers matched the reference. Each arm captured 544 timed rows (32 MQ validation queries × 17 budgets) and passed both diagnostic exact and exhaustive checks on query 0, with 30/30 gold IDs and zero ties excluded. Exact used a sequential scan and sort. The exhaustive path used `temporal_idx` plus incremental sort. All 34 representative timed-setting plans used `temporal_idx`. Both curves bracketed 0.90.
+
+| Measure | E1 router reuse | E1R retraining |
+|---|---:|---:|
+| R@30 at nominal 50K | 81.25% | 97.29% |
+| Mean vectors scored at 50K | 57,012 | 50,996 |
+| Server p50 / p95 at 50K | 50.82 / 68.08 ms | 47.13 / 57.27 ms |
+| Mean vectors scored at R@30 = 0.90, interpolated | 83,176 | 21,132 |
+| Ingestion and maintenance, all batches | 395.86 s | 1,747.31 s |
+| Occupied-router reuses / retrains | 160 / 0 | 0 / 160 |
+| Final index bytes | 3,466,911,744 | 3,533,062,144 |
+| Cumulative batch WAL bytes | 17,610,685,520 | 17,788,508,888 |
+
+At 50K, E1R gained 16.04 percentage points. At matched 0.90 recall, it scored an estimated 74.6% fewer vectors. The crossing used the 56K–80K budgets for E1 and 14K–20K for E1R. Ingestion and maintenance took 4.41× as long with retraining. These results quantify the search-versus-maintenance trade-off on the last validation snapshot. R3a still needs the complete MQ test series, equivalence still needs the paired Qdrant test rows, and the bucket-imbalance analysis still needs the R3b export. The one-query full-search gate and 32-query latency quantiles describe this pilot's scope.
+
+### What the pilot changes for walltime
+
+Both arms together spent 80.92 s in timed server queries, 76.54 s in untimed traces and 2.80 s on the paired exact/full checks. Capture took 222.22 s wall time, which already includes these components. The remaining 3,655.78 s of PBS walltime covers ingestion, maintenance, staging, plan regeneration, validation and other non-capture work. The projection charges that entire amount to every window, even windows with shorter ingestion prefixes.
+
+For each projected batch, scale the 219.43 s of capture excluding known answers by 1,032/32 (1,000 test plus 32 validation queries), then budget the measured 2.80 s per query for exact plus exhaustive checks on both arms. Multiply the resulting total job time by 1.20. This uses final-snapshot costs throughout, with the single known-answer query as a noisy cost estimate. IDS and OOD costs use MQ as a proxy.
+
+| Batches per Shift job | Projected hours with headroom | Decision against 20 h |
+|---:|---:|---|
+| 20 | 67.64 | Split |
+| 6 | 21.14 | Exceeds limit |
+| 5 | 17.82 | Fits the model |
+
+The proposed Shift split is **0–4, 5–9, 10–14 and 15–19 per panel**. This yields four confirmatory MQ jobs and eight descriptive IDS/OOD jobs. Each window replays the full required prefix and keeps E1 and E1R on the same node. The five-batch jobs leave about 26% of a 24-hour walltime allocation unused after applying the 20% contingency. The pilot therefore does not establish the approved 30% headroom for a fixed-centroid IVFFlat arm.
+
+The Insert-only and Constant-R archives provide earlier-snapshot evidence. The original Insert-only run exited 1 because the default HNSW curve was already above 0.90 at its cheapest tested point. The separate m=4 pilot bracketed the target and passed. The first-point rule retains the default as the main control and reports its cheapest valid above-target point as a latency upper bound. The original and m=4 pilots ran on different hosts, so primary timing requires both graphs and the other arms in one job per window. Constant-R passed at 100K live vectors with the current VACUUM policy and remains descriptive. Late Insert-only pgvector query and maintenance costs and full-panel Constant-R capture costs remain unmeasured. These workloads still need supported end-to-end walltime projections before submission.
