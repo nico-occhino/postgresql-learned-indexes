@@ -2,6 +2,17 @@
 
 Codex owns implementation. Claude Code may independently review committed changes.
 
+## Development environment
+
+WSL is the canonical development environment. Codex owns PostgreSQL at
+`/home/nicoo/work/postgresql-learned-indexes`. Claude Code owns Qdrant at
+`/home/nicoo/work/qdrant`. GitHub stores shared committed source. Use temporary Git
+worktrees for isolated tasks and keep one long-lived clone per project. Run Windows
+compatibility checks in CI or a temporary checkout.
+
+Start from [the current R3 handoff](docs/research/CODEX_HANDOFF_2026-11-24.md).
+The 22 November Claude Code handoff records the earlier Windows workflow.
+
 ## Research workflow
 
 - Record the worktree, branch, HEAD, dirty paths, objective and observable acceptance criteria. One writer per worktree. Review a pinned commit in another checkout.

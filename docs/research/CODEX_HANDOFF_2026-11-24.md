@@ -7,16 +7,16 @@ fail closed, and report negative or inconclusive outcomes exactly as measured.
 
 ## 1. Where things are
 
-- **Canonical worktree:** `C:\Users\nicoo\Workspace\Learning stuff\PostgreSQL-Learned-Indexes`, branch `feature/native-dli`.
+- **Canonical worktree:** `/home/nicoo/work/postgresql-learned-indexes` (WSL), branch `feature/native-dli`.
 - **Pushed engineering checkpoint:** `e99614a4f585cb61f091513e5494a12f48b78883`.
   The handoff update follows that checkpoint. At pickup, check
   `git status -sb` and `git rev-parse HEAD` in the canonical worktree.
 
-- **Do not touch:** `stash@{0}` (CRLF-only noise, the author's to drop); PR #1/#2 stay
-  draft and unmerged; never force-push, rebase published history, or merge to `master`.
-- **Fast local build/test copy (WSL):** `~/work/postgresql-learned-indexes`. Sync it by
-  `git fetch` from the C: checkout or GitHub. Never treat it as the source of truth.
-  From WSL, run git on the C: checkout with `git -c safe.directory=*`.
+- **Preserve history:** The legacy Windows CRLF stash is retained in the
+  migration backup and at `refs/consolidation/windows/stash`. Keep PR #1/#2
+  draft and unmerged. Preserve published history and keep this work off `master`.
+- **Repository ownership:** Codex owns PostgreSQL in WSL. Keep GitHub as the shared
+  source and use temporary worktrees for isolated work. See [AGENTS.md](../../AGENTS.md).
 - **Local environment (WSL):** `source ~/work/pg-dli-env/env.sh` gives PostgreSQL 18.6 +
   pinned pgvector 0.8.7 overlay runtime (`pgup`/`pgdown`), a venv pinned to numpy 2.2.6,
   faiss 1.11.0, torch 2.7.1+cpu, psycopg 3.2.13, and `inputs/` (10.12M corpus
@@ -80,8 +80,10 @@ then Qdrant `SHIFT_MECHANISM.md` and `DLI_BEST_RULE.md`.
 4. **Every MetaCentrum run:** new immutable stage from a pushed commit, `DEPLOYMENT.SHA256`,
    unique `runs/<jobid>/`, `COMPLETE`/`FAILED`, `ARTIFACTS.SHA256`, independent validator.
    PBS exit 0 alone is not acceptance. Copy archives to
-   `C:\Users\nicoo\Workspace\Research-Results\` (dated folder) and to the repo's ignored
-   `results/`, then verify checksums after transfer. Keep failed archives.
+   `~/work/research-results/postgresql/` (a new dated folder) and to the canonical
+   repo's ignored `results/`, then verify checksums after transfer. Keep failed
+   archives. Earlier external archives remain under
+   `/mnt/c/Users/nicoo/Workspace/Research-Results/`.
 5. **Local first.** Any new code path is rehearsed locally through the same inner runner
    the container uses before it is staged.
 
