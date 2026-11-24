@@ -73,6 +73,13 @@ if [[ ${1:-} == --learned ]]; then
     # replay, and an in-flight insertion interrupted before commit stays
     # invisible. This is intentionally a disposable cluster.
     dli_psql=("$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1)
+    "${dli_psql[@]}" -f "$src/tests/parallel_ivfflat.sql" > "$base/parallel-ivfflat.log" 2>&1 || {
+        tail -45 "$base/parallel-ivfflat.log"
+        exit 1
+    }
+    grep -Eq 'using [1-9][0-9]* parallel workers' "$base/parallel-ivfflat.log"
+    echo 'PASS: ordinary halfvec IVFFlat parallel build and named scan'
+
     "${dli_psql[@]}" -v alt_model="$alt_model" -f "$dli_src/tests/rebuild.sql" 2>&1 | tee "$base/dli-rebuild.log"
     grep -Fq 'DLI route: learned_buckets=1 buffer_candidates=1 scored=4 fallbacks=0' "$base/dli-rebuild.log"
     grep -Fq 'DLI route: learned_buckets=2 buffer_candidates=0 scored=4 fallbacks=0' "$base/dli-rebuild.log"

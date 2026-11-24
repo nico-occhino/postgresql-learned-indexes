@@ -171,3 +171,31 @@ ownership.
 Raw filter outputs and physical reconciliation are archived next to
 the planner captures as filtered-heap.jsonl, filtered-guard.jsonl and
 ownership-physical.json. The binary heap export stays outside Git.
+
+## Ordinary IVFFlat parallel build
+
+The bounded reproducer used 25,000 stored halfvec(768) vectors from
+the copied heap, 25 lists and two observed parallel workers. Before
+the fix, CREATE INDEX raised “invalid memory alloc request size
+2623286440”. A stack-allocated parallel build state passed through
+InitBuildState without initializing the field the overlay added for
+an imported LMI model. The assignment callback could interpret that
+indeterminate pointer as a model. The shared initializer now sets
+the pointer to NULL. The serial learned build still imports its model
+after initialization.
+
+The same 25K build succeeded with two observed workers after the fix.
+A named IVFFlat scan returned 30 neighbors and its ID set equaled the
+serial REINDEX result with all 25 lists probed. The native regression
+also requires observed workers, the named one-list scan, and equality
+with sequential top-30 membership. The final native and corruption
+suite passed 34 checks, and the offline suite passed 30 tests. Raw
+before/after build logs are ivf-parallel.log and ivf-parallel-fixed.log
+in the run directory above. The final release vector.so hash is
+417ea1782e63478e564f33e9f752667589103a65ad0581040a11abc34e374279.
+
+Next bounded milestone is ownership and WAL verification for retiring
+drained buffers only. Keep metadata recycling separate until retained
+and shared roots can be proved. Broader planner calibration should use
+held-out queries across multiple topologies and inspect both path
+choice and recall. This worktree is independent of the frozen R3 campaign.

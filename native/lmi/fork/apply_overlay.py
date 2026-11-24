@@ -123,6 +123,10 @@ ivf_lmi_exact_handler(PG_FUNCTION_ARGS)
 ''')
 
 edit("ivfbuild.c",
+     ('\tbuildstate->typeInfo = IvfflatGetTypeInfo(index);',
+      '\tbuildstate->typeInfo = IvfflatGetTypeInfo(index);\n'
+      '\t/* Parallel participants use stack build state without importing a router. */\n'
+      '\tbuildstate->lmiModel = NULL;'),
      ('Datum		value = PointerGetDatum(PG_DETOAST_DATUM(values[0]));\n\n\t/* Normalize if needed */',
       'Datum		value = PointerGetDatum(PG_DETOAST_DATUM(values[0]));\n\tDatum rawValue = value;\n\n\t/* Normalize if needed */'),
      ('slot->tts_values[2] = value;', 'slot->tts_values[2] = LmiExactScores(buildstate->index) ? rawValue : value;'),

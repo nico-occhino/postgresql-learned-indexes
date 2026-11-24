@@ -297,3 +297,10 @@ index at the tested 2K and 32K budgets and retained sequential search
 at 200K and exhaustive effort. Forced ordered IDs and scores were
 unchanged. Native, recovery and offline suites passed. The frozen R3
 implementation is separate. See [the planner milestone](DLI_PLANNER_MILESTONE.md).
+
+The filter probe verified underfill and recall loss against a Float64
+heap oracle, so the new estimator keeps the previous costing for
+residual predicates. The 25K plain IVFFlat parallel build failure
+reproduced with two workers. Initializing the overlay's model pointer
+in shared build state fixed that reproducer and the native regression.
+See [the planner milestone](DLI_PLANNER_MILESTONE.md).
