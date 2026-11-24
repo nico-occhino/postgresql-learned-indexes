@@ -10,7 +10,7 @@ if [[ ${2:-} == --drained-buffer ]]; then drained=true; fi
 if [[ ${2:-} == --buffer-anchors ]]; then drained=true; anchors=true; fi
 if [[ ${2:-} == --metadata ]]; then drained=true; anchors=true; metadata=true; fi
 here=$(cd -- "$(dirname -- "$0")" && pwd)
-work=$(mktemp -d /var/tmp/dli-recycle-faults.XXXXXXXX)
+work=$(mktemp -d "${TMPDIR:-/var/tmp}/dli-recycle-faults.XXXXXXXX")
 echo "Recycling evidence: $work"
 export LD_LIBRARY_PATH="$runtime/usr/lib/x86_64-linux-gnu"
 export PGHOST="$work/socket" PGDATABASE=postgres

@@ -108,3 +108,23 @@ and /var/tmp/dli-layout-plans.3YLa4UBG/plan-results.jsonl. The paced
 workload script, raw latencies, worker events and summary are in
 /var/tmp/dli-mixed-sustained.3xXSewvB. Summary SHA-256
 4c6b914a2ed29849e012bb403a78866d5a532d7871e9b97a50c36a8e9f221c2a.
+
+## Bounded MetaCentrum engineering verification
+
+The PBS entry point is native/dli/experiments/run_native_engineering.pbs.
+It uses a separate immutable stage and results tree for the engineering
+branch, with PostgreSQL 18.6, pinned pgvector, and offline packages.
+The request is one AMD node, four CPUs, 16 GiB RAM, 15 GiB SSD scratch,
+and up to two hours. It verifies source and input checksums before
+running 32 offline tests and the legacy, drained-chain, anchor and
+metadata recovery suites with an instrumented test library. The named
+concurrent and exact-result smoke runs on a separately built release
+library. The job uses only disposable databases and synthetic fixtures.
+
+The inner command passed locally with 72 recycling checks across the
+four modes, a verified notification-driven publication, 160 mixed
+reads, five write transactions, and an exact ordered result at 9,950
+live rows. Local evidence is in /var/tmp/dli-eng-pbs-rehearse.A6ww1Z3f.
+The job wrapper archives its completion status, per-mode evidence,
+mixed workload result, revision and checksums. It is independent of
+the primary R3 replay and does not supply an HPC performance comparison.
