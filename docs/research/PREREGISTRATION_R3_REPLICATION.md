@@ -1,10 +1,10 @@
-# R3 preregistration draft — PostgreSQL replication of Qdrant Phase 3
+# R3 preregistration — PostgreSQL replication of Qdrant Phase 3
 
-**Status: DRAFT for author review, 2026-11-23.** This checks archived inputs and prior
-evidence. No new PostgreSQL R3 measurements have been collected. Draft approval opens
-local validation and the bounded validation-only pilot. Freeze and approval for primary
-jobs are separate decisions after the pilot. Record any amendments with date, rationale
-and whether primary data existed. A 10M run requires separate approval.
+**Status: FROZEN at 2026-11-24 10:18:41 UTC.** The author approved the scientific rules on
+2026-11-23 and approved §7 as written, including all proposed windows and
+the Shift IVFFlat exclusion, in the 2026-11-24 standing authorization.
+Only validation data existed at freeze. Later changes require a dated
+amendment that states whether primary data existed.
 
 ## 1. Scope and provenance
 
@@ -299,7 +299,15 @@ only timed queries on the old grid; it is not a walltime projection.
 
 ## 7. Freeze checklist and submission gate (2026-11-24, pre-data)
 
-**Status: freeze package for author review.** The author instruction of 2026-11-23 already approved the statistical decisions below. The 2026-11-24 handoff places the completed package at an author review gate and requires explicit approval per submission. Record the final UTC freeze timestamp and commit after review. The draft status at the top of this document describes the initial preregistration.
+**Approved 2026-11-24.** This section records the operative design where
+earlier proposal language differs. Standing authorization requires the
+local R3b gate before any primary submission, followed by Shift MQ,
+Insert-only, then Shift IDS/OOD and Constant-R. It permits a maximum of
+six author jobs queued or running, with at most 8 CPUs, 192 GiB memory,
+400 GiB scratch and 24 hours per job. A correctness, parity, integrity
+or resource failure stops the affected workload. One retry is allowed
+for diagnosed and recorded infrastructure failures. A second failure or
+a design change requires author review.
 
 | Decision | Proposed freeze value and consequence | Approval record |
 |---|---|---|
@@ -312,7 +320,7 @@ only timed queries on the old grid; it is not a walltime projection.
 | Constant-R | Descriptive E1 using the current index-cleanup VACUUM policy. No causal VACUUM-effect estimate is available from this arm. | Author instruction, 2026-11-23 |
 | DLI budgets | 1K/2K/3.5K/5K/7K/10K/14K/20K/28K/40K/50K/56K/80K/113K/160K/226K/320K for the timed curves. Cross-engine pairing uses the first 13 shared settings with Qdrant mdn_code. Never extrapolate. | Author instruction, 2026-11-23 |
 | Windows and resource assumptions | Review the projected windows below, with ≤8 CPUs, 64 GiB RAM carried forward from the timing pilot and AMD pinning. Verify scratch and peak memory estimates for the same-window controls before staging. | Package review |
-| R3b | Validate the read-only bucket export on the 60K fixture before Shift. If the author-approved timing exception is used, record an explicit dated pre-data deferral. | Export and fallback previously specified. Gate remains open. |
+| R3b | Validate the read-only bucket export on the 60K fixture before Shift. The standing authorization requires completion before primary submission. | Export required by the standing authorization. Gate remains open. |
 
 ### Full-workload walltime projections
 
@@ -326,4 +334,4 @@ Each estimate includes 1,000 test and 32 validation queries, warm-ups and traces
 
 Each window replays the full required prefix and measures every scheduled batch exactly once. Shift uses final MQ costs for every batch and uses MQ as a proxy for IDS/OOD. The Insert-only projection scales measured batch-2 pgvector costs by live population relative to 190K, floors the ratio at one, and budgets twice the scaled server query cost for the full query path. For maintenance, it charges the measured initial build and insert and scales the maximum subsequent measured batch time by the same population ratio. It also budgets a separate forced exact check per control per query and charges a full-run E1 ingestion proxy to every window. Constant-R uses the late 17-budget E1 capture proxy even at 100K live rows, scales exact/full costs by live population, and budgets the maximum observed initial or VACUUM batch cost for every prefix batch. Fixed non-ingestion and non-capture overhead is 1,512.61 s per job, measured as the PBS residual in the late pilot. These extrapolations need review especially for heap growth under churn and HNSW maintenance beyond 190K. [Inputs and per-window projections](../../native/dli/experiments/r3_runtime_evidence.json)
 
-Before staging, verify the primary runner preserves panel identities, full-prefix replay, the tie exception, named scans, and archive validation. Stage a fresh release binary without debug hooks from the pushed freeze revision and record source, inputs, scripts and binary hashes. The handoff requires explicit approval for each submission. The descriptive 10.12M addendum remains conditional on the 1M Insert-only gates and its own resource check.
+Before staging, verify the primary runner preserves panel identities, full-prefix replay, the tie exception, named scans, and archive validation. Stage a fresh release binary without debug hooks from the pushed freeze revision and record source, inputs, scripts and binary hashes. The 2026-11-24 standing authorization covers primary submissions within the limits above. The descriptive 10.12M addendum remains conditional on the 1M Insert-only gates and its own resource check.
