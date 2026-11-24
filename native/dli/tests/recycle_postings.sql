@@ -66,6 +66,11 @@ BEGIN
     RETURN census;
 END $$;
 
+\if :buffer_anchors
+ALTER EXTENSION dli UPDATE TO '0.9';
+ALTER INDEX recycle_index SET (recycle_buffer_anchors=true);
+\endif
+
 -- All source rows route to a single deterministic bucket. Actual training
 -- parity is tested on the separately pinned real-data workload.
 SELECT recycle_insert(1);
@@ -101,6 +106,10 @@ SELECT 1 / (EXISTS (
 ) AND NOT EXISTS (
     SELECT FROM dli_research.temporal_posting_pool WHERE retired_component=1
 ))::int;
+\endif
+\if :buffer_anchors
+SELECT 1 / ((SELECT count(*) FROM dli_research.temporal_posting_pool
+    WHERE buffer_anchor AND retired_component=5 AND retired_generation=3)=1)::int;
 \endif
 VACUUM (INDEX_CLEANUP ON) recycle_heap;
 SELECT recycle_insert(10001);

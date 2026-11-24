@@ -11,12 +11,14 @@ typedef struct DliRecycleRange
     BlockNumber end;
     int64 component;
     int64 generation;
+    bool anchor;
 } DliRecycleRange;
 
 typedef struct DliRetiredBlock
 {
     BlockNumber block;
     int64 component;
+    bool anchor;
 } DliRetiredBlock;
 
 typedef struct DliRecycle
@@ -27,6 +29,8 @@ typedef struct DliRecycle
     int64 reserved;
     int64 used;
     int64 bufferUsed;
+    int64 anchorUsed;
+    bool typedGrants;
     DliRetiredBlock *retired;
     int nretired;
     int capacity;
@@ -38,7 +42,8 @@ typedef struct DliRecycle
 
 extern int64 DliNewRecycleComponent(void);
 extern void DliReservePostingPages(Relation index, int64 generation, int64 wanted, DliRecycle *pool);
-extern BlockNumber DliTakePostingPage(DliRecycle *pool, int64 *component, int64 *generation);
+extern BlockNumber DliTakePostingPage(DliRecycle *pool, int64 *component, int64 *generation, bool *anchor);
+extern void DliRememberRetiredAnchor(BlockNumber block, DliRecycle *pool);
 extern void DliRememberRetiredPosting(BlockNumber block, void *context);
 extern void DliRecordRetiredPostings(Relation index, int64 generation, DliRecycle *pool);
 extern void DliRecycleFault(const char *stage);

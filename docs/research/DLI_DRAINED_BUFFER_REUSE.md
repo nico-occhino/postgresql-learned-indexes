@@ -90,3 +90,66 @@ The remaining bounded storage milestone is retirement of obsolete
 anchors and metadata. It requires a grant kind that can validate
 those page formats and account for shared router roots. Existing
 relations do not gain a retroactive orphan collector from this change.
+
+## Follow-up: typed recycling for obsolete buffer anchors
+
+DLI extension 0.9 adds an explicit single-block anchor grant to the
+existing posting pool. Existing grants default to ordinary posting
+grants. The code continues to support the old catalog for legacy
+posting and drained-chain reuse. Anchor retirement is opt-in and
+requires the 0.9 catalog and the two existing reuse options.
+
+    ALTER EXTENSION dli UPDATE TO '0.9';
+    ALTER INDEX temporal_idx SET (recycle_postings=true,
+        recycle_drained_buffer=true, recycle_buffer_anchors=true);
+
+The publisher validates the old anchor under the publication locks
+and records a separate one-block grant when retiring its drained
+chain. The current buffer and generation-one fallback are protected.
+The grant remains ineligible in the retiring transaction. A later
+compaction validates the original anchor checksum, page type, file,
+component and retired generation before rewriting it as a sealed
+posting page. An interrupted rewrite can leave a private sealed
+image behind the restored grant. Retry revalidates that image and
+still rejects active components. A chain grant never authorizes an
+anchor. The event reports buffer_anchor_pages_reused separately.
+Disabling the option stops new grants. Existing committed grants may
+still be consumed while posting reuse remains enabled.
+
+### Evidence
+
+- PostgreSQL 18.6 WSL. All 34 native checks and 30 offline tests
+  passed. Legacy, drained-chain and anchor-mode recycling passed
+  15, 17 and 19 checks respectively.
+- A flushed immediate crash after the first anchor overwrite's WAL
+  record preserved the prior selector and pool. Retry consumed a
+  committed anchor grant. The full suite also exercised the old
+  reader and old snapshot, rollback, VACUUM, TID reuse and REINDEX.
+- A stopped legacy fixture upgraded from 0.7 through 0.8 to 0.9.
+  Both existing grants retained their prior fields and were tagged
+  as ordinary grants. The named exact index check still passed.
+- The first test build exposed that PostgreSQL's builtin array
+  constructor does not support boolean. The final build uses its
+  generic array constructor and passed all three pool modes.
+
+With identical deterministic routing and drained-chain reuse, the
+two 60K halfvec(768) fixtures committed 12 publications per arm.
+Both passed the named exhaustive top-30 check against exact SQL.
+
+| Final metric | Chains only | Chains and anchors |
+|---|---:|---:|
+| Physical pages | 24,042 | 24,033 |
+| Active sealed postings | 12,000 | 12,000 |
+| Protected fallback pages | 1,002 | 1,002 |
+| Reusable pages | 11,000 | 11,002 |
+| Unclassified pages | 33 | 22 |
+| Anchor pages reused | 0 | 9 |
+| Compaction WAL bytes | 529,019,280 | 529,029,776 |
+
+The incremental physical saving was nine pages (72 KiB). This
+isolates anchor ownership and recovery in a bounded fixture. Shared
+hierarchy, directory and model pages still require a separate
+reachability and retirement proof. Old orphaned allocations were
+outside this slice. The raw results, commands and logs are under
+/var/tmp/dli-anchor-final.CTq4A5zp. The scale JSONL SHA-256 is
+aae5175b0ec11e13ee2f7f5c426b9ad9ae24d44e18aaad42841b99b1bafd6af9.

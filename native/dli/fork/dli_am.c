@@ -973,6 +973,13 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         DliRecycleFault("before_reservation");
         wal = GetXLogInsertRecPtr();
         DliReservePostingPages(index, meta.generation, needed, &pool);
+        if (meta.generation > 1 && ((IvfflatOptions *) index->rd_options)->recycle_buffer_anchors)
+        {
+            /* The drained chain and anchor were validated under the same
+             * publication locks. Record a separate single-block grant. */
+            pool.sourceComponent = buffer.component;
+            DliRememberRetiredAnchor(buffer.root, &pool);
+        }
         reserveWal = GetXLogInsertRecPtr() - wal;
         DliRecycleFault("after_reservation");
         reserveMs = EndPhase(&stage);
@@ -1028,14 +1035,14 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         "\"entries\":%lld,\"assigned\":%lld,\"model_reused\":%s,\"model_root\":%u,"
         "\"model_sha256\":\"%s\",\"new_pages\":%lld,\"retained_levels\":%d,"
         "\"retained_entries_copied\":%lld,\"posting_pages_reused\":%lld,\"posting_pages_retired\":%d,"
-        "\"buffer_posting_pages_reused\":%lld,\"posting_pool_wal_bytes\":%llu,\"native_wall_ms\":{\"reserve_postings\":%.6f,\"record_retirement\":%.6f,"
+        "\"buffer_posting_pages_reused\":%lld,\"buffer_anchor_pages_reused\":%lld,\"posting_pool_wal_bytes\":%llu,\"native_wall_ms\":{\"reserve_postings\":%.6f,\"record_retirement\":%.6f,"
         "\"lock_acquire\":%.6f,\"hierarchy\":%.6f,\"source_count\":%.6f,\"model_write_load\":%.6f,"
         "\"routing_and_collect\":%.6f,\"seal_with_wal\":%.6f,\"directory_and_hierarchy\":%.6f,"
         "\"selector\":%.6f}}", (long long) generation, position + 1, buckets,
         (long long) destination.rows, (long long) merge.assigned, reuse ? "true" : "false",
         destination.modelRoot, modelHash, (long long) before, outCount - 1,
         (long long) (destination.rows - merge.assigned), (long long) pool.used, pool.nretired,
-        (long long) pool.bufferUsed, (unsigned long long) (reserveWal + retirementWal), reserveMs, retirementMs, lockMs, hierarchyMs, countMs,
+        (long long) pool.bufferUsed, (long long) pool.anchorUsed, (unsigned long long) (reserveWal + retirementWal), reserveMs, retirementMs, lockMs, hierarchyMs, countMs,
         modelMs, assignMs, sealMs, metadataMs, selectorMs))));
 }
 

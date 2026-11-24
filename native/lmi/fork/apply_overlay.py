@@ -343,6 +343,7 @@ dli_learned_options(Datum options, bool validate)
 \t\t{"temporal", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, temporal)},
 \t\t{"recycle_postings", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, recycle_postings)},
 \t\t{"recycle_drained_buffer", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, recycle_drained_buffer)},
+\t\t{"recycle_buffer_anchors", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, recycle_buffer_anchors)},
 \t};
 \tbytea *result = (bytea *) build_reloptions(options, validate, dli_relopt_kind,
 \t\t\t\t\t\t\t\t\t sizeof(IvfflatOptions), table, lengthof(table));
@@ -353,6 +354,9 @@ dli_learned_options(Datum options, bool validate)
 \t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 \t\t\t\t\t errmsg("temporal DLI starts with a buffer and takes no frozen-level options")));
 
+\tif (validate && opts != NULL && opts->recycle_buffer_anchors && !opts->recycle_drained_buffer)
+\t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+\t\t\t\t\t errmsg("buffer anchor recycling requires drained buffer recycling")));
 \tif (validate && opts != NULL && opts->recycle_drained_buffer && !opts->recycle_postings)
 \t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 \t\t\t\t\t errmsg("drained buffer recycling requires posting recycling")));
@@ -421,7 +425,7 @@ edit("ivfscan.c",
 
 # Temporal is an explicit DLI relation format. Static and v5 callers keep
 # their original physical metadata and execution callbacks.
-edit("ivfflat.h", ("\tint digest_offset;", "\tint digest_offset;\n\tbool temporal;\n\tbool recycle_postings;\n\tbool recycle_drained_buffer;"))
+edit("ivfflat.h", ("\tint digest_offset;", "\tint digest_offset;\n\tbool temporal;\n\tbool recycle_postings;\n\tbool recycle_drained_buffer;\n\tbool recycle_buffer_anchors;"))
 edit("ivfflat.c",
      ('#include "lmi_router.h"', '#include "lmi_router.h"\n#include "dli_postings.h"\n#include "dli_am.h"'),
      ("int dli_probes;", "int dli_probes;\nint dli_temporal_budget;\nbool dli_temporal_trace_buckets;\nstatic relopt_kind dli_relopt_kind;"),
@@ -437,6 +441,8 @@ edit("ivfflat.c",
 \tadd_bool_reloption(dli_relopt_kind, "recycle_postings", "Recycle retired immutable temporal posting blocks",
 \t\t\t\t\t   false, AccessExclusiveLock);
 \tadd_bool_reloption(dli_relopt_kind, "recycle_drained_buffer", "Recycle committed drained buffer posting chains",
+\t\t\t\t\t   false, AccessExclusiveLock);
+\tadd_bool_reloption(dli_relopt_kind, "recycle_buffer_anchors", "Recycle committed drained buffer anchors",
 \t\t\t\t\t   false, AccessExclusiveLock);
 \tDefineCustomIntVariable("dli.temporal_budget", "Requested temporal posting slots",
 \t\t\t\t\t\t\tNULL, &dli_temporal_budget, 2000, 1, INT_MAX,

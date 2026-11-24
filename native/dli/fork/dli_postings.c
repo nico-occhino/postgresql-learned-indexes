@@ -90,13 +90,19 @@ static void BadPosting(BlockNumber block);
 static void ReadPostingPage(Relation index, Page page, BlockNumber block, const DliPostingKey *key,
                             int dimensions, Size width, DliPostingHeader *header);
 
+#define DLI_BUFFER_MAGIC 0x444c4942
+
+static void ReadBufferStateLocked(Relation index, Page page, BlockNumber root,
+                                  int64 component, int dimensions);
+
 static Buffer
 PostingBuffer(Relation index, DliRecycle *pool, BlockNumber next, int dimensions,
               Size width, int64 newComponent, bool *recycled)
 {
     int64 retiredComponent = 0;
     int64 retiredGeneration = 0;
-    BlockNumber block = DliTakePostingPage(pool, &retiredComponent, &retiredGeneration);
+    bool anchorGrant = false;
+    BlockNumber block = DliTakePostingPage(pool, &retiredComponent, &retiredGeneration, &anchorGrant);
     DliPostingHeader old;
     DliPostingHeader checked;
     Buffer buffer;
@@ -113,17 +119,34 @@ PostingBuffer(Relation index, DliRecycle *pool, BlockNumber next, int dimensions
     buffer = ReadBuffer(index, block);
     LockBuffer(buffer, BUFFER_LOCK_EXCLUSIVE);
     page = BufferGetPage(buffer);
-    memcpy(&old, PageGetContents(page), sizeof(old));
-    ReadPostingPage(index, page, block, &old.key, dimensions, width, &checked);
     /* The free-space grant survives an aborted physical overwrite. A high
      * component may be that private image. All active components are still
      * forbidden. A drained-buffer grant encodes the old low odd component
      * and its successor generation. Component 1 is always protected. */
-    mutableImage = memcmp(old.key.model, noModel, sizeof(noModel)) == 0;
     bufferGrant = retiredGeneration >= 3 && retiredComponent > 1 &&
         retiredComponent < DLI_RECYCLE_COMPONENT_MIN && (retiredComponent & 1) != 0 &&
         retiredComponent / 2 == retiredGeneration - 1;
-    if (old.key.component == 1 || old.key.component == pool->activeBuffer ||
+    if (anchorGrant)
+    {
+        uint32 magic;
+
+        if (!bufferGrant || retiredComponent == pool->activeBuffer)
+            elog(ERROR, "invalid temporal DLI buffer anchor grant");
+        memcpy(&magic, PageGetContents(page), sizeof(magic));
+        if (magic == DLI_BUFFER_MAGIC)
+        {
+            ReadBufferStateLocked(index, page, block, retiredComponent, dimensions);
+            pool->anchorUsed++;
+            return buffer;
+        }
+    }
+    memcpy(&old, PageGetContents(page), sizeof(old));
+    ReadPostingPage(index, page, block, &old.key, dimensions, width, &checked);
+    mutableImage = memcmp(old.key.model, noModel, sizeof(noModel)) == 0;
+    /* A typed anchor may contain a private sealed image after abort, but
+     * cannot authorize rewriting an original mutable posting page. */
+    if ((anchorGrant && (mutableImage || old.key.component < DLI_RECYCLE_COMPONENT_MIN)) ||
+        old.key.component == 1 || old.key.component == pool->activeBuffer ||
         old.key.component == newComponent ||
         (old.key.component != retiredComponent && old.key.component < DLI_RECYCLE_COMPONENT_MIN) ||
         (mutableImage && (!bufferGrant || old.key.component != retiredComponent || old.key.bucket != 0)))
@@ -131,7 +154,9 @@ PostingBuffer(Relation index, DliRecycle *pool, BlockNumber next, int dimensions
     for (int i = 0; i < pool->nactive; i++)
         if (old.key.component == pool->active[i].component)
             elog(ERROR, "recycled temporal DLI page is still active");
-    if (bufferGrant)
+    if (anchorGrant)
+        pool->anchorUsed++;
+    else if (bufferGrant)
         pool->bufferUsed++;
     return buffer;
 }
@@ -176,6 +201,7 @@ DliSealPostingsRecycled(Relation index, const DliPostingKey *key, int dimensions
         bool recycled;
 #ifdef DLI_RECLAIM_TEST_FAULTS
         int64 bufferUsedBefore = pool != NULL ? pool->bufferUsed : 0;
+        int64 anchorUsedBefore = pool != NULL ? pool->anchorUsed : 0;
 #endif
 
         CHECK_FOR_INTERRUPTS();
@@ -216,6 +242,8 @@ DliSealPostingsRecycled(Relation index, const DliPostingKey *key, int dimensions
 #ifdef DLI_RECLAIM_TEST_FAULTS
         if (bufferUsedBefore == 0 && pool != NULL && pool->bufferUsed == 1)
             DliRecycleFault("drained_buffer_page_wal");
+        if (anchorUsedBefore == 0 && pool != NULL && pool->anchorUsed == 1)
+            DliRecycleFault("drained_buffer_anchor_wal");
         /* Crash with a WAL-logged tail, before the rest of this new chain. */
         if (pool == NULL && end == count && begin > 0)
             DliRecycleFault("append_chain_tail_wal");
@@ -408,7 +436,6 @@ DliPrunePostings(Relation index, const DliPostingKey *key, BlockNumber first,
     return stats;
 }
 
-#define DLI_BUFFER_MAGIC 0x444c4942
 #define DLI_BUFFER_VERSION 1
 
 typedef struct DliBufferState
@@ -444,21 +471,38 @@ WriteBufferState(Page page, DliBufferState *state)
     ((PageHeader) page)->pd_lower = DLI_PAYLOAD_START + sizeof(*state);
 }
 
+static void ReadBufferState(Relation index, Page page, BlockNumber root, int64 component,
+                            int dimensions, DliBufferState *state);
+
 static Buffer
 LockBufferState(Relation index, BlockNumber root, int64 component, int dimensions,
                 int mode, DliBufferState *state)
 {
     Buffer buffer;
-    Page page;
-    PageHeader bounds;
     BlockNumber blocks = RelationGetNumberOfBlocks(index);
 
     if (root == 0 || root >= blocks)
         BadPosting(root);
     buffer = ReadBuffer(index, root);
     LockBuffer(buffer, mode);
-    page = BufferGetPage(buffer);
-    bounds = (PageHeader) page;
+    ReadBufferState(index, BufferGetPage(buffer), root, component, dimensions, state);
+    return buffer;
+}
+
+static void
+ReadBufferStateLocked(Relation index, Page page, BlockNumber root, int64 component, int dimensions)
+{
+    DliBufferState state;
+
+    ReadBufferState(index, page, root, component, dimensions, &state);
+}
+
+static void
+ReadBufferState(Relation index, Page page, BlockNumber root, int64 component, int dimensions,
+                DliBufferState *state)
+{
+    PageHeader bounds = (PageHeader) page;
+
     if (PageIsNew(page) || bounds->pd_lower != DLI_PAYLOAD_START + sizeof(*state) ||
         bounds->pd_upper != BLCKSZ || bounds->pd_special != BLCKSZ)
         BadPosting(root);
@@ -471,7 +515,6 @@ LockBufferState(Relation index, BlockNumber root, int64 component, int dimension
         (BlockNumberIsValid(state->head) && (state->head <= root || state->head >= RelationGetNumberOfBlocks(index))) ||
         !EQ_CRC32C(state->crc, BufferChecksum(state)))
         BadPosting(root);
-    return buffer;
 }
 
 BlockNumber

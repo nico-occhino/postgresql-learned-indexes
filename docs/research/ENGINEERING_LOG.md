@@ -312,3 +312,11 @@ selector commit and preserves their anchors and the protected fallback.
 The focused crash-after-WAL test and both recycling suites passed. The
 paired 60K fixture saved 9,000 physical blocks while maintaining the same
 active and protected pages. See [the ownership proof and measurement](DLI_DRAINED_BUFFER_REUSE.md).
+
+## Typed drained buffer anchor grants
+
+Extension 0.9 adds opt-in, one-block grants that authorize reuse of
+an obsolete anchor as a sealed posting page. Legacy grants and the
+protected fallback survived the upgrade and fault suites. The 60K
+paired storage fixture saved another nine blocks. See [the ownership
+and measurement report](DLI_DRAINED_BUFFER_REUSE.md).
