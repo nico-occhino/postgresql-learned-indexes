@@ -246,3 +246,13 @@ The local replay reproduced the cluster summaries. Shift verified the gold
 tie order in exhaustive scans. Default HNSW remained above the target at
 minimum effort; the separate m=4 arm bracketed it. Constant-R passed
 three snapshots with index-cleanup VACUUM. See [the report](R3_PILOT_RESULTS.md).
+
+## R3 freeze package for author review (24 November 2026)
+
+The late Shift archive and the earlier Insert-only and Constant-R pilots
+now supply a planning model for each workload. Insert-only and Constant-R
+use contiguous windows selected under a 50% maintenance and evaluation
+stress scenario in addition to the 20% job contingency. Their late
+costs remain extrapolations. The checklist records the earlier author
+decisions and the review and release gates.
+See [the freeze checklist](PREREGISTRATION_R3_REPLICATION.md#7-freeze-checklist-and-submission-gate-2026-11-24-pre-data).

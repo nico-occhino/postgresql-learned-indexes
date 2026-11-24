@@ -296,3 +296,34 @@ costs. Use Constant-R pilot rates for the fixed 100K live population,
 with separate build/VACUUM allowance. Keep the rough target at 20 hours
 with headroom below the 24-hour queue. The 2.4 h early MQ estimate covers
 only timed queries on the old grid; it is not a walltime projection.
+
+## 7. Freeze checklist and submission gate (2026-11-24, pre-data)
+
+**Status: freeze package for author review.** The author instruction of 2026-11-23 already approved the statistical decisions below. The 2026-11-24 handoff places the completed package at an author review gate and requires explicit approval per submission. Record the final UTC freeze timestamp and commit after review. The draft status at the top of this document describes the initial preregistration.
+
+| Decision | Proposed freeze value and consequence | Approval record |
+|---|---|---|
+| R3a | Shift MQ test, E1R minus E1 at 50K, all 20 batches equally weighted, paired bootstrap (10,000 resamples, seed 20261121), plus same-query-index MQ sensitivity. Support requires gain ≥2 pp and 95% lower bound >0. Otherwise a half-width >2 pp is inconclusive and the remaining outcomes are unsupported. IDS/OOD are descriptive. | Author instruction, 2026-11-23 |
+| Secondary equivalence | Paired TOST at ±2 pp with a 90% interval, PostgreSQL E1 minus Qdrant E1 at 50K on identical panel and query IDs. Decide each batch separately. Claim stream equivalence only if every prespecified batch passes. | Author instruction, 2026-11-23 |
+| Exact cutoff ties | Keep deterministic secondary ID ordering for untimed checks and the 0.995 raw and tie-excluded gates. An otherwise failing raw gate may proceed only when the raw-gate failure is attributable solely to independently established Float64 rank-30/31 ties and the tie-excluded gate passes. Record query IDs and both denominators. Other known-answer failures stop job analysis. | Author instruction, 2026-11-23 |
+| Shift arms | E1 and E1R together for each window. Exclude fixed-centroid IVFFlat. The late pilot leaves about 26% of a 24 h allocation, below the approved 30% requirement. | E1/E1R and rule approved. Confirm the measured exclusion at package review. |
+| Insert-only arms | E1, IVFFlat with 100 lists and probes 1/2/4/8/16/32/64, default HNSW with m=16 and ef_construction=64 and ef_search 30/40/80/120/200/400, plus separate m=4, ef_construction=64 HNSW sensitivity at ef_search 30/40/60/80/120/200/400/800/1000. Build pgvector controls at batch 0. Keep both graphs and all other arms together per window. | Author instruction, 2026-11-23. Default ef=30 still needs runner verification of 30 distinct live results. |
+| First-point rule | If the cheapest valid HNSW setting already exceeds 90% recall, its latency is an observed upper bound for meeting the target. Report its achieved recall. For budgets that never attain the target, report “not attained”. | Author instruction, 2026-11-23 |
+| Constant-R | Descriptive E1 using the current index-cleanup VACUUM policy. No causal VACUUM-effect estimate is available from this arm. | Author instruction, 2026-11-23 |
+| DLI budgets | 1K/2K/3.5K/5K/7K/10K/14K/20K/28K/40K/50K/56K/80K/113K/160K/226K/320K for the timed curves. Cross-engine pairing uses the first 13 shared settings with Qdrant mdn_code. Never extrapolate. | Author instruction, 2026-11-23 |
+| Windows and resource assumptions | Review the projected windows below, with ≤8 CPUs, 64 GiB RAM carried forward from the timing pilot and AMD pinning. Verify scratch and peak memory estimates for the same-window controls before staging. | Package review |
+| R3b | Validate the read-only bucket export on the 60K fixture before Shift. If the author-approved timing exception is used, record an explicit dated pre-data deferral. | Export and fallback previously specified. Gate remains open. |
+
+### Full-workload walltime projections
+
+Each estimate includes 1,000 test and 32 validation queries, warm-ups and traces as priced by the late E1 capture proxy, known-answer checks, prefix ingestion and maintenance, and an allowance for staging, plan regeneration and validation. Apply 20% contingency. Insert-only and Constant-R have no late primary-scale capture measurement. The **stress** column adds 50% to modeled maintenance and evaluation before contingency to show sensitivity to underestimation. It is a planning scenario, not a measured bound.
+
+| Workload | Full stream with 20% contingency | Proposed contiguous windows | Maximum window, model / stress |
+|---|---:|---|---:|
+| Shift, per panel | 67.64 h | 0–4, 5–9, 10–14, 15–19 | 17.82 h / see MQ proxy caveat |
+| Insert-only | 55.01 h | 0–5, 6–10, 11–14, 15–17, 18–19, 20 | 13.29 h / 19.68 h |
+| Constant-R | 26.89 h | 0–6, 7–13, 14–20 | 9.44 h / 13.90 h |
+
+Each window replays the full required prefix and measures every scheduled batch exactly once. Shift uses final MQ costs for every batch and uses MQ as a proxy for IDS/OOD. The Insert-only projection scales measured batch-2 pgvector costs by live population relative to 190K, floors the ratio at one, and budgets twice the scaled server query cost for the full query path. For maintenance, it charges the measured initial build and insert and scales the maximum subsequent measured batch time by the same population ratio. It also budgets a separate forced exact check per control per query and charges a full-run E1 ingestion proxy to every window. Constant-R uses the late 17-budget E1 capture proxy even at 100K live rows, scales exact/full costs by live population, and budgets the maximum observed initial or VACUUM batch cost for every prefix batch. Fixed non-ingestion and non-capture overhead is 1,512.61 s per job, measured as the PBS residual in the late pilot. These extrapolations need review especially for heap growth under churn and HNSW maintenance beyond 190K. [Inputs and per-window projections](../../native/dli/experiments/r3_runtime_evidence.json)
+
+Before staging, verify the primary runner preserves panel identities, full-prefix replay, the tie exception, named scans, and archive validation. Stage a fresh release binary without debug hooks from the pushed freeze revision and record source, inputs, scripts and binary hashes. The handoff requires explicit approval for each submission. The descriptive 10.12M addendum remains conditional on the 1M Insert-only gates and its own resource check.

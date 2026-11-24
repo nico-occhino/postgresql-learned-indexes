@@ -1,6 +1,6 @@
 {
   "date": "2026-11-23",
-  "status": "late timing verified; primary runtime review open",
+  "status": "late timing verified; all workload projections recorded; freeze review pending",
   "shift_early": {
     "job_id": "25893679.pbs-m1.metacentrum.cz",
     "snapshots": 3,
@@ -407,5 +407,159 @@
     },
     "panel_cost_proxy": "batch 19 mq_val for all batches and panels",
     "optional_shift_ivfflat_headroom_established": false
+  },
+  "insert_and_constant_runtime_projection": {
+    "queries_per_batch": 1032,
+    "contingency_multiplier": 1.2,
+    "non_capture_non_ingestion_s_proxy": 1512.6073324590689,
+    "e1_late_scaled_capture_s_per_batch": 3591.787940469483,
+    "e1_late_exact_plus_full_s_per_batch": 1339.4460592037067,
+    "constant_r_max_observed_batch_maintenance_s": 29.28080919990316,
+    "insert_control_inputs": {
+      "ivfflat": {
+        "job": 25889136,
+        "batch2_grid_server_s": 6.50779,
+        "batch2_queries": 32,
+        "population": 190000,
+        "batch0_build_and_maintenance_s": 6.087897177785635,
+        "observed_later_max_batch_maintenance_s": 2.0187965887598693,
+        "primary_to_pilot_grid_size_ratio": 1
+      },
+      "hnsw": {
+        "job": 25889136,
+        "batch2_grid_server_s": 0.620067,
+        "batch2_queries": 32,
+        "population": 190000,
+        "batch0_build_and_maintenance_s": 148.8980856030248,
+        "observed_later_max_batch_maintenance_s": 155.9554923241958,
+        "primary_to_pilot_grid_size_ratio": 1.2
+      },
+      "hnsw_m4": {
+        "job": 25893680,
+        "batch2_grid_server_s": 0.838114,
+        "batch2_queries": 32,
+        "population": 190000,
+        "batch0_build_and_maintenance_s": 43.08305159502197,
+        "observed_later_max_batch_maintenance_s": 53.30365105799865,
+        "primary_to_pilot_grid_size_ratio": 1
+      }
+    },
+    "assumptions": {
+      "insert_control_server_grid_scale": "max(1, live_count / 190000), with extra ef=30 point for default HNSW",
+      "insert_control_client_overhead_multiplier": 2,
+      "insert_control_maintenance_scale": "batch 0 measured; later max observed through batch 2 scaled by max(1, live_count / 190000)",
+      "insert_e1_prefix_s": "charge late Shift E1 full ingestion scaled by 1000000 / 900508 to each window",
+      "e1_capture": "measured late E1 excluding known answers, scale by 1032 / 32 for every projected batch",
+      "e1_gate": "late exact/full scale by live population ratio, floored at late rate for Insert-only",
+      "constant_r_maintenance": "charge max of three observed batches for prefix, including batch 0",
+      "sensitivity_multiplier_on_maintenance_and_evaluation": 1.5
+    },
+    "status": "planning projection; late pgvector and churn costs not measured",
+    "insert_only": {
+      "full_stream_hours": 55.01176691566456,
+      "full_stream_stress_hours": 82.26554915142032,
+      "less_conservative_windows": [
+        {
+          "first_batch": 0,
+          "last_batch": 6,
+          "hours": 15.116561356665398,
+          "stress_hours": 22.422740812921585
+        },
+        {
+          "first_batch": 7,
+          "last_batch": 12,
+          "hours": 16.537329147092986,
+          "stress_hours": 24.553892498562973
+        },
+        {
+          "first_batch": 13,
+          "last_batch": 16,
+          "hours": 14.160063823916866,
+          "stress_hours": 20.98799451379879
+        },
+        {
+          "first_batch": 17,
+          "last_batch": 20,
+          "hours": 16.578139804998397,
+          "stress_hours": 24.615108485421086
+        }
+      ],
+      "proposed_windows": [
+        {
+          "first_batch": 0,
+          "last_batch": 5,
+          "hours": 12.845190341417466,
+          "stress_hours": 19.015684290049688
+        },
+        {
+          "first_batch": 6,
+          "last_batch": 10,
+          "hours": 13.289150525088466,
+          "stress_hours": 19.681624565556188
+        },
+        {
+          "first_batch": 11,
+          "last_batch": 14,
+          "hours": 13.091631479578522,
+          "stress_hours": 19.38534599729127
+        },
+        {
+          "first_batch": 15,
+          "last_batch": 17,
+          "hours": 12.107849290869872,
+          "stress_hours": 17.909672714228297
+        },
+        {
+          "first_batch": 18,
+          "last_batch": 19,
+          "hours": 10.398368702096661,
+          "stress_hours": 15.345451831068482
+        },
+        {
+          "first_batch": 20,
+          "last_batch": 20,
+          "hours": 7.996227269366742,
+          "stress_hours": 11.742239681973603
+        }
+      ]
+    },
+    "constant_r": {
+      "full_stream_hours": 26.89288736958795,
+      "full_stream_stress_hours": 40.08722983230541,
+      "less_conservative_windows": [
+        {
+          "first_batch": 0,
+          "last_batch": 10,
+          "hours": 14.326846928904649,
+          "stress_hours": 21.238169171280465
+        },
+        {
+          "first_batch": 11,
+          "last_batch": 20,
+          "hours": 13.17760585190263,
+          "stress_hours": 19.514307555777435
+        }
+      ],
+      "proposed_windows": [
+        {
+          "first_batch": 0,
+          "last_batch": 6,
+          "hours": 9.300430752631332,
+          "stress_hours": 13.698544906870486
+        },
+        {
+          "first_batch": 7,
+          "last_batch": 13,
+          "hours": 9.36875264076444,
+          "stress_hours": 13.801027739070147
+        },
+        {
+          "first_batch": 14,
+          "last_batch": 20,
+          "hours": 9.437074528897545,
+          "stress_hours": 13.903510571269809
+        }
+      ]
+    }
   }
 }
