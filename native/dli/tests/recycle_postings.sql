@@ -71,6 +71,11 @@ ALTER EXTENSION dli UPDATE TO '0.9';
 ALTER INDEX recycle_index SET (recycle_buffer_anchors=true);
 \endif
 
+\if :metadata
+ALTER EXTENSION dli UPDATE TO '0.10';
+ALTER INDEX recycle_index SET (recycle_metadata=true);
+\endif
+
 -- All source rows route to a single deterministic bucket. Actual training
 -- parity is tested on the separately pinned real-data workload.
 SELECT recycle_insert(1);
@@ -110,6 +115,12 @@ SELECT 1 / (EXISTS (
 \if :buffer_anchors
 SELECT 1 / ((SELECT count(*) FROM dli_research.temporal_posting_pool
     WHERE buffer_anchor AND retired_component=5 AND retired_generation=3)=1)::int;
+\endif
+\if :metadata
+SELECT 1 / ((SELECT count(*) FROM dli_research.temporal_posting_pool
+    WHERE metadata_kind IN (1,2) AND retired_generation=3)=2)::int;
+-- The occupied level's reused model is still reachable.
+SELECT 1 / (NOT EXISTS(SELECT FROM dli_research.temporal_posting_pool WHERE metadata_kind=3))::int;
 \endif
 VACUUM (INDEX_CLEANUP ON) recycle_heap;
 SELECT recycle_insert(10001);

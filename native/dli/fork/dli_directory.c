@@ -14,9 +14,6 @@
 #define DLI_DIRECTORY_MAGIC 0x444c4944
 #define DLI_DIRECTORY_VERSION 3
 #define DLI_DIRECTORY_START MAXALIGN(SizeOfPageHeaderData)
-#define DLI_HIERARCHY 1
-#define DLI_LEVEL_DIRECTORY 2
-#define DLI_LEVEL_MODEL 3
 
 typedef struct DliDirectoryHeader
 {
@@ -163,21 +160,13 @@ WritePage(Relation index, DliDirectoryHeader *header, const void *data, Size byt
 }
 
 static void
-ReadPage(Relation index, BlockNumber block, int kind, int64 identity, int dimensions,
-         int maximum, Size width, DliDirectoryHeader *header, void *output)
+ReadPageImage(Relation index, Page page, BlockNumber block, int kind, int64 identity,
+              int dimensions, int maximum, Size width, DliDirectoryHeader *header, void *output)
 {
-    Buffer buffer;
-    Page page;
-    PageHeader bounds;
+    PageHeader bounds = (PageHeader) page;
     const char *payload;
     Size bytes;
 
-    if (!ValidRoot(block, RelationGetNumberOfBlocks(index)))
-        BadDirectory();
-    buffer = ReadBuffer(index, block);
-    LockBuffer(buffer, BUFFER_LOCK_SHARE);
-    page = BufferGetPage(buffer);
-    bounds = (PageHeader) page;
     if (PageIsNew(page) || bounds->pd_lower < DLI_DIRECTORY_START + sizeof(*header) ||
         bounds->pd_lower > BLCKSZ || bounds->pd_upper != BLCKSZ || bounds->pd_special != BLCKSZ)
         BadDirectory();
@@ -195,9 +184,43 @@ ReadPage(Relation index, BlockNumber block, int kind, int64 identity, int dimens
         DLI_DIRECTORY_START + sizeof(*header) + bytes != bounds->pd_lower ||
         !EQ_CRC32C(header->crc, DirectoryChecksum(header, payload, bytes)))
         BadDirectory();
-    if (bytes > 0)
+    if (bytes > 0 && output != NULL)
         memcpy(output, payload, bytes);
+}
+
+static void
+ReadPage(Relation index, BlockNumber block, int kind, int64 identity, int dimensions,
+         int maximum, Size width, DliDirectoryHeader *header, void *output)
+{
+    Buffer buffer;
+
+    if (!ValidRoot(block, RelationGetNumberOfBlocks(index)))
+        BadDirectory();
+    buffer = ReadBuffer(index, block);
+    LockBuffer(buffer, BUFFER_LOCK_SHARE);
+    ReadPageImage(index, BufferGetPage(buffer), block, kind, identity,
+                  dimensions, maximum, width, header, output);
     UnlockReleaseBuffer(buffer);
+}
+
+/* False means the caller must validate a possible aborted sealed image.
+ * A directory image with the wrong kind or identity is always rejected. */
+bool
+DliReadRetiredMetadataImage(Relation index, Page page, BlockNumber block,
+                            int kind, int64 identity, int dimensions)
+{
+    DliDirectoryHeader header;
+    uint32 magic;
+    Size width;
+
+    memcpy(&magic, PageGetContents(page), sizeof(magic));
+    if (magic != DLI_DIRECTORY_MAGIC)
+        return false;
+    width = kind == DLI_HIERARCHY ? sizeof(DliLevelRoot) :
+        kind == DLI_LEVEL_DIRECTORY ? sizeof(DliBucketRoot) : 1;
+    ReadPageImage(index, page, block, kind, identity, dimensions,
+                  DLI_DIRECTORY_CAPACITY / width, width, &header, NULL);
+    return true;
 }
 
 BlockNumber

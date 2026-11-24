@@ -744,6 +744,56 @@ EndPhase(instr_time *started)
     return INSTR_TIME_GET_MILLISEC(elapsed);
 }
 
+static void
+RememberOldDirectory(BlockNumber block, void *context)
+{
+    DliRememberRetiredMetadata(block, context, DLI_LEVEL_DIRECTORY);
+}
+
+static void
+RememberOldModel(BlockNumber block, void *context)
+{
+    DliRememberRetiredMetadata(block, context, DLI_LEVEL_MODEL);
+}
+
+/* Compare active roots while publication holds both relation locks. The
+ * checked generation-one fallback has no learned directory or model. */
+static void
+RememberObsoleteMetadata(Relation index, const DliServingMeta *before,
+                         const DliLevelRoot *old, int oldCount,
+                         const DliLevelRoot *next, int nextCount, DliRecycle *pool)
+{
+    if (before->generation == 1)
+        return;
+    pool->sourceComponent = before->generation;
+    DliRememberRetiredMetadata(before->root, pool, DLI_HIERARCHY);
+    for (int i = 0; i < oldCount; i++)
+    {
+        bool keepDirectory = false;
+        bool keepModel = false;
+
+        for (int j = 0; j < nextCount; j++)
+        {
+            keepDirectory |= old[i].directory == next[j].directory;
+            keepModel |= old[i].modelRoot == next[j].modelRoot;
+        }
+        for (int j = 0; j < i; j++)
+            keepModel |= old[i].modelRoot == old[j].modelRoot;
+        if (!keepDirectory)
+        {
+            pool->sourceComponent = old[i].component;
+            pfree(DliReadLevelDirectoryWithPages(index, before->dimensions, &old[i],
+                                                 RememberOldDirectory, pool));
+        }
+        if (!keepModel)
+        {
+            pool->sourceComponent = old[i].modelComponent;
+            pfree(DliReadLevelModelWithPages(index, before->dimensions, &old[i],
+                                             RememberOldModel, pool));
+        }
+    }
+}
+
 static Datum
 MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream)
 {
@@ -1001,6 +1051,8 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
     for (int i = 0; i < nlevels; i++)
         if (levels[i].position > position)
             output[outCount++] = levels[i];
+    if (recycle && ((IvfflatOptions *) index->rd_options)->recycle_metadata)
+        RememberObsoleteMetadata(index, &meta, levels, nlevels, output, outCount, &pool);
     buffer.component = 2 * generation + 1;
     buffer.root = DliCreateMutableBuffer(index, buffer.component, meta.dimensions);
     root = DliWriteHierarchy(index, generation, meta.dimensions, output, outCount, &buffer);
@@ -1035,14 +1087,15 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         "\"entries\":%lld,\"assigned\":%lld,\"model_reused\":%s,\"model_root\":%u,"
         "\"model_sha256\":\"%s\",\"new_pages\":%lld,\"retained_levels\":%d,"
         "\"retained_entries_copied\":%lld,\"posting_pages_reused\":%lld,\"posting_pages_retired\":%d,"
-        "\"buffer_posting_pages_reused\":%lld,\"buffer_anchor_pages_reused\":%lld,\"posting_pool_wal_bytes\":%llu,\"native_wall_ms\":{\"reserve_postings\":%.6f,\"record_retirement\":%.6f,"
+        "\"buffer_posting_pages_reused\":%lld,\"buffer_anchor_pages_reused\":%lld,\"metadata_pages_reused\":%lld,\"posting_pool_wal_bytes\":%llu,\"native_wall_ms\":{\"reserve_postings\":%.6f,\"record_retirement\":%.6f,"
         "\"lock_acquire\":%.6f,\"hierarchy\":%.6f,\"source_count\":%.6f,\"model_write_load\":%.6f,"
         "\"routing_and_collect\":%.6f,\"seal_with_wal\":%.6f,\"directory_and_hierarchy\":%.6f,"
         "\"selector\":%.6f}}", (long long) generation, position + 1, buckets,
         (long long) destination.rows, (long long) merge.assigned, reuse ? "true" : "false",
         destination.modelRoot, modelHash, (long long) before, outCount - 1,
         (long long) (destination.rows - merge.assigned), (long long) pool.used, pool.nretired,
-        (long long) pool.bufferUsed, (long long) pool.anchorUsed, (unsigned long long) (reserveWal + retirementWal), reserveMs, retirementMs, lockMs, hierarchyMs, countMs,
+        (long long) pool.bufferUsed, (long long) pool.anchorUsed, (long long) pool.metadataUsed,
+        (unsigned long long) (reserveWal + retirementWal), reserveMs, retirementMs, lockMs, hierarchyMs, countMs,
         modelMs, assignMs, sealMs, metadataMs, selectorMs))));
 }
 

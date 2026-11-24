@@ -102,7 +102,9 @@ PostingBuffer(Relation index, DliRecycle *pool, BlockNumber next, int dimensions
     int64 retiredComponent = 0;
     int64 retiredGeneration = 0;
     bool anchorGrant = false;
-    BlockNumber block = DliTakePostingPage(pool, &retiredComponent, &retiredGeneration, &anchorGrant);
+    int metadataKind = 0;
+    BlockNumber block = DliTakePostingPage(pool, &retiredComponent, &retiredGeneration,
+                                           &anchorGrant, &metadataKind);
     DliPostingHeader old;
     DliPostingHeader checked;
     Buffer buffer;
@@ -140,12 +142,27 @@ PostingBuffer(Relation index, DliRecycle *pool, BlockNumber next, int dimensions
             return buffer;
         }
     }
+    if (metadataKind != 0)
+    {
+        if (metadataKind == DLI_HIERARCHY &&
+            (retiredComponent <= 1 || retiredComponent != retiredGeneration - 1))
+            elog(ERROR, "invalid retired temporal DLI hierarchy grant");
+        for (int i = 0; i < pool->nactive; i++)
+            if ((metadataKind == DLI_LEVEL_DIRECTORY && retiredComponent == pool->active[i].component) ||
+                (metadataKind == DLI_LEVEL_MODEL && retiredComponent == pool->active[i].modelComponent))
+                elog(ERROR, "recycled temporal DLI metadata still has an active owner");
+        if (DliReadRetiredMetadataImage(index, page, block, metadataKind, retiredComponent, dimensions))
+        {
+            pool->metadataUsed++;
+            return buffer;
+        }
+    }
     memcpy(&old, PageGetContents(page), sizeof(old));
     ReadPostingPage(index, page, block, &old.key, dimensions, width, &checked);
     mutableImage = memcmp(old.key.model, noModel, sizeof(noModel)) == 0;
     /* A typed anchor may contain a private sealed image after abort, but
      * cannot authorize rewriting an original mutable posting page. */
-    if ((anchorGrant && (mutableImage || old.key.component < DLI_RECYCLE_COMPONENT_MIN)) ||
+    if (((anchorGrant || metadataKind != 0) && (mutableImage || old.key.component < DLI_RECYCLE_COMPONENT_MIN)) ||
         old.key.component == 1 || old.key.component == pool->activeBuffer ||
         old.key.component == newComponent ||
         (old.key.component != retiredComponent && old.key.component < DLI_RECYCLE_COMPONENT_MIN) ||
@@ -154,7 +171,9 @@ PostingBuffer(Relation index, DliRecycle *pool, BlockNumber next, int dimensions
     for (int i = 0; i < pool->nactive; i++)
         if (old.key.component == pool->active[i].component)
             elog(ERROR, "recycled temporal DLI page is still active");
-    if (anchorGrant)
+    if (metadataKind != 0)
+        pool->metadataUsed++;
+    else if (anchorGrant)
         pool->anchorUsed++;
     else if (bufferGrant)
         pool->bufferUsed++;
@@ -202,6 +221,7 @@ DliSealPostingsRecycled(Relation index, const DliPostingKey *key, int dimensions
 #ifdef DLI_RECLAIM_TEST_FAULTS
         int64 bufferUsedBefore = pool != NULL ? pool->bufferUsed : 0;
         int64 anchorUsedBefore = pool != NULL ? pool->anchorUsed : 0;
+        int64 metadataUsedBefore = pool != NULL ? pool->metadataUsed : 0;
 #endif
 
         CHECK_FOR_INTERRUPTS();
@@ -244,6 +264,8 @@ DliSealPostingsRecycled(Relation index, const DliPostingKey *key, int dimensions
             DliRecycleFault("drained_buffer_page_wal");
         if (anchorUsedBefore == 0 && pool != NULL && pool->anchorUsed == 1)
             DliRecycleFault("drained_buffer_anchor_wal");
+        if (metadataUsedBefore == 0 && pool != NULL && pool->metadataUsed == 1)
+            DliRecycleFault("retired_metadata_page_wal");
         /* Crash with a WAL-logged tail, before the rest of this new chain. */
         if (pool == NULL && end == count && begin > 0)
             DliRecycleFault("append_chain_tail_wal");

@@ -82,6 +82,7 @@ DliReservePostingPages(Relation index, int64 generation, int64 wanted, DliRecycl
                                      get_namespace_oid("dli_research", false));
 
     pool->typedGrants = OidIsValid(catalog) && get_attnum(catalog, "buffer_anchor") != InvalidAttrNumber;
+    pool->metadataGrants = pool->typedGrants && get_attnum(catalog, "metadata_kind") != InvalidAttrNumber;
     if (SPI_connect() != SPI_OK_CONNECT)
         elog(ERROR, "could not open temporal DLI posting pool");
     /* A new main fork cannot inherit permissions from a previous physical
@@ -94,10 +95,13 @@ DliReservePostingPages(Relation index, int64 generation, int64 wanted, DliRecycl
     /* Use a fresh SPI snapshot after waiting on the exclusive index lock.
      * In particular, the outer statement snapshot can precede that wait. */
     if (SPI_execute_with_args(
-            pool->typedGrants ?
-            "SELECT first_block,end_block,retired_component,retired_generation,buffer_anchor "
+            pool->metadataGrants ?
+            "SELECT first_block,end_block,retired_component,retired_generation,buffer_anchor,metadata_kind "
             "FROM dli_research.temporal_posting_pool WHERE " ELIGIBLE " ORDER BY first_block LIMIT $3" :
-            "SELECT first_block,end_block,retired_component,retired_generation,false "
+            pool->typedGrants ?
+            "SELECT first_block,end_block,retired_component,retired_generation,buffer_anchor,0::bigint "
+            "FROM dli_research.temporal_posting_pool WHERE " ELIGIBLE " ORDER BY first_block LIMIT $3" :
+            "SELECT first_block,end_block,retired_component,retired_generation,false,0::bigint "
             "FROM dli_research.temporal_posting_pool WHERE " ELIGIBLE " ORDER BY first_block LIMIT $3",
             3, types, values, NULL, false, 0) != SPI_OK_SELECT)
         elog(ERROR, "could not read temporal DLI posting pool");
@@ -114,11 +118,13 @@ DliReservePostingPages(Relation index, int64 generation, int64 wanted, DliRecycl
         int64 retiredGeneration = RequiredBigint(tuple, desc, 4);
         bool isnull;
         bool anchor = DatumGetBool(SPI_getbinval(tuple, desc, 5, &isnull));
+        int64 metadataKind = RequiredBigint(tuple, desc, 6);
         int64 take;
 
         if (first <= 0 || first < previousEnd || end <= first || end > blocks ||
             component <= 0 || retiredGeneration < 2 || retiredGeneration > generation ||
-            isnull || (anchor && end - first != 1))
+            isnull || (anchor && end - first != 1) ||
+            metadataKind < 0 || metadataKind > DLI_LEVEL_MODEL || (anchor && metadataKind != 0))
             elog(ERROR, "inconsistent temporal DLI posting pool extent");
         previousEnd = end;
 
@@ -127,7 +133,7 @@ DliReservePostingPages(Relation index, int64 generation, int64 wanted, DliRecycl
         if (pool->reserved == wanted)
             break;
         take = Min(wanted - pool->reserved, end - first);
-        last = (DliRecycleRange) {(BlockNumber) first, (BlockNumber) (first + take), component, retiredGeneration, anchor};
+        last = (DliRecycleRange) {(BlockNumber) first, (BlockNumber) (first + take), component, retiredGeneration, anchor, (int) metadataKind};
         pool->ranges[pool->count++] = last;
         pool->reserved += take;
         finalFirst = first;
@@ -164,7 +170,8 @@ DliReservePostingPages(Relation index, int64 generation, int64 wanted, DliRecycl
 }
 
 BlockNumber
-DliTakePostingPage(DliRecycle *pool, int64 *component, int64 *generation, bool *anchor)
+DliTakePostingPage(DliRecycle *pool, int64 *component, int64 *generation, bool *anchor,
+                   int *metadataKind)
 {
     DliRecycleRange *range;
     BlockNumber block;
@@ -175,6 +182,7 @@ DliTakePostingPage(DliRecycle *pool, int64 *component, int64 *generation, bool *
     *component = range->component;
     *generation = range->generation;
     *anchor = range->anchor;
+    *metadataKind = range->metadataKind;
     block = range->first++;
     if (range->first == range->end)
         pool->cursor++;
@@ -183,7 +191,7 @@ DliTakePostingPage(DliRecycle *pool, int64 *component, int64 *generation, bool *
 }
 
 static void
-RememberRetired(BlockNumber block, DliRecycle *pool, bool anchor)
+RememberRetired(BlockNumber block, DliRecycle *pool, bool anchor, int metadataKind)
 {
 
     if (pool->nretired == pool->capacity)
@@ -200,13 +208,13 @@ RememberRetired(BlockNumber block, DliRecycle *pool, bool anchor)
             pool->retired = palloc_array(DliRetiredBlock, capacity);
         pool->capacity = capacity;
     }
-    pool->retired[pool->nretired++] = (DliRetiredBlock) {block, pool->sourceComponent, anchor};
+    pool->retired[pool->nretired++] = (DliRetiredBlock) {block, pool->sourceComponent, anchor, metadataKind};
 }
 
 void
 DliRememberRetiredPosting(BlockNumber block, void *context)
 {
-    RememberRetired(block, context, false);
+    RememberRetired(block, context, false, 0);
 }
 
 void
@@ -214,7 +222,15 @@ DliRememberRetiredAnchor(BlockNumber block, DliRecycle *pool)
 {
     if (!pool->typedGrants)
         elog(ERROR, "drained-buffer anchor retirement requires DLI extension 0.9");
-    RememberRetired(block, pool, true);
+    RememberRetired(block, pool, true, 0);
+}
+
+void
+DliRememberRetiredMetadata(BlockNumber block, DliRecycle *pool, int kind)
+{
+    if (!pool->metadataGrants || kind < DLI_HIERARCHY || kind > DLI_LEVEL_MODEL)
+        elog(ERROR, "metadata retirement requires DLI extension 0.10 and a valid page kind");
+    RememberRetired(block, pool, false, kind);
 }
 
 static int
@@ -229,13 +245,14 @@ CompareRetired(const void *a, const void *b)
 void
 DliRecordRetiredPostings(Relation index, int64 generation, DliRecycle *pool)
 {
-    Oid types[] = {OIDOID, OIDOID, INT8OID, INT8ARRAYOID, INT8ARRAYOID, INT8ARRAYOID, BOOLARRAYOID};
-    Datum values[7] = {ObjectIdGetDatum(RelationGetRelid(index)),
+    Oid types[] = {OIDOID, OIDOID, INT8OID, INT8ARRAYOID, INT8ARRAYOID, INT8ARRAYOID, BOOLARRAYOID, INT8ARRAYOID};
+    Datum values[8] = {ObjectIdGetDatum(RelationGetRelid(index)),
                        ObjectIdGetDatum(index->rd_locator.relNumber), Int64GetDatum(generation)};
     Datum *firsts;
     Datum *ends;
     Datum *components;
     Datum *anchors;
+    Datum *metadataKinds;
     int16 elemLength;
     bool elemByVal;
     char elemAlign;
@@ -248,6 +265,7 @@ DliRecordRetiredPostings(Relation index, int64 generation, DliRecycle *pool)
     ends = palloc_array(Datum, pool->nretired);
     components = palloc_array(Datum, pool->nretired);
     anchors = palloc_array(Datum, pool->nretired);
+    metadataKinds = palloc_array(Datum, pool->nretired);
     for (int start = 0; start < pool->nretired;)
     {
         const DliRetiredBlock *head = &pool->retired[start];
@@ -256,7 +274,8 @@ DliRecordRetiredPostings(Relation index, int64 generation, DliRecycle *pool)
 
         while (end < pool->nretired && pool->retired[end].block == limit &&
                pool->retired[end].component == head->component &&
-               !head->anchor && !pool->retired[end].anchor)
+               !head->anchor && !pool->retired[end].anchor &&
+               pool->retired[end].metadataKind == head->metadataKind)
         {
             end++;
             limit++;
@@ -266,13 +285,17 @@ DliRecordRetiredPostings(Relation index, int64 generation, DliRecycle *pool)
         firsts[groups] = Int64GetDatum(head->block);
         ends[groups] = Int64GetDatum(limit);
         components[groups] = Int64GetDatum(head->component);
-        anchors[groups++] = BoolGetDatum(head->anchor);
+        anchors[groups] = BoolGetDatum(head->anchor);
+        metadataKinds[groups++] = Int64GetDatum(head->metadataKind);
         start = end;
     }
     get_typlenbyvalalign(INT8OID, &elemLength, &elemByVal, &elemAlign);
     values[3] = PointerGetDatum(construct_array(firsts, groups, INT8OID, elemLength, elemByVal, elemAlign));
     values[4] = PointerGetDatum(construct_array(ends, groups, INT8OID, elemLength, elemByVal, elemAlign));
     values[5] = PointerGetDatum(construct_array(components, groups, INT8OID, elemLength, elemByVal, elemAlign));
+    if (pool->metadataGrants)
+        values[7] = PointerGetDatum(construct_array(metadataKinds, groups, INT8OID,
+                                                     elemLength, elemByVal, elemAlign));
     if (pool->typedGrants)
     {
         get_typlenbyvalalign(BOOLOID, &elemLength, &elemByVal, &elemAlign);
@@ -281,6 +304,12 @@ DliRecordRetiredPostings(Relation index, int64 generation, DliRecycle *pool)
     }
     if (SPI_connect() != SPI_OK_CONNECT ||
         SPI_execute_with_args(
+            pool->metadataGrants ?
+            "INSERT INTO dli_research.temporal_posting_pool SELECT $1,$2,r.first,r.finish,r.component,$3,"
+            "pg_current_xact_id(),r.anchor,r.kind FROM unnest($4,$5,$6,$7,$8) AS r(first,finish,component,anchor,kind) "
+            "WHERE NOT COALESCE((SELECT p.end_block>r.first "
+            "FROM dli_research.temporal_posting_pool p WHERE p.index_oid=$1 AND p.physical_file=$2 "
+            "AND p.first_block<r.finish ORDER BY p.first_block DESC LIMIT 1),false)" :
             pool->typedGrants ?
             "INSERT INTO dli_research.temporal_posting_pool SELECT $1,$2,r.first,r.finish,r.component,$3,"
             "pg_current_xact_id(),r.anchor FROM unnest($4,$5,$6,$7) AS r(first,finish,component,anchor) "
@@ -292,7 +321,7 @@ DliRecordRetiredPostings(Relation index, int64 generation, DliRecycle *pool)
             "WHERE NOT COALESCE((SELECT p.end_block>r.first "
             "FROM dli_research.temporal_posting_pool p WHERE p.index_oid=$1 AND p.physical_file=$2 "
             "AND p.first_block<r.finish ORDER BY p.first_block DESC LIMIT 1),false)",
-            pool->typedGrants ? 7 : 6, types, values, NULL, false, 0) != SPI_OK_INSERT || SPI_processed != groups ||
+            pool->metadataGrants ? 8 : pool->typedGrants ? 7 : 6, types, values, NULL, false, 0) != SPI_OK_INSERT || SPI_processed != groups ||
         SPI_finish() != SPI_OK_FINISH)
         elog(ERROR, "could not record temporal DLI retired pages");
 }

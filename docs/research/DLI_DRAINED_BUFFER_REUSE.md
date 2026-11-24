@@ -153,3 +153,35 @@ reachability and retirement proof. Old orphaned allocations were
 outside this slice. The raw results, commands and logs are under
 /var/tmp/dli-anchor-final.CTq4A5zp. The scale JSONL SHA-256 is
 aae5175b0ec11e13ee2f7f5c426b9ad9ae24d44e18aaad42841b99b1bafd6af9.
+
+## Follow-up: obsolete hierarchy, directory and model pages
+
+DLI 0.10 adds three typed metadata grants to the same locked pool.
+The opt-in option is recycle_metadata and requires recycle_postings.
+The retiring publication compares old and new directory and model
+roots under its existing heap and index locks. It retires the former
+hierarchy outside generation one, and only those directory or model
+chains absent from the new graph. Retained routers stay reachable.
+The reservation path checks the recorded page kind, identity,
+physical file, bounds and checksum under the exclusive content lock.
+It rejects active directory or model identities and the fallback
+hierarchy. An already overwritten private sealed image is validated
+through the existing abort/retry path.
+
+The paired 60K halfvec(768) local probe used 12 publications per arm,
+with all earlier reuse options enabled. Both exact ordered top-30
+checks passed. The metadata arm consumed 19 metadata grants.
+It left 24,015 physical pages and zero unclassified pages, compared
+with 24,033 and 22 in the anchor-only control. Both had 12,000 active
+sealed posting pages and 1,002 protected fallback pages. Compaction
+WAL was 529,028,232 versus 529,030,408 bytes. The physical reduction
+was 18 blocks (144 KiB). The clean fixture says nothing about reclaiming
+historical orphans left by aborted allocations.
+
+The dedicated metadata overwrite WAL interruption preserved the
+previous graph and retry succeeded. Reuse of the same model remained
+protected in the two-generation fixture. Native checks passed (34),
+as did legacy, drained-chain, anchor and metadata modes (15, 17, 19
+and 21) and the offline suite (30). Raw evidence is in
+/var/tmp/dli-metadata-final.u6YK05LE. The scale JSONL SHA-256 is
+1a44f8106881c77fb9748295244ac01a1123aa70702d943dcd11bbde4dd378b4.
