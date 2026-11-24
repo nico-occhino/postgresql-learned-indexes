@@ -12,7 +12,9 @@ if [[ ${2:-} == --metadata ]]; then drained=true; anchors=true; metadata=true; f
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 work=$(mktemp -d "${TMPDIR:-/var/tmp}/dli-recycle-faults.XXXXXXXX")
 echo "Recycling evidence: $work"
-export LD_LIBRARY_PATH="$runtime/usr/lib/x86_64-linux-gnu"
+# The offline compute runtime puts transitive PostgreSQL dependencies in
+# extra-libs. Local packages may supply them in the ordinary library tree.
+export LD_LIBRARY_PATH="$runtime/extra-libs:$runtime/usr/lib/x86_64-linux-gnu"
 export PGHOST="$work/socket" PGDATABASE=postgres
 bin="$runtime/usr/lib/postgresql/18/bin"
 mkdir -m 700 "$PGHOST"

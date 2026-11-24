@@ -128,3 +128,26 @@ live rows. Local evidence is in /var/tmp/dli-eng-pbs-rehearse.A6ww1Z3f.
 The job wrapper archives its completion status, per-mode evidence,
 mixed workload result, revision and checksums. It is independent of
 the primary R3 replay and does not supply an HPC performance comparison.
+
+### Compute-node startup failure and fix
+
+Job 25932310.pbs-m1.metacentrum.cz exited 127 after 20 seconds on
+elmu1-4. The deployment checksums and 32 offline tests passed.
+The legacy fixture then failed to load initdb because the nested
+recycling runner replaced the parent loader path and omitted
+runtime/extra-libs. The pinned bundle includes libgssapi_krb5.so.2
+there. This was a launcher failure before PostgreSQL started, so
+the job supplies no recovery or mixed-load measurements.
+
+The runner now includes both bundled library directories. Its
+verification uses the exact runtime tarball and binary hashes from
+the failed deployment. The original archive was preserved and
+checksummed independently after transfer. Its artifact manifest hash
+is 310727e535942a3702815b622ddacda3a34f3b1dbd05781b15bce708c513ad5b.
+Local diagnosis evidence is in /var/tmp/dli-runtime-path-retry.tYwZkHrq.
+
+The corrected inner runner passed 32 offline tests and all 72 recycling
+checks against the transferred runtime, then passed the release smoke
+with 160 mixed queries, five writer transactions and exact ordered
+top-30 at 9,950 live rows. The loader inspection resolved GSSAPI from
+the bundle's extra-libs directory.
