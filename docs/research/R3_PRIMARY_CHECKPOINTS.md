@@ -1,0 +1,27 @@
+# R3 primary archive checkpoints
+
+## Shift MQ batches 0–4, 24 November 2026
+
+PBS job 25910367.pbs-m1.metacentrum.cz exited 0 on turin4 after 05:48:23,
+with peak memory 43,188,260 KiB. The full archive was verified on
+MetaCentrum, copied to the dated 2026-11-24-pg-r3 research-results directory
+and verified again. Independently rerunning the frozen validator reproduced
+validation.json byte for byte. Source and deployment pins are in
+[the submission manifest](../../native/dli/experiments/r3_primary_submissions.json).
+
+- Artifact manifest SHA-256: 396bd4bd2a761b9bab2057efe74794e6ca5ad563a702c40bb85e5d7e64e43d84.
+- Deployment manifest SHA-256: bbe334a1bd4aafad618d3aae5fa19b1dabaab06d34c19ba5da74f8daa1c2f1fe.
+- Plan parity, live-ID ledgers, named plans, timed/traced IDs and zero-fallback
+  accounting passed. All 40 raw and tie-excluded gate reports scored 1.000.
+  All target brackets passed. There were 10,320 validated bucket selections.
+
+| Batch | E1 R@30 at 50K, MQ test | E1R R@30 at 50K, MQ test |
+|---:|---:|---:|
+| 0 | 99.9300% | 99.9467% |
+| 1 | 97.2533% | 98.4267% |
+| 2 | 90.9567% | 92.9467% |
+| 3 | 81.8500% | 88.0600% |
+| 4 | 74.6500% | 85.1633% |
+
+This is one of four MQ windows. The frozen confirmatory contrast still
+requires all 20 batches. Cross-engine equivalence has yet to be assessed.
