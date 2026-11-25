@@ -25,3 +25,26 @@ validation.json byte for byte. Source and deployment pins are in
 
 This is one of four MQ windows. The frozen confirmatory contrast still
 requires all 20 batches. Cross-engine equivalence has yet to be assessed.
+
+## Remaining Shift MQ windows, 25 November 2026
+
+The first-window gate released three immutable stages using the same pinned
+release, planner, corpus, queries and reference. The cluster accepted jobs
+25940231 (5–9), 25940232 (10–14) and 25940234 (15–19). Each requests eight AMD
+CPUs, 64 GiB RAM, 65 GiB local SSD scratch and 24 hours. Full IDs, stage and
+checksum records are in the submission manifest. Validate every archive
+before pooling the four windows or advancing to Insert-only.
+
+The full MQ analysis is available as
+`python -m native.dli.experiments.analyze_r3_replication --postgres <four-verified-archives> --qdrant <verified-Qdrant-Shift-archive>`.
+It verifies the Qdrant plan and E1 rows against their archive checksums
+and verifies the regenerated MQ query bytes. The Qdrant archive preserves
+the original query hashes in its plan. It does not contain the original
+query file. The per-batch equivalence decision uses a paired Student t
+90% interval with 999 degrees of freedom and strict ±2 pp limits. The
+descriptive mechanism report includes live postings and physical slot
+counts, with zeros included for allocated empty buckets. Its correlation
+pairs the E1 minus E1R level-2 slot imbalance with the E1R minus E1
+recall gain. Training time comes from the last window because it replays
+the full prefix on one node. The other replay prefixes are excluded
+from that total.
