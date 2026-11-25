@@ -97,17 +97,23 @@ then Qdrant `SHIFT_MECHANISM.md` and `DLI_BEST_RULE.md`.
   purchase trace. The 60K fixture passed eight independent page reconciliations
   and 768 purchase checks. `888adc8` contains the primary runner and archive
   validator. See [engineering evidence](ENGINEERING_LOG.md).
-- **Active job:** `25910367.pbs-m1.metacentrum.cz`, Shift MQ and MQ validation,
-  batches 0–4. At the handoff check PBS showed running on `turin4` at
-  `02:22:07` elapsed. The log had reported E1 batches 0–3. The run
-  directory held only `job.log`. Stage and input hashes are in the
-  [submission manifest](../../native/dli/experiments/r3_primary_submissions.json).
-- **Pickup:** Check status. When the job finishes, verify its archive on
-  MetaCentrum, copy it into a new dated Research-Results directory, verify the
-  local checksums and rerun the independent validator on the copied plan
-  and pinned reference. Use the verified first window as the gate for the
-  remaining MQ windows. If the connection reports `Key has expired`, the
-  author renews Kerberos using `kinit`.
+- **First Shift MQ window verified:** PBS job 25910367 on batches
+  0–4 passed. The archive and independent validator results are in
+  [the primary checkpoints](R3_PRIMARY_CHECKPOINTS.md).
+- **Remaining Shift MQ submitted 25 November:** jobs 25940231
+  (5–9), 25940232 (10–14) and 25940234 (15–19). The [submission manifest](../../native/dli/experiments/r3_primary_submissions.json)
+  pins each immutable stage and records the original 888adc8 release.
+- **Pickup:** Check the three PBS states. Verify the archives on
+  MetaCentrum, copy each to Research-Results, then verify local checksums
+  and rerun the independent validator on the copied plan and reference.
+  Use the complete, verified MQ cohort as the gate for Insert-only. If
+  the connection reports `Key has expired`, the author renews Kerberos
+  using `kinit`.
+- **Separate engineering branch:** `engineering/dli-planner-20261124`
+  at `b8fcd24` contains opt-in training outside the write-blocking
+  transaction. Keep this worker separate from R3's pinned code. The
+  lock attribution and local evaluation are in
+  [the engineering report](DLI_RELATIONAL_INTEGRATION.md) on that branch.
 
 ### Task 4 — Analysis
 
