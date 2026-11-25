@@ -7,6 +7,7 @@ import time
 import psycopg
 
 from native.dli.experiments.run_native300k import compact, write
+from native.dli.experiments.unlocked_training import compact_unlocked
 
 
 def wait_for_write(listener, heap, interval):
@@ -25,12 +26,17 @@ def main():
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--training-chunk-rows", type=int, default=100_000)
     parser.add_argument("--training-export", choices=("range", "full", "sample"), default="range")
+    parser.add_argument("--unlocked-training", action="store_true",
+                        help="train outside write-blocking locks and revalidate before publication")
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--listen", action="store_true",
                         help="wake on an installed statement trigger, with polling as a backstop")
     args = parser.parse_args()
     if args.interval <= 0 or args.threads < 1 or args.training_chunk_rows < 1:
         parser.error("interval, threads and training chunk rows must be positive")
+
+    if args.unlocked_training and args.training_export == "range":
+        parser.error("--unlocked-training requires --training-export full or sample")
 
     with ExitStack() as stack:
         db = stack.enter_context(psycopg.connect("", autocommit=True))
@@ -49,7 +55,17 @@ def main():
         while True:
             status = db.execute("SELECT dli_research.temporal_status(%s::regclass)",
                                 (args.index,)).fetchone()[0]
-            if status["ready"]:
+            if status["ready"] and args.unlocked_training:
+                event = compact_unlocked(db, sys.stdout, status["generation"], False, args.threads,
+                                         args.index, export_mode=args.training_export)
+                # Try a fresh export once before backing off to LISTEN/poll.
+                if event.get("stale_training_source") and not args.once:
+                    status = db.execute("SELECT dli_research.temporal_status(%s::regclass)",
+                                        (args.index,)).fetchone()[0]
+                    if status["ready"]:
+                        compact_unlocked(db, sys.stdout, status["generation"], False, args.threads,
+                                         args.index, export_mode=args.training_export)
+            elif status["ready"]:
                 compact(db, sys.stdout, status["generation"], False, args.threads,
                         args.training_chunk_rows, args.index, export_mode=args.training_export)
             elif args.once:

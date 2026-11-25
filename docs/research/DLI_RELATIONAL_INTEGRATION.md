@@ -151,3 +151,88 @@ checks against the transferred runtime, then passed the release smoke
 with 160 mixed queries, five writer transactions and exact ordered
 top-30 at 9,950 live rows. The loader inspection resolved GSSAPI from
 the bundle's extra-libs directory.
+
+### Compute-node retry
+
+Job 25932555.pbs-m1.metacentrum.cz completed on elmu1-1 in 48 seconds
+with PBS exit 0. The completion marker matched the job and all 38
+archived files passed SHA-256 checks on MetaCentrum and after copy to
+the dated local research archive. Artifact manifest SHA-256:
+4a8c0e796cead010346241760f1ec356c6cbec9b9ca46f5718a42287a6b9ff99.
+The job passed 32 offline tests, 72 recycling checks and the release
+concurrency smoke. The named exhaustive DLI scan matched the exact
+ordered top 30 with 9,950 live rows after 160 mixed queries and five
+writer transactions.
+
+## Train outside the write-blocking transaction
+
+A lock probe started a writer just after export on a 5,000-row
+halfvec(128) fixture. PostgreSQL measured a **2.456-second** wait for the
+writer's heap RowExclusiveLock. The lock log and 182 blocker samples
+identified the maintenance backend's heap ShareLock. The trainer ran
+for 2.368 seconds, native publication for 0.036 seconds and commit for
+0.052 seconds. Export also holds the relation locks.
+
+The worker now accepts `--unlocked-training --training-export sample`
+or a `full` streaming export. It exports under the existing locks,
+commits, then fits the router outside a database transaction. Before
+publication it reacquires the locks and compares the index OID,
+physical file, serving generation, input shape and digest of every
+source vector in traversal order. Validation transfers just one row.
+It retains the native locks through publication, which uses the
+current posting structures. A changed source discards the model.
+The continuous worker retries once then returns to its notification
+and polling loop. Router reuse uses the existing native path. The
+locked worker remains the default and R3 uses its pinned release.
+
+The release fixture rejected stale work after an INSERT, a same-count
+replacement with index-cleanup VACUUM, REINDEX and a competing
+publisher. The mutations used a separate connection with a 500 ms
+lock timeout after export committed. Fresh attempts published when
+ready. A competing publisher made a redundant retry a no-op. Every
+case and the opt-in worker command passed the named exhaustive top-30
+test. The default worker also passed its mixed smoke.
+
+### Paired local workload
+
+The modes ran sequentially on one WSL machine, locked first, with
+fresh databases, 30-second paced read and mixed windows, commit
+notifications, and a two-second polling interval. Both completed
+55 writer transactions and ended at 59,450 live rows. Both named
+exhaustive scans matched the exact ordered top 30.
+
+| Measurement | Original worker | Unlocked training |
+|---|---:|---:|
+| Writer p95 | 36.70 ms | 46.42 ms |
+| Writer p99 | 2,442.12 ms | 60.26 ms |
+| Longest writer transaction | 5,095.71 ms | 66.28 ms |
+| Mixed read p99 | 17.93 ms | 15.86 ms |
+| Publications during capture | 12 | 10 |
+| Discarded stale training attempts | 0 | 1 |
+
+The longest unlocked revalidation took 27.70 ms. The run shows a
+smaller writer tail under this load, with different publication
+progress and a higher writer p95. The digest pass still reads the
+whole source under locks. Frequent writes can repeatedly invalidate
+training. Larger runs need to measure lock time, discarded work,
+buffer backlog and publication rate under sustained updates and VACUUM.
+
+### Verification and evidence
+
+Release vector.so remained at SHA-256
+61aaee53adc02d0e6ff3a98b042320e0c72c4a025a1f5b12ceb8b9f5cdc3722e.
+The native regression and corruption suite passed 34 checks. The
+instrumented recycling suites passed 15, 17, 19 and 21 checks. The 32
+offline tests passed. An initial recycling run used the release
+library and stopped at its first fault assertion. The verified rerun
+used the instrumented library. The first VACUUM fixture dropped below
+5,000 entries. The final test keeps cardinality fixed and checks both
+stale rejection and a successful retry.
+
+Run `python -m native.dli.tests.unlocked_training` with the research
+Python environment and a fresh private PostgreSQL socket. The lock
+attribution, worker checks and paired workload evidence are in
+`/var/tmp/dli-lock-attribution.gWCgIPFH`,
+`/var/tmp/dli-unlocked-final.50bTC95P` and
+`/var/tmp/dli-unlocked-sustained.rqdQm8JC`. Paired evidence manifest
+SHA-256 is 5a6dd011c56c1264f2c749400f61d9d5e2caceb0a5d4c20f109260f35ab96045.
