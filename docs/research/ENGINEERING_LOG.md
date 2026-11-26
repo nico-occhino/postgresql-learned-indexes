@@ -338,3 +338,11 @@ Waiting for the relay's generation acknowledgement preserved the
 event in both arms and passed the independent recovery validator.
 The failure diagnostics and after-data correction are recorded in
 [the sustained protocol](PREREGISTRATION_DLI_SUSTAINED_MAINTENANCE.md).
+
+## Sustained maintenance repeat, 26 November 2026
+
+Job 26001647 passed archive validation and the independent exact,
+restart and recovery checks. The unlocked worker did not lower writer
+service p99 in this pair. It reached 56,000 sampled buffer entries and
+discarded 75 fits, accounting for 152.52 seconds of trainer walltime.
+See [the locked-first results](DLI_SUSTAINED_MAINTENANCE_RESULTS.md).
