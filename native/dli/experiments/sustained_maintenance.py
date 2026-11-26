@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from threading import Event, Thread
+from threading import Condition, Event, Thread
 import time
 
 import numpy as np
@@ -36,6 +36,33 @@ def connect(schema, *, timeout="60s"):
     return db
 
 
+class PublicationLog:
+    """Acknowledge an event only after its JSON record has been flushed."""
+
+    def __init__(self):
+        self.condition = Condition()
+        self.generations = set()
+        self.closed = False
+
+    def record(self, generation):
+        with self.condition:
+            self.generations.add(generation)
+            self.condition.notify_all()
+
+    def close(self):
+        with self.condition:
+            self.closed = True
+            self.condition.notify_all()
+
+    def await_generation(self, generation, deadline):
+        with self.condition:
+            if not self.condition.wait_for(
+                lambda: generation in self.generations or self.closed,
+                timeout=max(0, deadline - time.monotonic()),
+            ) or generation not in self.generations:
+                raise RuntimeError(f"worker did not log committed generation {generation}")
+
+
 @contextmanager
 def worker(schema, mode, path, suffix):
     args = [sys.executable, "-m", "native.dli.experiments.maintain_temporal",
@@ -46,16 +73,23 @@ def worker(schema, mode, path, suffix):
     with (path / f"maintenance-{suffix}.jsonl").open("x") as stdout, (path / f"maintenance-{suffix}.err").open("x") as stderr:
         process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=stderr, text=True)
 
+        log = PublicationLog()
+
         def record():
-            with process.stdout:
-                for line in process.stdout:
-                    row = json.loads(line)
-                    write(stdout, {"observed_at":time.monotonic(), **row})
+            try:
+                with process.stdout:
+                    for line in process.stdout:
+                        row = json.loads(line)
+                        write(stdout, {"observed_at":time.monotonic(), **row})
+                        if row["published"]:
+                            log.record(row["generation"])
+            finally:
+                log.close()
 
         relay = Thread(target=record)
         relay.start()
         try:
-            yield process
+            yield process, log
         finally:
             if process.poll() is None:
                 process.terminate()
@@ -67,13 +101,15 @@ def worker(schema, mode, path, suffix):
             relay.join()
 
 
-def drain(db, process, seconds):
+def drain(db, process, log, seconds):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         if process.poll() is not None:
             raise RuntimeError("maintenance process exited")
         state = db.execute(STATUS).fetchone()[0]
         if not state["ready"]:
+            if state["generation"] > 1:
+                log.await_generation(state["generation"], deadline)
             return state
         time.sleep(.1)
     raise TimeoutError("ready backlog did not drain")
@@ -181,8 +217,8 @@ def run_mode(corpus, queries, live_start, writes, inserts, deletes, period, read
         for ddl in SETUP:
             db.execute(ddl)
         copy_rows(db, corpus, np.arange(1,live_start+1,dtype="<u4"))
-        with worker(schema, mode, path, "load") as process:
-            initial = drain(db, process, drain_seconds)
+        with worker(schema, mode, path, "load") as (process, log):
+            initial = drain(db, process, log, drain_seconds)
             wal = db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
             start = time.monotonic() + 1
             finished = Event()
@@ -194,7 +230,7 @@ def run_mode(corpus, queries, live_start, writes, inserts, deletes, period, read
                     for job in jobs:
                         job.result()
                     load_requests_finished = time.monotonic()
-                    last = drain(db, process, drain_seconds)
+                    last = drain(db, process, log, drain_seconds)
                     load_drained = time.monotonic()
                 finally:
                     finished.set()
@@ -208,8 +244,8 @@ def run_mode(corpus, queries, live_start, writes, inserts, deletes, period, read
         backlog = db.execute(STATUS).fetchone()[0]
         if not backlog["ready"] or backlog["generation"] != last["generation"]:
             raise ValueError("restart fixture did not establish a committed backlog")
-        with worker(schema, mode, path, "restart") as process:
-            resumed = drain(db, process, drain_seconds)
+        with worker(schema, mode, path, "restart") as (process, log):
+            resumed = drain(db, process, log, drain_seconds)
             restart_observed_at = time.monotonic()
         if resumed["generation"] <= backlog["generation"]:
             raise ValueError("restarted worker failed to publish")

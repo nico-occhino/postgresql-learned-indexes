@@ -328,3 +328,13 @@ The bounded reranking and exact fallback fixture passed, including
 replay reused 20,000 drained-buffer pages and reduced physical index size
 27.25% with matching exact-search checks. See
 [DLI_FILTERED_SEARCH_DESIGN.md](DLI_FILTERED_SEARCH_DESIGN.md).
+
+## Sustained maintenance evidence race, 26 November 2026
+
+Job 26000119 completed both database workloads but failed archive
+validation because termination raced the unlocked worker's committed
+publication log. Local fault injection reproduced the original failure.
+Waiting for the relay's generation acknowledgement preserved the
+event in both arms and passed the independent recovery validator.
+The failure diagnostics and after-data correction are recorded in
+[the sustained protocol](PREREGISTRATION_DLI_SUSTAINED_MAINTENANCE.md).

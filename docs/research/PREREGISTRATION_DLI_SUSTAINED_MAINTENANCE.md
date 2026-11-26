@@ -68,3 +68,45 @@ Report publication delay from the first observed ready sample to the
 corresponding committed publication event, with observation coverage.
 An unavailable sample is logged separately rather than counting as
 an empty buffer. Restart delay begins at the recorded ready commit.
+
+## 26 November 2026 after-data harness correction
+
+Job 26000119 exited 1 after 15:40 on alfrid2. Both arms completed the
+paced workload. The unlocked restart committed generation 28 after
+generation 27, and both database recovery audits returned 425,001
+live rows and exact ordered top-30 IDs. The unlocked restart event
+file was empty. The validator rejected the archive. PBS did not
+report a walltime or memory kill.
+
+The launcher previously stopped a restarted worker as soon as SQL
+showed a drained buffer. SQL can observe the committed generation
+before the worker emits the JSON event. A disposable replay with a
+750 ms pause after commit and before the log write reproduced the
+empty event and the original validator rejection. The corrected
+launcher waits within the existing drain deadline for the relay to
+flush the same generation. The independent validator now compares
+the full committed generation sequence with the JSON events. The
+same delayed replay passed with both worker modes after the fix.
+The correction changes evidence capture only. The workload,
+treatments, comparison rules and acceptance gates are unchanged.
+The primary failed archive has not been accepted retroactively.
+
+| Diagnostic from failed archive | Locked | Unlocked |
+|---|---:|---:|
+| Scheduled reads completed | 24,000 | 24,000 |
+| Writer transactions / VACUUMs | 300 / 10 | 300 / 10 |
+| Writer service p99 | 5,063.52 ms | 5,050.23 ms |
+| Writer response p99 from scheduled arrival | 5,063.64 ms | 5,587.73 ms |
+| Publications during the load | 59 | 25 |
+| Stale training attempts | 0 | 73 |
+| Largest observed buffer | 6,000 | 54,923 |
+
+The raw observations make backlog and stale work priority checks for
+any authorized repeat. This job does not support a verified p99 win.
+Storage space and timings are descriptive because the archive failed
+the preregistered evidence gate. The failed run and diagnostic replay
+are preserved under the WSL research-admin campaign
+2026-11-26-pg-sustained-maintenance. Failed archive manifest SHA-256
+09af8f293c5811c008ff9f466bbe7a905acf1d1b8303ee4de661fdd5665f442c.
+Delayed-replay manifest SHA-256
+11c3a9c4be8e2bb0c544f2c2751aedcb8350256a90f4af9db844d1332c8ec943.

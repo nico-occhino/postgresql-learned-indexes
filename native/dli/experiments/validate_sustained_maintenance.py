@@ -76,8 +76,15 @@ def summarize(root):
         restarts = rows(directory/"maintenance-restart.jsonl")
         if any((directory/f"maintenance-{phase}.err").stat().st_size for phase in ("load","restart")):
             raise ValueError("maintenance process reported stderr")
-        if not any(p["published"] for p in restarts):
-            raise ValueError("restarted worker did not record publication")
+        logged = [p["generation"] for p in phases if p["published"]]
+        expected = list(range(2, before["after_load"]["generation"] + 1))
+        if logged != expected:
+            raise ValueError("load log does not cover every committed generation")
+        logged_restart = [p["generation"] for p in restarts if p["published"]]
+        expected_restart = list(range(before["ready_before_restart"]["generation"] + 1,
+                                      before["after_restart"]["generation"] + 1))
+        if logged_restart != expected_restart:
+            raise ValueError("restart log does not match committed generations")
         first_seen_ready = {}
         for row in observed:
             state = row["state"]
