@@ -60,3 +60,13 @@ Both GitHub branch tips matched their local SHAs after a normal fast-forward pus
   26000095 had completed E1R batch 0, and R3 Insert-only job 25998622
   had completed E1 batch 4. Both remained running. Their later windows
   await accepted first-window archives.
+
+- **Insert-only analysis prepared:** independently verified the 24-file
+  raw Qdrant E1 reference against MetaCentrum and archived the identical
+  bytes in WSL. Reproduced the Qdrant-only +0.53809524 pp known-answer
+  contrast. The tested analyzer retains the HNSW first-point upper
+  bound and requires all six PostgreSQL windows. See
+  [the analysis preparation](R3_INSERT_ONLY_ANALYSIS.md).
+- **Running checks:** Insert-only job 25998622 had reached E1 batch 4
+  and trigger job 26000095 had reached E1R batch 1. Both first windows
+  still lacked completion archives, so no additional jobs were released.
