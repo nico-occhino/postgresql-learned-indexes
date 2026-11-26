@@ -1,9 +1,9 @@
 # PostgreSQL learned-index research status
 
-**One sustained-maintenance repeat authorized and submitted.** Job
-26001647 covers the same locked-first pair with the 6612c8f evidence
-harness. If the repeat fails, stop the sustained campaign. The reversed
-pair has no submission in this repeat. R3 Insert-only and the trigger
+**Sustained-maintenance repeat validated.** Job 26001647 passed the
+archive, restart and recovery gates. The unlocked path did not lower
+writer p99 in the single authorized locked-first pair. The results
+are on engineering commit e666f4c. R3 Insert-only and the trigger
 study retain their existing gates.
 
 ## 2026-11-26
@@ -47,3 +47,16 @@ Both GitHub branch tips matched their local SHAs after a normal fast-forward pus
   corpus, resource request and workload. Request 8 AMD CPUs, 64 GiB RAM,
   80 GiB local SSD and 4 h. Scheduler accepted it into q_4h. Verify the
   archive and independently reconcile the corrected generation logs before analysis.
+
+- **Sustained repeat accepted:** 26001647 exited 0 in 00:15:41 on alfrid1.
+  Remote and local artifact checks and the independent validator passed.
+  Both modes recovered to 425,001 live rows and exact ordered top-30.
+  Writer service p99 was 5.208 s locked versus 5.413 s unlocked. The
+  unlocked mode made 25 publications versus 59, reached 56,000 sampled
+  buffer entries versus 6,000, and discarded 75 fits (152.52 trainer
+  seconds). It drained the ready work but did not meet the writer-tail
+  criterion. See [the engineering result](https://github.com/nico-occhino/postgresql-learned-indexes/blob/e666f4cc63f7202659c9837185ef6efb9f289dc7/docs/research/DLI_SUSTAINED_MAINTENANCE_RESULTS.md).
+- **Independent studies:** on the post-repeat check, trigger job
+  26000095 had completed E1R batch 0, and R3 Insert-only job 25998622
+  had completed E1 batch 4. Both remained running. Their later windows
+  await accepted first-window archives.
