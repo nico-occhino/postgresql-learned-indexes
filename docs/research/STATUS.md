@@ -1,5 +1,11 @@
 # PostgreSQL learned-index research status
 
+**Sustained maintenance paused.** Job 26000119 failed the archive evidence
+gate. The harness fix is published at engineering 6612c8f. A new submission
+of the locked-first pair requires author authorization because the failure
+was in evidence capture. The reversed-order pair is still gated. The R3
+Insert-only and independent trigger jobs can continue independently.
+
 ## 2026-11-26
 
 - **Frozen R3, Insert-only:** job 25998622 was running at 01:34:27 on elmu1-1. Peak reported memory at that check was 37,775,116 KiB against 64 GiB. It covers batches 0–5. Validate the full archive, matching plan, distinct live IDs at HNSW ef=30 and resource envelope before releasing windows 1–5.
@@ -18,3 +24,17 @@ Both GitHub branch tips matched their local SHAs after a normal fast-forward pus
 - **Filtered-search and 150K storage fixtures:** engineering d294a13. Validated 96 named query captures, 46 exact fallbacks, materialized output ordering, and four custom/generic plan captures. The 300-candidate cap performed poorly on selective predicates even with correct ordering. The larger paired storage fixture reused 20,000 drained-buffer blocks, with 27.25% fewer physical index bytes and matching exhaustive checks. The bounded milestone is recorded in the engineering log. Release code remains unchanged.
 - **Trigger window analysis:** d3dcb6d requires all seven verified windows; it derives whole-stream training cost from the final prefix only. Two new known-answer tests passed. Total research offline suite: 38.
 - **Pending measurements:** frozen Insert-only window 0, trigger window 0 and the first sustained-load pair. Later jobs await each workload's first validated archive. The 10.12M comparison stays gated on all Insert-only windows. New run archives go to the WSL research-admin campaign directory named by submission date.
+
+- **Sustained-load failure diagnosed:** job 26000119 exited 1 at 00:15:40 on alfrid2.
+  All 38 manifest entries passed on MetaCentrum and after transfer to the WSL
+  study archive. Both arms completed 24,000 reads, 300 commits and 10 VACUUMs.
+  The unlocked worker committed generation 28 and was stopped before its
+  restart event reached the archive. Exact recovery checks and the 425,001-row
+  live ledgers matched. The primary archive failed its evidence gate.
+- **Harness fix verified:** engineering 6612c8f waits for the flushed JSON event
+  for the exact SQL generation. Under a local 750 ms post-commit log delay,
+  the old runner reproduced the exact validator failure. The fixed version
+  passed in both modes. Engineering offline suite passed 34 tests.
+- **Other jobs active:** trigger 26000095 had reached E1 batch 1. R3 Insert-only
+  25998622 had reached E1 batch 3. Neither first window has a completion archive
+  yet. No additional submissions were made.
