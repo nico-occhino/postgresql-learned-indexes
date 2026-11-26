@@ -1,5 +1,12 @@
 # PostgreSQL learned-index research status
 
+**MetaCentrum access blocked pending Kerberos renewal.** The author reported
+that Insert-only 25998622 and trigger 26000095 completed. The existing Perian
+connection returned “Key has expired” for archive access and PBS rejected
+its credentials. The author should run `kinit` in the existing Perian SSH
+session. The job outcomes await archive and independent validation.
+
+
 **Sustained-maintenance repeat validated.** Job 26001647 passed the
 archive, restart and recovery gates. The unlocked path did not lower
 writer p99 in the single authorized locked-first pair. The results
