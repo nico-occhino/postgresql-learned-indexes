@@ -55,3 +55,30 @@ All four MQ windows passed remote and local archive validation and byte-for-byte
 independent validator replay. Mean Recall@30 increased from **81.11% to 91.42%** at nominal 50K, a gain of **+10.31 pp** (paired 95% CI [+10.05, +10.57]). R3a is **supported**. 6/20 batches passed the ±2 pp per-batch TOST. Stream-wide equivalence was not established.
 See the [complete Shift MQ results](R3_SHIFT_MQ_RESULTS.md) for resources,
 training cost, bucket imbalance, per-batch equivalence and analysis provenance.
+
+## Insert-only first window submitted, 26 November 2026
+
+[Job 25998622](https://my.metacentrum.cz/jobs/25998622.pbs-m1.metacentrum.cz)
+covers batches 0–5, with 325,000 live vectors at the end. One node replays
+E1, fixed-centroid IVFFlat, default HNSW and the separately labelled m=4
+HNSW sensitivity arm in serial. All four schemas remain on disk. The job
+uses the previously published release and pinned Insert-only plan. It
+requests 8 AMD CPUs, 64 GiB RAM, 100 GiB node-local SSD and 24 hours. PBS
+accepted it in q_1d. The 12.85 h model and 19.02 h stress projection are
+from the frozen planning evidence, before any Insert-only primary data.
+
+The corpus copy occupies 14.48 GiB. The four relevant index sizes from
+the earlier pilots sum to 1.80 GiB at 190K rows. A linear extrapolation to
+325K gives 3.08 GiB of indexes and approximately 9.1 GiB of generated WAL,
+using the corresponding 5.30 GiB pilot sum. These are planning estimates
+from separate pilot runs, with WAL generation distinct from retained WAL.
+Under an illustrative four-tuples-per-heap-page allowance, four heaps at
+325K require about 2.48 GiB before side relations. The SSD request leaves
+room for training spools, container files, checkpoints and departures
+from those estimates. Peak PBS usage in earlier control pilots was
+35.28 GiB or lower, while the largest completed MQ window used 52.64 GiB.
+The four-arm run is the first measurement of this combination at 325K.
+
+Check the primary validator, resource evidence and default HNSW ef=30
+distinct-live-ID requirement before releasing later windows. Re-estimate
+later windows using the actual evidence from this run.
