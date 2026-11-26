@@ -1,12 +1,5 @@
 # PostgreSQL learned-index research status
 
-**MetaCentrum access blocked pending Kerberos renewal.** The author reported
-that Insert-only 25998622 and trigger 26000095 completed. The existing Perian
-connection returned “Key has expired” for archive access and PBS rejected
-its credentials. The author should run `kinit` in the existing Perian SSH
-session. The job outcomes await archive and independent validation.
-
-
 **Sustained-maintenance repeat validated.** Job 26001647 passed the
 archive, restart and recovery gates. The unlocked path did not lower
 writer p99 in the single authorized locked-first pair. The results
@@ -77,3 +70,11 @@ Both GitHub branch tips matched their local SHAs after a normal fast-forward pus
 - **Running checks:** Insert-only job 25998622 had reached E1 batch 4
   and trigger job 26000095 had reached E1R batch 1. Both first windows
   still lacked completion archives, so no additional jobs were released.
+
+- **First windows accepted after Kerberos renewal:** Insert-only 25998622
+  exited 0 in 04:57:27 and passed all 6,192 default HNSW ef=30 distinct-live
+  checks. Trigger 26000095 exited 0 in 03:28:12 and independently validated
+  157,896 timed rows. It made no threshold-triggered retraining decision.
+  Both archives were verified on storage and in WSL. Later windows remain
+  pending the next-step discussion. See
+  [the first-window results](R3_FIRST_WINDOW_RESULTS.md).

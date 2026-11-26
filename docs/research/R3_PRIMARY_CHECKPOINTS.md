@@ -82,3 +82,11 @@ The four-arm run is the first measurement of this combination at 325K.
 Check the primary validator, resource evidence and default HNSW ef=30
 distinct-live-ID requirement before releasing later windows. Re-estimate
 later windows using the actual evidence from this run.
+
+## Insert-only first window accepted, 26 November 2026
+
+Job 25998622 was verified after Kerberos renewal. All 153 artifact hashes
+and the independently rerun validator matched. Default HNSW ef=30
+returned 30 distinct live IDs on all 6,192 test and validation queries
+at that setting. See [first-window results](R3_FIRST_WINDOW_RESULTS.md)
+for matched recall, observed resources and the Qdrant work comparison.
