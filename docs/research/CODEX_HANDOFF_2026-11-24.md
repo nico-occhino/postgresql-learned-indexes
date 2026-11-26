@@ -100,10 +100,18 @@ then Qdrant `SHIFT_MECHANISM.md` and `DLI_BEST_RULE.md`.
 - **Shift MQ primary complete:** All four windows passed checksum and
   independent validation. E1R gained +10.31 pp at 50K. 6/20 batches passed the ±2 pp per-batch TOST. Stream-wide equivalence was not established.
   See the [primary results](R3_SHIFT_MQ_RESULTS.md).
-- **Pickup:** Prepare Insert-only using the frozen windows and the pinned
-  release. Check the four-arm scratch and memory envelope before submission.
-  Keep the Shift results and analysis immutable. If the connection reports
-  `Key has expired`, the author renews Kerberos using `kinit`.
+- **Insert-only first window:** PBS job 25998622 covers batches 0–5 with
+  all four frozen arms. Validate the archive, the distinct-live top-30
+  requirement at default HNSW ef=30 and the observed resource envelope
+  before staging the later windows. See [the checkpoint](R3_PRIMARY_CHECKPOINTS.md).
+  If Kerberos reports `Key has expired`, the author renews it using `kinit`.
+- **Separate Shift diagnostic:** Replaying Qdrant's publication boundaries
+  in PostgreSQL matched the aggregate topology at batches 10–12. At batch 11
+  the 32-query validation recall gap narrowed from 22.50 to 0.21 pp.
+  See [the replay](DLI_SHIFT_TOPOLOGY_REPLAY.md).
+- **Separate policy study:** The [8× imbalance trigger protocol](PREREGISTRATION_DLI_IMBALANCE_TRIGGER.md)
+  is recorded before independent stream outcomes. The [native and CLIP preflights](DLI_IMBALANCE_TRIGGER_PREFLIGHT.md)
+  passed. The full policy comparison and operational timing remain pending.
 - **Separate engineering branch:** `engineering/dli-planner-20261124`
   at `b8fcd24` contains opt-in training outside the write-blocking
   transaction. Keep this worker separate from R3's pinned code. The
