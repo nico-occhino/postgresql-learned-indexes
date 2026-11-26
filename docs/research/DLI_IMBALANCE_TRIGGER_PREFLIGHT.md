@@ -38,3 +38,24 @@ python -m native.dli.experiments.validate_shift_imbalance PLAN NEW_REPLAY
 ```
 
 [Preregistration](PREREGISTRATION_DLI_IMBALANCE_TRIGGER.md)
+
+## Independent inputs verified
+
+The 1M-vector slice and exact Float64 plan are ready. All 205 payload
+hashes passed. The 20 snapshots end at 919,937 live rows. The 1,000 MQ
+test and 32 MQ validation queries match ordered, distinct held-out
+source IDs. None of the held-out IDs occur in the insert stream.
+Input manifest SHA-256
+90f117f8b95c4c6fe2266cc178ef8ec1284c57d091805bb7aec679d1ca1deabf.
+The full input is in `/var/tmp/pg-dli-trigger-inputs.a6jPVe6D`. The compact
+provenance copy is in `2026-11-26-pg-r3-followups/fresh-input-pins`
+under Research-Results.
+
+The first production-scale policy run needs a measured launch envelope.
+The slowest completed two-arm MQ window took 14 h 29 min for five
+snapshots. Scaling by three arms and adding 20% contingency gives
+approximately 26.1 hours for a comparable window. That is a planning
+proxy, not runtime evidence for the new stream. Use shorter
+windows if this projection holds. Each window has to replay the
+prefix with all three arms and preserve the complete 20-snapshot
+estimand. The fresh inputs contain no candidate-policy results.
