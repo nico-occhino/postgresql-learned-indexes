@@ -320,3 +320,11 @@ an obsolete anchor as a sealed posting page. Legacy grants and the
 protected fallback survived the upgrade and fault suites. The 60K
 paired storage fixture saved another nine blocks. See [the ownership
 and measurement report](DLI_DRAINED_BUFFER_REUSE.md).
+
+## Filtered reranking and larger drained-buffer fixture, 26 November 2026
+
+The bounded reranking and exact fallback fixture passed, including
+96 query captures and four custom/generic plan captures. A 150K paired
+replay reused 20,000 drained-buffer pages and reduced physical index size
+27.25% with matching exact-search checks. See
+[DLI_FILTERED_SEARCH_DESIGN.md](DLI_FILTERED_SEARCH_DESIGN.md).
