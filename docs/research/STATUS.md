@@ -1,10 +1,10 @@
 # PostgreSQL learned-index research status
 
-**Sustained maintenance paused.** Job 26000119 failed the archive evidence
-gate. The harness fix is published at engineering 6612c8f. A new submission
-of the locked-first pair requires author authorization because the failure
-was in evidence capture. The reversed-order pair is still gated. The R3
-Insert-only and independent trigger jobs can continue independently.
+**One sustained-maintenance repeat authorized and submitted.** Job
+26001647 covers the same locked-first pair with the 6612c8f evidence
+harness. If the repeat fails, stop the sustained campaign. The reversed
+pair has no submission in this repeat. R3 Insert-only and the trigger
+study retain their existing gates.
 
 ## 2026-11-26
 
@@ -38,3 +38,12 @@ Both GitHub branch tips matched their local SHAs after a normal fast-forward pus
 - **Other jobs active:** trigger 26000095 had reached E1 batch 1. R3 Insert-only
   25998622 had reached E1 batch 3. Neither first window has a completion archive
   yet. No additional submissions were made.
+
+- **Sustained repeat submitted:** 26001647.pbs-m1.metacentrum.cz,
+  stage stage-maint-6612c8f-repeat.bn0llwX8. Harness revision
+  6612c8f797ed3c44429f9cac278df51ae0a55c6e. Deployment SHA-256
+  f5453a6ab935f311e9c422808c1c242f203c54c90880ff804cf4e934694584a2.
+  Both modes run on one node, locked first, with the same release binary,
+  corpus, resource request and workload. Request 8 AMD CPUs, 64 GiB RAM,
+  80 GiB local SSD and 4 h. Scheduler accepted it into q_4h. Verify the
+  archive and independently reconcile the corrected generation logs before analysis.
