@@ -97,18 +97,13 @@ then Qdrant `SHIFT_MECHANISM.md` and `DLI_BEST_RULE.md`.
   purchase trace. The 60K fixture passed eight independent page reconciliations
   and 768 purchase checks. `888adc8` contains the primary runner and archive
   validator. See [engineering evidence](ENGINEERING_LOG.md).
-- **First Shift MQ window verified:** PBS job 25910367 on batches
-  0–4 passed. The archive and independent validator results are in
-  [the primary checkpoints](R3_PRIMARY_CHECKPOINTS.md).
-- **Remaining Shift MQ submitted 25 November:** jobs 25940231
-  (5–9), 25940232 (10–14) and 25940234 (15–19). The [submission manifest](../../native/dli/experiments/r3_primary_submissions.json)
-  pins each immutable stage and records the original 888adc8 release.
-- **Pickup:** Check the three PBS states. Verify the archives on
-  MetaCentrum, copy each to Research-Results, then verify local checksums
-  and rerun the independent validator on the copied plan and reference.
-  Use the complete, verified MQ cohort as the gate for Insert-only. If
-  the connection reports `Key has expired`, the author renews Kerberos
-  using `kinit`.
+- **Shift MQ primary complete:** All four windows passed checksum and
+  independent validation. E1R gained +10.31 pp at 50K. 6/20 batches passed the ±2 pp per-batch TOST. Stream-wide equivalence was not established.
+  See the [primary results](R3_SHIFT_MQ_RESULTS.md).
+- **Pickup:** Prepare Insert-only using the frozen windows and the pinned
+  release. Check the four-arm scratch and memory envelope before submission.
+  Keep the Shift results and analysis immutable. If the connection reports
+  `Key has expired`, the author renews Kerberos using `kinit`.
 - **Separate engineering branch:** `engineering/dli-planner-20261124`
   at `b8fcd24` contains opt-in training outside the write-blocking
   transaction. Keep this worker separate from R3's pinned code. The

@@ -48,3 +48,10 @@ pairs the E1 minus E1R level-2 slot imbalance with the E1R minus E1
 recall gain. Training time comes from the last window because it replays
 the full prefix on one node. The other replay prefixes are excluded
 from that total.
+
+## Shift MQ primary complete, 26 November 2026
+
+All four MQ windows passed remote and local archive validation and byte-for-byte
+independent validator replay. Mean Recall@30 increased from **81.11% to 91.42%** at nominal 50K, a gain of **+10.31 pp** (paired 95% CI [+10.05, +10.57]). R3a is **supported**. 6/20 batches passed the ±2 pp per-batch TOST. Stream-wide equivalence was not established.
+See the [complete Shift MQ results](R3_SHIFT_MQ_RESULTS.md) for resources,
+training cost, bucket imbalance, per-batch equivalence and analysis provenance.
