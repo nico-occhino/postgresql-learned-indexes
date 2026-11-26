@@ -10,12 +10,15 @@ import numpy as np
 from native.dli.experiments.analyze_r3_replication import read_rows
 from native.dli.experiments.r3_validation import LATE_BUDGETS, first_crossing, id_digest, load_plan, paired_batch_difference, recall
 from native.dli.experiments.run_native300k import INDEX, scan_names
-from native.dli.experiments.run_shift_imbalance import ARMS
+from native.dli.experiments.run_shift_imbalance import ARMS, WINDOWS
 
 
-def validate(plan_root, directory):
+def validate(plan_root, directory, window=None):
     plan = load_plan(plan_root, None)
-    batches = {batch["index"]:batch for batch in plan["batches"]}
+    first, last = window or (0, len(plan["batches"]) - 1)
+    batches = {batch["index"]:batch for batch in plan["batches"][:last + 1]}
+    measured = list(range(first, last + 1))
+    result_keys = {(a,b) for a in ARMS for b in measured}
     arms_batches = {(a,b) for a in ARMS for b in batches}
     expected_paths = {"default","exact","full",*LATE_BUDGETS}
     gold, live, counts = {}, {}, {}
@@ -47,20 +50,20 @@ def validate(plan_root, directory):
     for row in read_rows(directory/"plans.jsonl"):
         key = row["arm"],row["batch"]
         setting = row["setting"]
-        if key not in arms_batches or setting in plans[key] or setting not in expected_paths:
+        if key not in result_keys or setting in plans[key] or setting not in expected_paths:
             raise ValueError("unexpected or duplicate policy plan")
         if setting != "default":
             expected = {("Seq Scan",None)} if setting == "exact" else {("Index Scan",INDEX)}
             if scan_names(row["plan"]) != expected:
                 raise ValueError("wrong policy execution plan")
         plans[key].add(setting)
-    if any(plans[key] != expected_paths for key in arms_batches):
+    if any(plans[key] != expected_paths for key in result_keys):
         raise ValueError("incomplete policy plans")
 
     known = defaultdict(dict)
     for row in read_rows(directory/"known.jsonl"):
         arm,b,panel,query,kind = (row[k] for k in ("arm","batch","panel","query","setting"))
-        if (arm,b) not in arms_batches or kind not in ("exact","full"):
+        if (arm,b) not in result_keys or kind not in ("exact","full"):
             raise ValueError("invalid policy known-answer scope")
         target = gold[b,panel][query].tolist()
         actual = row["ids"]
@@ -69,7 +72,7 @@ def validate(plan_root, directory):
                 or row["recall"] != recall(actual,target)):
             raise ValueError("bad policy known-answer IDs")
         known[key][query] = row["recall"],row["exact_tie"]
-    for arm,b in arms_batches:
+    for arm,b in result_keys:
         for panel in ("mq","mq_val"):
             for kind in ("exact","full"):
                 rows = known[arm,b,panel,kind]
@@ -86,13 +89,13 @@ def validate(plan_root, directory):
         arm,b,panel,setting,query = (row[k] for k in ("arm","batch","panel","setting","query"))
         group = results[arm,b,panel,setting]
         actual = row["ids"]
-        if ((arm,b) not in arms_batches or setting not in LATE_BUDGETS or query in group
+        if ((arm,b) not in result_keys or setting not in LATE_BUDGETS or query in group
                 or row["fallbacks"] or row["trace_ids"] != actual or row["scored"] > row["posting_slots"]
                 or len(actual)!=30 or len(set(actual))!=30 or not set(actual)<=live[b]
                 or row["recall"]!=recall(actual,gold[b,panel][query])):
             raise ValueError("bad policy timed capture")
         group[query] = row["recall"],row["scored"]
-    for arm,b in arms_batches:
+    for arm,b in result_keys:
         for panel in ("mq","mq_val"):
             for setting in LATE_BUDGETS:
                 if set(results[arm,b,panel,setting]) != set(range(counts[b,panel])):
@@ -116,24 +119,25 @@ def validate(plan_root, directory):
             raise ValueError("publication disagrees with policy records")
 
     paired = {a:np.array([[results[a,b,"mq",50_000][q][0] for q in range(counts[b,"mq"])]
-                         for b in batches]) for a in ARMS}
+                         for b in measured]) for a in ARMS}
     fit = {a:sum(r["training"]["trainer_wall_seconds"] for r in events if r["training"])
            for a,events in published.items()}
-    report = {"batches":len(batches), "timed_rows":sum(map(len,results.values())),
+    report = {"batches":len(measured), "window":[first,last], "timed_rows":sum(map(len,results.values())),
               "trainer_wall_s":fit, "maintenance_s":dict(maintenance),
               "triggered_retrains":sum(d["retrain"] for d in decisions),
               "census_decision_s":sum(d["census_and_decision_s"] for d in decisions),
               "mean_recall_at_50k":{a:float(x.mean()) for a,x in paired.items()}}
+    report["paired_recall_at_50k"] = {arm: rows.tolist() for arm, rows in paired.items()}
     report["curves"] = []
     for arm in ARMS:
-        for batch in batches:
+        for batch in measured:
             points = [results[arm,batch,"mq",setting].values() for setting in LATE_BUDGETS]
             recalls = [statistics.mean(r for r,_ in rows) for rows in points]
             work = [statistics.mean(w for _,w in rows) for rows in points]
             crossing, disposition = first_crossing(recalls,work)
             report["curves"].append({"arm":arm,"batch":batch,"budgets":LATE_BUDGETS,"recall":recalls,
                                      "mean_scored":work,"scores_at_90":crossing,"bracket":disposition})
-    if len(batches) == 20:
+    if len(measured) == 20:
         report["paired_contrasts"] = {}
         draws = np.random.default_rng(20261127).integers(0, paired["e1"].shape[1],
                                                         size=(10_000,paired["e1"].shape[1]))
@@ -158,7 +162,13 @@ def main():
     parser.add_argument("plan",type=Path)
     parser.add_argument("replay",type=Path)
     args = parser.parse_args()
-    print(json.dumps(validate(args.plan,args.replay),indent=2,allow_nan=False))
+    scope = json.loads((args.replay / "scope.json").read_text())
+    window = tuple(scope["window"])
+    if not (args.replay / "COMPLETE").is_file() or (
+        not scope["fixture"] and window not in WINDOWS
+    ):
+        raise ValueError("incomplete or unexpected replay scope")
+    print(json.dumps(validate(args.plan,args.replay,window),indent=2,allow_nan=False))
 
 
 if __name__=="__main__":

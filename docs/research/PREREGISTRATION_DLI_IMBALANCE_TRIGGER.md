@@ -106,3 +106,23 @@ validate the trigger and native publication agreement on a disposable
 fixture, and check resource feasibility. Preserve failed attempts and
 all archive hashes. Changes after the first fresh outcome require a
 dated amendment and separate exploratory reporting.
+
+## 26 November 2026 pre-data execution amendment
+
+The original protocol was published as 7dedbad, reachable from the
+verified GitHub tip 6671888 before this launch. No fresh policy
+outcomes existed when these windows were selected. Windows are 0–2,
+3–5, 6–8, 9–11, 12–14, 15–17 and 18–19. Each job replays the prefix
+from batch zero for all three arms, then measures its designated
+snapshots. All 20 snapshots retain equal weight. Obtain cumulative fit
+and maintenance time from the full prefix of the final job. Never add
+repeated prefix costs from different windows.
+
+The slowest prior five-snapshot, two-arm Shift window took 14 h 29 min.
+Scaling the measured interval by 3/5 and by three arms over two, adding
+20% and another hour for prefix variability gives about 16.7 h. This
+is a planning estimate. The first window will provide a primary
+resource check. Request 8 AMD CPUs, 96 GiB RAM, 80 GiB SSD and 24 h,
+and count this job against the shared queue cap. The three heaps
+coexist but the arms execute serially. The fresh slice is 1.43 GiB.
+Pause remaining windows if correctness or the resource check fails.

@@ -18,6 +18,7 @@ from native.dli.experiments.run_native300k import compact
 from native.dli.experiments.temporal_quality import sha256, write
 
 ARMS = ("e1", "e1r", "trigger")
+WINDOWS = ((0, 2), (3, 5), (6, 8), (9, 11), (12, 14), (15, 17), (18, 19))
 
 
 class TriggerCapture:
@@ -55,7 +56,7 @@ def publish_ready(db, arm, iteration, threads, publications, decisions):
                           "model_reused":event["model_reused"]})
 
 
-def run_arm(db, arm, plan, root, corpus, out):
+def run_arm(db, arm, plan, root, corpus, out, window=None):
     db.execute(f"CREATE SCHEMA study_{arm}")
     db.execute(f"SET search_path=study_{arm},public")
     db.execute("CREATE TABLE live(id int PRIMARY KEY, embedding halfvec(768) NOT NULL)")
@@ -65,7 +66,8 @@ def run_arm(db, arm, plan, root, corpus, out):
                                    primary_window=(0,19), primary_panel="mq", plan=root)
     streams = {k:TriggerCapture(out[k]) for k in ("plans","known","gates","rows")} if arm == "trigger" else out
     iteration = buffered = 0
-    for batch in plan["batches"]:
+    first, last = window or (0, len(plan["batches"]) - 1)
+    for batch in plan["batches"][:last + 1]:
         started = time.perf_counter()
         batch_index = batch["index"]
         inserts = np.fromfile(root / f"batch_{batch_index:02d}" / "insert.u32", "<u4")
@@ -90,7 +92,8 @@ def run_arm(db, arm, plan, root, corpus, out):
                               "live_sha256":digest, "maintenance_and_build_s":time.perf_counter()-started})
         # The frozen helper uses the distinct arm name to label rows. The
         # trigger serves through the same E1 plan name and effort grid.
-        capture(db, capture_args, batch, "e1" if arm == "trigger" else arm, corpus, live, streams)
+        if batch_index >= first:
+            capture(db, capture_args, batch, "e1" if arm == "trigger" else arm, corpus, live, streams)
         print(f"{arm} batch={batch_index} live={len(live)} publications={iteration}", flush=True)
 
 
@@ -127,6 +130,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("plan", "corpus", "inputs", "out"):
         parser.add_argument(key, type=Path)
+    parser.add_argument("--window", type=int, nargs=2)
+    parser.add_argument("--fixture", action="store_true", help="explicitly label a reduced local rehearsal")
     args = parser.parse_args()
     if not Path(os.environ.get("PGHOST","")).is_absolute():
         parser.error("a private PostgreSQL socket is required")
@@ -137,11 +142,18 @@ def main():
     if sha256(args.corpus) != expected["corpus.f16le"] or sha256(args.plan/"plan.json") != expected["plan/plan.json"]:
         raise ValueError("fresh corpus or plan does not match the pinned input manifest")
     plan = load_plan(args.plan, None)
-    if ((plan["scenario"],plan["seed"],plan["rows"]) != ("shift",20261127,1_000_000) or
-        [b["index"] for b in plan["batches"]] != list(range(20)) or
-        any((b["sets"]["mq"]["n"],b["sets"]["mq_val"]["n"]) != (1000,32) for b in plan["batches"])):
-        raise ValueError("plan is outside the preregistered Shift scope")
-    corpus = np.memmap(args.corpus, dtype="<f2", mode="r").reshape(1_000_000,DIM)
+    count = len(plan["batches"])
+    window = tuple(args.window) if args.window else (0, count - 1)
+    if plan["scenario"] != "shift" or plan["seed"] != 20261127:
+        raise ValueError("wrong Shift scenario or seed")
+    if args.fixture:
+        if plan["rows"] > 60_000 or not 0 <= window[0] <= window[1] < count:
+            raise ValueError("invalid reduced rehearsal scope")
+    elif (plan["rows"] != 1_000_000 or [b["index"] for b in plan["batches"]] != list(range(20))
+          or window not in WINDOWS or any((b["sets"]["mq"]["n"],b["sets"]["mq_val"]["n"]) != (1000,32)
+                                          for b in plan["batches"])):
+        raise ValueError("plan or window is outside the preregistered Shift scope")
+    corpus = np.memmap(args.corpus, dtype="<f2", mode="r").reshape(plan["rows"], DIM)
     verify_query_cohorts(args.plan, plan, corpus)
     args.out.mkdir()
     with ExitStack() as stack:
@@ -152,7 +164,8 @@ def main():
                     "SET jit=off", "SET max_parallel_workers_per_gather=0"):
             db.execute(sql)
         for arm in ARMS:
-            run_arm(db, arm, plan, args.plan, corpus, out)
+            run_arm(db, arm, plan, args.plan, corpus, out, window)
+    (args.out / "scope.json").write_text(json.dumps({"window":window, "fixture":args.fixture}) + "\n")
     (args.out/"COMPLETE").write_text("Shift policy replay complete; independent validation pending\n")
 
 
