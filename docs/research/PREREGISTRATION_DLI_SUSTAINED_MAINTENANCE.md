@@ -42,3 +42,29 @@ SHA-256 818078dd224b4636ed77af2c6becdfed9c6bd32b64d99fcc6477a650a3caf350.
 Before primary measurements, finish the engineering gate, validate the
 same inner runner on a reduced local trace, and pin the resource
 envelope and any still-open implementation details.
+
+## Launch evidence, 26 November 2026, pre-data
+
+The bounded run passed the full independent trace and recovery validator:
+both modes served 60 scheduled reads and 12 transactions and ran three
+VACUUMs. Both restarted with ready work, published and recovered to
+15,881 live rows. Every named exhaustive query matched sequential
+exact SQL. The rehearsal validates instrumentation and lifecycle paths.
+It does not estimate the primary latency contrast.
+
+- Release binary SHA-256: 61aaee53adc02d0e6ff3a98b042320e0c72c4a025a1f5b12ceb8b9f5cdc3722e.
+- Engineering source slice SHA-256: 595b2c589426c6762c3c9bccfbe4fc84d7361421c3988fa6e3ceae45a2fc33a9.
+- Expanded fixed trace and held-out query ID SHA-256: 2ba3211d8d4ee6de52833962523509ce0afb58ffcc8e52313136539637bcfadc. This hashes
+  the integer schedules, using canonical JSON with sorted keys and no
+  whitespace.
+- First pair is locked-first. Request 8 AMD CPUs, 64 GiB RAM, 80 GiB
+  of local SSD and 4 h. The full copied corpus occupies 14.48 GiB.
+  Each arm loads up to 425,001 rows after the recovery marker. The
+  prior larger MQ jobs fit under 64 GiB. Training uses two threads.
+  A run that fails to drain or exceeds a resource gate stops that arm
+  and is retained for diagnosis.
+
+Report publication delay from the first observed ready sample to the
+corresponding committed publication event, with observation coverage.
+An unavailable sample is logged separately rather than counting as
+an empty buffer. Restart delay begins at the recorded ready commit.

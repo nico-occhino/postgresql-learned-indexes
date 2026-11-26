@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+#PBS -N pg-dli-maintenance
+#PBS -l select=1:ncpus=8:mem=64gb:scratch_ssd=80gb:cpu_vendor=amd
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -S /bin/bash
+set -euo pipefail
+umask 077
+
+if [[ ${1:-} == --inside ]]; then
+    cd "$2"
+    work=$PWD
+    order=$3
+    export PYTHONPATH="$work/source"
+    python/bin/python3.12 -m venv env
+    env/bin/python -m pip install --disable-pip-version-check --no-index --no-deps wheels/*.whl
+    env/bin/python -m pip check
+    bash source/native/dli/experiments/run_sustained_maintenance.sh "$work" "$work/corpus.f16le" "$order"
+    env/bin/python -m native.dli.experiments.validate_sustained_maintenance replay > validation.json
+    exit
+fi
+
+: "${PBS_JOBID:?}" "${PBS_O_WORKDIR:?}" "${SCRATCHDIR:?}" "${MAINT_STAGE:?}" "${MAINT_CORPUS:?}" "${MAINT_ORDER:?}"
+case "$MAINT_ORDER" in locked-first|unlocked-first) ;; *) exit 2 ;; esac
+out="$PBS_O_WORKDIR/runs/$PBS_JOBID"
+work=$(mktemp -d "$SCRATCHDIR/pg-maintenance.XXXXXXXX")
+mkdir "$out"
+exec > >(tee "$out/job.log") 2>&1
+persist() {
+    local rc=$? file
+    trap - EXIT
+    set +e
+    for file in host.txt request.tsv initdb.log server.log validation.json revision.txt DEPLOYMENT.SHA256 \
+                bounded-gate.txt replay; do
+        if [[ -e "$work/$file" ]]; then cp -r "$work/$file" "$out/" || rc=1; fi
+    done
+    if ((rc)); then printf '%s\n' "$rc" > "$out/FAILED"
+    else printf '%s\n' "$PBS_JOBID" > "$out/COMPLETE"; fi
+    (cd "$out" && find . -type f ! -name job.log ! -name ARTIFACTS.SHA256 -print0 |
+         sort -z | xargs -0 -r sha256sum > ARTIFACTS.SHA256 && sha256sum --quiet -c ARTIFACTS.SHA256) ||
+      {
+        if [[ -e "$out/COMPLETE" ]]; then mv "$out/COMPLETE" "$out/UNVERIFIED"; fi
+        printf '1\n' > "$out/FAILED"
+        rc=1
+      }
+    exit "$rc"
+}
+trap persist EXIT
+trap 'exit 143' TERM INT
+cd "$work"
+printf '%s\t%s\n' "$PBS_JOBID" "$MAINT_ORDER" > request.tsv
+{ hostname -f; df -PB1 "$work"; lscpu; } > host.txt
+case "$(findmnt -n -T "$work" -o FSTYPE)" in nfs*|cifs|fuse*|"") exit 1 ;; esac
+df -PB1 "$work" | awk 'NR==2 {exit !($4 >= 60*1024^3)}'
+grep -Eq '^Vendor ID:[[:space:]]+AuthenticAMD$' host.txt
+cp "$MAINT_STAGE/"* .
+sha256sum --quiet -c DEPLOYMENT.SHA256
+cp "$MAINT_CORPUS" corpus.f16le
+echo 'f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5  corpus.f16le' | sha256sum --quiet -c
+mkdir runtime python wheels source
+tar -xzf postgres18-pgvector087.tar.gz -C runtime
+tar -xzf python.tar.gz -C python
+tar -xzf wheels.tar.gz -C wheels
+tar -xzf source.tar.gz -C source
+cp vector-release.so runtime/usr/lib/postgresql/18/lib/vector.so
+cp source/native/dli/extension/*.sql source/native/dli/extension/dli.control runtime/usr/share/postgresql/18/extension/
+singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
+    /bin/bash /lab/run_sustained_maintenance.pbs --inside /lab "$MAINT_ORDER"
