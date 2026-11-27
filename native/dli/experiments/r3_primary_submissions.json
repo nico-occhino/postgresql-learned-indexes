@@ -253,7 +253,7 @@
         "cpu_vendor": "amd",
         "walltime": "24:00:00"
       },
-      "active_jobs_before_submit": 1,
+      "active_jobs_before_submit": null,
       "stage": "stage-r3-insert-15.9yiyepJS",
       "sha256": {
         "deployment": "bbe334a1bd4aafad618d3aae5fa19b1dabaab06d34c19ba5da74f8daa1c2f1fe",
@@ -264,7 +264,8 @@
         "corpus": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
         "insert_only_reference": "e0c90ac4bbce99ecb854f285f01c790d63d9a82433352dc34773e95584cd2ea2"
       },
-      "released_binary_matches_local_fixture": true
+      "released_binary_matches_local_fixture": true,
+      "pbs_multi_job_query_observed_count": 1
     },
     {
       "job_id": "26041867.pbs-m1.metacentrum.cz",
@@ -286,7 +287,7 @@
         "cpu_vendor": "amd",
         "walltime": "24:00:00"
       },
-      "active_jobs_before_submit": 1,
+      "active_jobs_before_submit": null,
       "stage": "stage-r3-insert-18.vdDntkJK",
       "sha256": {
         "deployment": "bbe334a1bd4aafad618d3aae5fa19b1dabaab06d34c19ba5da74f8daa1c2f1fe",
@@ -297,7 +298,8 @@
         "corpus": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
         "insert_only_reference": "e0c90ac4bbce99ecb854f285f01c790d63d9a82433352dc34773e95584cd2ea2"
       },
-      "released_binary_matches_local_fixture": true
+      "released_binary_matches_local_fixture": true,
+      "pbs_multi_job_query_observed_count": 1
     },
     {
       "job_id": "26041873.pbs-m1.metacentrum.cz",
@@ -319,7 +321,7 @@
         "cpu_vendor": "amd",
         "walltime": "24:00:00"
       },
-      "active_jobs_before_submit": 1,
+      "active_jobs_before_submit": null,
       "stage": "stage-r3-insert-20.ux87nsqT",
       "sha256": {
         "deployment": "bbe334a1bd4aafad618d3aae5fa19b1dabaab06d34c19ba5da74f8daa1c2f1fe",
@@ -330,7 +332,8 @@
         "corpus": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
         "insert_only_reference": "e0c90ac4bbce99ecb854f285f01c790d63d9a82433352dc34773e95584cd2ea2"
       },
-      "released_binary_matches_local_fixture": true
+      "released_binary_matches_local_fixture": true,
+      "pbs_multi_job_query_observed_count": 1
     }
   ]
 }

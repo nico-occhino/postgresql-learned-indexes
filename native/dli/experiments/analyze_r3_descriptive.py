@@ -12,6 +12,12 @@ from native.dli.experiments.r3_validation import BUDGETS, LATE_BUDGETS, paired_b
 
 FIXED_BUDGET = 50_000
 QUERY_COUNT = 1000
+QDRANT_PINS = {
+    "shift": ("25859944.pbs-m1.metacentrum.cz",
+              "32395bddbc1f20741a75ed78f6c535d6bc04fdec12702e0175ac374fc2079760"),
+    "constant_r": ("25859940.pbs-m1.metacentrum.cz",
+                   "1c5941b81d8c32bfefcfc7392011b92119f73359b09bef730516415990045513"),
+}
 
 
 def checked_files(root, manifest, names):
@@ -101,8 +107,10 @@ def analyze(archives, qdrant_root, scenario, panel):
     sources = {arm: f"{scenario}-{arm.upper()}" for arm in arms}
     qplan = f"plans/{scenario}/plan.json"
     completion = json.loads((qdrant_root / "COMPLETE.json").read_text())
-    if completion["status"] != "complete" or completion["scenario"] != scenario:
-        raise ValueError("Qdrant reference is not a completed matching study")
+    job, plan_sha = QDRANT_PINS[scenario]
+    if ((completion["status"], completion["scenario"], completion["job"]) != ("complete", scenario, job)
+            or file_hash(qdrant_root / qplan) != plan_sha):
+        raise ValueError("Qdrant reference differs from the frozen source")
     checked_files(qdrant_root, "SHA256SUMS", [
         qplan,
         *(f"{source}/batch_{b:02d}/rows.jsonl" for source in sources.values() for b in batches),

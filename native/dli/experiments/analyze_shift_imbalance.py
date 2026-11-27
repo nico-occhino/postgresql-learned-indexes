@@ -90,7 +90,11 @@ def main():
     for path in inputs:
         if path.name != "validation.json":
             p.error("pass validation.json from each validated trigger archive")
-        checked_files(path.parent, "ARTIFACTS.SHA256", ["COMPLETE", "validation.json"])
+        root = path.parent
+        # The trigger runner writes its outer marker after the manifest.
+        if (root / "FAILED").exists() or (root / "COMPLETE").read_text().strip() != root.name:
+            raise ValueError("the trigger archive did not complete")
+        checked_files(root, "ARTIFACTS.SHA256", ["replay/COMPLETE", "validation.json"])
         windows.append(json.loads(path.read_text()))
     report = analyze(windows)
     final = next(path.parent for path, window in zip(inputs, windows, strict=True)

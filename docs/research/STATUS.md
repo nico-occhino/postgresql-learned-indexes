@@ -1,6 +1,6 @@
 # PostgreSQL learned-index research status
 
-**Running or queued:** eight PostgreSQL jobs at the latest PBS reconciliation.
+**Running:** all eight PostgreSQL jobs at the latest PBS reconciliation.
 All five remaining frozen Insert-only windows and three trigger windows are
 released. Await exit status, verified archive transfer and independent validation.
 
@@ -39,6 +39,13 @@ resource projection that fits 24 h. **Author action:** none at this checkpoint.
 - Counterbalanced maintenance amendment published on engineering 77ca994.
   Four additional pairs alternate modes, use harness 6612c8f and preserve the
   release and workload. Pair 2 will be unlocked first.
+- Local filtered decision committed on engineering 6fa07d2. All 96
+  comparison rows and eight prepared plans were verified. Exact attained
+  full recall at 0.1% and 1%; stopping expansion at 30 qualifying rows
+  underperformed on recall even with full results at 10% and 50%. The fixture
+  left the production planner unchanged.
+- Descriptive and trigger analysis entry points are prepared. Full analysis
+  still requires all frozen windows for each study.
 - [Cross-engine synthesis](CROSS_ENGINE_SYNTHESIS.md) and
   [10.12M protocol](PREREGISTRATION_DLI_10M_SAME_NODE.md) published.
   The preliminary 27.46 h stress proxy including contingency already exceeds
