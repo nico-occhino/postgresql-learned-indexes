@@ -4,13 +4,28 @@
 All five remaining frozen Insert-only windows and three trigger windows are
 released. Await exit status, verified archive transfer and independent validation.
 
-**Waiting for a slot:** trigger 12–14, 15–17 and 18–19, followed by the first
-Shift IDS, Shift OOD and Constant-R windows. Their later windows require first-window
-acceptance. Maintenance pair 2 is preregistered and waits behind this release
-order. The 10.12M comparison is on hold pending all Insert-only windows and a
-resource projection that fits 24 h. **Author action:** none at this checkpoint.
+**Waiting for a slot:** counterbalanced maintenance pair 2 takes the next
+PostgreSQL slot. Continue subsequent pairs after admission of the previous
+pair. Then release trigger 12–14, 15–17 and 18–19, followed by the first
+Shift IDS, Shift OOD and Constant-R windows and their later windows after
+first-window validation. The running jobs and Qdrant jobs are protected.
+
+**Blocked:** 10.12M requires all six accepted Insert-only windows and a
+complete projection ≤40 h for the single-job 48 h exception. Qdrant's
+uniform-questions branch was unavailable at the latest independent check.
+**Author action:** none.
 
 ## 2026-11-27
+
+- Author priority amendment: keep the eight running jobs and their frozen
+  stages intact. Prioritize the remaining maintenance pairs as slots free.
+  The final benchmark subset stays deferred.
+- Shared filtering fixture published at 3ec4041 before either engine's
+  shared run. The synthesis now uses Q1–Q9. The 10.12M walltime exception
+  has a separate [dated amendment](DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
+- The 6fa07d2 filtering milestone is published on the planner branch.
+  DLI-best engineering is on engineering/dli-best-20261127 based on that
+  commit. Native gate and pilot are pending.
 
 | Job name | Batches | PBS ID |
 |---|---|---|
