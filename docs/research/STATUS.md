@@ -1,17 +1,36 @@
 # PostgreSQL learned-index research status
 
-**Running:** all eight PostgreSQL jobs at 19:53 CET. This includes
-maintenance pairs 2–5, the three DLI-best pilot workloads and
-trigger 12–14. The remaining trigger windows take the next slots, then first
-Shift IDS, Shift OOD and Constant-R. Later windows require first-window
-acceptance. All eight original jobs were archived and independently accepted.
+**Running or queued:** seven PostgreSQL jobs at 20:28 CET. The DLI-best
+Insert-only and Shift pilots and trigger 12–14 were running. The remaining
+trigger windows and first Shift IDS/OOD windows have been released.
+All four new maintenance pairs passed independent validation and are archived.
 
-**Blocked:** 10.12M exceeds the 40 h admission gate. Updated projection
-42.90 h including contingency, 48.38 h under stress.
-**Author action:** a changed resource decision is needed for 10.12M.
-Kerberos is valid. Q4(c) router bytes are ready for the reciprocal importer.
+**Blocked:** the DLI-best Constant-R pilot failed the exhaustive work gate
+in E1 at batch 11. Separate frozen R3 Constant-R uses the same gate and is
+held for diagnosis. The 10.12M comparison remains above the 40 h admission
+limit. **Author action:** review the Constant-R stop and resource decisions
+before relaunch. Kerberos is valid. Q4(c) export is available.
 
 ## 2026-11-27
+
+### 20:28 checkpoint
+
+- [Constant-R failure](DLI_BEST_CONSTANT_R_FAILURE_26074468.md) preserved
+  and verified. Batch 11 had 100,000 heap-live IDs and 100,130
+  non-tombstoned index postings. The treatment did not start.
+- The five-pair maintenance analysis found higher unlocked writer p99 in
+  every pair, median +476.89 ms (two-sided p = 0.0625), and fewer
+  publications, greater backlog and discarded fits. The four new pairs
+  each had 59 locked publications versus 16 unlocked.
+  [Five-pair results](https://github.com/nico-occhino/postgresql-learned-indexes/blob/578cf1654a576ba9380d33cd5849100b76de1404/docs/research/DLI_SUSTAINED_MAINTENANCE_RESULTS.md).
+- Independently released jobs from checksummed stages:
+
+| PBS job | Scope | State at 20:28 |
+|---|---|---|
+| 26074818 | Trigger 15–17 | Queued |
+| 26074822 | Trigger 18–19 | Queued |
+| 26074823 | Shift IDS 0–4 | Running |
+| 26074824 | Shift OOD 0–4 | Queued |
 
 ### Author-directed release at 19:40
 

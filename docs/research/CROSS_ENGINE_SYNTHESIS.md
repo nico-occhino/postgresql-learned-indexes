@@ -68,7 +68,7 @@ E1 in batches 0–9 and slower in 10–20. The Qdrant Insert-only E1R
 gain was +0.54 pp at 50K and its consolidation ratio was 0.841
 [0.831, 0.852]. For Constant-R, Qdrant E1V gained +1.20 pp
 [1.15, 1.24] at 50K and reduced selected dead share from 30.8% to
-7.0%, with 41 extra publications. PG Constant-R awaits its slot.
+7.0%, with 41 extra publications. PG Constant-R is held while the common exhaustive-work mismatch is diagnosed.
 Qdrant soft deletion and PG MVCC/index cleanup generate different
 physical posting histories. [Insert-only results](R3_INSERT_ONLY_RESULTS.md)
 
@@ -131,14 +131,14 @@ experiment used a 16d exhaustive fixture. Keep publication/backlog,
 discarded fits and writer tails in their original experiments. The 50K
 and W@0.90 query-quality endpoints do not apply to this concurrency contrast.
 
-**Status and results.** In one accepted PG pair, locked versus unlocked
-writer service p99 was 5.208 s versus 5.413 s, 59 versus 25 publications,
-6K versus 56K peak backlog. The unlocked worker discarded 75 fits. Four
-new pairs are preregistered. Qdrant measured 2–14.9% busy fraction in the
-pinned concurrency report. Both show operational costs worth measuring.
-Different concurrency and publication mechanisms prevent paired effects
-or direct latency ratios. Qdrant concurrency reference revision
-2bbb962b244a0119dc60115e8ee732679b0a8521.
+**Status and results.** Across five accepted pairs, the unlocked worker
+had higher writer service p99 each time (median +476.89 ms, exact
+two-sided sign p = 0.0625). Locked completed 59 publications in every
+pair versus 16–25 unlocked. Peak backlog rose from 6K to 55K–58K.
+Unlocked discarded 65–77 fits per pair. The 16d Qdrant concurrency
+fixture reported 2–14.9% busy fraction. Its concurrency and publication
+semantics preclude a paired comparison with this PostgreSQL workload.
+[Five-pair replication](https://github.com/nico-occhino/postgresql-learned-indexes/blob/578cf1654a576ba9380d33cd5849100b76de1404/docs/research/DLI_SUSTAINED_MAINTENANCE_RESULTS.md)
 
 ## Q7. Filtering
 
@@ -188,8 +188,10 @@ the preregistered 0.995 full-search gate when raw Float16 gold disagreed
 with cosine-normalized Float16 storage. Constant-R passed. PG threshold
 rebuild, consolidation and proportional allocation passed controlled local
 gates. The three batch-0 rehearsals also passed, with Recall@30 = 1.000 against
-stored-halfvec exact gold in each panel. The three full validation jobs were released as 26074467–26074469 and
-await validation. Directional
+stored-halfvec exact gold in each panel. The PG Constant-R job 26074468 failed the exhaustive work gate in
+E1 before DLI-best started. Batch 11 had 100,130 non-tombstoned
+postings for 100,000 heap-live IDs. The Insert-only and Shift pilots
+continue under their own gates. [Failure evidence](DLI_BEST_CONSTANT_R_FAILURE_26074468.md) Directional
 agreement cannot yet be assessed. Qdrant pilot report revision
 34dbeffd7517c829f305c7887859a9544de7c867 and SHA-256
 e956d72fbcb8f7347514abbd0f33bdf71ed1be1a852857c5c195812d7df9899d.
