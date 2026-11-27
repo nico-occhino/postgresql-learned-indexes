@@ -55,3 +55,11 @@ workloads retain their own acceptance gates.
 - The remote and Windows artifact manifests match and all listed files
   verified. ARTIFACTS.SHA256 digest
   0f509d32ba864e0f839a7739ca75dc7a8b7803495af8798cb1f5bc832963acf3.
+
+## Author-authorized repeat
+
+The author authorized a direct repeat on 27 November. PBS accepted
+job 26074838 into q_1d with a fresh immutable copy of the original
+deployment, stage-pg-best-const-retry.b6BLo5AB. The workload,
+binary, exhaustive-work gate and resource request are identical.
+The original failure remains part of the experimental record.

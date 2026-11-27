@@ -1,17 +1,25 @@
 # PostgreSQL learned-index research status
 
-**Running or queued:** seven PostgreSQL jobs at 20:28 CET. The DLI-best
-Insert-only and Shift pilots and trigger 12–14 were running. The remaining
-trigger windows and first Shift IDS/OOD windows have been released.
-All four new maintenance pairs passed independent validation and are archived.
+**Running or queued:** eight PostgreSQL jobs after the author-authorized
+submission of DLI-best Constant-R retry 26074838. PBS accepted it into q_1d.
+The repeat uses the identical release, inputs and exhaustive-work gate.
+Seven other PostgreSQL jobs were active at submission.
 
-**Blocked:** the DLI-best Constant-R pilot failed the exhaustive work gate
-in E1 at batch 11. Separate frozen R3 Constant-R uses the same gate and is
-held for diagnosis. The 10.12M comparison remains above the 40 h admission
-limit. **Author action:** review the Constant-R stop and resource decisions
-before relaunch. Kerberos is valid. Q4(c) export is available.
+**Blocked:** separate frozen R3 Constant-R remains held on the shared
+exhaustive-work mismatch. The 10.12M comparison is still above the 40 h
+admission limit. Kerberos was valid at submission.
 
 ## 2026-11-27
+
+### Author-authorized Constant-R retry
+
+- PBS 26074838 is a direct repeat of 26074468, using the original
+  deployment manifest SHA-256
+  ba2789819d413a0bd9f46bfd5b3b0c125fb726c491589ab093c3d4c3f7997c69.
+  Fresh immutable stage stage-pg-best-const-retry.b6BLo5AB.
+  Request 8 AMD CPUs, 96 GiB RAM, 100 GiB SSD and 24 h. The scheduler
+  accepted the submission with seven other PostgreSQL jobs active.
+  The original failed evidence is retained.
 
 ### 20:28 checkpoint
 
