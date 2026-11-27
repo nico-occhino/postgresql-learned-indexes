@@ -21,7 +21,9 @@ LMI1 weights at the matching snapshots. **Author action:** none.
   stages intact. Prioritize the remaining maintenance pairs as slots free.
   The final benchmark subset stays deferred.
 - Shared filtering fixture published at 3ec4041 before either engine's
-  shared run. The synthesis now uses Q1–Q9. The 10.12M walltime exception
+  shared run. PostgreSQL subsequently passed 1,792 captures and 128
+  exhaustive matches in [the Q7 fixture](FILTER_FIXTURE_PG_RESULTS.md).
+  The synthesis now uses Q1–Q9. The 10.12M walltime exception
   has a separate [dated amendment](DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
 - The 6fa07d2 filtering milestone is published on the planner branch.
   DLI-best engineering is on engineering/dli-best-20261127 based on that

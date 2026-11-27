@@ -139,14 +139,19 @@ exact stored-representation top-30. Record recall, underfill, scored work
 and predicate enumeration, plus shared work/recall summaries where defined.
 [Fixture spec](FILTER_FIXTURE_SPEC.md)
 
-**Status and results.** Existing PG exploratory work found full exact
-recall at 0.1% and 1% and incomplete recall despite 30 returned results
-with iteration at 10%/50%. Qdrant's exploratory 300K static-LMI MLP run
+**Status and results.** On the frozen PG fixture, routed R@30 at 50K
+was 90.31%, 99.38%, 99.90% and 100% as selectivity rose from 0.1% to 50%.
+Routed W@0.90 was 50,088, 26,558, 12,701 and 11,277 scores. Exact
+scored 60, 600, 6,000 and 30,000 respectively, while visiting the full
+heap. All 128 exhaustive routed comparisons matched exact ordered IDs.
+[PostgreSQL shared-fixture results](FILTER_FIXTURE_PG_RESULTS.md)
+
+Qdrant's exploratory 300K static-LMI MLP run
 used exact indexed payload matches at the two most selective shared
 points and got 100% R@10. It got 88.38% and 92.27% with routing at 10%
 and 50%. The evidence supports a common selective exact-search hypothesis.
 Corpus, k, and heap versus indexed-payload enumeration differ. The shared
-fixture needs both engine runs before a common conclusion. The Qdrant
+fixture comparison awaits the matched Qdrant run. The Qdrant
 port plans native LMI/DLI payload prefiltering and filtered HNSW.
 Qdrant
 exploratory result SHA-256 is
