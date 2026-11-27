@@ -1,15 +1,37 @@
 # PostgreSQL learned-index research status
 
-**Running:** all eight PostgreSQL jobs at the 20:53 CET check. The
-author-authorized Constant-R retry 26074838 verified its staged release
-files. The last archived log had not reached the earlier batch-11 gate.
-No job has a terminal result at this checkpoint.
+**Running:** seven PostgreSQL jobs at 21:36 CET. DLI-best Insert-only and
+Shift, trigger windows 12–14, 15–17 and 18–19, and Shift IDS/OOD first
+windows remain running and were left untouched.
 
-**Blocked:** separate frozen R3 Constant-R remains held on the shared
-exhaustive-work mismatch. The 10.12M comparison is still above the 40 h
-admission limit. Kerberos was valid at submission.
+**Blocked / author decision:** Q10/Q11 P0 job 26075050 could not observe an
+effective cgroup-v2 hard limit matching its 4 GiB request. Two-node P0
+was not submitted. Review the enforcement design and obtain mutual
+agreement on a pinned shared spec before freeze. DLI-best Constant-R
+retry 26074838 failed the exhaustive-work gate, so Constant-R remains
+stopped. The 10.12M projection remains above the 40 h admission limit.
+Kerberos was valid at this check.
 
 ## 2026-11-27
+
+### 21:36 scale preflight and Constant-R checkpoint
+
+- [PostgreSQL scale-spec review](SCALE_SPEC_REVIEW.md) records the proposed
+  amendments, verified I1 shard membership and the P0 stop. The one-node
+  job exited 1 after two seconds. No effective `memory.max` was visible,
+  and the file test was never started. The original P0 manifest verifies
+  its measurement file. Its log checksum failed because the wrapper
+  appended the checker output to that same log. The byte-identical
+  archive transfer was verified separately and the wrapper fix passed
+  local validation. No Q10/Q11 data or preregistration freeze.
+- **Constant-R retry 26074838:** exited 1 at 00:36:07. It passed the
+  earlier E1 blocker and completed that arm through batch 20. The
+  same exhaustive-work exception then occurred in DLI-best at batch 3.
+  This changes the failure location. Its cause remains open. Manifest
+  SHA-256 `b8db07c929b57ec50fe06fba43c48b5a9e8fd749a729dd7817f9b4848b8b3182`
+  verified remotely and on the retained local copy. No further retry or
+  frozen R3 Constant-R submission.
+
 
 ### 20:53 scheduler memory snapshot
 
