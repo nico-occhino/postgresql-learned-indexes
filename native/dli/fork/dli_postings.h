@@ -63,7 +63,7 @@ typedef struct DliPostingPruneStats
 } DliPostingPruneStats;
 
 extern DliPostingPruneStats DliPrunePostings(Relation index, const DliPostingKey *key,
-                                            BlockNumber first, int dimensions,
+                                            BlockNumber first, int dimensions, const DliLevelRoot *trackedLevel,
                                             IndexBulkDeleteCallback isDead, void *context);
 extern DliPostingPruneStats DliPruneMutableBuffer(Relation index, BlockNumber root, int64 component,
                                                  int dimensions, IndexBulkDeleteCallback isDead,

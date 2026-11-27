@@ -1,6 +1,8 @@
 #ifndef DLI_DIRECTORY_H
 #define DLI_DIRECTORY_H
 
+#include "access/generic_xlog.h"
+
 #define DLI_HIERARCHY 1
 #define DLI_LEVEL_DIRECTORY 2
 #define DLI_LEVEL_MODEL 3
@@ -51,6 +53,10 @@ extern int DliEstimateRouterIO(Relation index, int dimensions, const DliLevelRoo
 extern BlockNumber DliWriteLevelDirectory(Relation index, int dimensions,
                                           const DliLevelRoot *level, const DliBucketRoot *buckets);
 extern DliBucketRoot *DliReadLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level);
+extern DliBucketRoot *DliReadTrackedLevelDirectory(Relation index, int dimensions,
+                                                      const DliLevelRoot *level, int64 *live);
+extern Buffer DliDecrementLevelPopulation(Relation index, int dimensions, const DliLevelRoot *level,
+                                          int removed, GenericXLogState *wal);
 extern BlockNumber DliWriteHierarchy(Relation index, int64 generation, int dimensions,
                                     const DliLevelRoot *levels, int nlevels, const DliBufferRoot *buffer);
 extern DliLevelRoot *DliReadHierarchy(Relation index, BlockNumber root, int64 generation,

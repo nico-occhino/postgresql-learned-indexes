@@ -345,6 +345,7 @@ dli_learned_options(Datum options, bool validate)
 \t\t{"recycle_drained_buffer", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, recycle_drained_buffer)},
 \t\t{"recycle_buffer_anchors", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, recycle_buffer_anchors)},
 \t\t{"recycle_metadata", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, recycle_metadata)},
+\t\t{"track_live", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, track_live)},
 \t};
 \tbytea *result = (bytea *) build_reloptions(options, validate, dli_relopt_kind,
 \t\t\t\t\t\t\t\t\t sizeof(IvfflatOptions), table, lengthof(table));
@@ -429,10 +430,10 @@ edit("ivfscan.c",
 
 # Temporal is an explicit DLI relation format. Static and v5 callers keep
 # their original physical metadata and execution callbacks.
-edit("ivfflat.h", ("\tint digest_offset;", "\tint digest_offset;\n\tbool temporal;\n\tbool recycle_postings;\n\tbool recycle_drained_buffer;\n\tbool recycle_buffer_anchors;\n\tbool recycle_metadata;"))
+edit("ivfflat.h", ("\tint digest_offset;", "\tint digest_offset;\n\tbool temporal;\n\tbool recycle_postings;\n\tbool recycle_drained_buffer;\n\tbool recycle_buffer_anchors;\n\tbool recycle_metadata;\n\tbool track_live;"))
 edit("ivfflat.c",
      ('#include "lmi_router.h"', '#include "lmi_router.h"\n#include "dli_postings.h"\n#include "dli_am.h"'),
-     ("int dli_probes;", "int dli_probes;\nint dli_temporal_budget;\nbool dli_temporal_consolidate;\nbool dli_temporal_trace_buckets;\nstatic relopt_kind dli_relopt_kind;"),
+     ("int dli_probes;", "int dli_probes;\nint dli_temporal_budget;\nbool dli_temporal_consolidate;\nint dli_temporal_allocation;\nstatic const struct config_enum_entry dli_temporal_policies[] = {\n\t{\"mdn_code\", DLI_ALLOC_MDN, false},\n\t{\"proportional\", DLI_ALLOC_PROPORTIONAL, false},\n\t{NULL, 0, false}\n};\nbool dli_temporal_trace_buckets;\nstatic relopt_kind dli_relopt_kind;"),
      ('\tMarkGUCPrefixReserved("dli");', '''\tdli_relopt_kind = add_reloption_kind();
 \tadd_int_reloption(dli_relopt_kind, "lists", "Number of learned buckets",
 \t\t\t\t\t  1, 1, IVFFLAT_MAX_LISTS, AccessExclusiveLock);
@@ -453,6 +454,11 @@ edit("ivfflat.c",
 \tDefineCustomIntVariable("dli.temporal_budget", "Requested temporal posting slots",
 \t\t\t\t\t\t\tNULL, &dli_temporal_budget, 2000, 1, INT_MAX,
 \t\t\t\t\t\t\tPGC_USERSET, 0, NULL, NULL, NULL);
+\tadd_bool_reloption(dli_relopt_kind, "track_live", "Maintain WAL-backed live populations for temporal routing",
+\t\t\t\t\t   false, AccessExclusiveLock);
+\tDefineCustomEnumVariable("dli.temporal_allocation", "Temporal DLI posting budget allocation",
+\t\t\t\t\t\t\t NULL, &dli_temporal_allocation, DLI_ALLOC_MDN,
+\t\t\t\t\t\t\t dli_temporal_policies, PGC_USERSET, 0, NULL, NULL, NULL);
 \tDefineCustomBoolVariable("dli.temporal_consolidate", "Consolidate shallow temporal levels into an occupied deeper level",
 \t\t\t\t\t\t\t NULL, &dli_temporal_consolidate, false, PGC_USERSET,
 \t\t\t\t\t\t\t 0, NULL, NULL, NULL);

@@ -397,7 +397,8 @@ DliVisitPostingPages(Relation index, const DliPostingKey *key, BlockNumber first
 
 DliPostingPruneStats
 DliPrunePostings(Relation index, const DliPostingKey *key, BlockNumber first,
-                 int dimensions, IndexBulkDeleteCallback isDead, void *context)
+                 int dimensions, const DliLevelRoot *trackedLevel,
+                 IndexBulkDeleteCallback isDead, void *context)
 {
     DliPostingPruneStats stats = {0};
     Size width = PostingWidth(dimensions);
@@ -412,6 +413,7 @@ DliPrunePostings(Relation index, const DliPostingKey *key, BlockNumber first,
         const char *entries;
         GenericXLogState *wal = NULL;
         char *change = NULL;
+        int removed = 0;
 
         CHECK_FOR_INTERRUPTS();
         if (block == 0 || block >= blocks)
@@ -443,13 +445,20 @@ DliPrunePostings(Relation index, const DliPostingKey *key, BlockNumber first,
                 change = (char *) PageGetContents(page) + sizeof(header);
             }
             memset(change + i * width, 0, sizeof(tid));
-            stats.removed++;
+            removed++;
         }
         if (wal != NULL)
         {
+            Buffer directory = InvalidBuffer;
+
+            stats.removed += removed;
+            if (trackedLevel != NULL)
+                directory = DliDecrementLevelPopulation(index, dimensions, trackedLevel, removed, wal);
             header.crc = PostingChecksum(&header, change, header.entries * width);
             memcpy(PageGetContents(page), &header, sizeof(header));
             GenericXLogFinish(wal);
+            if (BufferIsValid(directory))
+                UnlockReleaseBuffer(directory);
         }
         stats.slots += header.entries;
         block = header.next;
@@ -725,7 +734,7 @@ DliPruneMutableBuffer(Relation index, BlockNumber root, int64 component, int dim
      * pruning never changes page links or slot counts. */
     anchor = LockBufferState(index, root, component, dimensions, BUFFER_LOCK_EXCLUSIVE, &state);
     key.component = component;
-    stats = DliPrunePostings(index, &key, state.head, dimensions, isDead, context);
+    stats = DliPrunePostings(index, &key, state.head, dimensions, NULL, isDead, context);
     UnlockReleaseBuffer(anchor);
     if (stats.slots != state.entries)
         BadPosting(root);
@@ -743,6 +752,8 @@ DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, H
     DliLevelRoot *levels = DliReadHierarchy(index, root, generation, query->dim, &nlevels, &buffer);
     const DliLevelRoot *byPosition[DLI_MAX_LEVELS] = {0};
     int startByPosition[DLI_MAX_LEVELS];
+    int64 liveByLevel[DLI_MAX_LEVELS] = {0};
+    bool proportional = dli_temporal_allocation == DLI_ALLOC_PROPORTIONAL;
     DliRouteBucket *input;
     DliBucketRoot *roots;
     DliRoutePlan plan;
@@ -761,9 +772,15 @@ DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, H
     {
         const DliLevelRoot *level = &levels[i];
         LmiModel *model = DliReadLevelModel(index, query->dim, level);
-        DliBucketRoot *buckets = DliReadLevelDirectory(index, query->dim, level);
+        DliBucketRoot *buckets = proportional ?
+            DliReadTrackedLevelDirectory(index, query->dim, level, &liveByLevel[level->position]) :
+            DliReadLevelDirectory(index, query->dim, level);
         float *logits = LmiPredict(model, normalized);
 
+        if (proportional && liveByLevel[level->position] < 0)
+            ereport(ERROR, (errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
+                            errmsg("DLI level has no tracked live population"),
+                            errhint("Build the temporal index with track_live enabled.")));
         byPosition[level->position] = level;
         startByPosition[level->position] = offset;
         for (int b = 0; b < level->buckets; b++)
@@ -781,7 +798,28 @@ DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, H
     if (buffer.root != 0)
         anchor = LockBufferState(index, buffer.root, buffer.component, query->dim,
                                  BUFFER_LOCK_SHARE, &bufferState);
-    plan = DliRouteSelect(input, totalBuckets, arity, bufferState.entries, budget, density, exhaustive);
+    if (selection != NULL && proportional)
+    {
+        StringInfoData trace;
+
+        initStringInfo(&trace);
+        appendStringInfo(&trace, "[" INT64_FORMAT ",[", bufferState.entries);
+        for (int i = 0; i < totalBuckets; i++)
+        {
+            const DliRouteBucket *bucket = &input[i];
+            int position = bucket->level - 1;
+
+            appendStringInfo(&trace, "%s[%d,%d," INT64_FORMAT "," INT64_FORMAT ",%.17g]",
+                             i == 0 ? "" : ",", bucket->level,
+                             i - startByPosition[position], bucket->entries,
+                             liveByLevel[position], bucket->score);
+        }
+        appendStringInfoString(&trace, "]]");
+        elog(NOTICE, "Temporal DLI proportional inputs: %s", trace.data);
+        pfree(trace.data);
+    }
+    plan = DliRouteSelect(input, totalBuckets, arity, bufferState.entries, budget, density, exhaustive,
+                          proportional ? liveByLevel : NULL);
     if (selection != NULL)
     {
         /* Preserve the selector's purchase order. Level zero is the buffer. */
@@ -1247,7 +1285,7 @@ dli_test_prune_postings(PG_FUNCTION_ARGS)
     {
         DliPostingKey key = MakeKey(component, PG_GETARG_INT32(3), PG_GETARG_BYTEA_PP(4));
 
-        stats = DliPrunePostings(index, &key, root, dimensions, FixtureDeadTid, &sample);
+        stats = DliPrunePostings(index, &key, root, dimensions, NULL, FixtureDeadTid, &sample);
     }
     index_close(index, NoLock);
     result[0] = Int64GetDatum(stats.slots);

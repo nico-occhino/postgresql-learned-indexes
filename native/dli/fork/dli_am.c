@@ -448,7 +448,8 @@ DliBulkDelete(IndexVacuumInfo *info, IndexBulkDeleteResult *stats,
     for (int i = 0; i < nlevels; i++)
     {
         DliLevelRoot *level = &levels[i];
-        DliBucketRoot *buckets = DliReadLevelDirectory(index, meta.dimensions, level);
+        int64 live;
+        DliBucketRoot *buckets = DliReadTrackedLevelDirectory(index, meta.dimensions, level, &live);
         DliPostingKey key = {0};
 
         key.component = level->component;
@@ -457,7 +458,7 @@ DliBulkDelete(IndexVacuumInfo *info, IndexBulkDeleteResult *stats,
         {
             key.bucket = b;
             pruned = DliPrunePostings(index, &key, buckets[b].root, meta.dimensions,
-                                      callback, context);
+                                      live >= 0 ? level : NULL, callback, context);
             stats->tuples_removed += pruned.removed;
             stats->num_index_tuples += pruned.live;
         }
@@ -1481,9 +1482,11 @@ dli_temporal_bucket_census(PG_FUNCTION_ARGS)
     for (int i = 0; i < nlevels; i++)
     {
         const DliLevelRoot *level = &levels[i];
-        DliBucketRoot *buckets = DliReadLevelDirectory(index, meta.dimensions, level);
+        int64 trackedLive;
+        DliBucketRoot *buckets = DliReadTrackedLevelDirectory(index, meta.dimensions, level, &trackedLive);
         DliPostingKey key = {0};
         int64 totalSlots = 0;
+        int64 totalLive = 0;
 
         key.component = level->component;
         memcpy(key.model, level->modelDigest, sizeof(key.model));
@@ -1506,11 +1509,12 @@ dli_temporal_bucket_census(PG_FUNCTION_ARGS)
             if (slots != buckets[b].rows)
                 elog(ERROR, "temporal DLI bucket census disagrees with directory");
             totalSlots += slots;
+            totalLive += live;
             appendStringInfo(&report, "%s{\"bucket\":%d,\"root\":%u,\"slots\":"
                              INT64_FORMAT ",\"live\":" INT64_FORMAT "}",
                              b == 0 ? "" : ",", b, buckets[b].root, slots, live);
         }
-        if (totalSlots != level->rows)
+        if (totalSlots != level->rows || (trackedLive >= 0 && trackedLive != totalLive))
             elog(ERROR, "temporal DLI bucket census disagrees with level population");
         appendStringInfoString(&report, "]}");
         pfree(buckets);

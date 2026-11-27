@@ -177,7 +177,10 @@ ReadPageImage(Relation index, Page page, BlockNumber block, int kind, int64 iden
     payload = (const char *) PageGetContents(page) + sizeof(*header);
     if (header->magic != DLI_DIRECTORY_MAGIC || header->version != DLI_DIRECTORY_VERSION ||
         header->kind != kind || header->owner != RelationGetRelid(index) ||
-        (kind != DLI_HIERARCHY && (header->bufferRoot != 0 || header->bufferComponent != 0)) ||
+        (kind != DLI_HIERARCHY && header->bufferRoot != 0) ||
+        (kind != DLI_HIERARCHY && header->bufferComponent != 0 &&
+         (kind != DLI_LEVEL_DIRECTORY || header->first != 0 ||
+          header->bufferComponent < 0 || header->bufferComponent - 1 > header->rows)) ||
         !RelFileLocatorEquals(header->locator, index->rd_locator) || header->self != block ||
         header->identity != identity || header->dimensions != dimensions ||
         (BlockNumberIsValid(header->next) && !ValidRoot(header->next, block)) ||
@@ -362,6 +365,15 @@ DliWriteLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level
         CHECK_FOR_INTERRUPTS();
         header.first = Max(0, end - capacity);
         header.count = end - header.first;
+        /* Only an opt-in root uses this field. Store live+1 so an old
+         * directory and a tracked directory with no survivors differ. */
+        if (header.first == 0 && index->rd_options != NULL &&
+            ((IvfflatOptions *) index->rd_options)->track_live)
+        {
+            if (level->rows == PG_INT64_MAX)
+                BadDirectory();
+            header.bufferComponent = level->rows + 1;
+        }
         memset(items, 0, header.count * sizeof(*items));
         for (int i = 0; i < header.count; i++)
         {
@@ -373,9 +385,9 @@ DliWriteLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level
     return header.self;
 }
 
-DliBucketRoot *
-DliReadLevelDirectoryWithPages(Relation index, int dimensions, const DliLevelRoot *level,
-                               DliBlockVisitor visit, void *context)
+static DliBucketRoot *
+ReadLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level,
+                   DliBlockVisitor visit, void *context, int64 *live)
 {
     BlockNumber block = level->directory;
     int offset = 0;
@@ -398,6 +410,8 @@ DliReadLevelDirectoryWithPages(Relation index, int dimensions, const DliLevelRoo
             header.modelComponent != level->modelComponent ||
             memcmp(header.modelDigest, level->modelDigest, sizeof(header.modelDigest)) != 0)
             BadDirectory();
+        if (offset == 0 && live != NULL)
+            *live = header.bufferComponent - 1;
         if (visit != NULL)
             visit(block, context);
         offset += header.count;
@@ -407,6 +421,50 @@ DliReadLevelDirectoryWithPages(Relation index, int dimensions, const DliLevelRoo
         BadDirectory();
     CheckBuckets(level, buckets, level->directory);
     return buckets;
+}
+
+DliBucketRoot *
+DliReadLevelDirectoryWithPages(Relation index, int dimensions, const DliLevelRoot *level,
+                               DliBlockVisitor visit, void *context)
+{
+    return ReadLevelDirectory(index, dimensions, level, visit, context, NULL);
+}
+
+DliBucketRoot *
+DliReadTrackedLevelDirectory(Relation index, int dimensions, const DliLevelRoot *level,
+                             int64 *live)
+{
+    return ReadLevelDirectory(index, dimensions, level, NULL, NULL, live);
+}
+
+/* Caller already holds an exclusive posting-page lock. No directory
+ * reader takes a posting-page lock while keeping the directory locked.
+ * Enlist both pages in the same Generic WAL record and return this locked
+ * pin so the caller can release it only after GenericXLogFinish. */
+Buffer
+DliDecrementLevelPopulation(Relation index, int dimensions, const DliLevelRoot *level,
+                            int removed, GenericXLogState *wal)
+{
+    Buffer buffer = ReadBuffer(index, level->directory);
+    DliDirectoryHeader header;
+    Page page;
+    char *payload;
+
+    LockBuffer(buffer, BUFFER_LOCK_EXCLUSIVE);
+    ReadPageImage(index, BufferGetPage(buffer), level->directory, DLI_LEVEL_DIRECTORY,
+                  level->component, dimensions, level->buckets, sizeof(DliBucketRoot),
+                  &header, NULL);
+    if (header.first != 0 || header.total != level->buckets || header.rows != level->rows ||
+        header.modelRoot != level->modelRoot || header.modelComponent != level->modelComponent ||
+        memcmp(header.modelDigest, level->modelDigest, sizeof(header.modelDigest)) != 0 ||
+        header.bufferComponent <= removed)
+        BadDirectory();
+    page = GenericXLogRegisterBuffer(wal, buffer, 0);
+    payload = (char *) PageGetContents(page) + sizeof(header);
+    header.bufferComponent -= removed;
+    header.crc = DirectoryChecksum(&header, payload, header.count * sizeof(DliBucketRoot));
+    memcpy(PageGetContents(page), &header, sizeof(header));
+    return buffer;
 }
 
 DliBucketRoot *

@@ -49,6 +49,12 @@ extern bytea *dli_learned_options(Datum options, bool validate);
 extern int dli_probes;
 extern int dli_temporal_budget;
 extern bool dli_temporal_consolidate;
+typedef enum DliTemporalAllocation
+{
+    DLI_ALLOC_MDN = 0,
+    DLI_ALLOC_PROPORTIONAL
+} DliTemporalAllocation;
+extern int dli_temporal_allocation;
 extern bool dli_trace;
 extern int lmi_probes;
 extern bool lmi_trace;
