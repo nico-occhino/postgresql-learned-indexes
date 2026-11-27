@@ -1,8 +1,8 @@
 # PostgreSQL learned-index research status
 
-**Running or queued:** eight PostgreSQL jobs at 19:45 CET. Maintenance
-pairs 2–5 were running; the three DLI-best jobs and trigger 12–14 were
-queued. The remaining trigger windows take the next slots, then first
+**Running:** all eight PostgreSQL jobs at 19:53 CET. This includes
+maintenance pairs 2–5, the three DLI-best pilot workloads and
+trigger 12–14. The remaining trigger windows take the next slots, then first
 Shift IDS, Shift OOD and Constant-R. Later windows require first-window
 acceptance. All eight original jobs were archived and independently accepted.
 
