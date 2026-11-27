@@ -44,8 +44,13 @@ resource projection that fits 24 h. **Author action:** none at this checkpoint.
   full recall at 0.1% and 1%; stopping expansion at 30 qualifying rows
   underperformed on recall even with full results at 10% and 50%. The fixture
   left the production planner unchanged.
-- Descriptive and trigger analysis entry points are prepared. Full analysis
-  still requires all frozen windows for each study.
+- Descriptive and trigger analysis entry points are prepared. Coverage
+  checks passed on actual checksummed Qdrant IDS, OOD and Constant-R rows
+  and the accepted PostgreSQL trigger window. Full analysis requires all
+  frozen windows for each study.
+- Previously accepted archives 25998622, 26000095 and 26001647 were copied
+  to the Windows Research-Results directory 2026-11-27-pg-accepted-windows.
+  Each copied manifest matched the WSL archive and every listed hash passed.
 - [Cross-engine synthesis](CROSS_ENGINE_SYNTHESIS.md) and
   [10.12M protocol](PREREGISTRATION_DLI_10M_SAME_NODE.md) published.
   The preliminary 27.46 h stress proxy including contingency already exceeds
