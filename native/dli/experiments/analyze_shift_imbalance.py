@@ -2,9 +2,12 @@
 import argparse
 import json
 from pathlib import Path
+from collections import defaultdict
 
 import numpy as np
 
+from native.dli.experiments.analyze_r3_descriptive import checked_files
+from native.dli.experiments.analyze_r3_replication import read_rows
 from native.dli.experiments.r3_validation import LATE_BUDGETS, paired_batch_difference
 from native.dli.experiments.run_shift_imbalance import ARMS, WINDOWS
 
@@ -53,11 +56,50 @@ def analyze(windows):
             "curves":all_curves}
 
 
+def occupied_imbalance(batches, decisions):
+    """Summarize the target's observed physical census before each publication."""
+    grouped = defaultdict(list)
+    cursor = 0
+    inserted = 0
+    for batch, row in enumerate(batches):
+        if row["index"] != batch or row["deletes"]:
+            raise ValueError("unexpected trigger stream plan")
+        inserted += row["inserts"]
+        for iteration in range(cursor + 1, inserted // 5000 + 1):
+            decision = next(decisions, None)
+            if decision is None or decision["iteration"] != iteration:
+                raise ValueError("missing or unordered trigger decision")
+            if decision["occupied"]:
+                value = decision["max_over_mean"]
+                if value is None or value < 1:
+                    raise ValueError("invalid occupied-bucket imbalance")
+                grouped[batch, decision["target_level"]].append(value)
+        cursor = inserted // 5000
+    if next(decisions, None) is not None:
+        raise ValueError("extra trigger decisions beyond the final snapshot")
+    return [{"batch": batch, "level": level, "observations": len(values),
+             "maximum": max(values), "mean": sum(values) / len(values)}
+            for (batch, level), values in sorted(grouped.items())]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("verified_reports",nargs="+",type=Path)
     inputs = p.parse_args().verified_reports
-    report = analyze([json.loads(path.read_text()) for path in inputs])
+    windows = []
+    for path in inputs:
+        if path.name != "validation.json":
+            p.error("pass validation.json from each validated trigger archive")
+        checked_files(path.parent, "ARTIFACTS.SHA256", ["COMPLETE", "validation.json"])
+        windows.append(json.loads(path.read_text()))
+    report = analyze(windows)
+    final = next(path.parent for path, window in zip(inputs, windows, strict=True)
+                 if tuple(window["window"]) == WINDOWS[-1])
+    checked_files(final, "ARTIFACTS.SHA256", ["plan/plan.json", "replay/decisions.jsonl"])
+    plan = json.loads((final / "plan/plan.json").read_text())
+    report["observed_occupied_max_over_mean"] = occupied_imbalance(
+        plan["batches"], read_rows(final / "replay/decisions.jsonl"))
+    report["threshold_never_fired"] = report["triggered_retrains"] == 0
     print(json.dumps(report,indent=2,allow_nan=False))
 
 
