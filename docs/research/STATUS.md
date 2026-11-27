@@ -1,6 +1,6 @@
 # PostgreSQL learned-index research status
 
-**Running:** all eight PostgreSQL jobs at the latest PBS reconciliation.
+**Running:** all eight protected PostgreSQL jobs at 15:22 CET on 27 November.
 All five remaining frozen Insert-only windows and three trigger windows are
 released. Await exit status, verified archive transfer and independent validation.
 
@@ -8,7 +8,8 @@ released. Await exit status, verified archive transfer and independent validatio
 PostgreSQL slot. Continue subsequent pairs after admission of the previous
 pair. Then release trigger 12–14, 15–17 and 18–19, followed by the first
 Shift IDS, Shift OOD and Constant-R windows and their later windows after
-first-window validation. The running jobs and Qdrant jobs are protected.
+first-window validation. The verified DLI-best pilot template waits
+behind those workloads. The running jobs and Qdrant jobs are protected.
 
 **Blocked:** 10.12M requires all six accepted Insert-only windows and a
 complete projection ≤40 h for the single-job 48 h exception. The Qdrant
@@ -30,8 +31,10 @@ LMI1 weights at the matching snapshots. **Author action:** none.
   commit. Native milestone 9fc5b7d passed consolidation, threshold
   rebuild and proportional allocation fixtures, including WAL recovery.
   The all-off E1 known-answer evidence matched the previous release
-  byte-for-byte. The three validation-only pilot rehearsals are separate
-  checks before any submission.
+  byte-for-byte. All three validation-only rehearsals passed, with
+  5,760 validated rows and complete full-search recall against exact
+  stored-halfvec gold. The release template is verified on MetaCentrum.
+  [DLI-best release evidence](DLI_BEST_NATIVE_REHEARSAL.md).
 
 | Job name | Batches | PBS ID |
 |---|---|---|

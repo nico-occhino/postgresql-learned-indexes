@@ -172,11 +172,13 @@ over jointly attaining validation snapshots. Insert-only and Shift failed
 the preregistered 0.995 full-search gate when raw Float16 gold disagreed
 with cosine-normalized Float16 storage. Constant-R passed. PG threshold
 rebuild, consolidation and proportional allocation passed controlled local
-gates. The validation-only pilot and stored-gold checks are a distinct
-admission step. Directional
+gates. The three batch-0 rehearsals also passed, with Recall@30 = 1.000 against
+stored-halfvec exact gold in each panel. The full validation pilot is
+staged and awaits its scheduler priority. Directional
 agreement cannot yet be assessed. Qdrant pilot report revision
 34dbeffd7517c829f305c7887859a9544de7c867 and SHA-256
 e956d72fbcb8f7347514abbd0f33bdf71ed1be1a852857c5c195812d7df9899d.
+[PostgreSQL release rehearsal](DLI_BEST_NATIVE_REHEARSAL.md)
 
 ## Q9. Final benchmark
 
