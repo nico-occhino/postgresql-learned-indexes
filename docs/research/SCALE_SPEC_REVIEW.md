@@ -343,3 +343,78 @@ The retry's `ARTIFACTS.SHA256` digest is
 and `memory.jsonl` is
 `dde67b086bdc7f8d95316ac1a792ad65a8e797720e25d61c01ed090b6810ac6f`.
 Every artifact verified on MetaCentrum and after transfer.
+
+## Review of Qdrant's four v1 amendments
+
+Reviewed Qdrant's `research/dli/uniform/SCALE_SHARED_SPEC.md` at
+`e85c176f72a71c88908f4ddfa52149ad79a3e0c1`, SHA-256
+`14b6baaa80d93971ef122cfff5e1673aa827d8d0f5b30638026fc762c91e3f04`.
+The PostgreSQL reference is the verified 26075073 archive pinned above.
+These decisions are proposed shared wording for author confirmation,
+before any benchmark work or freeze.
+
+### 1. Memory pressure — AMEND
+
+> On cgroup v1, record host PSI as descriptive context only. Within the
+> verified job memory cgroup, record hierarchical `total_pgmajfault`
+> and `total_pgpgin` as phase deltas, plus sampled `total_cache`,
+> `total_shmem` and `total_rss` in bytes. Report file cache excluding
+> shmem where both fields are available. Record phase deltas of both
+> `memory.failcnt` and `memory.memsw.failcnt`, preserving their names and
+> scope. Report OOM kills and swap usage separately. Mark unavailable
+> counters explicitly. Describe these as accounting and reclaim
+> indicators rather than per-job stall time. A phase without limit
+> hits is a valid observation.
+
+PostgreSQL's scan recorded zero memory-only limit hits and 2,570
+combined hits. Using only `memory.failcnt` would miss the observed
+pressure. `pgpgin` counts charges including anonymous memory and cache.
+PostgreSQL P0 sampled major faults and the memory byte counters but did
+not archive `pgpgin`. Validate that counter's availability in the
+measurement harness before reporting it.
+
+### 2. I/O — AMEND
+
+> Use phase deltas of `/proc/<pid>/io` `read_bytes` and `write_bytes`
+> as process-attributed storage I/O. Also preserve
+> `cancelled_write_bytes`. Use the same measurement scope in each arm:
+> the engine process tree, including PostgreSQL's postmaster, backends,
+> auxiliary processes and workers. Report external trainers and loaders
+> separately during build. Use process identities (PID and start time)
+> and take both boundary snapshots. Account for children that exit or
+> are waited for during the phase exactly once. The parent counter can
+> include waited-for child I/O, so do not add previously sampled child
+> totals to an aggregate that already includes them. Validate this
+> accounting with a short-lived known-I/O child before use. If a phase
+> has incomplete or overlapping coverage, label its process I/O
+> incomplete and withhold the total. Keep process-attributed I/O
+> separate from block-device or whole-job totals.
+
+The PostgreSQL P0 recorded 12 GiB of `read_bytes` for one probe process.
+It establishes readability and behavior for that process. It does not
+validate process-tree attribution for a live PostgreSQL instance.
+An end-only sum can miss a worker that exited or count its I/O twice.
+
+### 3. Major faults and I/O — ACCEPT
+
+Keep major faults as a separate fault indicator and use `read_bytes`
+for the process-attributed read estimand. PostgreSQL observed zero
+process and cgroup major faults during a buffered read that reported
+12 GiB of process-attributed storage reads. Qdrant saw one major fault
+with mmap readahead. Fault counts cannot quantify bytes read.
+
+### 4. Swap — AMEND
+
+> On each v1 allocation, verify that the effective hierarchical memory
+> and combined memory-plus-swap caps both equal the requested PBS
+> memory budget. In a multi-node allocation, check each node. Equal
+> caps mean that swap cannot raise the combined budget. They permit
+> swapping within it. Record sampled swap bytes and classify any
+> observed swapping separately. Distinguish limit hits from OOM kills.
+> If either cap cannot be verified or differs from the requested cap,
+> the run fails the budget-enforcement gate.
+
+Both caps were exactly 8 GiB in PostgreSQL P0 and sampled swap stayed
+zero. Equality of caps does not by itself demonstrate that swap is
+disabled. Neither peer port observations nor this memory diagnostic
+establish reachability on the PostgreSQL coordinator's own ports.
