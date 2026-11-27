@@ -155,6 +155,12 @@ scored 60, 600, 6,000 and 30,000 respectively, while visiting the full
 heap. All 128 exhaustive routed comparisons matched exact ordered IDs.
 [PostgreSQL shared-fixture results](FILTER_FIXTURE_PG_RESULTS.md)
 
+A separate warm PG timing run found no exact/routed crossover at
+10%, 20%, 30% or 50%. Exact was faster at every measured selectivity,
+including at 30% and 50% where routing saved distance evaluations.
+This scope is one local fixture and its materialized candidate plan.
+[Exploratory latency results](Q7_WARM_FILTER_LATENCY.md)
+
 Qdrant's exploratory 300K static-LMI MLP run
 used exact indexed payload matches at the two most selective shared
 points and got 100% R@10. It got 88.38% and 92.27% with routing at 10%

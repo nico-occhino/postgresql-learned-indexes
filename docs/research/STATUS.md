@@ -33,6 +33,8 @@ not count toward the cap. Trigger 15–17 and 18–19 await available slots.
 - [Q4 router export](Q4_ROUTER_EXPORT.md) contains 12 original LMI1 files
   for six snapshots, including exact publication and live-ID hashes.
 - [10.12M resource decision](DLI_10M_SAME_NODE_PROJECTION_1M.md) is on hold.
+- [Q7 exploratory warm timings](Q7_WARM_FILTER_LATENCY.md) found exact
+  faster at all four tested selectivities, even where routing scored less.
 - [Trigger interim cost](DLI_TRIGGER_INTERIM_COST.md) documents 12/13/110
   fits for E1/trigger/E1R and separates recorded CPU from trainer wall time.
 
