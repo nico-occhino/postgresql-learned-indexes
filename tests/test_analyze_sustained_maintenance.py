@@ -24,3 +24,13 @@ class MaintenanceAnalysisTests(unittest.TestCase):
         self.assertEqual(report["exploratory_interval_ms"], [-500, -500])
         with self.assertRaisesRegex(ValueError, "blocks do not match"):
             writer_p99_sensitivity(locked, list(reversed(unlocked)), block=3)
+
+class SignTest(unittest.TestCase):
+    def test_five_pairs_same_direction_and_exact_zero_ties(self):
+        from native.dli.experiments.analyze_sustained_maintenance import paired_sign_test
+
+        unanimous = paired_sign_test([1., 2., 3., 4., 5.])
+        self.assertEqual(unanimous, {"positive": 5, "negative": 0, "ties": 0,
+                                     "median_delta_ms": 3., "p_two_sided": .0625})
+        self.assertEqual(paired_sign_test([1., -1., 0.])["p_two_sided"], 1.)
+        self.assertEqual(paired_sign_test([0., 0.])["ties"], 2)

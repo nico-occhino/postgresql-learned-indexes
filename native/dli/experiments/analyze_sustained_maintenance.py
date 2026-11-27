@@ -1,6 +1,7 @@
 """Summarize sampled backlog and stale work from a validated maintenance pair."""
 import argparse
 import json
+from math import comb
 from pathlib import Path
 
 import numpy as np
@@ -67,7 +68,11 @@ def analyze(archive):
         root = replay / mode
         writes[mode] = rows(root / "writes.jsonl")
         start = writes[mode][0]["scheduled"]
-        result["backlog_timeline"] = backlog_windows(rows(root / "backlog.jsonl"), start)
+        samples = rows(root / "backlog.jsonl")
+        observed = [row["state"]["buffer_entries"] for row in samples if row["state"] is not None]
+        result["backlog_timeline"] = backlog_windows(samples, start)
+        result["mean_observed_buffer_entries"] = float(np.mean(observed))
+        result["observed_backlog_samples"] = len(observed)
         stale = [row for row in rows(root / "maintenance-load.jsonl") if row.get("stale_training_source")]
         if any(row.get("training") is None for row in stale):
             raise ValueError("stale training event is missing its trainer evidence")
@@ -85,10 +90,42 @@ def analyze(archive):
     return verified
 
 
+def paired_sign_test(differences):
+    positive = sum(value > 0 for value in differences)
+    negative = sum(value < 0 for value in differences)
+    valid = positive + negative
+    exact = min(1.0, 2 * sum(comb(valid, i) for i in range(min(positive, negative) + 1)) / 2**valid)
+    return {"positive": positive, "negative": negative, "ties": len(differences) - valid,
+            "median_delta_ms": float(np.median(differences)), "p_two_sided": exact}
+
+
+def replication(archives):
+    if len(archives) != 5 or len({path.name for path in archives}) != 5:
+        raise ValueError("five distinct admitted pair archives are required")
+    if not archives[0].name.startswith("26001647."):
+        raise ValueError("the original accepted pair must be first")
+    reports = []
+    for pair, archive in enumerate(archives, start=1):
+        frozen_order = ["locked", "unlocked"] if pair % 2 else ["unlocked", "locked"]
+        spec = json.loads((archive / "replay/input.json").read_text())
+        if spec["order"] != frozen_order:
+            raise ValueError(f"wrong frozen run order in pair {pair}")
+        report = analyze(archive)
+        reports.append({"pair": pair, "job": archive.name, "order": frozen_order,
+                        "node": (archive / "host.txt").read_text().splitlines()[0],
+                        "difference_ms": report["writer_p99_sensitivity"]["difference_ms"],
+                        "modes": report["modes"]})
+    differences = [row["difference_ms"] for row in reports]
+    return {"pairs": reports, "five_pair_sign_test": paired_sign_test(differences),
+            "new_pairs_only_sign_test": paired_sign_test(differences[1:])}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=Path)
-    print(json.dumps(analyze(parser.parse_args().archive), indent=2, allow_nan=False))
+    parser.add_argument("archive", type=Path, nargs="+")
+    args = parser.parse_args()
+    result = analyze(args.archive[0]) if len(args.archive) == 1 else replication(args.archive)
+    print(json.dumps(result, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
