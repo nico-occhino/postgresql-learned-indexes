@@ -794,6 +794,40 @@ RememberObsoleteMetadata(Relation index, const DliServingMeta *before,
     }
 }
 
+/* Decide from VACUUM-approved live slots while publication holds the heap
+ * and index locks. The default output already includes every shallower
+ * level through the original destination. */
+static int
+ConsolidationTarget(Relation index, const DliServingMeta *meta,
+                    const DliLevelRoot *levels, int nlevels, int position,
+                    int64 ordinaryRows, int64 *sources, int64 *retained)
+{
+    int deepest = nlevels - 1;
+    int64 live = 0;
+    int64 merged = ordinaryRows;
+
+    while (deepest >= 0 && levels[deepest].position > position)
+    {
+        VisitLevel(index, &levels[deepest], meta->dimensions, CountLive, &live, false, NULL);
+        if (live > 0)
+            break;
+        deepest--;
+    }
+    /* ordinaryRows * 4 > live, expressed without multiplication overflow. */
+    if (live == 0 || ordinaryRows <= live / 4)
+        return -1;
+    for (int i = 0; i < deepest; i++)
+    {
+        if (levels[i].position > position)
+            VisitLevel(index, &levels[i], meta->dimensions, CountLive, &merged, false, NULL);
+    }
+    if (merged > (int64) DLI_BUFFER_CAPACITY * levels[deepest].buckets - live)
+        return -1;
+    *sources = merged;
+    *retained = live;
+    return deepest;
+}
+
 static Datum
 MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream)
 {
@@ -882,6 +916,18 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         incoming += retained;
         if (existing < nlevels && levels[existing].position == position)
             existing++;
+    }
+    if (dli_temporal_consolidate)
+    {
+        int target = ConsolidationTarget(index, &meta, levels, nlevels, position,
+                                         incoming + retained, &incoming, &retained);
+
+        if (target >= 0)
+        {
+            existing = target;
+            position = levels[target].position;
+            buckets = levels[target].buckets;
+        }
     }
     countMs = EndPhase(&stage);
     reuse = retained > 0 && !retrain;
