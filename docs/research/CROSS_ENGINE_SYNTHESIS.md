@@ -110,8 +110,11 @@ comparison. The threshold keeps its frozen value whether it fires or not.
 (eligible maximum 2.85×). Trigger and E1 averaged 92.88% at 50K
 versus 94.17% for E1R. Validation through batch 11 found one retrain,
 at publication 44 on level 2 (9.868×). Cumulative MQ R@30 at 50K was
-78.12% E1, 80.35% trigger and 83.40% E1R. Three later windows
-remain before the frozen conclusion. Qdrant
+78.12% E1, 80.35% trigger and 83.40% E1R. Fit counts were 12, 13 and 110, respectively,
+with 58.08, 63.68 and 333.26 s of trainer wall time.
+Per-arm trainer CPU was not recorded. Batch 12–14 is queued, with
+two further windows awaiting capacity.
+[Trigger cost checkpoint](DLI_TRIGGER_INTERIM_COST.md) Qdrant
 motivates the threshold through its original Shift bucket evidence.
 The reciprocal implementation and gates are in preparation. There is
 no agreement verdict yet. The Qdrant Q5 preregistration at the pinned
@@ -179,8 +182,8 @@ the preregistered 0.995 full-search gate when raw Float16 gold disagreed
 with cosine-normalized Float16 storage. Constant-R passed. PG threshold
 rebuild, consolidation and proportional allocation passed controlled local
 gates. The three batch-0 rehearsals also passed, with Recall@30 = 1.000 against
-stored-halfvec exact gold in each panel. The full validation pilot is
-staged and awaits its scheduler priority. Directional
+stored-halfvec exact gold in each panel. The three full validation jobs were released as 26074467–26074469 and
+await validation. Directional
 agreement cannot yet be assessed. Qdrant pilot report revision
 34dbeffd7517c829f305c7887859a9544de7c867 and SHA-256
 e956d72fbcb8f7347514abbd0f33bdf71ed1be1a852857c5c195812d7df9899d.
@@ -198,3 +201,5 @@ Qdrant reports that its final campaign is running independently. There is no agr
 same-question estimate or verdict yet. The conditional native PostgreSQL
 10.12M comparator has its own [protocol](PREREGISTRATION_DLI_10M_SAME_NODE.md)
 and [dated resource amendment](DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
+The [updated projection](DLI_10M_SAME_NODE_PROJECTION_1M.md) is 42.90 h
+including contingency, above the 40 h admission gate.

@@ -1,20 +1,40 @@
 # PostgreSQL learned-index research status
 
-**MetaCentrum:** all eight protected jobs finished with PBS exit 0 by
-19:27 CET. All eight passed independent validation and the Windows archive
-checksum gate. The six-window Insert-only analysis is complete.
+**Running or queued:** eight PostgreSQL jobs at 19:45 CET. Maintenance
+pairs 2–5 were running; the three DLI-best jobs and trigger 12–14 were
+queued. The remaining trigger windows take the next slots, then first
+Shift IDS, Shift OOD and Constant-R. Later windows require first-window
+acceptance. All eight original jobs were archived and independently accepted.
 
-**Queued:** counterbalanced maintenance pair 2, unlocked first, as 26074419
-in q_4h at the latest scheduler check. Submit pairs 3–5 in order after each acceptance. Remaining
-trigger windows then take priority, followed by Shift IDS, Shift OOD,
-Constant-R and the staged DLI-best validation pilot.
-
-**Blocked:** the six Insert-only windows passed. The 10.12M comparison still
-requires a complete projection ≤40 h for the single-job 48 h exception. The Qdrant
-uniform-questions document is pinned. The Q4 router export is available for the
-reciprocal importer at the six matching snapshots. **Author action:** none.
+**Blocked:** 10.12M exceeds the 40 h admission gate. Updated projection
+42.90 h including contingency, 48.38 h under stress.
+**Author action:** a changed resource decision is needed for 10.12M.
+Kerberos is valid. Q4(c) router bytes are ready for the reciprocal importer.
 
 ## 2026-11-27
+
+### Author-directed release at 19:40
+
+| Study | PBS job | Scope | State at 19:45 |
+|---|---:|---|---|
+| Maintenance | 26074419 | Pair 2, unlocked first | Running |
+| Maintenance | 26074463 | Pair 3, locked first | Running |
+| Maintenance | 26074464 | Pair 4, unlocked first | Running |
+| Maintenance | 26074465 | Pair 5, locked first | Running |
+| DLI-best | 26074467 | Insert-only validation | Queued |
+| DLI-best | 26074468 | Constant-R validation | Queued |
+| DLI-best | 26074469 | Shift validation | Queued |
+| Imbalance trigger | 26074473 | Batches 12–14 | Queued |
+
+Every submission has an immutable stage and scheduler receipt. The
+per-job PostgreSQL count was checked before each release. Qdrant jobs do
+not count toward the cap. Trigger 15–17 and 18–19 await available slots.
+
+- [Q4 router export](Q4_ROUTER_EXPORT.md) contains 12 original LMI1 files
+  for six snapshots, including exact publication and live-ID hashes.
+- [10.12M resource decision](DLI_10M_SAME_NODE_PROJECTION_1M.md) is on hold.
+- [Trigger interim cost](DLI_TRIGGER_INTERIM_COST.md) documents 12/13/110
+  fits for E1/trigger/E1R and separates recorded CPU from trainer wall time.
 
 ### Evening scheduler checkpoint
 
