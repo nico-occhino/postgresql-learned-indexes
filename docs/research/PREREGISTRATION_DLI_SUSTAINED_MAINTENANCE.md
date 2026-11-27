@@ -110,3 +110,40 @@ are preserved under the WSL research-admin campaign
 09af8f293c5811c008ff9f466bbe7a905acf1d1b8303ee4de661fdd5665f442c.
 Delayed-replay manifest SHA-256
 11c3a9c4be8e2bb0c544f2c2751aedcb8350256a90f4af9db844d1332c8ec943.
+
+## 27 November 2026 pre-data amendment for counterbalanced replication
+
+The author authorized four additional same-node pairs to check whether the
+first accepted locked-first result is sensitive to order or host. Preserve the
+frozen workload, worker implementations, validation gates, warm-up and recovery
+protocol. Use harness 6612c8f797ed3c44429f9cac278df51ae0a55c6e and release
+vector.so SHA-256 61aaee53adc02d0e6ff3a98b042320e0c72c4a025a1f5b12ceb8b9f5cdc3722e.
+Keep the 8 AMD CPUs, 64 GiB RAM, 80 GiB node-local SSD and 4 h request.
+
+| Pair | Order |
+|---|---|
+| 1 (accepted job 26001647) | Locked first |
+| 2 | Unlocked first |
+| 3 | Locked first |
+| 4 | Unlocked first |
+| 5 | Locked first |
+
+The independent replicate is a same-node pair. For each pair report unlocked
+minus locked writer service p99 in milliseconds, with unrounded differences
+used to determine signs. Use a two-sided exact binomial sign test with null
+positive-sign probability 0.5 and exact zero differences excluded. Report the
+differences, median and sign counts. With five nonzero differences the minimum
+two-sided p-value is 0.0625. Pair 1 informed this amendment, so show the four
+new pairs separately as well. Report node and order for each pair and interpret
+order differences descriptively.
+
+Report per arm the publications during load, peak and arithmetic mean of
+successful scheduled buffer observations, observation and missing counts,
+publication delays from the first observed ready batch with coverage, and
+stale training attempts and time. Keep restart and recovery measures separate
+from the load period. Compare maintenance behavior with the pinned Qdrant
+report, without pooling or directly comparing their latencies. If the unlocked
+worker continues to lose publications, characterize the observed writer-tail
+and maintenance trade-off explicitly. Stop the campaign at a failed gate and
+report all available evidence. Serial acceptance of the new pairs prevents
+launching further pairs after a failed gate.
