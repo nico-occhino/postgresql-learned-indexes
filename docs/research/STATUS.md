@@ -1,16 +1,16 @@
 # PostgreSQL learned-index research status
 
 **MetaCentrum:** all eight protected jobs finished with PBS exit 0 by
-19:27 CET. Completion markers exist for all eight. Independent validation
-and Windows archive verification are under way.
+19:27 CET. All eight passed independent validation and the Windows archive
+checksum gate. The six-window Insert-only analysis is complete.
 
-**Active:** counterbalanced maintenance pair 2, unlocked first, was submitted
-as 26074419. Submit pairs 3–5 in order after each acceptance. Remaining
+**Queued:** counterbalanced maintenance pair 2, unlocked first, as 26074419
+in q_4h at the latest scheduler check. Submit pairs 3–5 in order after each acceptance. Remaining
 trigger windows then take priority, followed by Shift IDS, Shift OOD,
 Constant-R and the staged DLI-best validation pilot.
 
-**Blocked:** 10.12M requires all six accepted Insert-only windows and a
-complete projection ≤40 h for the single-job 48 h exception. The Qdrant
+**Blocked:** the six Insert-only windows passed. The 10.12M comparison still
+requires a complete projection ≤40 h for the single-job 48 h exception. The Qdrant
 uniform-questions document is pinned. Its Q4 PG-router arm awaits exported
 LMI1 weights at the matching snapshots. **Author action:** none.
 
@@ -20,7 +20,15 @@ LMI1 weights at the matching snapshots. **Author action:** none.
 
 - All five remaining Insert-only windows and trigger windows 3–5, 6–8, and
   9–11 exited 0. Their old jobs, stages, and archives were left intact.
-  Scheduler success is provisional until independent validation.
+  All independent reports reproduced their in-job validation.
+- [Insert-only results](R3_INSERT_ONLY_RESULTS.md) cover all 21 snapshots.
+  Both HNSW graphs were faster than E1 at the final matched target, and
+  E1 used less latency than fixed-centroid IVFFlat from batch 10 onward.
+- Trigger batches 0–11 are validated, with 631,584 timed rows. One retrain
+  fired at publication iteration 44 on level 2 (9.868× max/mean).
+  MQ R@30 at 50K through batch 11 was 78.12% E1, 80.35% trigger and
+  83.40% E1R. This interim evidence does not decide the frozen study.
+  The Windows campaign archive holds both analysis JSON files.
 - Maintenance pair 2 submitted as 26074419, unlocked first. Immutable
   stage stage-maint-rep02-6612c8f.0G6cMx3u. Deployment SHA-256
   f5453a6ab935f311e9c422808c1c242f203c54c90880ff804cf4e934694584a2.

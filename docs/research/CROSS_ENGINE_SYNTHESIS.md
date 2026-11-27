@@ -58,17 +58,19 @@ test panels and snapshot gold. Use shared DLI grid and work/recall at
 growth, and one descriptive Constant-R E1 index-cleanup policy. Treat
 pgvector work as unavailable unless actually instrumented.
 
-**Status and results.** PG accepted Insert-only batches 0–5. At 325K,
-E1 took 32,664 scores versus Qdrant E1's 30,315 at W@0.90. Same-node
-latencies at the target were 20.705 ms E1, 14.032 ms IVFFlat, 3.999 ms
-small HNSW. Default HNSW at ef=30 reached 91.13% and 1.726 ms, an upper
-bound at the target. Five PG windows are still running. The Qdrant
-Insert-only E1R gain was +0.54 pp at 50K and consolidation reduced
-W@0.90 to 0.841 [0.831, 0.852] of E1. For Constant-R, Qdrant E1V gained
-+1.20 pp [1.15, 1.24] at 50K and reduced selected dead share from 30.8%
-to 7.0%, with 41 extra publications. PG Constant-R awaits a slot.
-Full agreement is open. Qdrant soft deletion and PG MVCC/index cleanup
-produce different physical posting histories. [First windows](R3_FIRST_WINDOW_RESULTS.md)
+**Status and results.** All 21 PostgreSQL Insert-only snapshots passed
+the frozen ±2 pp E1 equivalence test at 50K against Qdrant. At 1M,
+PG E1 scored 28,582 vectors versus 29,102 for Qdrant at W@0.90.
+On the same PG node, E1, IVFFlat and small HNSW took 31.651, 46.802
+and 10.474 ms at the target. Default HNSW reached 90.18% at ef=30
+in 2.164 ms, an upper bound. Fixed-centroid IVFFlat was quicker than
+E1 in batches 0–9 and slower in 10–20. The Qdrant Insert-only E1R
+gain was +0.54 pp at 50K and its consolidation ratio was 0.841
+[0.831, 0.852]. For Constant-R, Qdrant E1V gained +1.20 pp
+[1.15, 1.24] at 50K and reduced selected dead share from 30.8% to
+7.0%, with 41 extra publications. PG Constant-R awaits its slot.
+Qdrant soft deletion and PG MVCC/index cleanup generate different
+physical posting histories. [Insert-only results](R3_INSERT_ONLY_RESULTS.md)
 
 ## Q4. Snapshot parity
 
@@ -105,7 +107,10 @@ comparison. The threshold keeps its frozen value whether it fires or not.
 
 **Status and results.** First PG S2 window stayed below threshold
 (eligible maximum 2.85×). Trigger and E1 averaged 92.88% at 50K
-versus 94.17% for E1R. Three further windows are running. Qdrant
+versus 94.17% for E1R. Validation through batch 11 found one retrain,
+at publication 44 on level 2 (9.868×). Cumulative MQ R@30 at 50K was
+78.12% E1, 80.35% trigger and 83.40% E1R. Three later windows
+remain before the frozen conclusion. Qdrant
 motivates the threshold through its original Shift bucket evidence.
 The reciprocal implementation and gates are in preparation. There is
 no agreement verdict yet. The Qdrant Q5 preregistration at the pinned
