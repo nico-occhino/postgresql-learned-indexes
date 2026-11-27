@@ -93,19 +93,25 @@ separate examination of router fitting and selected buckets.
 
 ## Q5. Imbalance trigger
 
-**Shared protocol proposed for the port.** Freeze the existing Shift plan,
-seed 20261121, MQ test/validation, E1 and E1R controls, trigger at ≥8×
-maximum-to-mean for the target occupied learned level, same exact cohort
-gold and budget grid. Add fit time, actual training decisions and observed
-max/mean by batch and level to W@0.90 and R@30 at 50K. Preserve the
-threshold even if it never fires.
+**Shared protocol.** The direct comparison uses S2, the fresh stream
+from source rows 1,000,001–2,000,000, seed 20261127, MQ
+test/validation and E1/E1R controls. The trigger fires at ≥8×
+maximum-to-mean on the target occupied learned level at level 2 or
+above. Match gold, actual scored work, fit time, decisions and observed
+max/mean by batch and level. Report W@0.90 and R@30 at 50K. Qdrant's
+draft also plans an older S1 Phase 3 replay (seed 20261121) as its
+in-sample primary. Keep that result separate from the PostgreSQL S2
+comparison. The threshold keeps its frozen value whether it fires or not.
 
-**Status and results.** First PG window stayed below threshold (eligible
-maximum 2.85×). Trigger and E1 averaged 92.88% at 50K versus 94.17% for
-E1R. Three further windows are running. Qdrant motivates the threshold
-through its Shift bucket evidence. The Qdrant implementation is at its own
-preregistered gate stage. The port's measurements are pending and
-there is no agreement verdict yet. [Trigger protocol](PREREGISTRATION_DLI_IMBALANCE_TRIGGER.md)
+**Status and results.** First PG S2 window stayed below threshold
+(eligible maximum 2.85×). Trigger and E1 averaged 92.88% at 50K
+versus 94.17% for E1R. Three further windows are running. Qdrant
+motivates the threshold through its original Shift bucket evidence.
+The reciprocal implementation and gates are in preparation. There is
+no agreement verdict yet. The Qdrant Q5 preregistration at the pinned
+uniform commit has SHA-256
+b0731a95bfb7530e39423ad84565d8217956bc087c1150bbc81d90ff76a574fa.
+[PostgreSQL trigger protocol](PREREGISTRATION_DLI_IMBALANCE_TRIGGER.md)
 
 ## Q6. Maintenance under load
 
@@ -170,8 +176,9 @@ e956d72fbcb8f7347514abbd0f33bdf71ed1be1a852857c5c195812d7df9899d.
 ## Q9. Final benchmark
 
 **Protocol status.** The shared subset is deferred. Qdrant's final plan
-uses new seeds, fresh corpus-row 1,000 test and 64 validation cohorts,
-and stored-representation/tie-aware gold. See the pinned final preregistration
+uses stream seed 20261201, selection seed 20261202, and uniform
+query seed 20261203. It uses fresh corpus-row 1,000 test and 64
+validation cohorts and stored-representation/tie-aware gold. See the pinned final preregistration
 at Qdrant revision 34dbeffd7517c829f305c7887859a9544de7c867, SHA-256
 f55bf2117aa19538be046748ba5c8b485871b775228db153fa4bddce5350f1c6.
 Qdrant reports that its final campaign is running independently. There is no agreed final
