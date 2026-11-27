@@ -1,4 +1,4 @@
-"""Bounded cgroup-v2, file-cache and TCP probes. Uses no database or corpus."""
+"""Bounded memory-controller, file-cache and TCP probes. Uses no database or corpus."""
 
 import argparse
 import ipaddress
@@ -17,55 +17,105 @@ MIB = 1 << 20
 BLOCK = b"x" * (4 * MIB)
 
 
-def memory_group(expected):
-    """Match the actual hard limit in the process ancestry, never a sibling."""
-    relative = next(line[3:] for line in Path("/proc/self/cgroup").read_text().splitlines()
-                    if line.startswith("0::"))
-    for line in Path("/proc/self/mountinfo").read_text().splitlines():
+def memory_group(expected, proc=Path("/proc/self")):
+    """Resolve the process's memberships through mountinfo, including hybrid hosts."""
+    memberships = {}
+    for line in (proc / "cgroup").read_text().splitlines():
+        hierarchy, controllers, relative = line.split(":", 2)
+        if hierarchy == "0" and not controllers:
+            memberships[2] = Path(relative)
+        elif "memory" in controllers.split(","):
+            memberships[1] = Path(relative)
+
+    candidates = []
+    for line in (proc / "mountinfo").read_text().splitlines():
         before, after = line.split(" - ", 1)
-        if after.split()[0] != "cgroup2":
+        filesystem, _, options = after.split()
+        version = 2 if filesystem == "cgroup2" else 1
+        if version == 1 and (filesystem != "cgroup" or "memory" not in options.split(",")):
             continue
         fields = before.split()
         # mountinfo escapes whitespace and backslashes in mount paths.
         root, mount = (Path(re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), field))
                        for field in fields[3:5])
-        if not Path(relative).is_relative_to(root):
+        relative = memberships.get(version)
+        if relative is None or not relative.is_relative_to(root):
             continue
-        member = mount / Path(relative).relative_to(root)
+        member = mount / relative.relative_to(root)
         chain = [member, *(p for p in member.parents if p.is_relative_to(mount))]
-        limits = [(path, (path / "memory.max").read_text().strip())
-                  for path in chain if (path / "memory.max").is_file()]
-        print(json.dumps({"ancestry_memory_max": [value for _, value in limits]}), flush=True)
-        finite = [(path, int(value)) for path, value in limits if value != "max"]
-        if finite:
-            path, effective = min(finite, key=lambda item: item[1])
-            if expected == effective:
-                return path
-    raise RuntimeError("requested bytes do not equal an observable effective cgroup-v2 memory.max")
+        limit_file = "memory.max" if version == 2 else "memory.limit_in_bytes"
+        limits = []
+        unreadable = 0
+        for path in chain:
+            try:
+                value = (path / limit_file).read_text().strip()
+            except FileNotFoundError:
+                continue
+            except PermissionError:
+                unreadable += 1
+                continue
+            if value != "max":
+                limits.append((path, int(value)))
+        report("memory_controller", {"version": version, "ancestor_limits": [n for _, n in limits],
+                                     "unreadable_limits": unreadable})
+        if not limits or unreadable:
+            continue
+        path, effective = min(limits, key=lambda item: item[1])
+        if version == 1:
+            # This kernel field also includes ancestors outside the visible mount.
+            hierarchy_limit = pairs((member / "memory.stat").read_text()).get("hierarchical_memory_limit")
+            report("v1_hierarchical_limit", {"bytes": hierarchy_limit})
+            if hierarchy_limit != effective:
+                continue
+        candidates.append((version, path, effective))
+    matches = [(version, path) for version, path, effective in candidates if effective == expected]
+    if matches:
+        return max(matches, key=lambda match: match[0])
+    report("memory_memberships", {"versions": sorted(memberships), "expected_bytes": expected})
+    raise RuntimeError("requested bytes do not equal an observable effective memory-controller limit")
 
 
-def snapshot(group):
+def pairs(text):
+    return {key: int(value) for key, value in (line.split() for line in text.splitlines())}
+
+
+def snapshot(version, group):
     def read(name):
         return (group / name).read_text().strip()
 
-    def pairs(name):
-        return {key: int(value) for key, value in
-                (line.split() for line in read(name).splitlines())}
+    def optional(name):
+        try:
+            return read(name)
+        except (FileNotFoundError, PermissionError):
+            return None
 
-    stat = pairs("memory.stat")
-    try:
-        io = read("io.stat")
-    except (FileNotFoundError, PermissionError):
-        io = ""
-    indexed = [dict(field.split("=") for field in line.split()[1:]) for line in io.splitlines()]
+    stat = pairs(read("memory.stat"))
+    faults = resource.getrusage(resource.RUSAGE_SELF).ru_majflt
+    if version == 1:
+        oom = pairs(read("memory.oom_control"))
+        peak = optional("memory.max_usage_in_bytes")
+        return {"current": int(read("memory.usage_in_bytes")),
+                "peak": int(peak) if peak is not None else None,
+                "anon": stat["total_rss"], "file": stat["total_cache"],
+                "shmem": stat.get("total_shmem"), "file_mapped": stat["total_mapped_file"],
+                "pgmajfault": stat["total_pgmajfault"],
+                "events": {"max": int(read("memory.failcnt")),
+                           "under_oom": oom.get("under_oom"), "oom_kill": oom.get("oom_kill")},
+                "swap_current": stat.get("total_swap"), "pressure": None, "io": None,
+                "process_major_faults": faults}
+
+    indexed = [dict(field.split("=") for field in line.split()[1:])
+               for line in (optional("io.stat") or "").splitlines()]
+    peak, swap = optional("memory.peak"), optional("memory.swap.current")
     return {"current": int(read("memory.current")),
-            "peak": int(read("memory.peak")) if (group / "memory.peak").exists() else None,
+            "peak": int(peak) if peak is not None else None,
             **{key: stat[key] for key in ("anon", "file", "shmem", "file_mapped", "pgmajfault")},
-            "events": pairs("memory.events"), "pressure": read("memory.pressure"),
-            "swap_current": int(read("memory.swap.current")) if (group / "memory.swap.current").exists() else None,
+            "events": pairs(read("memory.events")), "pressure": optional("memory.pressure"),
+            "swap_current": int(swap) if swap is not None else None,
             "io": {key: sum(int(row.get(key, 0)) for row in indexed) for key in ("rbytes", "wbytes")}
-                   if indexed else None,
-            "process_major_faults": resource.getrusage(resource.RUSAGE_SELF).ru_majflt}
+                   if indexed and all(all(key in row for key in ("rbytes", "wbytes"))
+                                      for row in indexed) else None,
+            "process_major_faults": faults}
 
 
 def report(label, item):
@@ -73,13 +123,13 @@ def report(label, item):
 
 
 def memory(limit, scratch):
-    group = memory_group(limit)
-    baseline = snapshot(group)
+    version, group = memory_group(limit)
+    report("selected_controller", {"version": version, "limit_bytes": limit,
+                                   "v2_required_for_protocol": True})
+    baseline = snapshot(version, group)
     report("baseline", baseline)
     if baseline["peak"] is not None and baseline["peak"] > limit:
         raise RuntimeError("cgroup lifetime peak already exceeds requested limit")
-    if not baseline["pressure"].startswith("some ") or "\nfull " not in baseline["pressure"]:
-        raise RuntimeError("cgroup memory PSI some/full unavailable")
     if baseline["current"] > limit // 4:
         raise RuntimeError("probe requires an otherwise idle allocation")
     if os.statvfs(scratch).f_bavail * os.statvfs(scratch).f_frsize < 2 * limit:
@@ -87,7 +137,11 @@ def memory(limit, scratch):
 
     def disk_cache(row):
         # cgroup file also includes shmem, which is not disk page cache.
-        return row["file"] - row["shmem"]
+        return row["file"] - row["shmem"] if row["shmem"] is not None else None
+
+    def cache_growth(before, after):
+        first, last = disk_cache(before), disk_cache(after)
+        return last - first if first is not None and last is not None else 0
 
     with tempfile.TemporaryFile(dir=scratch, buffering=0) as handle:
         fd = handle.fileno()
@@ -96,7 +150,7 @@ def memory(limit, scratch):
             handle.write(BLOCK[:min(len(BLOCK), size - offset)])
         os.fsync(fd)
         os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-        cold = snapshot(group)
+        cold = snapshot(version, group)
         report("after_write_and_evict", cold)
 
         # Keep a known private allocation resident, so the scan competes with
@@ -116,36 +170,43 @@ def memory(limit, scratch):
             # Sample at least once per second while transferring, with byte
             # checkpoints for fast transfers and evidence of peak charging.
             if now - last >= 1 or total >= next_report:
-                row = snapshot(group)
+                row = snapshot(version, group)
                 peak = max(peak, row["current"])
                 report("scan", {"bytes_read": total, "elapsed_s": now - start, **row})
                 last, next_report = now, total + max(len(BLOCK), limit // 8)
-        warm = snapshot(group)
+        warm = snapshot(version, group)
         report("after_read", {"bytes_read": total, **warm})
         os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-        evicted = snapshot(group)
+        evicted = snapshot(version, group)
         deadline = time.monotonic() + 2
-        while disk_cache(warm) - disk_cache(evicted) < limit // 4 and time.monotonic() < deadline:
+        while cache_growth(evicted, warm) < limit // 4 and time.monotonic() < deadline:
             time.sleep(0.1)
-            evicted = snapshot(group)
+            evicted = snapshot(version, group)
         report("after_evict", evicted)
 
     peak = max(peak, warm["current"], evicted["current"])
-    # memory.events:max shows the kernel applied pressure, increasing file
-    # bytes shows charging, and reading more than the limit with no OOM
-    # distinguishes cache reclaim from a test that fits wholly in memory.
+    # Both controllers expose limit hits. Keep v1 results diagnostic:
+    # its counters do not establish the v2-based experimental contract.
+    oom_ok = (all(evicted["events"][key] == baseline["events"][key]
+                  for key in ("oom", "oom_kill")) if version == 2 else
+              evicted["events"]["under_oom"] == 0 and
+              evicted["events"]["oom_kill"] is not None and
+              evicted["events"]["oom_kill"] == baseline["events"]["oom_kill"])
     enforcement = (total == size and size > limit and peak <= limit
                    and (evicted["peak"] is None or evicted["peak"] <= limit)
-                   and disk_cache(warm) - disk_cache(cold) >= limit // 4
+                   and cache_growth(cold, warm) >= limit // 4
                    and warm["events"]["max"] > cold["events"]["max"]
+                   and warm["swap_current"] is not None
                    and warm["swap_current"] == baseline["swap_current"] == evicted["swap_current"]
-                   and all(evicted["events"][key] == baseline["events"][key]
-                           for key in ("oom", "oom_kill")))
-    eviction = disk_cache(warm) - disk_cache(evicted) >= limit // 4
-    counters = evicted["io"] is not None
-    report("memory_verdict", {"enforcement": enforcement, "counters": counters,
-                              "eviction": eviction, "sampled_current_peak": peak})
-    return enforcement and eviction and counters
+                   and oom_ok)
+    eviction = cache_growth(evicted, warm) >= limit // 4
+    pressure = evicted["pressure"] or ""
+    counters = evicted["io"] is not None and pressure.startswith("some ") and "\nfull " in pressure
+    passed = version == 2 and enforcement and eviction and counters
+    report("memory_verdict", {"controller_version": version, "enforcement": enforcement,
+                              "counters": counters, "eviction": eviction,
+                              "sampled_current_peak": peak, "p0_v2_passed": passed})
+    return passed
 
 
 def interface_bytes(ip):

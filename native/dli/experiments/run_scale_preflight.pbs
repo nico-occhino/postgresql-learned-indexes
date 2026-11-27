@@ -32,6 +32,7 @@ esac
 probe="$PG_SCALE_STAGE/scale_preflight.py"
 case "$PG_SCALE_PROBE" in
     memory)
+        test "${PBS_RESC_MEM:?missing PBS memory request in bytes}" = 4294967296
         python3 "$probe" memory 4294967296 "$SCRATCHDIR" > "$output/memory.jsonl"
         ;;
     network)
