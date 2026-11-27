@@ -1,15 +1,31 @@
 # PostgreSQL learned-index research status
 
-**Running or queued:** eight PostgreSQL jobs after the author-authorized
-submission of DLI-best Constant-R retry 26074838. PBS accepted it into q_1d.
-The repeat uses the identical release, inputs and exhaustive-work gate.
-Seven other PostgreSQL jobs were active at submission.
+**Running:** all eight PostgreSQL jobs at the 20:53 CET check. The
+author-authorized Constant-R retry 26074838 verified its staged release
+files. The last archived log had not reached the earlier batch-11 gate.
+No job has a terminal result at this checkpoint.
 
 **Blocked:** separate frozen R3 Constant-R remains held on the shared
 exhaustive-work mismatch. The 10.12M comparison is still above the 40 h
 admission limit. Kerberos was valid at submission.
 
 ## 2026-11-27
+
+### 20:53 scheduler memory snapshot
+
+| PBS job | Scope | PBS-reported memory / request, GiB |
+|---|---|---:|
+| 26074467 | DLI-best Insert-only | 35.3 / 96 |
+| 26074469 | DLI-best Shift | 41.2 / 96 |
+| 26074473 | Trigger 12–14 | 17.8 / 96 |
+| 26074818 | Trigger 15–17 | 19.1 / 96 |
+| 26074822 | Trigger 18–19 | 21.1 / 96 |
+| 26074823 | Shift IDS 0–4 | 41.2 / 64 |
+| 26074824 | Shift OOD 0–4 | 41.2 / 64 |
+| 26074838 | DLI-best Constant-R retry | 28.1 / 96 |
+
+Each reading was taken during a live job. These do not establish a
+full-run memory requirement or the split between process and page cache.
 
 ### Author-authorized Constant-R retry
 
