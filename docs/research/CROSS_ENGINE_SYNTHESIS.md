@@ -86,9 +86,10 @@ from 22.50 pp to 0.21 pp. PG went from 0.6802 to 0.9760 at the same
 500,279 live IDs. The Qdrant archived comparator had already published
 its level-3 topology. The reciprocal port plans a Qdrant own-schedule
 replay, PG-schedule replay (117 matching publication targets/populations)
-and PG-router replay. The last arm is blocked on the model payloads.
-Existing PG evidence records router hashes, but the stage requires the
-LMI1 bytes for both schedules at batches 10–12. This snapshot is
+and PG-router replay. PostgreSQL has now exported the exact original
+LMI1 payloads from both schedules at batches 10–12, with all live-ID
+and publication hashes checked. The reciprocal import and logit check
+remain pending. [Router export](Q4_ROUTER_EXPORT.md) This snapshot is
 consistent with a publication-timing effect. Residual batch-10 gaps need
 separate examination of router fitting and selected buckets.
 [Topology replay](DLI_SHIFT_TOPOLOGY_REPLAY.md)

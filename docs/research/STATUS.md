@@ -11,8 +11,8 @@ Constant-R and the staged DLI-best validation pilot.
 
 **Blocked:** the six Insert-only windows passed. The 10.12M comparison still
 requires a complete projection ≤40 h for the single-job 48 h exception. The Qdrant
-uniform-questions document is pinned. Its Q4 PG-router arm awaits exported
-LMI1 weights at the matching snapshots. **Author action:** none.
+uniform-questions document is pinned. The Q4 router export is available for the
+reciprocal importer at the six matching snapshots. **Author action:** none.
 
 ## 2026-11-27
 
