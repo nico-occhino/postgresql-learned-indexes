@@ -1,15 +1,13 @@
 # PostgreSQL learned-index research status
 
-**Running:** all eight protected PostgreSQL jobs at 15:22 CET on 27 November.
-All five remaining frozen Insert-only windows and three trigger windows are
-released. Await exit status, verified archive transfer and independent validation.
+**MetaCentrum:** all eight protected jobs finished with PBS exit 0 by
+19:27 CET. Completion markers exist for all eight. Independent validation
+and Windows archive verification are under way.
 
-**Waiting for a slot:** counterbalanced maintenance pair 2 takes the next
-PostgreSQL slot. Continue subsequent pairs after admission of the previous
-pair. Then release trigger 12–14, 15–17 and 18–19, followed by the first
-Shift IDS, Shift OOD and Constant-R windows and their later windows after
-first-window validation. The verified DLI-best pilot template waits
-behind those workloads. The running jobs and Qdrant jobs are protected.
+**Active:** counterbalanced maintenance pair 2, unlocked first, was submitted
+as 26074419. Submit pairs 3–5 in order after each acceptance. Remaining
+trigger windows then take priority, followed by Shift IDS, Shift OOD,
+Constant-R and the staged DLI-best validation pilot.
 
 **Blocked:** 10.12M requires all six accepted Insert-only windows and a
 complete projection ≤40 h for the single-job 48 h exception. The Qdrant
@@ -17,6 +15,18 @@ uniform-questions document is pinned. Its Q4 PG-router arm awaits exported
 LMI1 weights at the matching snapshots. **Author action:** none.
 
 ## 2026-11-27
+
+### Evening scheduler checkpoint
+
+- All five remaining Insert-only windows and trigger windows 3–5, 6–8, and
+  9–11 exited 0. Their old jobs, stages, and archives were left intact.
+  Scheduler success is provisional until independent validation.
+- Maintenance pair 2 submitted as 26074419, unlocked first. Immutable
+  stage stage-maint-rep02-6612c8f.0G6cMx3u. Deployment SHA-256
+  f5453a6ab935f311e9c422808c1c242f203c54c90880ff804cf4e934694584a2.
+  No PostgreSQL jobs were active immediately before submission.
+  Pair 3 waits for acceptance of pair 2.
+
 
 - Author priority amendment: keep the eight running jobs and their frozen
   stages intact. Prioritize the remaining maintenance pairs as slots free.
