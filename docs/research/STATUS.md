@@ -1,10 +1,48 @@
 # PostgreSQL learned-index research status
 
-**Sustained-maintenance repeat validated.** Job 26001647 passed the
-archive, restart and recovery gates. The unlocked path did not lower
-writer p99 in the single authorized locked-first pair. The results
-are on engineering commit e666f4c. R3 Insert-only and the trigger
-study retain their existing gates.
+**Running or queued:** eight PostgreSQL jobs at the latest PBS reconciliation.
+All five remaining frozen Insert-only windows and three trigger windows are
+released. Await exit status, verified archive transfer and independent validation.
+
+**Waiting for a slot:** trigger 12–14, 15–17 and 18–19, followed by the first
+Shift IDS, Shift OOD and Constant-R windows. Their later windows require first-window
+acceptance. Maintenance pair 2 is preregistered and waits behind this release
+order. The 10.12M comparison is on hold pending all Insert-only windows and a
+resource projection that fits 24 h. **Author action:** none at this checkpoint.
+
+## 2026-11-27
+
+| Job name | Batches | PBS ID |
+|---|---|---|
+| r3-insert-06 | 6–10 | 26041853 |
+| r3-insert-11 | 11–14 | 26041859 |
+| r3-insert-15 | 15–17 | 26041860 |
+| r3-insert-18 | 18–19 | 26041867 |
+| r3-insert-20 | 20–20 | 26041873 |
+| pg-trigger-03 | 3–5 | 26041878 |
+| pg-trigger-06 | 6–8 | 26041881 |
+| pg-trigger-09 | 9–11 | 26041906 |
+
+- The author raised the concurrent PostgreSQL cap to eight. Qdrant jobs are
+  excluded. PBS's per-user multi-job JSON command returned an incomplete set.
+  Dispatch now enumerates scheduler IDs and reads each individually. The
+  first staging attempt used an invalid stdin checksum command and submitted
+  nothing. The subsequent direct manifest check and all payload checks passed.
+- During the scheduler reconciliation a detached submission and its retry
+  both queued trigger 3–5. Confirmed both were still queued and canceled our
+  unstarted duplicate 26041877. The canonical job is 26041878. No workload
+  result was produced by the duplicate and its stage remains available.
+- Insert-only stages carry the published 888adc8 release and the frozen
+  settings, using 8 AMD CPUs, 64 GiB RAM, 100 GiB node-local SSD and 24 h.
+  Trigger stages carry c9d2902 and the 7dedbad threshold protocol, using
+  8 AMD CPUs, 96 GiB RAM, 80 GiB node-local SSD and 24 h.
+- Counterbalanced maintenance amendment published on engineering 77ca994.
+  Four additional pairs alternate modes, use harness 6612c8f and preserve the
+  release and workload. Pair 2 will be unlocked first.
+- [Cross-engine synthesis](CROSS_ENGINE_SYNTHESIS.md) and
+  [10.12M protocol](PREREGISTRATION_DLI_10M_SAME_NODE.md) published.
+  The preliminary 27.46 h stress proxy including contingency already exceeds
+  the cap before IVFFlat training and control evaluation.
 
 ## 2026-11-26
 
