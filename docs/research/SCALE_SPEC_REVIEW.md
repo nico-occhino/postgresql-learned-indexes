@@ -267,3 +267,79 @@ The archive manifest SHA-256 is
 `02a7699e1e7801b06638335a3bce64b88fed1d2789bc1c6ff8e0729a6271fc01`.
 The retry `memory.jsonl` SHA-256 is
 `bbf49d3391944a4324b1b6d4b14475922d73bd68945545602e508ef327ed0896`.
+
+## Peer comparison and v1 diagnostic resubmission
+
+The successful-looking sibling jobs used Qdrant preflights on the
+same compute node. The scheduler exit code and the probe's JSON
+verdict are separate:
+
+| PBS job | PBS result | Internal result |
+|---|---|---|
+| 26075041 | Exit 0 at 49 s | Qdrant `pass=false`. The v2 memory limit and counters were unreadable. Its wrapper continued and finished after a separate deliberate anonymous-memory OOM test. |
+| 26075063 | Exit 0 at 48 s | Qdrant `pass=true` under its v1 checks. It read an 8 GiB cap, scanned and mapped a 12 GiB file and reported a sampled peak of 8,588,201,984 bytes. It used host PSI and probe-process I/O. A separate intentional anonymous allocation exited 137 and PBS recorded a memcg kill. |
+| 26075068 | Exit 1 at 13 s | PostgreSQL found a v1 hard cap and successful targeted eviction. The shared v2 gate and its limit-event check failed. Its PBS memsw diagnostic alone does not establish an OOM kill for the file probe. |
+
+Verified Qdrant's remote manifests read-only. Provenance for the
+interpretation:
+
+| Qdrant source | Revision or job | SHA-256 |
+|---|---|---|
+| `research/dli/uniform/pbs/p0.pbs` | `ada82c94d440ad91459a8003d08e3b3a17743eb8` | `d34774931e5fb9f9dc25a0859c304348151e981ca0ad18fe1076a745d153d556` |
+| `research/dli/uniform/preflight_p0.py` | `ada82c94d440ad91459a8003d08e3b3a17743eb8` | `ccd319388c530b14ba7a170f5d5ee4c55037e438acbced95dcb22eb69a97c82c` |
+| `p0.json` | 26075041 | `809f9323385ab18b3720c5d96f5bdc23129971f0b9634cd7dd6137ef442af750` |
+| `SHA256SUMS` | 26075041 | `1c34dfe984e1deac961414aef2a3d35bbbb7f7d1cf5e223a6ccf9c004fd025b8` |
+| `p0.json` | 26075063 | `f623c50da7e3763b782aeb5df4ced9e13b3276605903e59a80cc2475d4f9e132` |
+| `SHA256SUMS` | 26075063 | `ab877bd5f1c0a3d28df7406b52a4c06c423712062594da1992f10dafc7f59ef5` |
+
+The author authorized another PostgreSQL resubmission. Job
+`26075073.pbs-m1` runs the bounded **v1 diagnostic** with 2 CPUs,
+8 GiB RAM, 24 GiB scratch and ten minutes walltime. It matches the
+peer's memory and file sizes for buffered sequential read and targeted
+eviction. It records the combined memory-plus-swap limit, peak and
+events, and labels host PSI and probe-process I/O separately from
+per-cgroup metrics. It uses no extra anonymous-allocation OOM
+challenge and does not test the peer's mmap mode. The unchanged
+`p0_v2_passed` check remains separate from the diagnostic exit
+status. This run does not change the draft protocol or authorize any
+benchmark runs.
+
+| Submitted PostgreSQL file | Commit | SHA-256 |
+|---|---|---|
+| `native/dli/experiments/scale_preflight.py` | `5327f494312a3987381d45095142c38c98e55e24` | `b4c5ad3c5808263a44fd956e6820aa41dc4c44b1a935cb58593d01ef809b0a43` |
+| `native/dli/experiments/run_scale_preflight.pbs` | `5327f494312a3987381d45095142c38c98e55e24` | `9294b818b1e62a8eb8e733940c613206ec0032e053cda24136908550bf0e055d` |
+
+All 49 offline tests passed. On the local 128 MiB v2 test the hard
+cap and eviction checks again passed with no delegated I/O counter,
+and the strict protocol verdict remained false.
+
+### Result of 26075073
+
+PBS exit 0 in 29 seconds. The independent artifact check confirmed
+`v1_diagnostic_passed=true` and `p0_v2_passed=false`.
+
+- Both the v1 memory and memory-plus-swap caps were 8,589,934,592
+  bytes. Their kernel-recorded peaks were 8,589,819,904 bytes. The
+  maximum of the probe's sampled current usage was 8,589,357,056 bytes.
+- The process read the complete 12,884,901,888-byte file. Charged
+  file cache was 4,096 bytes before the scan, 7,486,836,736 bytes
+  afterward, and 4,096 bytes after targeted eviction.
+- The memory-only limit counter remained 0. The combined memory-plus-swap
+  counter rose from 1,326 after writing and evicting the file to 3,896
+  after reading it, a difference of 2,570. PBS again reported
+  “Cgroup memsw limit exceeded”, with exit 0 and no increase in the
+  sampled swap or OOM-kill counters. A limit hit can trigger reclaim
+  without an OOM kill. The new measurement explains how the same
+  scheduler warning can occur in a completed scan. The older run's
+  unrecorded combined counter cannot be reconstructed.
+- Host PSI and probe-process I/O were readable and explicitly scoped.
+  Per-cgroup PSI and I/O were unavailable on this path. The v1 evidence
+  is sufficient to discuss an alternative shared infrastructure protocol
+  and does not pass the existing v2 draft. No further PostgreSQL P0,
+  benchmark or freeze was initiated.
+
+The retry's `ARTIFACTS.SHA256` digest is
+`c9c70ac9006c747dd4db5b17525fb4d014c1479fb090d23b22a4062d9f239c2b`
+and `memory.jsonl` is
+`dde67b086bdc7f8d95316ac1a792ad65a8e797720e25d61c01ed090b6810ac6f`.
+Every artifact verified on MetaCentrum and after transfer.

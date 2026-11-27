@@ -218,10 +218,13 @@ The proposed common design reuses final 1M I1 at matched recall and
 compares each engine's own tail degradation as its memory budget
 tightens. PostgreSQL proposed separating its shared buffers from
 disk-backed cache in the relative budget and using identical serving
-artifacts across limits. The PostgreSQL retry found the 4 GiB PBS cap
-on cgroup v1 and demonstrated file-cache charging and targeted
-eviction. The required v2 telemetry and limit-event gate failed. No
-Q10 benchmark or PostgreSQL two-node P0 was run. [Pinned draft, review and P0 evidence](SCALE_SPEC_REVIEW.md)
+artifacts across limits. Both engines demonstrated v1 file-cache
+charging and eviction on the same node with an 8 GiB cap and a
+12 GiB file. The PostgreSQL diagnostic observed 2,570 combined
+memory-plus-swap limit hits and zero sampled OOM kills in the file
+probe. Host PSI and process I/O have different scope from cgroup
+v2 metrics. The v2 protocol remains unmet and no Q10 benchmark
+or PostgreSQL two-node P0 was run. [Pinned draft, review and P0 evidence](SCALE_SPEC_REVIEW.md)
 
 ## Q11. Distributed scale (draft)
 

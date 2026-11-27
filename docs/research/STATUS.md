@@ -4,16 +4,30 @@
 Shift, trigger windows 12–14, 15–17 and 18–19, and Shift IDS/OOD first
 windows remain running and were left untouched.
 
-**Blocked / author decision:** Q10/Q11 preflight retry 26075068 confirmed
-a 4 GiB cgroup-v1 cap and file-cache eviction. The current v2 gate
-failed. No second retry or two-node PostgreSQL P0 was submitted.
-Decide how to verify v2 or approve a revised cross-engine telemetry
-contract before freeze. All four Q11 shard sizes and hashes matched Qdrant. DLI-best Constant-R
+**Blocked / author decision:** PostgreSQL P0 v1 diagnostic 26075073
+passed and explained the PBS memory-plus-swap message with measured
+limit events and successful cache reclaim. The v2 gate remains unmet.
+Decide whether to adopt a shared v1 telemetry contract or require a
+v2 environment before freeze. All four Q11 shard sizes and hashes
+matched Qdrant. DLI-best Constant-R
 retry 26074838 failed the exhaustive-work gate, so Constant-R remains
 stopped. The 10.12M projection remains above the 40 h admission limit.
 Kerberos was valid at this check.
 
 ## 2026-11-27
+
+### 21:50 P0 peer comparison and v1 result
+
+- **26075073:** completed with exit 0 in 29 seconds. It read 12 GiB
+  under an 8 GiB v1 cap, recorded 2,570 combined limit hits during
+  the scan and evicted 7,486,832,640 B of charged file cache. No swap
+  growth or OOM kill was observed. Its v1 diagnostic passed and its
+  v2 protocol verdict stayed false. Archive and transfer verified.
+- Qdrant 26075041 exited 0 with JSON `pass=false`. Qdrant 26075063
+  passed its v1 checks using host PSI and probe-process I/O. These
+  scopes are declared separately from per-cgroup metrics.
+  [Pins and comparison](SCALE_SPEC_REVIEW.md)
+
 
 ### 21:43 scale retry and shard comparison
 
