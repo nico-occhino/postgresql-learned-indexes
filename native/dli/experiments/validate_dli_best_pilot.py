@@ -84,6 +84,19 @@ def live_sets(plan_dir, plan, count):
         yield frozenset(live)
 
 
+def matched_work(pairs):
+    costs = [(left[0], right[0]) for left, right in pairs
+             if left[0] is not None and right[0] is not None]
+    return {
+        "jointly_bracketed_batches": len(costs),
+        "only_best_attains": sum(l[1] == "not_reached" and r[1] != "not_reached" for l, r in pairs),
+        "only_e1_attains": sum(r[1] == "not_reached" and l[1] != "not_reached" for l, r in pairs),
+        "e1_above_first_point": sum(l[1] == "below_range" for l, _ in pairs),
+        "best_above_first_point": sum(r[1] == "below_range" for _, r in pairs),
+        "work_ratio": float(sum(r for _, r in costs) / sum(l for l, _ in costs)) if costs else None,
+    }
+
+
 def validate(root, plan, plan_dir):
     if not (root / "COMPLETE").is_file():
         raise ValueError("incomplete replay")
@@ -162,7 +175,7 @@ def validate(root, plan, plan_dir):
                 curve = [(float(np.mean([r[1] for r in items])), float(np.mean([r[2] for r in items])))
                          for items in stats]
                 cost, state = first_crossing([r[0] for r in curve[:-1]], [r[1] for r in curve[:-1]])
-                matched[panel, b].append(cost)
+                matched[panel, b].append((cost, state))
                 batch_panels.append({"arm": arm, "batch": b, "panel": panel, "full_raw_recall": raw,
                                      "full_tie_excluded": adjusted, "ties": len(full) - len(kept),
                                      "full_source_gold_recall": float(np.mean([r[4] for r in full])),
@@ -170,13 +183,8 @@ def validate(root, plan, plan_dir):
                                      "curve": list(zip(GRID, curve, strict=True))})
     contrasts = {}
     for panel in panels:
-        eligible = [pair for (p, _), pair in matched.items() if p == panel and None not in pair]
-        contrasts[panel] = {"jointly_attaining_batches": len(eligible),
-                            "only_best_attains": sum(pair[0] is None and pair[1] is not None
-                                                     for (p, _), pair in matched.items() if p == panel),
-                            "work_ratio": float(sum(v[1] for v in eligible) / sum(v[0] for v in eligible))
-                                          if eligible else None,
-                            **paired_ratio_ci(panel, count, panels_by_budget)}
+        observed = [pair for (p, _), pair in matched.items() if p == panel]
+        contrasts[panel] = {**matched_work(observed), **paired_ratio_ci(panel, count, panels_by_budget)}
     rebuilds = list(records(root, "vacuum"))
     positions = {key: [sum(bucket["live"] for bucket in level["buckets"])
                        for level in snap["census"]["levels"]] for key, snap in snapshots.items()}
