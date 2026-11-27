@@ -13,7 +13,7 @@ and cannot substitute for a scored-vector count.
 | Insert-only versus IVFFlat and HNSW | The accepted 0–5 window reached 325K. At the final snapshot and target 0.90, E1 was 20.705 ms, IVFFlat 14.032 ms, HNSW m4 3.999 ms. Default HNSW returned 0.9113 at ef = 30 in 1.726 ms, an upper bound at target under the first-point rule. | Insert-only E1R gained 0.54 pp on average over E1. At the matched batch-5 target, Qdrant E1 took 30,315 scores versus 32,664 in PG. | Window 0 shows faster pgvector baselines on its node and similar E1 work across engines at one snapshot. Complete Insert-only streams and a same-node 10.12M comparison are separate gates. |
 | Imbalance-triggered retraining | Over batches 0–2 the 8× threshold never fired. Maximum observed eligible imbalance was 2.85×. Mean R@30 at 50K was 92.88% for E1 and the trigger and 94.17% for E1R. | The pinned Shift mechanism motivates the trigger. Qdrant's study did not evaluate this PostgreSQL policy. | These early batches do not test trigger effectiveness after it fires. A full-stream zero-firing outcome would document when this frozen threshold elects E1. |
 | Maintenance under load | First accepted same-node pair: unlocked writer service p99 5.413 s, locked 5.208 s. Unlocking completed 25 versus 59 publications, with peak backlog 56K versus 6K and 75 discarded fits. | The pinned concurrency report on a 16-dimensional exhaustive fixture documented a busy fraction of 2–14.9% and concurrent rebuild behavior. | Both integrations expose concurrency as a systems concern. The workloads, publication semantics and metrics differ. The PG counterbalanced pairs test whether the observed backlog and tail behavior persist across order and host. |
-| Filtered search | The sealed 60K fixture gave 100% recall for exact search at 0.1% and 1%, scoring 60 and 600 qualifying vectors. Iteration returned all 30 at 10% and 50%, yet mean recall was only 20.00% and 48.33%. Generic prepared estimates used 20K for every setting. | This checkpoint has no matched Qdrant predicate and trace comparison. | The fixture supports exact SQL for very selective predicates. An ANN scan can return a full top-k with poor recall. A production switch needs measured latency and robust selectivity estimates. |
+| Filtered search | The sealed 60K fixture gave 100% recall for exact search at 0.1% and 1%, scoring 60 and 600 qualifying vectors. Iteration returned all 30 at 10% and 50%, yet mean recall was only 20.00% and 48.33%. Generic prepared estimates used 20K for every setting. | An exploratory 300K static-LMI payload-index experiment switched to exact at 1% and 0.1% and reached 100% R@10 over 1,000 queries. The MLP routed arm achieved 88.38% at 10% and 92.27% at 50%. | Both support an exact route for very selective predicates. Qdrant enumerates matches from a payload index. PostgreSQL's fixture visits the heap and tests SQL filters. Corpus, predicates, index policies and k differ, so the routed recall figures do not establish an engine ranking. |
 
 ## Thesis structure
 
@@ -32,3 +32,10 @@ the Emma-path Phase 3 reports on revision
 a22fbc0de7c48c6212aca64fccd1476fe4dbd0dd and the concurrency report pinned at
 2bbb962b244a0119dc60115e8ee732679b0a8521. The incremental E1 study does not
 evaluate Qdrant's later frozen DLI-best policy.
+
+Qdrant filtering evidence comes from the exploratory 300K nprobe-16 result in
+the 2026-11-19-lmi-adaptive-filtering archive. Its source was
+1b323f496b8dbebf5ac638800a925f53140a5b5f plus the pinned benchmark test.
+Result SHA-256 9042bacc48ff27be5c4875a56e2ecda690744e978f3ef544adc8dd1b79912b68.
+At 1% and 0.1% Qdrant reported 2,973 and 298 matching points. The archived
+result does not expose actual per-query scored-vector work for the routed arm.
