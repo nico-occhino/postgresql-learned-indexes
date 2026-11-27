@@ -93,3 +93,51 @@ comparing raw Float16 source gold with cosine-normalized Float16 storage.
 Report the PostgreSQL raw, boundary-tie-excluded and raw-source sensitivity
 independently. Do not relax the gate or assume the PostgreSQL representation
 avoids the issue before seeing evidence.
+
+## Implemented interface and evidence
+
+- `SET dli.temporal_consolidate=on` selects the strict 1/4 override.
+- `SELECT dli_research.vacuum_temporal('temporal_idx')` is the opt-in
+  threshold rewrite after normal index-cleanup VACUUM. The SQL extension
+  migration adds this owner-checked maintenance entry point in version 0.12.
+- Build the index with `track_live=true` and select
+  `SET dli.temporal_allocation=proportional` for proportional scans.
+  An existing untracked learned level is rejected by the proportional
+  route. Rebuild to enable tracking for the whole hierarchy. An existing
+  tracked root continues tracking through VACUUM even if the relation
+  option is subsequently disabled, so its counter cannot silently stale.
+- Tracked roots use a previously unused level-directory field for live+1.
+  The same Generic WAL record updates a posting page and decrements its
+  root's counter. Copy-on-publication initializes counters from the new
+  sealed populations and keeps unchanged tracked roots attached. Queries
+  read the counter during the existing directory scan. Independent
+  census and routing evidence reconcile counters, bucket contents and
+  actual work. A concurrent VACUUM can advance the serving view as a scan
+  reads directory roots. PostgreSQL heap visibility decides result IDs.
+
+Native consolidation and threshold rebuild passed focused before-selector
+crash, retry, and committed restart checks. The allocation fixture compared
+20 rows against the previous E1 release with all switches off, using
+byte-identical JSON for bucket populations, scored work and returned IDs.
+It also checked 20 proportional rows before VACUUM and 20 after interrupted
+VACUUM recovery, then repeated VACUUM and reproduced the recovered evidence.
+Native SQL/corruption suite emitted 31 PASS markers. Recycling passed in
+legacy, drained-buffer, buffer-anchor and metadata modes (15/17/19/21
+markers). The stopped 125K restore passed three further publications and
+exact restart/recovery. These are controlled engineering gates.
+
+The release build is derived from native milestone 9fc5b7d96d0542c4bee225a01099be489b0d90f5.
+Release vector.so SHA-256:
+942be0a8b9466b334d2291baf2aaa3656b4fd8d3b607d658298eb7fe850f3400.
+Compile uses GCC -O2 -ffp-contract=off without DLI_RECLAIM_TEST_FAULTS.
+The release does not contain the fault-injection GUC strings.
+
+Additional reference blobs at Qdrant commit
+34dbeffd7517c829f305c7887859a9544de7c867:
+
+| Source | SHA-256 |
+|---|---|
+| dli_bucket_plan.rs | bdf7e87f53df15d9ec32301112cbb2de83df4ec63e2ff2b1387f446a8c1e9da5 |
+| dli_schedule.rs | 4ca6235b7e0880368485cff1d81be89e90c412bccfa3ddbbb31ec5aa1efdff6a |
+| research/dli/dli_best/INTEGRATION_PILOT.md | 497e240ec539d50de195b059b036da996fa8da27334892e287bbb5ff6f062e10 |
+| research/dli/policy_replay/PREREGISTRATION.md | 8b244e8533ce44c0c94207ddda6c694b7190159ff71aad1b7608ee81c398500f |
