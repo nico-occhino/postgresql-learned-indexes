@@ -79,21 +79,31 @@ def pairs(text):
     return {key: int(value) for key, value in (line.split() for line in text.splitlines())}
 
 
+def optional_text(path):
+    try:
+        return path.read_text().strip()
+    except (FileNotFoundError, PermissionError):
+        return None
+
+
 def snapshot(version, group):
     def read(name):
         return (group / name).read_text().strip()
 
     def optional(name):
-        try:
-            return read(name)
-        except (FileNotFoundError, PermissionError):
-            return None
+        return optional_text(group / name)
 
     stat = pairs(read("memory.stat"))
     faults = resource.getrusage(resource.RUSAGE_SELF).ru_majflt
     if version == 1:
         oom = pairs(read("memory.oom_control"))
         peak = optional("memory.max_usage_in_bytes")
+        memsw = {}
+        for key, suffix in (("limit", "limit_in_bytes"), ("peak", "max_usage_in_bytes"),
+                            ("current", "usage_in_bytes"), ("failcnt", "failcnt")):
+            value = optional(f"memory.memsw.{suffix}")
+            memsw[key] = int(value) if value is not None else None
+        process_io = optional_text(Path("/proc/self/io"))
         return {"current": int(read("memory.usage_in_bytes")),
                 "peak": int(peak) if peak is not None else None,
                 "anon": stat["total_rss"], "file": stat["total_cache"],
@@ -102,7 +112,10 @@ def snapshot(version, group):
                 "events": {"max": int(read("memory.failcnt")),
                            "under_oom": oom.get("under_oom"), "oom_kill": oom.get("oom_kill")},
                 "swap_current": stat.get("total_swap"), "pressure": None, "io": None,
-                "process_major_faults": faults}
+                # These have different scopes from cgroup v2 PSI and io.stat.
+                "host_pressure": optional_text(Path("/proc/pressure/memory")),
+                "process_io": pairs(process_io.replace(":", "")) if process_io is not None else None,
+                "memsw": memsw, "process_major_faults": faults}
 
     indexed = [dict(field.split("=") for field in line.split()[1:])
                for line in (optional("io.stat") or "").splitlines()]
@@ -122,10 +135,13 @@ def report(label, item):
     print(json.dumps({"step": label, **item}), flush=True)
 
 
-def memory(limit, scratch):
+def memory(limit, scratch, *, v1_diagnostic=False):
     version, group = memory_group(limit)
+    scope = "v1_diagnostic" if v1_diagnostic else "shared_protocol"
     report("selected_controller", {"version": version, "limit_bytes": limit,
-                                   "v2_required_for_protocol": True})
+                                   "scope": scope, "v2_required_for_protocol": True})
+    if v1_diagnostic and version != 1:
+        raise RuntimeError("this diagnostic expects the cgroup-v1 memory controller")
     baseline = snapshot(version, group)
     report("baseline", baseline)
     if baseline["peak"] is not None and baseline["peak"] > limit:
@@ -145,7 +161,8 @@ def memory(limit, scratch):
 
     with tempfile.TemporaryFile(dir=scratch, buffering=0) as handle:
         fd = handle.fileno()
-        size = limit * 5 // 4
+        # Match the peer's 12 GiB / 8 GiB geometry in diagnostic mode.
+        size = limit * 3 // 2 if v1_diagnostic else limit * 5 // 4
         for offset in range(0, size, len(BLOCK)):
             handle.write(BLOCK[:min(len(BLOCK), size - offset)])
         os.fsync(fd)
@@ -192,21 +209,35 @@ def memory(limit, scratch):
               evicted["events"]["under_oom"] == 0 and
               evicted["events"]["oom_kill"] is not None and
               evicted["events"]["oom_kill"] == baseline["events"]["oom_kill"])
-    enforcement = (total == size and size > limit and peak <= limit
+    cap_and_cache = (total == size and size > limit and peak <= limit
                    and (evicted["peak"] is None or evicted["peak"] <= limit)
                    and cache_growth(cold, warm) >= limit // 4
-                   and warm["events"]["max"] > cold["events"]["max"]
                    and warm["swap_current"] is not None
                    and warm["swap_current"] == baseline["swap_current"] == evicted["swap_current"]
                    and oom_ok)
+    limit_events = warm["events"]["max"] - cold["events"]["max"]
+    enforcement = cap_and_cache and limit_events > 0
     eviction = cache_growth(evicted, warm) >= limit // 4
     pressure = evicted["pressure"] or ""
     counters = evicted["io"] is not None and pressure.startswith("some ") and "\nfull " in pressure
     passed = version == 2 and enforcement and eviction and counters
+    diagnostic_passed, memsw_events = False, None
+    if version == 1:
+        before, after = cold["memsw"]["failcnt"], evicted["memsw"]["failcnt"]
+        if before is not None and after is not None:
+            memsw_events = after - before
+        process_io = evicted["process_io"] or {}
+        diagnostic_passed = (cap_and_cache and eviction and memsw_events is not None
+                             and evicted["memsw"]["limit"] is not None
+                             and bool(evicted["host_pressure"])
+                             and {"read_bytes", "write_bytes"} <= process_io.keys())
     report("memory_verdict", {"controller_version": version, "enforcement": enforcement,
-                              "counters": counters, "eviction": eviction,
-                              "sampled_current_peak": peak, "p0_v2_passed": passed})
-    return passed
+                              "cap_and_cache": cap_and_cache, "counters": counters,
+                              "eviction": eviction, "memory_limit_events_during_scan": limit_events,
+                              "memsw_limit_events_after_cold": memsw_events,
+                              "sampled_current_peak": peak, "p0_v2_passed": passed,
+                              "v1_diagnostic_passed": diagnostic_passed})
+    return diagnostic_passed if v1_diagnostic else passed
 
 
 def interface_bytes(ip):
@@ -265,13 +296,16 @@ def main():
     mem = modes.add_parser("memory")
     mem.add_argument("limit_bytes", type=int)
     mem.add_argument("scratch", type=Path)
+    mem.add_argument("--v1-diagnostic", action="store_true",
+                     help="classify v1 infrastructure without passing the shared protocol")
     net = modes.add_parser("network")
     net.add_argument("self_address")
     net.add_argument("peer_address")
     net.add_argument("port", type=int)
     args = parser.parse_args()
     try:
-        passed = (memory(args.limit_bytes, args.scratch) if args.mode == "memory" else
+        passed = (memory(args.limit_bytes, args.scratch, v1_diagnostic=args.v1_diagnostic)
+                  if args.mode == "memory" else
                   exchange(args.self_address, args.peer_address, args.port))
     except (OSError, RuntimeError, ValueError, KeyError, StopIteration) as error:
         report("probe_error", {"error": str(error)})

@@ -35,6 +35,10 @@ case "$PG_SCALE_PROBE" in
         test "${PBS_RESC_MEM:?missing PBS memory request in bytes}" = 4294967296
         python3 "$probe" memory 4294967296 "$SCRATCHDIR" > "$output/memory.jsonl"
         ;;
+    memory-v1-diagnostic)
+        test "${PBS_RESC_MEM:?missing PBS memory request in bytes}" = 8589934592
+        python3 "$probe" memory 8589934592 "$SCRATCHDIR" --v1-diagnostic > "$output/memory.jsonl"
+        ;;
     network)
         mapfile -t nodes < <(awk '!seen[$0]++' "$PBS_NODEFILE")
         (( ${#nodes[@]} == 2 ))
