@@ -218,15 +218,16 @@ The proposed common design reuses final 1M I1 at matched recall and
 compares each engine's own tail degradation as its memory budget
 tightens. PostgreSQL proposed separating its shared buffers from
 disk-backed cache in the relative budget and using identical serving
-artifacts across limits. Its one-node P0 failed to observe the requested
-cgroup-v2 hard limit. No pressure or performance measurement was
-collected on PBS. [Pinned draft, review and P0 evidence](SCALE_SPEC_REVIEW.md)
+artifacts across limits. The PostgreSQL retry found the 4 GiB PBS cap
+on cgroup v1 and demonstrated file-cache charging and targeted
+eviction. The required v2 telemetry and limit-event gate failed. No
+Q10 benchmark or PostgreSQL two-node P0 was run. [Pinned draft, review and P0 evidence](SCALE_SPEC_REVIEW.md)
 
 ## Q11. Distributed scale (draft)
 
 The proposed common design holds total resources fixed and places four
 stable shards on one, two or four nodes. PostgreSQL's local shard gate
-verified all final I1 IDs and published sorted u64 LE hashes. Cross-engine
-hash agreement is pending. PostgreSQL's two-node preflight was not
+verified all final I1 IDs and published sorted u64 LE hashes. All four
+sizes and hashes match the pinned Qdrant manifest exactly. PostgreSQL's two-node preflight was not
 submitted after the enforcement stop. No placement or scale results
 exist. [Membership and coordinator proposal](SCALE_SPEC_REVIEW.md)

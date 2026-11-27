@@ -4,15 +4,28 @@
 Shift, trigger windows 12–14, 15–17 and 18–19, and Shift IDS/OOD first
 windows remain running and were left untouched.
 
-**Blocked / author decision:** Q10/Q11 P0 job 26075050 could not observe an
-effective cgroup-v2 hard limit matching its 4 GiB request. Two-node P0
-was not submitted. Review the enforcement design and obtain mutual
-agreement on a pinned shared spec before freeze. DLI-best Constant-R
+**Blocked / author decision:** Q10/Q11 preflight retry 26075068 confirmed
+a 4 GiB cgroup-v1 cap and file-cache eviction. The current v2 gate
+failed. No second retry or two-node PostgreSQL P0 was submitted.
+Decide how to verify v2 or approve a revised cross-engine telemetry
+contract before freeze. All four Q11 shard sizes and hashes matched Qdrant. DLI-best Constant-R
 retry 26074838 failed the exhaustive-work gate, so Constant-R remains
 stopped. The 10.12M projection remains above the 40 h admission limit.
 Kerberos was valid at this check.
 
 ## 2026-11-27
+
+### 21:43 scale retry and shard comparison
+
+- **PBS 26075068:** exit 1 at 00:00:13. The verified archive records
+  a 5 GiB scan, a 4,294,828,032 B v1 peak and charged cache falling from
+  3,732,938,752 B to 8,192 B on targeted eviction. Its memory-only
+  limit event counter stayed at zero. PBS reported a combined
+  memory-plus-swap limit diagnostic. The v2 gate remains failed.
+  [Evidence and pins](SCALE_SPEC_REVIEW.md)
+- The exact Q11 shard membership check passed against the author's
+  pinned Qdrant manifest. No benchmark runs or freeze.
+
 
 ### 21:36 scale preflight and Constant-R checkpoint
 

@@ -181,7 +181,14 @@ Replayed all 21 batches, checked every archived plan file, rejected duplicates o
 | s2 | 249,949 | `bf7bf7b04d49bc77ee1dffcf46b508e5494d93ef0a5a776be510c97dc4ff6518` |
 | s3 | 250,394 | `49ad97d29dcd377aa9e2874b7aa47859041e28654f9ad18d6b840b2e75da664f` |
 
-Peer hash comparison remains pending.
+**Peer membership gate passed on 2026-11-27.** Verified the Qdrant
+manifest's exact bytes, then compared the common plan, seed, one-million
+live-ID set and sorted u32 live-set ledger hash. Normalized only shard
+labels and the JSON field names. All four counts and all four sorted u64
+LE hashes equal the PostgreSQL entries above. The Qdrant source is
+`research/dli/uniform/evidence/q11/shard_hashes_I1.json` at commit
+`6c369b1fb34ee940140d34acfc478ff9eeaaca48`, SHA-256
+`bc107c83e725e2e17d9902292680ef807e06677b461a1cde95bff298994b3489`.
 
 ## P0 execution and stop
 
@@ -215,3 +222,48 @@ Peer hash comparison remains pending.
 - Two-node preflight **not submitted** under the enforcement stop.
   Q10 and Q11 data collection and preregistration freeze await the
   author's design decision and a mutually accepted pinned spec.
+
+## Author-authorized one-node retry
+
+PBS `26075068.pbs-m1` used the same one CPU, 4 GiB, 12 GiB SSD and
+ten-minute limits, adding the scheduler requirement `cgroups=memory`.
+The retry discovered both mount types on the same node as the first
+job. The v2 ancestry exposed no hard memory limit. The v1 job
+controller reported both a local and hierarchical cap of 4,294,967,296
+bytes. This explains why the original v2-only probe stopped.
+
+The complete 5,368,709,120-byte scan reached a recorded v1 memory peak
+of 4,294,828,032 bytes. Charged disk cache rose from 0 bytes after the
+initial eviction to 3,732,938,752 bytes after the scan, then dropped to
+8,192 bytes on targeted eviction. Sampled swap and the v1 OOM-kill
+counter stayed at zero. The sampled `memory.failcnt` stayed at zero,
+so the preregistration proposal's required limit-event signal did not
+pass. The wrapper recorded no per-cgroup PSI or I/O counter on this v1
+path. PBS separately reported “Cgroup memsw limit exceeded”. The probe
+did not sample the distinct combined memory-plus-swap event counter,
+so the log cannot reconcile that scheduler diagnostic with the sampled
+memory-only counter or establish an OOM kill.
+
+The job finished in 13 seconds with exit 1. The v1 evidence establishes
+cache charging and targeted eviction with a configured cap. P0 remains
+failed under the current v2 contract. No further retry or two-node
+probe was submitted. The design returns to the author to decide between
+an environment with verified v2 support and an explicit alternative
+cross-engine telemetry contract.
+
+The retry used PostgreSQL commit
+`faeb7fdb79e8cbb666ebc1f5d9c3b8def80c9e11`.
+
+| File at retry commit | SHA-256 |
+|---|---|
+| `native/dli/experiments/scale_preflight.py` | `0f56da62111d3f6b5b5e12fa2e5a5af266ff7e726f1e0ef4b2a33271699b2bb0` |
+| `native/dli/experiments/run_scale_preflight.pbs` | `0da5f25b6f6c18a5a6b75f80887e0f2b1f2d300296eaeea5257b8965874d2cb8` |
+| `tests/test_scale_preflight.py` | `2c0cb03c5f270c3b0e38be6137fc877c17b81783804506bf783cfad8552e2f1e` |
+
+All 49 offline tests passed. The local v2 smoke test again verified
+charging and eviction and reported the missing delegated I/O counter.
+All retry artifact entries verified remotely and after transfer.
+The archive manifest SHA-256 is
+`02a7699e1e7801b06638335a3bce64b88fed1d2789bc1c6ff8e0729a6271fc01`.
+The retry `memory.jsonl` SHA-256 is
+`bbf49d3391944a4324b1b6d4b14475922d73bd68945545602e508ef327ed0896`.
