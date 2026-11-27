@@ -11,9 +11,9 @@ Shift IDS, Shift OOD and Constant-R windows and their later windows after
 first-window validation. The running jobs and Qdrant jobs are protected.
 
 **Blocked:** 10.12M requires all six accepted Insert-only windows and a
-complete projection ≤40 h for the single-job 48 h exception. Qdrant's
-uniform-questions branch was unavailable at the latest independent check.
-**Author action:** none.
+complete projection ≤40 h for the single-job 48 h exception. The Qdrant
+uniform-questions document is pinned. Its Q4 PG-router arm awaits exported
+LMI1 weights at the matching snapshots. **Author action:** none.
 
 ## 2026-11-27
 
@@ -25,7 +25,11 @@ uniform-questions branch was unavailable at the latest independent check.
   has a separate [dated amendment](DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
 - The 6fa07d2 filtering milestone is published on the planner branch.
   DLI-best engineering is on engineering/dli-best-20261127 based on that
-  commit. Native gate and pilot are pending.
+  commit. Native milestone 9fc5b7d passed consolidation, threshold
+  rebuild and proportional allocation fixtures, including WAL recovery.
+  The all-off E1 known-answer evidence matched the previous release
+  byte-for-byte. The three validation-only pilot rehearsals are separate
+  checks before any submission.
 
 | Job name | Batches | PBS ID |
 |---|---|---|

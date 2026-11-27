@@ -15,11 +15,10 @@ cohorts or metrics, record that below. Keep cross-engine work and
 within-engine latency separate. Record gold representation, tie treatment,
 and run provenance. A probe count is a control setting.
 
-The Qdrant cross-engine port is expected at
-nico-occhino/qdrant research/uniform-questions-20261127,
-research/dli/uniform/UNIFORM_QUESTIONS.md. Its branch was unavailable when
-checked on 27 November. Treat its protocol and results as pending until
-the exact commit and file SHA-256 are verified.
+Qdrant's [uniform-questions reference](https://github.com/nico-occhino/qdrant/blob/33140583f953eabedc52b626a0047a1a714c56a5/research/dli/uniform/UNIFORM_QUESTIONS.md)
+was read at commit 33140583f953eabedc52b626a0047a1a714c56a5.
+SHA-256 f19130bd42f1297c1e863d8555980df86e88293ad7fb1e5a3b4829e75b282589.
+This pins the document and its reported status, not new benchmark outcomes.
 
 ## Q1. Multi-level penalty at 10M
 
@@ -83,7 +82,11 @@ the primary difference. Retain 50K and W@0.90 where supported.
 snapshots in the independent replay. At batch 11 the difference narrowed
 from 22.50 pp to 0.21 pp. PG went from 0.6802 to 0.9760 at the same
 500,279 live IDs. The Qdrant archived comparator had already published
-its level-3 topology. The reciprocal port is pending. This snapshot is
+its level-3 topology. The reciprocal port plans a Qdrant own-schedule
+replay, PG-schedule replay (117 matching publication targets/populations)
+and PG-router replay. The last arm is blocked on the model payloads.
+Existing PG evidence records router hashes, but the stage requires the
+LMI1 bytes for both schedules at batches 10–12. This snapshot is
 consistent with a publication-timing effect. Residual batch-10 gaps need
 separate examination of router fitting and selected buckets.
 [Topology replay](DLI_SHIFT_TOPOLOGY_REPLAY.md)
@@ -100,7 +103,8 @@ threshold even if it never fires.
 **Status and results.** First PG window stayed below threshold (eligible
 maximum 2.85×). Trigger and E1 averaged 92.88% at 50K versus 94.17% for
 E1R. Three further windows are running. Qdrant motivates the threshold
-through its Shift bucket evidence. The port's results are pending and
+through its Shift bucket evidence. The Qdrant implementation is at its own
+preregistered gate stage. The port's measurements are pending and
 there is no agreement verdict yet. [Trigger protocol](PREREGISTRATION_DLI_IMBALANCE_TRIGGER.md)
 
 ## Q6. Maintenance under load
@@ -136,7 +140,9 @@ used exact indexed payload matches at the two most selective shared
 points and got 100% R@10. It got 88.38% and 92.27% with routing at 10%
 and 50%. The evidence supports a common selective exact-search hypothesis.
 Corpus, k, and heap versus indexed-payload enumeration differ. The shared
-fixture needs both engine runs before a common conclusion. Qdrant
+fixture needs both engine runs before a common conclusion. The Qdrant
+port plans native LMI/DLI payload prefiltering and filtered HNSW.
+Qdrant
 exploratory result SHA-256 is
 9042bacc48ff27be5c4875a56e2ecda690744e978f3ef544adc8dd1b79912b68.
 
@@ -153,8 +159,10 @@ SQL over PG's stored representation and records raw-source sensitivity.
 control in every work row. It measured 0.614–0.909 DLI-best/E1 ratios
 over jointly attaining validation snapshots. Insert-only and Shift failed
 the preregistered 0.995 full-search gate when raw Float16 gold disagreed
-with cosine-normalized Float16 storage. Constant-R passed. PG engineering
-started on a separate branch and has no admitted pilot. Directional
+with cosine-normalized Float16 storage. Constant-R passed. PG threshold
+rebuild, consolidation and proportional allocation passed controlled local
+gates. The validation-only pilot and stored-gold checks are a distinct
+admission step. Directional
 agreement cannot yet be assessed. Qdrant pilot report revision
 34dbeffd7517c829f305c7887859a9544de7c867 and SHA-256
 e956d72fbcb8f7347514abbd0f33bdf71ed1be1a852857c5c195812d7df9899d.
@@ -166,7 +174,7 @@ uses new seeds, fresh corpus-row 1,000 test and 64 validation cohorts,
 and stored-representation/tie-aware gold. See the pinned final preregistration
 at Qdrant revision 34dbeffd7517c829f305c7887859a9544de7c867, SHA-256
 f55bf2117aa19538be046748ba5c8b485871b775228db153fa4bddce5350f1c6.
-Do not treat those jobs as PostgreSQL runs. There is no agreed final
+Qdrant reports that its final campaign is running independently. There is no agreed final
 same-question estimate or verdict yet. The conditional native PostgreSQL
 10.12M comparator has its own [protocol](PREREGISTRATION_DLI_10M_SAME_NODE.md)
 and [dated resource amendment](DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
