@@ -70,3 +70,38 @@ largest workload even without these terms. A new calibration requires
 specific author authorization. The C-CLI capacity still needs the
 published peer selection. The replication draft awaits both and has
 not been marked ready for freeze.
+
+## Corrected run and exact ledger scope
+
+After separate author authorization, PBS accepted
+`26087302.pbs-m1.metacentrum.cz` in `q_2h` with a two-hour limit.
+The immutable stage uses pushed commit
+`6348df7d6e18f7953102887ee86d04d825464514` and release
+`vector.so` SHA-256
+`0d24e1d52c9e9ed417550896f9c111395665d5d7ac2acf4ceb8693887fdb7cd4`.
+The runtime, validation-only query files, plan and corpus pins
+match the initial authorization. The initial stage and failure
+archive were preserved.
+
+For projection, both seeds' plan ledger checksums were verified
+without opening the test queries. These are lower bounds per
+arm including the exact SQL gold, the native exhaustive control,
+and the grid's minimum possible work.
+
+| Workload | Seed 20261201 | Seed 20261205 |
+|---|---:|---:|
+| W1 | 45,964,500,000 | 45,964,500,000 |
+| W2 | 19,246,500,000 | 19,246,500,000 |
+| W3 | 121,238,601,000 | 118,392,612,000 |
+
+| Workload | Seed 20261201 ledger SHA-256 | Seed 20261205 ledger SHA-256 |
+|---|---|---|
+| W1 | `b152106545873b531529d951847a6a6b85cda5afa8148c2f8e2fdfbe0a5d34a6` | `4f1c44e1e53ab362e3c164500ca9c56b87cf71d135879f22b6ab0acd963542bb` |
+| W2 | `1bacc292df252e583fb82a4290364c613b4cab4e64f9fa3a1661c939ca1d8be6` | `8d066b725d16cc7510bab1d650433015bf6028715abf342eeed1a8f10b3ea9c3` |
+| W3 | `bb357d0cf5e78517591aa292db08cba2d4368a6fd68840a70626b0d5730b9621` | `aef348e19c436907df08b1b6fac7ab2d3825ee558691b93f3e581665ffe23350` |
+
+The exact staged binary passed the local three-arm driver fixture
+with 144 search records, nine Float64 audits and deliberate
+corrupt-work rejection. All 66 offline tests passed. Local
+fixture evidence does not substitute for the target-platform
+calibration.

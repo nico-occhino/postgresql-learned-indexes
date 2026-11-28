@@ -81,11 +81,11 @@ freeze. No rows or batches can be dropped to fit a queue.
 
 Qdrant selected b_max = 500 for the two MLP arms from its W1
 validation pilot. The exploratory C-CLI choice still has no
-published selection receipt. The one authorized W3 calibration
-stopped during startup before measuring recall-independent scoring
-or training. See the [calibration receipt](CLI_PG_W3_CALIBRATION.md).
-The protocol remains a draft. A new calibration requires separate
-authorization, then the author freezes the protocol and separately
+published selection receipt. The initial W3 calibration stopped
+during startup before scoring or training. The separately authorized
+corrected calibration, `26087302.pbs-m1.metacentrum.cz`, awaits a
+verified archive. See the [calibration record](CLI_PG_W3_CALIBRATION.md).
+The protocol remains a draft. The author freezes it and separately
 authorizes replication. No replication test panels were opened.
 
 The final synthetic rehearsal also passed against a local release
