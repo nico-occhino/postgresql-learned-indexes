@@ -1,0 +1,293 @@
+{
+  "policy_cases": [
+    [
+      "build",
+      "agree",
+      4,
+      4
+    ],
+    [
+      "build",
+      "thesis_floor",
+      5,
+      4
+    ],
+    [
+      "build",
+      "minimum",
+      2,
+      0
+    ],
+    [
+      "dedrift",
+      [
+        70,
+        60,
+        50,
+        40,
+        30,
+        20,
+        10
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ]
+    ],
+    [
+      "dedrift",
+      [
+        5,
+        10,
+        12,
+        19
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ]
+    ],
+    [
+      "dedrift",
+      [
+        80,
+        10,
+        90,
+        5,
+        70,
+        20
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    [
+      "split",
+      [
+        [
+          3,
+          300
+        ]
+      ]
+    ],
+    [
+      "trigger",
+      2.3,
+      100,
+      null
+    ],
+    [
+      "trigger",
+      2.31,
+      100,
+      "ENTROPY_DRIFT"
+    ],
+    [
+      "trigger",
+      2.0,
+      101,
+      "BUCKET_GROWTH"
+    ],
+    [
+      "trigger",
+      2.31,
+      101,
+      "BUCKET_GROWTH"
+    ],
+    [
+      "replay",
+      [
+        100,
+        100,
+        100
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ],
+    [
+      "replay",
+      [
+        1,
+        100,
+        100,
+        299
+      ],
+      [
+        1,
+        5,
+        4,
+        0
+      ],
+      [
+        1,
+        3,
+        3,
+        0
+      ]
+    ]
+  ],
+  "reference_sha256": {
+    "cli/cli.py": "ec93a75c6ac57abf6382693e03fa1e1bcb31f80956c05645807936e3f4c12c2f",
+    "cli/reclustering.py": "953cfe4f35671b810405f183105cc16f85ea7f76d4c68d7ed8588a7ad2d48b5c",
+    "cli/retrain_policy.py": "1d7ce9d50a2b1bd091ac88bda73765fbd279e2e21ca24133b73cd6aca15b4960",
+    "utils.py": "bed1db0a373826906e408ac3234ab76502f5e5d00f7dc80a910c1bff3f1c527e"
+  },
+  "repeatable_training_cases": {
+    "build": {
+      "bucket_ids": [
+        0,
+        1
+      ],
+      "buckets_last": 2,
+      "cluster_seed": 1329999357,
+      "init_seed": 360588523,
+      "initial_entropy": 0.9192139101392868,
+      "model_sha256": "5d10f99a552c51ff0a31420c38586706bb2b3844578bca1577d37811e414979a",
+      "next_bucket": 2,
+      "path": "build",
+      "samples": [
+        {
+          "count": 24,
+          "ids_sha256_u64le": "0f1231f20b6190eaf86a8e03c438438a095b6ddf038effb97c59663996bc33a6",
+          "pool": 150,
+          "seed": 1342817216,
+          "stream": "build/sample"
+        }
+      ],
+      "shuffle_seed": 830204300
+    },
+    "dedrift": {
+      "affected": [
+        0,
+        1
+      ],
+      "bucket_ids": [
+        0,
+        1,
+        2
+      ],
+      "clusters": [
+        {
+          "buckets": [
+            0,
+            1
+          ],
+          "donors": [
+            1
+          ],
+          "k": 3,
+          "labels": [
+            0,
+            1,
+            2
+          ],
+          "seed": 2138185293
+        }
+      ],
+      "drift": true,
+      "entropy": 0.8911287002260246,
+      "generation": 1,
+      "growth": false,
+      "live": 150,
+      "model_sha256": "cf9f472978075b6ba42f704b46e238baa247f82d72e8da52ef65a244acacdbd9",
+      "path": "recluster",
+      "recluster": true,
+      "replay_quotas": {},
+      "samples": [
+        {
+          "count": 36,
+          "ids_sha256_u64le": "4998af137a4d177cd3cb4e03c6abe3e699c8aab9974110a7601f2a521d193be9",
+          "pool": 150,
+          "seed": 1284321736,
+          "stream": "maintenance/1/1/pooled/sample"
+        }
+      ],
+      "shuffle_seed": 1380989911
+    },
+    "split": {
+      "affected": [
+        0
+      ],
+      "bucket_ids": [
+        0,
+        1,
+        2
+      ],
+      "clusters": [
+        {
+          "buckets": [
+            0
+          ],
+          "donors": [
+            0
+          ],
+          "k": 2,
+          "labels": [
+            0,
+            2
+          ],
+          "seed": 1844107712
+        }
+      ],
+      "drift": false,
+      "entropy": null,
+      "generation": 1,
+      "growth": false,
+      "live": 150,
+      "model_sha256": "c51a106b1bcc3e615c32ada143ac874db0b30b56fe39012ed1c3c14a4468f739",
+      "path": "split",
+      "recluster": false,
+      "replay_quotas": {
+        "1": 3
+      },
+      "samples": [
+        {
+          "count": 125,
+          "ids_sha256_u64le": "02aab288b0d5309f1b7dc3b205982f9c2d841a2438a517a3ee6cb59f64753776",
+          "pool": 125,
+          "seed": 1920976632,
+          "stream": "maintenance/1/1/split/0/sample"
+        },
+        {
+          "count": 3,
+          "ids_sha256_u64le": "b9d2552720bedb7680f4ecf9a6cb84cf034f02019a972fa3c73ccfcbe6453219",
+          "pool": 25,
+          "seed": 761981286,
+          "stream": "maintenance/1/1/replay/1"
+        }
+      ],
+      "shuffle_seed": 1380989911
+    }
+  },
+  "runtime": {
+    "architecture": "x86_64",
+    "faiss_threads": 1,
+    "python": "3.12.14",
+    "torch_interop": 1,
+    "torch_threads": 1,
+    "versions": {
+      "faiss": "1.11.0",
+      "numpy": "2.2.6",
+      "torch": "2.7.1+cpu"
+    }
+  }
+}

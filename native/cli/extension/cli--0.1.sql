@@ -30,3 +30,8 @@ AS '$libdir/vector', 'cli_maintenance_prepare' LANGUAGE C STRICT VOLATILE PARALL
 -- bucket IDs, and whether this was a recluster that resets the baseline.
 CREATE FUNCTION cli_research.maintenance_publish(regclass, text, bytea, bigint[], bigint[], boolean)
 RETURNS text AS '$libdir/vector', 'cli_maintenance_publish' LANGUAGE C STRICT VOLATILE PARALLEL UNSAFE;
+
+CREATE FUNCTION cli_research.maintenance_export(regclass) RETURNS jsonb
+AS '$libdir/vector', 'cli_maintenance_export' LANGUAGE C STRICT VOLATILE PARALLEL UNSAFE;
+CREATE FUNCTION cli_research.maintenance_publish(regclass, text, bytea, bigint[], bigint[], boolean, boolean)
+RETURNS text AS '$libdir/vector', 'cli_maintenance_publish' LANGUAGE C STRICT VOLATILE PARALLEL UNSAFE;

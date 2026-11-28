@@ -263,3 +263,67 @@ posting walk with its physical slot and tombstone totals. The two
 evidence files were byte-identical and had SHA-256
 `6de93a8204d505e4e380f1f05f52f0ea1c9b3ad242208889ea94e00f01637197`.
 The fixture command is `bash native/lmi/tests/run_wsl.sh --cli-storage`.
+
+## Draft v3 trainer and G5 reference comparison
+
+The trainer follows `CLI_SHARED_SPEC.md` from the Qdrant snapshot
+`e525aecfaf183a31c50714fd6eefaa1a8304d448`, SHA-256
+`6dfc5aa25060dabb268c744a260a914e369224090780f77f6ffcc7b52aa4f45e`.
+This incorporates the PostgreSQL stored-halfvec exact gold wording
+and replay of floor(0.02 × live) rows per maintenance. The updated
+centroid diagnostic, `RESULTS_CENTROID_CONTROL.md` at
+`58631ded8`, SHA-256
+`24811a402900bec694f32d84bea901ff26267a10e228362d0988f3a9993b533f`,
+is descriptive and motivates the replay decision. No comparative
+performance was collected here.
+
+[`trainer.py`](../../native/cli/trainer.py) uses spherical FAISS
+k-means for 20 iterations and fits the two-layer ReLU router using
+fresh Adam at 1e-3 with batches of 256. It defaults to 30 build and
+20 fine-tune epochs. Fine-tuning starts from the old router, copies
+the parent output row and bias for splits, and routes true k-means
+centroids through the old router to choose donors for new DEDRIFT
+outputs. Replay draws are without replacement and use the persisted
+bucket assignment of each sampled row. The replay fraction and both
+epoch counts are explicit settings.
+
+The native census exports the LMI1 bytes, stable map and snapshot
+visible TID membership under preparation locks. The client releases
+those locks before training, then submits the LMI1 payload and the
+original preparation digest. The native code revalidates the digest,
+reassigns with its serving kernel, and removes empty outputs using
+actual final membership. It preserves stable IDs and never recycles
+the high-water mark. PostgreSQL's candidate scorer and exact gold
+continue to use the stored heap halfvec.
+
+The [G5 receipt](CLI_G5_EVIDENCE.json) records the exact reference
+source hashes, per-stream seeds, sample counts and sorted sample-ID
+hashes. It has 13 deterministic policy cases and three repeat
+training cases across build, split and DEDRIFT. Each training case
+produced identical LMI1 bytes and sampling manifests on rerun.
+The reference harness runs the original ablation statements and
+policy bodies from the pinned read-only files, with k-means input
+capture at the policy/training boundary. It compares decisions and
+counts. The thesis build floor and minimum-bucket guard produce
+two expected differences. Replay agrees on a balanced control.
+In the capped case, the ablation floor quota leaves replay slots
+unused, and the v3 trainer redistributes them. It records the
+explicit difference. The first harness runs caught a missing enum
+binding and a wrong total in the capped replay fixture. Both were
+corrected before the final comparison.
+
+Exact local commands with the pinned Python 3.12.14 runtime and
+`native/cli/requirements.txt` installed:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  python -m native.cli.tests.reference_gate --ablation "$ABLATION_ROOT" --output "$G5_RECEIPT"
+python -m unittest discover -s tests -p test_cli_policy.py
+python -m unittest discover -s tests
+```
+
+The replay tests bring G1 to 11 and the offline suite to 61 passing
+tests. The engine-local pin uses NumPy 2.2.6, FAISS 1.11.0, and
+PyTorch 2.7.1+cpu. The receipt records one FAISS, Torch intra-op and
+Torch inter-op thread. Cross-library weights and RNG sample
+identity are outside the deterministic policy comparison.

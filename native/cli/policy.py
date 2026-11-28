@@ -148,3 +148,25 @@ def imbalance_trigger(allocated_sizes: Sequence[int]) -> bool:
     if not live:
         return False
     return max(allocated_sizes) * len(allocated_sizes) * 1000 >= 8000 * live
+
+
+def replay_quotas(
+    allocated: Mapping[int, int], affected: Sequence[int], numerator: int = 2, denominator: int = 100,
+) -> dict[int, int]:
+    """Allocate v3 replay over eligible stored buckets, with stable remainders."""
+    if not 0 <= numerator <= denominator or denominator <= 0:
+        raise ValueError("invalid replay fraction")
+    if any(bucket < 0 or size < 0 for bucket, size in allocated.items()):
+        raise ValueError("invalid live census")
+    excluded = set(affected)
+    eligible = {key: allocated[key] for key in sorted(allocated) if key not in excluded and allocated[key]}
+    remaining = min(sum(allocated.values()) * numerator // denominator, sum(eligible.values()))
+    quotas = dict.fromkeys(eligible, 0)
+    while remaining:
+        available = [key for key, capacity in eligible.items() if quotas[key] < capacity]
+        each, extra = divmod(remaining, len(available))
+        for i, key in enumerate(available):
+            give = min(each + (i < extra), eligible[key] - quotas[key])
+            quotas[key] += give
+            remaining -= give
+    return quotas

@@ -18,6 +18,7 @@
 #include "utils/builtins.h"
 #include "utils/hsearch.h"
 #include "utils/lsyscache.h"
+#include "utils/jsonb.h"
 #include "utils/rel.h"
 #include "utils/snapmgr.h"
 
@@ -205,6 +206,46 @@ cli_maintenance_prepare(PG_FUNCTION_ARGS)
     PG_RETURN_TEXT_P(digest);
 }
 
+/* The caller joins these visible TIDs to stable point IDs while the same
+ * transaction holds the preparation locks. Vector bytes stay in the heap. */
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(cli_maintenance_export);
+Datum
+cli_maintenance_export(PG_FUNCTION_ARGS)
+{
+    CliMaintenance state = Open(PG_GETARG_OID(0), false);
+    StringInfoData json;
+    HASH_SEQ_STATUS walk;
+    CliMember *member;
+    bool first = true;
+    const CliGeneration *g = &state.loaded.state;
+
+    initStringInfo(&json);
+    appendStringInfo(&json, "{\"digest\":\"%s\",\"generation\":" INT64_FORMAT
+                     ",\"bucket_max\":%d,\"buckets_last\":%d,\"next_bucket\":" INT64_FORMAT
+                     ",\"initial_entropy\":%.17g,\"imbalance\":%s,\"invisible\":%s,\"model\":\"",
+                     PreparationDigest(&state), g->generation, g->bucketMax, g->bucketsLast, g->nextBucket,
+                     g->initialEntropy, g->imbalance ? "true" : "false",
+                     state.census.invisible ? "true" : "false");
+    for (Size i = 0; i < state.loaded.model->bytes; i++)
+        appendStringInfo(&json, "%02x", state.loaded.model->raw[i]);
+    appendStringInfoString(&json, "\",\"bucket_ids\":[");
+    for (int i = 0; i < g->buckets; i++)
+        appendStringInfo(&json, "%s" UINT64_FORMAT, i ? "," : "", state.loaded.chains[i].bucket);
+    appendStringInfoString(&json, "],\"members\":{");
+    hash_seq_init(&walk, state.census.members);
+    while ((member = hash_seq_search(&walk)) != NULL)
+    {
+        appendStringInfo(&json, "%s\"(" UINT64_FORMAT "," UINT64_FORMAT ")\":" UINT64_FORMAT,
+                         first ? "" : ",", member->key >> 16, member->key & 65535,
+                         state.loaded.chains[member->oldBucket].bucket);
+        first = false;
+    }
+    appendStringInfoString(&json, "}}");
+    Close(&state);
+    return DirectFunctionCall1(jsonb_in, CStringGetDatum(json.data));
+}
+
+
 static int
 FindBucket(const CliPostingChain *chains, int count, uint64 key)
 {
@@ -315,10 +356,12 @@ AssignMoved(CliMaintenance *state, TupleTableSlot *slot, LmiModel *model)
     return newOrdinal;
 }
 
-static void
-ReplaceMembership(CliMaintenance *state, CliPostingChain *chains, LmiModel *model, bool *affected)
+static bool *
+ReplaceMembership(CliMaintenance *state, CliPostingChain *chains, LmiModel *model,
+                  bool *affected, bool dropEmpty)
 {
     bool *replace = palloc0_array(bool, model->buckets);
+    bool *nonempty = palloc0_array(bool, model->buckets);
     TableScanDesc scan = table_beginscan_strat(state->heap, state->snapshot, 0, NULL, false, false);
     TupleTableSlot *slot = table_slot_create(state->heap, NULL);
     HASH_SEQ_STATUS entries;
@@ -339,6 +382,7 @@ ReplaceMembership(CliMaintenance *state, CliPostingChain *chains, LmiModel *mode
         if (member->destination < 0)
             ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
                             errmsg("cannot remove a CLI bucket containing untouched live rows")));
+        nonempty[member->destination] = true;
         if (member->destination != oldOutput)
         {
             if (oldOutput >= 0)
@@ -350,7 +394,8 @@ ReplaceMembership(CliMaintenance *state, CliPostingChain *chains, LmiModel *mode
     table_endscan(scan);
 
     for (int i = 0; i < model->buckets; i++)
-        if (!BlockNumberIsValid(chains[i].anchor) || chains[i].anchor == 0 || replace[i])
+        if ((!dropEmpty || nonempty[i]) &&
+            (!BlockNumberIsValid(chains[i].anchor) || chains[i].anchor == 0 || replace[i]))
         {
             chains[i] = CliCreatePostingChain(state->index, chains[i].bucket);
             replace[i] = true;
@@ -360,6 +405,44 @@ ReplaceMembership(CliMaintenance *state, CliPostingChain *chains, LmiModel *mode
     while ((member = hash_seq_search(&entries)) != NULL)
         if (replace[member->destination])
             CliAppendPosting(state->index, chains[member->destination], &member->root);
+    return nonempty;
+}
+
+/* Shrink only after actual native argmax and reassignment. An untouched
+ * stable bucket ID retains its relative position. Keep the allocation
+ * high-water mark even when a just-created output is already empty. */
+static unsigned char *
+DropEmptyOutputs(CliGeneration *next, CliPostingChain *chains, LmiModel *model,
+                 const bool *nonempty, Size *bytes)
+{
+    Size prefix = 16 + (Size) model->hidden * (model->dims + 1) * 4;
+    Size rowBytes = model->hidden * 4;
+    const unsigned char *weights = model->raw + prefix;
+    const unsigned char *bias = weights + model->buckets * rowBytes;
+    unsigned char *raw;
+    uint32 survivors = 0;
+    int dest = 0;
+
+    for (int i = 0; i < model->buckets; i++)
+        survivors += nonempty[i];
+    if (!survivors)
+        elog(ERROR, "CLI cannot drop every output of a nonempty index");
+    if (survivors == model->buckets)
+        return model->raw;
+    *bytes = prefix + survivors * (rowBytes + 4);
+    raw = palloc(*bytes);
+    memcpy(raw, model->raw, prefix);
+    for (int i = 0; i < 4; i++)
+        raw[12 + i] = (survivors >> (8 * i)) & 255;
+    for (int i = 0; i < model->buckets; i++)
+        if (nonempty[i])
+        {
+            memcpy(raw + prefix + dest * rowBytes, weights + i * rowBytes, rowBytes);
+            memcpy(raw + prefix + survivors * rowBytes + dest * 4, bias + i * 4, 4);
+            chains[dest++] = chains[i];
+        }
+    next->buckets = survivors;
+    return raw;
 }
 
 FUNCTION_PREFIX PG_FUNCTION_INFO_V1(cli_maintenance_publish);
@@ -375,6 +458,7 @@ cli_maintenance_publish(PG_FUNCTION_ARGS)
     LmiModel *model;
     BlockNumber root;
     const char *status;
+    bool dropEmpty = PG_NARGS() == 7 && PG_GETARG_BOOL(6);
 
     if (strcmp(wanted, PreparationDigest(&state)) != 0)
         status = "stale";
@@ -390,14 +474,20 @@ cli_maintenance_publish(PG_FUNCTION_ARGS)
         next.generation++;
         chains = BuildDirectory(&state, &next, PG_GETARG_ARRAYTYPE_P(3));
         affected = AffectedBuckets(&state.loaded, PG_GETARG_ARRAYTYPE_P(4));
-        if (PG_GETARG_BOOL(5))
-            next.bucketsLast = next.buckets;
+        Size bytes;
+        unsigned char *raw;
+        bool *nonempty;
+
         payload = PG_GETARG_BYTEA_PP(2);
         model = LmiDecode((unsigned char *) VARDATA_ANY(payload), VARSIZE_ANY_EXHDR(payload),
                           next.dimensions, next.buckets);
         model->half_input = true;
-        ReplaceMembership(&state, chains, model, affected);
-        root = CliStoreGeneration(state.index, &next, chains, model->raw, model->bytes);
+        nonempty = ReplaceMembership(&state, chains, model, affected, dropEmpty);
+        bytes = model->bytes;
+        raw = dropEmpty ? DropEmptyOutputs(&next, chains, model, nonempty, &bytes) : model->raw;
+        if (PG_GETARG_BOOL(5))
+            next.bucketsLast = next.buckets;
+        root = CliStoreGeneration(state.index, &next, chains, raw, bytes);
         CliSwitchSelector(state.index, next.generation, root);
         /* A caller cannot later disable this commit's local durability. */
         ForceSyncCommit();

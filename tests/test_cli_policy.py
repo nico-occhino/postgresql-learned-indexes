@@ -10,6 +10,7 @@ from native.cli.policy import (
     imbalance_trigger,
     initial_shape,
     recluster_shape,
+    replay_quotas,
     routing_accuracy_loss,
     shrink_output,
     split_shape,
@@ -112,3 +113,11 @@ class CliPolicyTest(unittest.TestCase):
         self.assertFalse(imbalance_trigger((2**62, 1) + (0,) * 6))
         with self.assertRaises(ValueError):
             imbalance_trigger((1.5, 0))
+
+    def test_v3_replay_uses_the_live_census_and_redistributes_by_id(self):
+        self.assertEqual(replay_quotas({3: 299, 2: 100, 1: 100, 0: 1}, [3]), {0: 1, 1: 5, 2: 4})
+        self.assertEqual(replay_quotas({8: 98, 7: 0, 4: 1}, [8]), {4: 1})
+        self.assertEqual(replay_quotas({0: 50, 1: 0}, [0]), {})
+        self.assertEqual(replay_quotas({4: 9}, [], 1, 3), {4: 3})
+        with self.assertRaises(ValueError):
+            replay_quotas({4: 9}, [], 1, 0)
