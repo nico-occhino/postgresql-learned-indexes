@@ -171,3 +171,35 @@ bash native/lmi/tests/run_wsl.sh --cli-storage
 
 The fixture supplies hand-authored model bytes. The client-side
 trainer and its replay/epoch settings are still pending.
+
+## G3 selector crash recovery and corruption rejection
+
+[`recovery.sh`](../../native/cli/tests/recovery.sh) drives four
+immediate PostgreSQL stops with restart. A selector-row lock first
+holds the publisher after it has written replacement metadata and
+before the selector can change. PostgreSQL reports a transaction-ID
+lock wait and the test verifies that new index pages exist before
+flushing WAL and stopping. The second stop interrupts a publisher
+that already changed the selector inside an uncommitted transaction.
+Both recover the previous preparation digest and named query result.
+An explicit rollback selects the same old generation.
+
+The third stop follows a committed three-to-two-output publication.
+The test verifies the committed router and membership digest after
+recovery. The fourth stop follows a normal heap insert that targets
+the new generation. Recovery preserves that append and its query
+order. The crash fixture compares before/after digests and known
+answers in the same disposable cluster.
+
+For torn-state rejection the test temporarily points the selected
+generation to a valid earlier manifest, then injects a payload fault
+separately into the selected manifest, directory and LMI1 pages.
+Each scan must raise the PostgreSQL index-corruption error. The
+earlier storage fixture exercises the posting checksum independently.
+No fault-injection wrapper is compiled into the production overlay.
+
+Exact command on PostgreSQL 18.6 under WSL:
+
+```sh
+bash native/lmi/tests/run_wsl.sh --cli-storage
+```
