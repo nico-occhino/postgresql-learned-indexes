@@ -31,7 +31,10 @@ Archive copies and independent validator outputs are in
 The single retrain recovered 39.4% of E1R's recall gain at 12.1% of
 its training time, below the 50% recovery criterion.
 [Trigger results](DLI_IMBALANCE_TRIGGER_RESULTS.md) No new jobs were
-submitted during this status check.
+submitted during this status check. See the
+[DLI-best pilot report](DLI_BEST_NATIVE_PILOT_RESULTS.md) and the
+[IDS/OOD first-window report](R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md) for
+scoring work, recall, storage and paired comparisons.
 
 ## 2026-11-27
 
@@ -72,7 +75,8 @@ submitted during this status check.
   local validation. No Q10/Q11 data or preregistration freeze.
 - **Constant-R retry 26074838:** exited 1 at 00:36:07. It passed the
   earlier E1 blocker and completed that arm through batch 20. The
-  same exhaustive-work exception then occurred in DLI-best at batch 3.
+  same exhaustive-work exception then occurred in DLI-best at batch 4.
+  The last progress line marked batch 3 complete.
   This changes the failure location. Its cause remains open. Manifest
   SHA-256 `b8db07c929b57ec50fe06fba43c48b5a9e8fd749a729dd7817f9b4848b8b3182`
   verified remotely and on the retained local copy. No further retry or

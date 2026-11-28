@@ -63,3 +63,29 @@ job 26074838 into q_1d with a fresh immutable copy of the original
 deployment, stage-pg-best-const-retry.b6BLo5AB. The workload,
 binary, exhaustive-work gate and resource request are identical.
 The original failure remains part of the experimental record.
+
+### Repeat outcome and batch correction
+
+Job **26074838** exited 1 at **00:36:07**. E1 completed all 21
+snapshots. The last progress line reports the last fully completed
+snapshot, DLI-best batch 3. Its ledger contains all 576 scoring rows.
+The failing snapshot was **DLI-best batch 4**, validation query 0.
+The runner recorded only the 17 non-audit budgets for that query
+and stopped before appending the 2M result.
+
+The heap ledger contains exactly 100,000 IDs. Two threshold rebuild
+publications are recorded for batch 4. After those publications the
+buffer was empty and both learned levels had zero tombstoned slots
+according to their census. Level 1 counted 10,335 live slots and
+level 2 counted 89,800, for **100,135** non-tombstoned postings. At
+320K the scan scored all 100,135 and returned the exact ordered
+top 30 against both stored-halfvec and raw-source gold, with no
+boundary tie. The 2M plan was captured but the
+scored count and IDs for that invocation were not persisted. A
+non-tombstoned slot count above the heap-live count survived the
+treatment's rebuild path. Whether the extra slots represent
+duplicate references, visibility, or deletion accounting requires a
+posting-TID reconciliation. The failed gate remains in force.
+
+The remote and copied repeat manifest verified, SHA-256
+`b8db07c929b57ec50fe06fba43c48b5a9e8fd749a729dd7817f9b4848b8b3182`.

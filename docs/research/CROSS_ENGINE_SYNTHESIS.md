@@ -50,6 +50,11 @@ peak level-2 bucket imbalance of 10–16× the mean with reuse versus about
 margin. Matching aggregate gains can coexist with different individual
 routers and publication timing. [Shift MQ results](R3_SHIFT_MQ_RESULTS.md)
 
+The first descriptive IDS/OOD windows (batches 0–4) yield paired
+retraining gains of +2.59 and +2.68 pp in PostgreSQL, versus +2.79 and
++2.64 pp in Qdrant at nominal 50K. The other windows are required for
+the full descriptive report. [First-window analysis](R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md)
+
 ## Q3. Insert-only and Constant-R
 
 **Shared protocol.** Phase 3 uniform workloads, batches 0–20, matched
@@ -184,9 +189,9 @@ gates. The three batch-0 rehearsals also passed, with Recall@30 = 1.000 against
 stored-halfvec exact gold in each panel. The PG Constant-R job 26074468 failed the exhaustive work gate in
 E1 before DLI-best started. Batch 11 had 100,130 non-tombstoned
 postings for 100,000 heap-live IDs. The Constant-R retry failed separately
-in DLI-best at batch 3. Insert-only and Shift passed their gates.
+in DLI-best at batch 4. Insert-only and Shift passed their gates.
 Work ratios versus E1 at 0.90 validation recall were 0.9014 on Insert-only
-and 0.8815 (MQ), 0.7788 (IDS), 0.7066 (OOD) on Shift. [Failure evidence](DLI_BEST_CONSTANT_R_FAILURE_26074468.md) Directional
+and 0.8815 (MQ), 0.7788 (IDS), 0.7066 (OOD) on Shift. [PostgreSQL pilot results](DLI_BEST_NATIVE_PILOT_RESULTS.md) [Failure evidence](DLI_BEST_CONSTANT_R_FAILURE_26074468.md) Directional
 agreement cannot yet be assessed. Qdrant pilot report revision
 34dbeffd7517c829f305c7887859a9544de7c867 and SHA-256
 e956d72fbcb8f7347514abbd0f33bdf71ed1be1a852857c5c195812d7df9899d.
