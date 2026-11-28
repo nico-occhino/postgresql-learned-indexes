@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+#PBS -N pg-cli-w3-cal
+#PBS -l select=1:ncpus=8:mem=64gb:scratch_ssd=60gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -S /bin/bash
+set -euo pipefail
+umask 077
+
+if [[ ${1:-} == --inside ]]; then
+    cd /lab
+    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+    export LD_LIBRARY_PATH=/lab/runtime/extra-libs:/lab/runtime/usr/lib/x86_64-linux-gnu
+    export CLI_CALIBRATION_REVISION
+    CLI_CALIBRATION_REVISION=$(<revision.txt)
+    bin=/lab/runtime/usr/lib/postgresql/18/bin
+    share=/lab/runtime/usr/share/postgresql/18
+    "$bin/postgres" --version | grep -F 'PostgreSQL) 18.6'
+    python/bin/python3.12 -m venv venv
+    venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps wheels/*.whl
+    venv/bin/python -m pip check
+    mkdir -m 700 socket
+    "$bin/initdb" -D data -L "$share" --auth-local=trust --auth-host=reject --no-locale --encoding=UTF8
+    trap 'if [[ -f data/postmaster.pid ]]; then "$bin/pg_ctl" -D data -m fast -w stop; fi' EXIT
+    "$bin/pg_ctl" -D data -l server.log -o "-h '' -k /lab/socket -c dynamic_shared_memory_type=mmap" -w start
+    "$bin/createdb" -h /lab/socket cli_calibration
+    cd source
+    ../venv/bin/python -m unittest discover -s tests -p test_cli_policy.py > ../g1.log 2>&1
+    /usr/bin/time -v ../venv/bin/python -m native.cli.experiments.calibrate_w3 \
+        --plan /lab/plan --corpus /lab/corpus.f16le --socket /lab/socket --out /lab/calibration.jsonl \
+        --plan-sha "$(cat /lab/plan.sha256)" --corpus-sha "$(cat /lab/corpus.sha256)" 2>/lab/time.log
+    exit
+fi
+
+: "${PBS_JOBID:?}" "${SCRATCHDIR:?}" "${CAL_STAGE:?}" "${CAL_ARCHIVE:?}" "${CAL_CORPUS:?}"
+case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in
+    nfs*|cifs|smb*|fuse.sshfs|"") exit 1 ;;
+esac
+work="$SCRATCHDIR/cli-calibration"
+out="$CAL_ARCHIVE/$PBS_JOBID"
+mkdir "$work" "$out"
+exec > >(tee "$out/job.log") 2>&1
+persist() {
+    local rc=$?
+    trap - EXIT
+    set +e
+    for f in calibration.jsonl server.log g1.log time.log resources.txt revision.txt inputs.sha256; do
+        [[ ! -f $work/$f ]] || cp "$work/$f" "$out/" || rc=1
+    done
+    (cd "$out" && find . -maxdepth 1 -type f ! -name job.log ! -name SHA256SUMS -print0 |
+        LC_ALL=C sort -z | xargs -0r sha256sum > SHA256SUMS &&
+        [[ -s SHA256SUMS ]] && sha256sum -c --strict SHA256SUMS) || rc=1
+    if ((rc == 0)); then
+        [[ -s $out/calibration.jsonl ]] || rc=1
+    fi
+    if ((rc == 0)); then printf '%s\n' "$PBS_JOBID" >"$out/COMPLETE";
+    else printf '%s\n' "$rc" >"$out/FAILED"; fi
+    exit "$rc"
+}
+trap persist EXIT
+(cd "$CAL_STAGE" && sha256sum -c --strict inputs.sha256)
+cp -R "$CAL_STAGE/." "$work/"
+cd "$work"
+sha256sum -c --strict inputs.sha256
+{ hostname; lscpu; free -b; df -PB1 "$SCRATCHDIR"; } >resources.txt
+head -c 1536000000 "$CAL_CORPUS" > corpus.f16le
+echo "$(cat corpus.sha256)  corpus.f16le" | sha256sum -c -
+mkdir runtime python wheels source
+tar -xzf postgres18-pgvector087.tar.gz -C runtime
+tar -xzf python.tar.gz -C python
+tar -xzf wheels.tar.gz -C wheels
+tar -xf source.tar -C source
+cp vector.so runtime/usr/lib/postgresql/18/lib/
+cp source/native/{cli,lmi}/extension/* runtime/usr/share/postgresql/18/extension/
+singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
+    /bin/bash /lab/run_w3_calibration.pbs --inside

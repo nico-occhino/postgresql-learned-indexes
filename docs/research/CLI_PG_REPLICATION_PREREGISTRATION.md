@@ -10,7 +10,7 @@ separate decisions.
 
 This extends the PostgreSQL transfer question in final-benchmark §9.
 That section covers W1 and W2 with DLI and pgvector baselines. This
-draft adds **CLI** and **CLI-I** on W1–W3 under the §3.6/A5 CLI
+draft adds **CLI**, **CLI-I** and exploratory **C-CLI** on W1–W3 under the §3.6/A5 CLI
 extension, with W3 added explicitly for drift. Existing baseline
 protocols and results remain independent. The primary within-engine
 contrast is CLI-I versus CLI. Cross-engine comparisons use matching
@@ -22,6 +22,9 @@ runs are available. No common latency scale is assumed.
 | `research/dli/cli/CLI_SHARED_SPEC.md` | `2261ddded71a438baccd1aa1858d6ebe5a80a382` | `8ad6afc0f3180001230fc5c0e040e28c5e2754dc23dd41d6a017a3b0e695de03` |
 | `research/dli/cli/CLI_PILOT_PREREGISTRATION.md` | `21cf4eaa1b8847091f1675c8981126086dab5edf` | `53d297da89e8106738bef2d9a8d9d384fa9605dc9aba5e2d02075c3afe554b7c` |
 | `research/dli/final_benchmark/PREREGISTRATION.md` | `21cf4eaa1b8847091f1675c8981126086dab5edf` | `51db95dc4ea7c6331d10d6a180365163f1789542a6a4f934b7605ba94a9784ce` |
+| `research/dli/cli/CLI_PILOT_PREREGISTRATION.md` §8 | `0665c528e3269b58266e0a7ef947b1597dff43b1` | `1cb7e63c870e9a8d75584c9fc46ae1e16cede5ee4b2d9b3e202137e548f90bf0` |
+| `research/dli/cli/evidence/pilot-mlp-selection.json` | `0665c528e3269b58266e0a7ef947b1597dff43b1` | `8f14e45b3bd3de3fde3785ffd55a8956805da0f7797dba151c7197d8743e1e57` |
+| `research/dli/cli/CLI_SHARED_SPEC.md` Addendum C1 | `3e601a0948a03f5e18dea642e06c57ac754928e4` | `9bd7bec3e3677160fd874ebe4507260fb5282be324a6ec3be185eb8fae259642` |
 
 ## 2. Arms and shared selection
 
@@ -41,24 +44,22 @@ follows delete batches with index cleanup on, before maintenance.
 A deferral that persists under the isolated harness fails the
 required snapshot gate.
 
-**Shared b_max = PENDING_QDRANT_SELECTION** for both arms and all
-workloads and seeds. Import the dated Qdrant validation decision
-with its commit and SHA-256, once its declared admission conditions
-are met. Qdrant's eligible set is {500, 1,000, 2,000}. Its frozen
-rule selects minimum mean validation G1 W@0.90 on W1 batches 1–20
-where all candidates attain, with lower total W1 fine-tune time as
-tie-break. Seed 20261202 and validation panels belong to that pilot.
-PostgreSQL will adopt it without a separate selection run.
+**Shared b_max = 500** for CLI and CLI-I. Qdrant's W1 validation
+means for G1 W@0.90 were 11,783 (500), 12,674 (1,000) and
+18,641 (2,000). The W1 candidates and all eight completed pilot
+runs passed the gates and bracketed 0.90. At this evidence pin,
+W3 at 500 was still running and could not change the W1-based
+decision. The selected capacity is the lower edge of the grid.
+PostgreSQL imports it without a selection run.
 
-No PostgreSQL-specific reason identified so far prevents adopting
-one of these three capacities. The initial shapes fit the format
-at every choice. SQL uses raw stored halfvec for score and gold,
-a separately normalized and rounded router input, and an MVCC
-visible census. These can change assignments and the work curve,
-so transfer of the configuration does not establish common
-optimality. If the chosen configuration hits the native model
-byte/output limits or fails the runtime gates, report a no-go.
-Do not choose a different capacity from PostgreSQL test data.
+**C-CLI b_max = PENDING_QDRANT_CCLI_SELECTION.** C1 admits this
+third arm as exploratory. It uses unit Float32 centroids, dot
+product routing with lower stable-ID ties and only the growth
+trigger. Splits replace the parent centroid and append child
+centroids. DEDRIFT replaces selected centroids in stable-ID order
+and appends any extra centers. There is no entropy baseline,
+replay, or fine-tuning. Its capacity comes only from the separate
+Qdrant C-CLI validation pilot.
 
 ## 3. Identical streams, panels and PostgreSQL gold
 
@@ -192,7 +193,7 @@ results on both seeds.
 ## 6. Staging and provisional time projections
 
 Draft job unit is one (workload, seed, arm) for 12 independent
-jobs on node-local scratch. All registered batches must run;
+jobs on node-local scratch for the two MLP arms. Including exploratory C-CLI gives 18 jobs. All registered batches must run;
 any split or shared-node latency design is an author decision
 before the freeze. The staging wrapper
 [`stage_replication.sh`](../../native/cli/experiments/stage_replication.sh)
