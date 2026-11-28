@@ -82,8 +82,10 @@ primary and replication data. Batch 0 for W1 and W2 is descriptive.
 **PostgreSQL G1.** Use each snapshot's exhaustive stored raw
 `halfvec` cosine order. Compute exact `<=>` scores with an
 independent sequential SQL path and a stable point-ID tie-break;
-independently validate stored bits and oracle distances with
-Float64 cosine over the read-back bytes. Use score = 1 − distance.
+validate stored bits by read-back and independently audit the
+first ordered query in every batch/panel with a full Float64 cosine
+scan. For all queries, the validator recomputes recall from the
+returned IDs and the SQL oracle and checks both execution paths. Use score = 1 − distance.
 For each query emit top-30 IDs, the rank-30 score and the set of
 all live IDs whose score is at least s30 − ε. Retain the parent's
 ε = 768 × 2⁻²⁴ for the primary cross-engine comparison and report
@@ -198,9 +200,9 @@ verifies the advertised remote commit, archives pushed source,
 writes `inputs.sha256` and `STAGE.sha256`, and makes the stage
 read-only. [`run_replication.pbs`](../../native/cli/experiments/run_replication.pbs)
 verifies it before and after copying to scratch and archives
-`SHA256SUMS` with a terminal marker. It expects a separately
-reviewed primary driver and independent validator packed in the
-release. Those executables and the stage inputs remain pending.
+`SHA256SUMS` with a terminal marker. It invokes the primary driver and independent validator from the
+committed source. The actual release runtime, platform receipt
+and admitted primary stage inputs remain pending.
 The launcher refuses a draft protocol, an unresolved selection,
 and a job manifest outside the registered arms, seeds and workloads.
 The freeze marker is `**Status: FROZEN` in the author-approved

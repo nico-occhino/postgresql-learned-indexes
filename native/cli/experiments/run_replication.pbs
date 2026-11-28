@@ -59,16 +59,11 @@ cp -R -p -- "$CLI_STAGE/." "$work/stage/"
 check_stage "$work/stage"
 stage="$work/stage"
 results="$work/results"
-# The final release supplies the frozen protocol receipt and both reviewed
-# executables. The local smoke is never accepted as a primary runner.
-for required in frozen_protocol.sha256 selection.json job.json; do
+# Only tracked driver and validator entry points in the pushed source
+# are used. Engine and training runtimes are a separately pinned release.
+for required in frozen_protocol.sha256 job.json selection.json release.json gates.json runtime.tar.gz; do
     [[ -s $stage/inputs/$required ]]
-done
-for executable in run-primary validate-primary; do
-    [[ -x $stage/inputs/runner/$executable ]]
-done
-for required in inputs/frozen_protocol.sha256 inputs/selection.json inputs/job.json inputs/runner/run-primary inputs/runner/validate-primary; do
-    awk -v path="$required" '$2 == path { found=1 } END { exit !found }' "$stage/inputs.sha256"
+    awk -v path="inputs/$required" '$2 == path { found=1 } END { exit !found }' "$stage/inputs.sha256"
 done
 mkdir "$work/source"
 tar -xf "$stage/source.tar" -C "$work/source"
@@ -95,7 +90,11 @@ if not (job.get("workload") in {"W1", "W2", "W3"}
     raise SystemExit("unadmitted CLI job manifest")
 PYJOB
 mkdir "$results/provenance"
-cp -- "$stage"/inputs/{job.json,selection.json,frozen_protocol.sha256} "$results/provenance/"
+cp -- "$stage"/inputs/{job.json,selection.json,frozen_protocol.sha256,release.json,gates.json} "$results/provenance/"
+mkdir "$work/runtime"
+tar --no-same-owner -xzf "$stage/inputs/runtime.tar.gz" -C "$work/runtime"
+export CLI_SOURCE_REVISION
+CLI_SOURCE_REVISION=$(<"$stage/revision.txt")
 "$stage/inputs/runner/run-primary" "$work/source" "$stage/inputs" "$results"     >"$results/primary.log" 2>&1
 "$stage/inputs/runner/validate-primary" "$work/source" "$stage/inputs" "$results"     >"$results/validator.log" 2>&1
 [[ -s $results/validation.json ]]

@@ -140,6 +140,15 @@ PYMODEL
     cmp cli-generation-evidence.txt "$twin/cli-generation-evidence.txt"
     echo 'PASS: CLI recovered generation equals its never-crashed twin'
     source "$cli_src/tests/concurrency.sh"
+    if [[ -n ${CLI_REPLICATION_TEST_PYTHON:-} ]]; then
+        (
+            cd "$src/../.."
+            OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$CLI_REPLICATION_TEST_PYTHON" \
+                -m native.cli.tests.replication_fixture --socket "$base/socket" \
+                --scratch "$base/cli-replication-fixture"
+        )
+        echo 'PASS: CLI replication driver and independent validator on synthetic inputs'
+    fi
     if [[ -n ${CLI_DEDRIFT_PYTHON:-} ]]; then
         "$bin/createdb" -h "$base/socket" cli_dedrift
         (
