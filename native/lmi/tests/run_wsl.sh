@@ -140,6 +140,16 @@ PYMODEL
     cmp cli-generation-evidence.txt "$twin/cli-generation-evidence.txt"
     echo 'PASS: CLI recovered generation equals its never-crashed twin'
     source "$cli_src/tests/concurrency.sh"
+    if [[ -n ${CLI_DEDRIFT_PYTHON:-} ]]; then
+        "$bin/createdb" -h "$base/socket" cli_dedrift
+        (
+            cd "$src/../.."
+            OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$CLI_DEDRIFT_PYTHON" \
+                -m native.cli.tests.dedrift_publication --socket "$base/socket" \
+                --out "${CLI_DEDRIFT_OUT:?}"
+        )
+        echo 'PASS: CLI entropy and CLI-I imbalance each drive native DEDRIFT publication'
+    fi
     if [[ -n ${CLI_SMOKE_PREFIXES:-} ]]; then
         "$bin/createdb" -h "$base/socket" cli_smoke
         cli_smoke=("${CLI_SMOKE_PYTHON:?}" -m native.cli.tests.smoke --socket "$base/socket"

@@ -1,0 +1,176 @@
+{
+  "gates": {
+    "cli_entropy": {
+      "model_sha256": "7f8ae99f654eaf42b0e3afd221ab57b6ea7ab57138903fdbc852bc1f2fd70d75",
+      "preparation_digest": "8f175b060f53791a0e944077d3dd575c4e6659cd08b14a7de9859349108484dd",
+      "publication": "published",
+      "selected_generation": 2,
+      "trace": {
+        "affected": [
+          0,
+          1
+        ],
+        "bucket_ids": [
+          0,
+          1,
+          2
+        ],
+        "clusters": [
+          {
+            "buckets": [
+              0,
+              1
+            ],
+            "donors": [
+              0
+            ],
+            "k": 3,
+            "labels": [
+              0,
+              1,
+              2
+            ],
+            "seed": 2138185293
+          }
+        ],
+        "drift": true,
+        "entropy": 1.0,
+        "fine_tune_epochs_configured": 20,
+        "fine_tune_epochs_run": 20,
+        "generation": 1,
+        "growth": false,
+        "live": 125,
+        "path": "recluster",
+        "recluster": true,
+        "replay_eligible": 0,
+        "replay_fraction": [
+          2,
+          100
+        ],
+        "replay_quotas": {},
+        "replay_rows": 0,
+        "replay_target": 2,
+        "samples": [
+          {
+            "count": 36,
+            "ids_sha256_u64le": "a9b6f37a5ca9d7eb168c555d8d0e39cd0f092482173b1a89e3994a2cba82babe",
+            "pool": 125,
+            "seed": 1284321736,
+            "stream": "maintenance/1/1/pooled/sample"
+          }
+        ],
+        "shuffle_seed": 1380989911,
+        "spec_commit": "2261ddded71a438baccd1aa1858d6ebe5a80a382",
+        "spec_sha256": "8ad6afc0f3180001230fc5c0e040e28c5e2754dc23dd41d6a017a3b0e695de03"
+      }
+    },
+    "cli_i": {
+      "model_sha256": "41c6acf9df77ad72bcbd3b5b2ee778f1c1843043cb8e011ffd91ae7d5be95d14",
+      "preparation_digest": "f2a166a665fe9489f26bc1747cc30a98ce366da5c9fb56e30f9886ce395fcc42",
+      "publication": "published",
+      "selected_generation": 2,
+      "trace": {
+        "affected": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "bucket_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "clusters": [
+          {
+            "buckets": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "donors": [
+              0
+            ],
+            "k": 11,
+            "labels": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "seed": 2138185293
+          }
+        ],
+        "drift": true,
+        "entropy": 0.03909014103816448,
+        "fine_tune_epochs_configured": 20,
+        "fine_tune_epochs_run": 20,
+        "generation": 1,
+        "growth": false,
+        "live": 1005,
+        "path": "recluster",
+        "recluster": true,
+        "replay_eligible": 0,
+        "replay_fraction": [
+          2,
+          100
+        ],
+        "replay_quotas": {},
+        "replay_rows": 0,
+        "replay_target": 20,
+        "samples": [
+          {
+            "count": 220,
+            "ids_sha256_u64le": "54cfe52dc51921c46cff4f8d201586370b640eb0879a38d60b992b879d38cdde",
+            "pool": 1005,
+            "seed": 1284321736,
+            "stream": "maintenance/1/1/pooled/sample"
+          }
+        ],
+        "shuffle_seed": 1380989911,
+        "spec_commit": "2261ddded71a438baccd1aa1858d6ebe5a80a382",
+        "spec_sha256": "8ad6afc0f3180001230fc5c0e040e28c5e2754dc23dd41d6a017a3b0e695de03"
+      }
+    }
+  },
+  "runtime": {
+    "architecture": "x86_64",
+    "faiss_threads": 1,
+    "python": "3.12.14",
+    "torch_interop": 1,
+    "torch_threads": 1,
+    "versions": {
+      "faiss": "1.11.0",
+      "numpy": "2.2.6",
+      "torch": "2.7.1+cpu"
+    }
+  }
+}

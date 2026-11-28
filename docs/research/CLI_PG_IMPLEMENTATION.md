@@ -386,3 +386,46 @@ bash native/lmi/tests/run_wsl.sh --learned --corruption
 
 Spec v3 remains a draft awaiting the author. The local gates do
 not authorize a benchmark or a cluster run.
+
+## Frozen v3 and native DEDRIFT path gate
+
+The author froze the shared CLI v3 algorithm on 28 November 2026.
+The [frozen shared spec](https://github.com/nico-occhino/qdrant/blob/2261ddded71a438baccd1aa1858d6ebe5a80a382/research/dli/cli/CLI_SHARED_SPEC.md)
+is at Qdrant commit `2261ddded71a438baccd1aa1858d6ebe5a80a382`,
+with verified SHA-256
+`8ad6afc0f3180001230fc5c0e040e28c5e2754dc23dd41d6a017a3b0e695de03`.
+The freeze commit is the parent of the pinned selection preregistration.
+The PostgreSQL replication protocol is a separate author decision.
+
+The trainer defaults to 2/100 of the current live census and 20
+fine-tune epochs. Each maintenance record now carries the spec pin,
+replay fraction and uncapped target, eligible and sampled counts,
+and configured and executed epochs. A no-training batch records zero
+executed epochs. The replication runner must verify the frozen
+settings even though the trainer still supports explicit settings
+for local fixtures.
+
+The two-arm [DEDRIFT publication receipt](CLI_DEDRIFT_PUBLICATION_EVIDENCE.json)
+was produced by:
+
+```sh
+CLI_DEDRIFT_PYTHON="$PINNED_PYTHON" CLI_DEDRIFT_OUT="$RECEIPT" \
+  bash native/lmi/tests/run_wsl.sh --learned --corruption
+```
+
+Both arms used a deliberately constructed initial router and real
+post-build inserts. The entropy arm had 125 live points and observed
+1 bit on the insert batch against H_init = 0.01. CLI-I had 1,005
+live points across ten allocated buckets, with 915 in the largest.
+Its entropy stayed below its trigger threshold. Growth was false
+in both cases. Both trained for 20 epochs and published generation
+2. Each checked stable membership, the trained argmax of every
+affected row, untouched assignments, the reset bucket baseline,
+canonical cosine order through a named plan, and candidate coverage.
+DEDRIFT selected all populated buckets in these fixtures, so the
+replay targets of 2 and 20 yielded no eligible stored-label replay
+rows. Earlier G5 and G6 fixtures exercise replay with eligible rows.
+
+The full native suite passed 43 checkpoints, including both trigger
+cases grouped under one DEDRIFT checkpoint. These are correctness
+fixtures. No test panel or benchmark job was run.

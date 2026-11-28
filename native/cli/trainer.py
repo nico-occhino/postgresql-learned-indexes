@@ -19,6 +19,8 @@ from native.cli.policy import (
     initial_shape, recluster_shape, replay_quotas, split_shape,
 )
 
+FROZEN_SPEC_COMMIT = "2261ddded71a438baccd1aa1858d6ebe5a80a382"
+FROZEN_SPEC_SHA256 = "8ad6afc0f3180001230fc5c0e040e28c5e2754dc23dd41d6a017a3b0e695de03"
 VERSIONS = {"numpy": "2.2.6", "faiss": "1.11.0", "torch": "2.7.1+cpu"}
 HEADER = struct.Struct("<4sIII")
 MAX_BYTES = 16 * 1024 * 1024
@@ -222,7 +224,14 @@ def maintain(ids: np.ndarray, vectors: np.ndarray, assignment: np.ndarray, inser
         affected = tuple(bucket for bucket in allocated if sizes[bucket] > b_max)
         groups = [(bucket,) for bucket in affected]
 
-    manifest = {"path": "recluster" if recluster else "split", "generation": state["generation"],
+    numerator, denominator = settings.replay_numerator, settings.replay_denominator
+    if not 0 <= numerator <= denominator or denominator <= 0 or settings.fine_tune_epochs < 1:
+        raise ValueError("invalid replay fraction or fine-tune epoch count")
+    manifest = {"spec_commit": FROZEN_SPEC_COMMIT, "spec_sha256": FROZEN_SPEC_SHA256,
+                "replay_fraction": [numerator, denominator], "replay_target": len(ids) * numerator // denominator,
+                "replay_eligible": 0, "replay_rows": 0,
+                "fine_tune_epochs_configured": settings.fine_tune_epochs, "fine_tune_epochs_run": 0,
+                "path": "recluster" if recluster else "split", "generation": state["generation"],
                 "affected": list(affected), "entropy": entropy, "growth": growth, "drift": drift,
                 "live": len(ids), "recluster": bool(groups and recluster), "samples": [],
                 "clusters": [], "replay_quotas": {}, "bucket_ids": list(allocated)}
@@ -263,8 +272,10 @@ def maintain(ids: np.ndarray, vectors: np.ndarray, assignment: np.ndarray, inser
         labels.append(np.searchsorted(output_ids, np.asarray(reused + added)[label]))
 
     if groups:
-        quotas = replay_quotas(sizes, affected, settings.replay_numerator, settings.replay_denominator)
+        quotas = replay_quotas(sizes, affected, numerator, denominator)
         manifest["replay_quotas"] = quotas
+        manifest["replay_eligible"] = sum(sizes[bucket] for bucket in quotas)
+        manifest["replay_rows"] = sum(quotas.values())
         for bucket, count in quotas.items():
             if count:
                 picked = sample(pools[bucket], count, ids, settings.seed,
@@ -278,6 +289,7 @@ def maintain(ids: np.ndarray, vectors: np.ndarray, assignment: np.ndarray, inser
         fit(model, vectors[np.concatenate(partitions)], np.concatenate(labels),
             settings.fine_tune_epochs, shuffle_seed)
         manifest["shuffle_seed"] = shuffle_seed
+        manifest["fine_tune_epochs_run"] = settings.fine_tune_epochs
         payload = model.encode()
     elif all(sizes.values()):
         manifest["path"] = "noop"
