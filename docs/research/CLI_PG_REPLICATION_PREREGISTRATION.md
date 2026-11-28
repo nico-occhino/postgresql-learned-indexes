@@ -1,9 +1,10 @@
 # PostgreSQL CLI final-benchmark replication extension
 
 **Draft, 28 November 2026.** Target-platform calibration is
-complete. The author must resolve the job partition and import the
-pending C-CLI capacity before this can be marked ready for freeze. No PostgreSQL CLI
-selection pilot, primary run, or test-panel inspection is authorized
+complete, and all three capacity choices are pinned. The author
+must approve the job partition before this can be marked ready
+for freeze. No PostgreSQL CLI selection pilot, primary run, or
+test-panel inspection is authorized
 by this document. The shared CLI algorithm is frozen. This
 PostgreSQL protocol, the release and the cluster submission remain
 separate decisions.
@@ -29,6 +30,8 @@ runs are available. No common latency scale is assumed.
 | `research/dli/cli/evidence/pilot-mlp-selection.json` | `0665c528e3269b58266e0a7ef947b1597dff43b1` | `8f14e45b3bd3de3fde3785ffd55a8956805da0f7797dba151c7197d8743e1e57` |
 | `research/dli/cli/CLI_PILOT_PREREGISTRATION.md` §8 completion | `d5df19192315bf7bc8367407803c966bfe142305` | `b32078c2eb78d1ea9d15cf4c617788a871a34cf0b1f6d26ea232da573f91a38a` |
 | `research/dli/cli/CLI_SHARED_SPEC.md` Addendum C1 | `3e601a0948a03f5e18dea642e06c57ac754928e4` | `9bd7bec3e3677160fd874ebe4507260fb5282be324a6ec3be185eb8fae259642` |
+| `research/dli/cli/CLI_PILOT_PREREGISTRATION.md` §9 | `73ea462f8f213964e7304e5c082bf03423bcbce1` | `afb36ba1f005edda3ae940c0579cd3ed328226796031cce2d3924e58d16aeae9` |
+| `research/dli/cli/evidence/pilot-ccli-final.json` | `73ea462f8f213964e7304e5c082bf03423bcbce1` | `3f53ec543371c476ab24682a671ef3d80d0bbaf2a71e49fa81bf8cb04bb6bc62` |
 
 ## 2. Arms and shared selection
 
@@ -48,7 +51,8 @@ follows delete batches with index cleanup on, before maintenance.
 A deferral that persists under the isolated harness fails the
 required snapshot gate.
 
-**Shared b_max = 500** for CLI and CLI-I. Qdrant's W1 validation
+**All three arms use b_max = 500.** Qdrant selected the MLP
+capacity for CLI and CLI-I. Its W1 validation
 means for G1 W@0.90 were 11,783 (500), 12,674 (1,000) and
 18,641 (2,000). The W1 candidates and all eight completed pilot
 runs at the selection pin passed the gates and bracketed 0.90.
@@ -58,14 +62,18 @@ and the W1-based choice stayed at 500. The selected capacity
 is the lower edge of the grid.
 PostgreSQL imports it without a selection run.
 
-**C-CLI b_max = PENDING_QDRANT_CCLI_SELECTION.** C1 admits this
-third arm as exploratory. It uses unit Float32 centroids, dot
+**Exploratory C-CLI also uses b_max = 500.** Qdrant's separate C-CLI
+pilot selected it from W1 validation batches 1–20. The mean G1
+W@0.90 was 5,085 at 500, 7,296 at 1,000 and 11,889 at 2,000.
+All nine runs passed and bracketed 0.90 in every batch and panel.
+The choice sits at the lower edge of the grid.
+
+C1 admits C-CLI as an exploratory arm. It uses unit Float32 centroids, dot
 product routing with lower stable-ID ties and only the growth
 trigger. Splits replace the parent centroid and append child
 centroids. DEDRIFT replaces selected centroids in stable-ID order
 and appends any extra centers. There is no entropy baseline,
-replay, or fine-tuning. Its capacity comes only from the separate
-Qdrant C-CLI validation pilot.
+replay, or fine-tuning.
 
 ## 3. Identical streams, panels and PostgreSQL gold
 
