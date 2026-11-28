@@ -83,10 +83,12 @@ Qdrant selected b_max = 500 for the two MLP arms from its W1
 validation pilot. The exploratory C-CLI choice still has no
 published selection receipt. The initial W3 calibration stopped
 during startup before scoring or training. The separately authorized
-corrected calibration, `26087302.pbs-m1.metacentrum.cz`, awaits a
-verified archive. See the [calibration record](CLI_PG_W3_CALIBRATION.md).
-The protocol remains a draft. The author freezes it and separately
-authorizes replication. No replication test panels were opened.
+corrected calibration, `26087302.pbs-m1.metacentrum.cz`, passed
+and has a verified archive. See the [calibration record](CLI_PG_W3_CALIBRATION.md).
+The 1.5× requests exceed 24 hours for W1 and W3. The author must
+approve the job partition and the C-CLI selection must be pinned
+before freeze. The replication protocol and separate submission
+authorization remain open. No replication test panels were opened.
 
 The final synthetic rehearsal also passed against a local release
 candidate compiled from the pinned pgvector overlay with

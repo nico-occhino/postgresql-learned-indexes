@@ -41,9 +41,9 @@ its checksummed calibration summary before writing `COMPLETE`.
 The Bash syntax check and a timing test with an empty executable
 search path passed. Two offline projection tests validate rejection
 of incomplete receipts and application of the 1.5× margin.
-The corrected launcher has not run on MetaCentrum.
+The results of the authorized corrected run are recorded below.
 
-## Walltime rule and outstanding decisions
+## Walltime projection rule
 
 The [projection module](../../native/cli/experiments/project_calibration.py)
 first validates all 10,944 timing configuration records. It uses the
@@ -56,20 +56,6 @@ of 1.5× estimated walltime. CLI-I and C-CLI use the CLI rate as an
 explicit transfer proxy, with no assumed gain from removing MLP
 training in C-CLI. Actual late-batch skew and differences among
 arms remain limits of this projection.
-
-| Workload | Previous minimum scores per arm and seed | CLI | CLI-I | C-CLI |
-|---|---:|---|---|---|
-| W1 | 45,964,500,000 | Pending valid rates | Pending valid rates | Pending valid rates and capacity |
-| W2 | 19,246,500,000 | Pending valid rates | Pending valid rates | Pending valid rates and capacity |
-| W3 | 121,039,050,000 | Pending valid rates | Pending valid rates | Pending valid rates and capacity |
-
-The arithmetic score floors use the archived selection-seed ledger
-sizes. They exclude bucket overshoot, training, planning, validation
-and I/O. They are workload sizes, not projected hours. W3 is the
-largest workload even without these terms. A new calibration requires
-specific author authorization. The C-CLI capacity still needs the
-published peer selection. The replication draft awaits both and has
-not been marked ready for freeze.
 
 ## Corrected run and exact ledger scope
 
@@ -105,3 +91,82 @@ with 144 search records, nine Float64 audits and deliberate
 corrupt-work rejection. All 66 offline tests passed. Local
 fixture evidence does not substitute for the target-platform
 calibration.
+
+## Corrected calibration results
+
+Job `26087302.pbs-m1.metacentrum.cz` finished on `alfrid3` with
+exit 0 after **16 min 06 s**. PBS reported 8,090,676 KiB of memory
+and 16 min 07 s of CPU time. The archive is under
+`Research-Results/2026-11-28-pg-cli-w3-calibration`. The eight
+remote and local raw checksums, the terminal marker, and a local
+recomputation of the in-job summary agreed. The gate verified
+576 validation queries and 10,944 query configurations, including
+exact SQL and native exhaustive equality.
+
+| Scoring phase | Aggregate vectors/s | Slowest batch vectors/s |
+|---|---:|---:|
+| Sequential SQL exact | 1,198,052 | 1,068,434 |
+| Native exhaustive CLI control | 512,417 | 389,807 |
+| Native CLI budget grid | 579,384 | 416,562 |
+
+| Batch | Live rows | Ingest seconds | Build or maintenance seconds, including trainer | Trainer seconds |
+|---|---:|---:|---:|---:|
+| 0 | 46,117 | 0.65 | 9.85 | 3.91 |
+| 1 | 92,234 | 21.58 | 16.90 | 4.55 |
+| 2 | 138,352 | 24.20 | 24.02 | 6.58 |
+
+Peak trainer-process RSS was 3,796,096 KiB. This is separate from
+the PBS job memory report. The largest aggregate grid overshoot
+multiplier was 1.003838.
+
+The [machine-readable evidence](CLI_PG_W3_WALLTIME_EVIDENCE.json)
+records runtime, rates, both ledger seeds, and all 18 estimates.
+The raw receipt SHA-256 is
+`f073630dc0cdd623ecf17d167d5bed42e851de2623ebc5a32b2531162c9ab46e`.
+The node summary SHA-256 is
+`7cfaa02fcc224fa21465d46f9c82047508a0aad09bf92324e2089bc2ee3abf64`.
+
+### Full-workload projection
+
+Each cell shows estimated walltime → requested hours, with the
+requested hours rounded up after applying the 1.5× margin.
+CLI-I and C-CLI are explicit transfers of the CLI timing, with
+no assumed centroid speedup. C-CLI's projected work assumes the
+same observed overshoot and remains provisional pending its
+capacity selection. The calibration did not time a full-size
+snapshot, an independent verifier on the full grid, or a W2
+delete run. These are workload projections, not validated
+upper bounds.
+
+| Workload | Seed | CLI | CLI-I proxy | C-CLI proxy |
+|---|---:|---:|---:|---:|
+| W1 | 20261201 | 27.88 → 42 h | 27.88 → 42 h | 27.88 → 42 h |
+| W1 | 20261205 | 27.88 → 42 h | 27.88 → 42 h | 27.88 → 42 h |
+| W2 | 20261201 | 12.36 → 19 h | 12.36 → 19 h | 12.36 → 19 h |
+| W2 | 20261205 | 12.36 → 19 h | 12.36 → 19 h | 12.36 → 19 h |
+| W3 | 20261201 | 71.61 → 108 h | 71.61 → 108 h | 71.61 → 108 h |
+| W3 | 20261205 | 70.12 → 106 h | 70.12 → 106 h | 70.12 → 106 h |
+
+### Proposal for a 24-hour queue limit
+
+One full job per arm and seed is a **no-go for W1 and W3**.
+The following unapproved windows keep all registered snapshots.
+Each job would replay every mutation through its final batch,
+including maintenance, and score queries only in its assigned
+window. The projection charges each window for that replay.
+A window runner and cross-window manifests would need independent
+validation before any release.
+
+| Workload | Proposed batch windows | Requested hours, 20261201 | Requested hours, 20261205 |
+|---|---|---|---|
+| W1 | 0–13, 14–20 | 24, 19 | 24, 19 |
+| W2 | 0–20 | 19 | 19 |
+| W3 | 0–5, 6–9, 10–12, 13–15, 16–18, 19 | 20, 22, 19, 21, 23, 10 | 20, 21, 18, 21, 23, 9 |
+
+That is 54 proposed jobs across the three arms and two seeds.
+The machine-readable proposal is in the verified local calibration
+archive as `draft-windows.json`, SHA-256
+`8c4f8704fd32550314780574203c170e596b135b3f1a2e4d55cde1438734cf7a`.
+The proposal changes job partitioning while preserving the estimand.
+The author must approve the job partition before protocol freeze.
+No replication job was submitted.

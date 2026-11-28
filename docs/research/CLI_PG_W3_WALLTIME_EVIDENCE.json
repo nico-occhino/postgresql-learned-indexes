@@ -1,0 +1,268 @@
+{
+  "calibration": {
+    "batches": [
+      {
+        "batch": 0,
+        "generation": 1,
+        "ingest_s": 0.6521752888802439,
+        "kind": "batch",
+        "live": 46117,
+        "maintenance_inclusive_s": 9.849460867000744,
+        "publication": "build",
+        "trainer_peak_rss_kib": 1452768,
+        "trainer_wall_s": 3.9105283739045262
+      },
+      {
+        "batch": 1,
+        "generation": 2,
+        "ingest_s": 21.57787030702457,
+        "kind": "batch",
+        "live": 92234,
+        "maintenance_inclusive_s": 16.904609291115776,
+        "publication": "published",
+        "trainer_peak_rss_kib": 2761144,
+        "trainer_wall_s": 4.552213168004528
+      },
+      {
+        "batch": 2,
+        "generation": 3,
+        "ingest_s": 24.202992477919906,
+        "kind": "batch",
+        "live": 138352,
+        "maintenance_inclusive_s": 24.019084702944383,
+        "publication": "published",
+        "trainer_peak_rss_kib": 3796096,
+        "trainer_wall_s": 6.580416487995535
+      }
+    ],
+    "complete_query_configurations": 10944,
+    "grid_overshoot_multiplier": 1.0038382302712512,
+    "identity": {
+      "arm": "CLI",
+      "b_max": 500,
+      "corpus_sha": "6e1c72378fee6a1018b7c131d9f171e51dd6e167d81e25d62116fb5a229b1df2",
+      "kind": "identity",
+      "panels": [
+        "mq_val",
+        "ids_val",
+        "ood_val"
+      ],
+      "plan_sha": "9f56abe212fd0bcdbb146b4c016014f133af8abd020402f3c4230e491e3b2f18",
+      "revision": "6348df7d6e18f7953102887ee86d04d825464514",
+      "runtime": {
+        "architecture": "x86_64",
+        "faiss_threads": 1,
+        "python": "3.12.14",
+        "torch_interop": 1,
+        "torch_threads": 1,
+        "versions": {
+          "faiss": "1.11.0",
+          "numpy": "2.2.6",
+          "torch": "2.7.1+cpu"
+        }
+      },
+      "scope": "calibration_only",
+      "seed": 20261202,
+      "server": 180006
+    },
+    "max_mutation_maintenance_s_per_live": 0.0004172266148940775,
+    "peak_trainer_rss_kib": 3796096,
+    "rates": {
+      "control": {
+        "scores_per_s": 512416.5225638549,
+        "slowest_batch_scores_per_s": 389806.7068442589
+      },
+      "exact": {
+        "scores_per_s": 1198052.3908490373,
+        "slowest_batch_scores_per_s": 1068434.3771419737
+      },
+      "grid": {
+        "scores_per_s": 579383.8275401033,
+        "slowest_batch_scores_per_s": 416562.05411418993
+      }
+    }
+  },
+  "exit": 0,
+  "job": "26087302.pbs-m1.metacentrum.cz",
+  "ledgers": {
+    "20261201": {
+      "W1": "b152106545873b531529d951847a6a6b85cda5afa8148c2f8e2fdfbe0a5d34a6",
+      "W2": "1bacc292df252e583fb82a4290364c613b4cab4e64f9fa3a1661c939ca1d8be6",
+      "W3": "bb357d0cf5e78517591aa292db08cba2d4368a6fd68840a70626b0d5730b9621"
+    },
+    "20261205": {
+      "W1": "4f1c44e1e53ab362e3c164500ca9c56b87cf71d135879f22b6ab0acd963542bb",
+      "W2": "8d066b725d16cc7510bab1d650433015bf6028715abf342eeed1a8f10b3ea9c3",
+      "W3": "aef348e19c436907df08b1b6fac7ab2d3825ee558691b93f3e581665ffe23350"
+    }
+  },
+  "margin": 1.5,
+  "node": "alfrid3",
+  "pbs_memory_kib": 8090676,
+  "pbs_wall_seconds": 966,
+  "sha256": "f073630dc0cdd623ecf17d167d5bed42e851de2623ebc5a32b2531162c9ab46e",
+  "walltimes": [
+    {
+      "arm": "CLI",
+      "calibrated_arm": true,
+      "projected_hours": 27.877362022892985,
+      "request_hours_ceiled": 42,
+      "scope": "W3-prefix extrapolation",
+      "seed": 20261201,
+      "workload": "W1"
+    },
+    {
+      "arm": "CLI-I",
+      "calibrated_arm": false,
+      "projected_hours": 27.877362022892985,
+      "request_hours_ceiled": 42,
+      "scope": "CLI transfer proxy",
+      "seed": 20261201,
+      "workload": "W1"
+    },
+    {
+      "arm": "C-CLI",
+      "calibrated_arm": false,
+      "projected_hours": 27.877362022892985,
+      "request_hours_ceiled": 42,
+      "scope": "CLI transfer proxy",
+      "seed": 20261201,
+      "workload": "W1"
+    },
+    {
+      "arm": "CLI",
+      "calibrated_arm": true,
+      "projected_hours": 12.357850648801392,
+      "request_hours_ceiled": 19,
+      "scope": "W3-prefix extrapolation",
+      "seed": 20261201,
+      "workload": "W2"
+    },
+    {
+      "arm": "CLI-I",
+      "calibrated_arm": false,
+      "projected_hours": 12.357850648801392,
+      "request_hours_ceiled": 19,
+      "scope": "CLI transfer proxy",
+      "seed": 20261201,
+      "workload": "W2"
+    },
+    {
+      "arm": "C-CLI",
+      "calibrated_arm": false,
+      "projected_hours": 12.357850648801392,
+      "request_hours_ceiled": 19,
+      "scope": "CLI transfer proxy",
+      "seed": 20261201,
+      "workload": "W2"
+    },
+    {
+      "arm": "CLI",
+      "calibrated_arm": true,
+      "projected_hours": 71.60962187636964,
+      "request_hours_ceiled": 108,
+      "scope": "W3-prefix extrapolation",
+      "seed": 20261201,
+      "workload": "W3"
+    },
+    {
+      "arm": "CLI-I",
+      "calibrated_arm": false,
+      "projected_hours": 71.60962187636964,
+      "request_hours_ceiled": 108,
+      "scope": "CLI transfer proxy",
+      "seed": 20261201,
+      "workload": "W3"
+    },
+    {
+      "arm": "C-CLI",
+      "calibrated_arm": false,
+      "projected_hours": 71.60962187636964,
+      "request_hours_ceiled": 108,
+      "scope": "CLI transfer proxy",
+      "seed": 20261201,
+      "workload": "W3"
+    },
+    {
+      "arm": "CLI",
+      "calibrated_arm": true,
+      "projected_hours": 27.877362022892985,
+      "request_hours_ceiled": 42,
+      "scope": "W3-prefix extrapolation",
+      "seed": 20261205,
+      "workload": "W1"
+    },
+    {
+      "arm": "CLI-I",
+      "calibrated_arm": false,
+      "projected_hours": 27.877362022892985,
+      "request_hours_ceiled": 42,
+      "scope": "CLI transfer proxy",
+      "seed": 20261205,
+      "workload": "W1"
+    },
+    {
+      "arm": "C-CLI",
+      "calibrated_arm": false,
+      "projected_hours": 27.877362022892985,
+      "request_hours_ceiled": 42,
+      "scope": "CLI transfer proxy",
+      "seed": 20261205,
+      "workload": "W1"
+    },
+    {
+      "arm": "CLI",
+      "calibrated_arm": true,
+      "projected_hours": 12.357850648801392,
+      "request_hours_ceiled": 19,
+      "scope": "W3-prefix extrapolation",
+      "seed": 20261205,
+      "workload": "W2"
+    },
+    {
+      "arm": "CLI-I",
+      "calibrated_arm": false,
+      "projected_hours": 12.357850648801392,
+      "request_hours_ceiled": 19,
+      "scope": "CLI transfer proxy",
+      "seed": 20261205,
+      "workload": "W2"
+    },
+    {
+      "arm": "C-CLI",
+      "calibrated_arm": false,
+      "projected_hours": 12.357850648801392,
+      "request_hours_ceiled": 19,
+      "scope": "CLI transfer proxy",
+      "seed": 20261205,
+      "workload": "W2"
+    },
+    {
+      "arm": "CLI",
+      "calibrated_arm": true,
+      "projected_hours": 70.12065187835049,
+      "request_hours_ceiled": 106,
+      "scope": "W3-prefix extrapolation",
+      "seed": 20261205,
+      "workload": "W3"
+    },
+    {
+      "arm": "CLI-I",
+      "calibrated_arm": false,
+      "projected_hours": 70.12065187835049,
+      "request_hours_ceiled": 106,
+      "scope": "CLI transfer proxy",
+      "seed": 20261205,
+      "workload": "W3"
+    },
+    {
+      "arm": "C-CLI",
+      "calibrated_arm": false,
+      "projected_hours": 70.12065187835049,
+      "request_hours_ceiled": 106,
+      "scope": "CLI transfer proxy",
+      "seed": 20261205,
+      "workload": "W3"
+    }
+  ]
+}

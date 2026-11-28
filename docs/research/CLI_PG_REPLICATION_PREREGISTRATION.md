@@ -1,8 +1,8 @@
 # PostgreSQL CLI final-benchmark replication extension
 
-**Draft, 28 November 2026.** The C-CLI capacity and platform
-walltime evidence are pending. This draft is awaiting both before
-being marked ready for author freeze. No PostgreSQL CLI
+**Draft, 28 November 2026.** Target-platform calibration is
+complete. The author must resolve the job partition and import the
+pending C-CLI capacity before this can be marked ready for freeze. No PostgreSQL CLI
 selection pilot, primary run, or test-panel inspection is authorized
 by this document. The shared CLI algorithm is frozen. This
 PostgreSQL protocol, the release and the cluster submission remain
@@ -27,6 +27,7 @@ runs are available. No common latency scale is assumed.
 | `research/dli/final_benchmark/PREREGISTRATION.md` | `21cf4eaa1b8847091f1675c8981126086dab5edf` | `51db95dc4ea7c6331d10d6a180365163f1789542a6a4f934b7605ba94a9784ce` |
 | `research/dli/cli/CLI_PILOT_PREREGISTRATION.md` §8 | `0665c528e3269b58266e0a7ef947b1597dff43b1` | `1cb7e63c870e9a8d75584c9fc46ae1e16cede5ee4b2d9b3e202137e548f90bf0` |
 | `research/dli/cli/evidence/pilot-mlp-selection.json` | `0665c528e3269b58266e0a7ef947b1597dff43b1` | `8f14e45b3bd3de3fde3785ffd55a8956805da0f7797dba151c7197d8743e1e57` |
+| `research/dli/cli/CLI_PILOT_PREREGISTRATION.md` §8 completion | `d5df19192315bf7bc8367407803c966bfe142305` | `b32078c2eb78d1ea9d15cf4c617788a871a34cf0b1f6d26ea232da573f91a38a` |
 | `research/dli/cli/CLI_SHARED_SPEC.md` Addendum C1 | `3e601a0948a03f5e18dea642e06c57ac754928e4` | `9bd7bec3e3677160fd874ebe4507260fb5282be324a6ec3be185eb8fae259642` |
 
 ## 2. Arms and shared selection
@@ -50,9 +51,11 @@ required snapshot gate.
 **Shared b_max = 500** for CLI and CLI-I. Qdrant's W1 validation
 means for G1 W@0.90 were 11,783 (500), 12,674 (1,000) and
 18,641 (2,000). The W1 candidates and all eight completed pilot
-runs passed the gates and bracketed 0.90. At this evidence pin,
-W3 at 500 was still running and could not change the W1-based
-decision. The selected capacity is the lower edge of the grid.
+runs at the selection pin passed the gates and bracketed 0.90.
+The completion addendum verifies the ninth run, W3 at 500.
+All nine passed and bracketed 0.90 in every batch and panel,
+and the W1-based choice stayed at 500. The selected capacity
+is the lower edge of the grid.
 PostgreSQL imports it without a selection run.
 
 **C-CLI b_max = PENDING_QDRANT_CCLI_SELECTION.** C1 admits this
@@ -195,42 +198,35 @@ results on both seeds.
 
 ## 6. Staging and provisional time projections
 
-Draft job unit is one (workload, seed, arm) for 12 independent
-jobs on node-local scratch for the two MLP arms. Including exploratory C-CLI gives 18 jobs. All registered batches must run;
-any split or shared-node latency design is an author decision
-before the freeze. The staging wrapper
+Job partitioning remains an author decision. The initial draft
+unit of one job per workload, seed and arm would give 18 jobs.
+The completed platform calibration projects margin-adjusted
+requests of 42 h for W1, 19 h for W2, and 108 h and 106 h for W3
+under the two seeds. These are explicit CLI-based transfer
+estimates for CLI-I and exploratory C-CLI. The 1.5× margin and
+all projection assumptions are recorded in the
+[calibration report](CLI_PG_W3_CALIBRATION.md).
+
+The [window proposal](CLI_PG_W3_CALIBRATION.md#proposal-for-a-24-hour-queue-limit)
+retains every registered batch with a full mutation-prefix replay
+per window. It would fit the 24-hour request limit in the
+projection, subject to an approved and independently validated
+window runner. W3 is the binding case. Neither the longer requests
+nor the split are authorized by this draft.
+
+The staging wrapper
 [`stage_replication.sh`](../../native/cli/experiments/stage_replication.sh)
 verifies the advertised remote commit, archives pushed source,
 writes `inputs.sha256` and `STAGE.sha256`, and makes the stage
 read-only. [`run_replication.pbs`](../../native/cli/experiments/run_replication.pbs)
 verifies it before and after copying to scratch and archives
-`SHA256SUMS` with a terminal marker. It invokes the primary driver and independent validator from the
-committed source. The actual release runtime, platform receipt
-and admitted primary stage inputs remain pending.
-The launcher refuses a draft protocol, an unresolved selection,
-and a job manifest outside the registered arms, seeds and workloads.
-The freeze marker is `**Status: FROZEN` in the author-approved
-protocol. No draft stage contains benchmark panels or a submission
-command.
-
-G6's existing PostgreSQL server log bounds the combined ingest,
-training, local per-snapshot correctness checks and fixture
-setup at about **155 seconds**, plus about **10 seconds** for the
-three final restart checks. The timed envelope covers both W1/W3
-three-batch prefixes and the delete fixture together. There is
-no per-arm or test-panel rate. Assigning the whole envelope to
-one prefix and scaling by cumulative live rows gives provisional
-per-arm maintenance placeholders of roughly **1.2 h (W1)**,
-**0.2 h (W2)** and **1.5 h (W3)**. W2 borrows the W1 prefix rate
-and has no scale-representative VACUUM check. These are arithmetic
-projections, not walltime requests or bounds. The full 1,000-query
-grid, exhaustive oracle, I/O and repeats are unpriced by G6.
-Leave the requested walltimes unset in the PBS template. The
-[one authorized calibration](CLI_PG_W3_CALIBRATION.md) exited before
-the trainer started. A successful calibration is required for the
-per-arm table using 1.5× the estimate. W3 remains the binding case.
-Record a separately reviewed resource projection and its evidence
-before the author approves actual submissions.
+`SHA256SUMS` with a terminal marker. It invokes the primary driver
+and independent validator from the committed source. The actual
+release runtime receipt and admitted primary stage inputs remain
+pending. The launcher refuses a draft protocol, an unresolved
+selection, and a job manifest outside the registered arms, seeds
+and workloads. No draft stage contains benchmark panels or a
+submission command.
 
 The draft packaging wrapper was verified against an advertised
 commit in a disposable local Git repository. A valid package
