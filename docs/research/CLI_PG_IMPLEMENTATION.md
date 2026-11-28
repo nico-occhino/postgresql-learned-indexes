@@ -104,3 +104,28 @@ membership stress, native-concurrency coverage and an external
 trainer remain separate checkpoints. When a trainer is integrated,
 replay size and fine-tune epochs will be explicit inputs pending the
 author's shared-spec decision.
+
+## G2 snapshot-visible membership
+
+The [`mvcc.sh`](../../native/cli/tests/mvcc.sh) fixture runs a named
+CLI scan with an older repeatable-read snapshot and a current snapshot.
+The current snapshot finds no visible members in the highest-ranked
+bucket after the delete and key update. With a budget of one, the
+scan proceeds to the next bucket and scores all five visible rows.
+The older snapshot still finds two live members in the first bucket
+after concurrent VACUUM. The fixture separately confirms a HOT
+update, an insert visible before rollback, exact order after VACUUM
+and reuse of the deleted row's original TID by the next insert.
+It asserts that the exhaustive CLI result agrees with independent
+stored-halfvec SQL after reuse. The second VACUUM tombstones three
+postings, and the exhaustive scan counts six live vectors.
+
+Exact command on PostgreSQL 18.6 under WSL:
+
+```sh
+bash native/lmi/tests/run_wsl.sh --cli-storage
+```
+
+This covers G2 for ordinary SQL mutations and snapshot-visible budgets.
+G2 also requires membership after each maintenance publication. That
+part is exercised with the selector in the following checkpoint.

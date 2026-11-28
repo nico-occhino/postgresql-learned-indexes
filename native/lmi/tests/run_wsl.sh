@@ -109,6 +109,9 @@ PYMODEL
     start
     "${cli_native[@]}" -c "SET cli.search_budget=100; SELECT cli_assert(ARRAY[1,2,6,5,4,3]);"
     echo 'PASS: named CLI SQL scan, multi-page LMI1 reopen, and stored-halfvec exact parity'
+    # This fixture uses the runner's disposable connection and scratch directory.
+    source "$cli_src/tests/mvcc.sh"
+    echo 'PASS: CLI snapshot-visible membership, HOT, rollback, VACUUM and reused TID'
 fi
 if [[ ${1:-} == --learned ]]; then
     "$bin/createdb" -h "$base/socket" lmi_learned
