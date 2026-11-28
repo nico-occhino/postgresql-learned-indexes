@@ -248,3 +248,18 @@ the later external trainer's configuration, with the realized
 parameters recorded in the training manifest. The native SQL
 boundary accepts prepared model bytes and has no fixed replay size
 or fine-tune epoch count. The shared spec remains unfrozen.
+
+## G3 never-crashed twin
+
+The PostgreSQL 18.6 WSL runner clones the cleanly stopped fixture
+cluster immediately before the recovery scenarios. The twin runs
+the same statements and unpublished attempts, replacing the first
+two immediate shutdowns with PostgreSQL query cancellation. It
+keeps running through the committed publication and later append.
+
+The test compares the emitted generation fields, exact LMI1 bytes,
+every directory entry including anchor block, and SHA-256 for each
+posting walk with its physical slot and tombstone totals. The two
+evidence files were byte-identical and had SHA-256
+`6de93a8204d505e4e380f1f05f52f0ea1c9b3ad242208889ea94e00f01637197`.
+The fixture command is `bash native/lmi/tests/run_wsl.sh --cli-storage`.

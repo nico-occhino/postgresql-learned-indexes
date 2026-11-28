@@ -8,7 +8,9 @@
 #include "utils/builtins.h"
 #include "utils/rel.h"
 
-#include "cli_postings.h"
+#include "ivfflat.h"
+#include "lmi_router.h"
+#include "cli_am.h"
 
 static void
 SumTid(ItemPointer tid, void *context)
@@ -82,4 +84,55 @@ cli_posting_fixture(PG_FUNCTION_ARGS)
     }
     index_close(index, RowExclusiveLock);
     PG_RETURN_TEXT_P(cstring_to_text(psprintf("%u", chain.anchor)));
+}
+
+static void
+DigestTid(ItemPointer tid, void *context)
+{
+    StringInfo stream = context;
+
+    appendStringInfo(stream, "%u/%u;", ItemPointerGetBlockNumber(tid),
+                     ItemPointerGetOffsetNumber(tid));
+}
+
+PG_FUNCTION_INFO_V1(cli_fixture_generation);
+Datum
+cli_fixture_generation(PG_FUNCTION_ARGS)
+{
+    Relation index = index_open(PG_GETARG_OID(0), AccessShareLock);
+    CliLoadedGeneration loaded = CliReadCurrent(index);
+    StringInfoData output;
+
+    initStringInfo(&output);
+    appendStringInfo(&output, "generation=" INT64_FORMAT " dimensions=%d buckets=%d next=" INT64_FORMAT
+                     " last=%d capacity=%d mode=%d entropy=%.17g\nmodel=",
+                     loaded.state.generation, loaded.state.dimensions, loaded.state.buckets,
+                     loaded.state.nextBucket, loaded.state.bucketsLast, loaded.state.bucketMax,
+                     loaded.state.imbalance, loaded.state.initialEntropy);
+    for (Size i = 0; i < loaded.model->bytes; i++)
+        appendStringInfo(&output, "%02x", loaded.model->raw[i]);
+    appendStringInfoChar(&output, '\n');
+    for (int i = 0; i < loaded.state.buckets; i++)
+    {
+        CliPostingChain chain = loaded.chains[i];
+        StringInfoData stream;
+        CliPostingCounts counts;
+        unsigned char hash[PG_SHA256_DIGEST_LENGTH];
+        pg_cryptohash_ctx *sha = pg_cryptohash_create(PG_SHA256);
+
+        initStringInfo(&stream);
+        counts = CliVisitPostings(index, chain, DigestTid, &stream);
+        appendStringInfo(&stream, "/" UINT64_FORMAT "/" UINT64_FORMAT, counts.slots, counts.tombstones);
+        if (pg_cryptohash_init(sha) || pg_cryptohash_update(sha, (unsigned char *) stream.data, stream.len) ||
+            pg_cryptohash_final(sha, hash, sizeof(hash)))
+            elog(ERROR, "cannot hash fixture posting chain");
+        pg_cryptohash_free(sha);
+        appendStringInfo(&output, "row=%d bucket=" UINT64_FORMAT " anchor=%u postings=", i, chain.bucket, chain.anchor);
+        for (int j = 0; j < sizeof(hash); j++)
+            appendStringInfo(&output, "%02x", hash[j]);
+        appendStringInfoChar(&output, '\n');
+        pfree(stream.data);
+    }
+    index_close(index, AccessShareLock);
+    PG_RETURN_TEXT_P(cstring_to_text(output.data));
 }

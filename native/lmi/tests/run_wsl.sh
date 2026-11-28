@@ -120,7 +120,25 @@ PYMODEL
     }
     grep -F 'generation=2 logits=3 buckets=1 slots=1 tombstones=0 visibility_probes=1 scored=1' cli-publication.log
     echo 'PASS: CLI selector publication, stale preparation, MVCC deferral, and affected-only routing'
+    twin="$base/cli-twin"
+    mkdir -p -m 700 "$twin/socket"
+    # Clone the closed cluster so both instances start with exactly the same
+    # relation OIDs, physical locators and pre-publication layout.
+    stop
+    cp -a "$base/data" "$twin/data"
+    start
     source "$cli_src/tests/recovery.sh"
+    (
+        base="$twin"
+        cd "$base"
+        cli_native=("$bin/psql" -X -h "$base/socket" -d cli_native -v ON_ERROR_STOP=1)
+        cli_recovery_mode=twin
+        trap 'if test -f "$base/data/postmaster.pid"; then stop; fi' EXIT
+        start
+        source "$cli_src/tests/recovery.sh"
+    )
+    cmp cli-generation-evidence.txt "$twin/cli-generation-evidence.txt"
+    echo 'PASS: CLI recovered generation equals its never-crashed twin'
     source "$cli_src/tests/concurrency.sh"
 fi
 if [[ ${1:-} == --learned ]]; then

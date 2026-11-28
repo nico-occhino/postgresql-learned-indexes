@@ -1,4 +1,24 @@
 # Sourced by the disposable WSL runner after publication.sql.
+# The twin substitutes ordinary cancellation for crashes before commit.
+cli_recovery_mode=${cli_recovery_mode:-crash}
+cli_interrupt() {
+    if [[ $cli_recovery_mode == crash ]]; then
+        "$bin/pg_ctl" -D "$base/data" -m immediate -w stop >/dev/null
+    else
+        "${cli_native[@]}" -Atc "SELECT pg_cancel_backend(pid) FROM pg_stat_activity WHERE application_name='$1'" | grep -qx t
+    fi
+}
+cli_restart() {
+    if [[ $cli_recovery_mode == crash ]]; then
+        start
+    fi
+}
+cli_crash_committed() {
+    if [[ $cli_recovery_mode == crash ]]; then
+        cli_interrupt
+        cli_restart
+    fi
+}
 cli_small_model=$(python3 -c 'import struct; print(struct.pack("<4s3I12f",b"LMI1",2,2,2,1,0,0,1,0,0, 0,1,2,0, 0,0).hex())')
 "${cli_native[@]}" -v shrink_model="$cli_small_model" >cli-recovery.log 2>&1 <<'SQL'
 ALTER TABLE cli_test_model ADD COLUMN shrink bytea;
@@ -28,6 +48,7 @@ SQL
 # before attempting the row update. A transaction-ID wait and heap size
 # growth together locate the process before the selector switch.
 "${cli_native[@]}" >cli-lock-selector.log 2>&1 <<'SQL' &
+SET application_name='cli-selector-locker';
 BEGIN;
 SELECT root FROM cli_research.generations WHERE owner='cli_items_idx'::regclass FOR UPDATE;
 \! touch cli-selector-held
@@ -61,18 +82,24 @@ if (( $(stat -c %s "$base/data/$cli_file") <= cli_bytes_before )); then
     exit 1
 fi
 "${cli_native[@]}" -c 'SELECT pg_switch_wal()' >>cli-recovery.log
-"$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+cli_interrupt cli-before-selector
+if [[ $cli_recovery_mode == twin ]]; then
+    cli_interrupt cli-selector-locker
+fi
 if wait "$cli_locker" || wait "$cli_writer"; then
     echo 'CLI fixture expected both interrupted sessions to fail' >&2
     exit 1
 fi
-start
+cli_restart
 "${cli_native[@]}" -c 'SELECT cli_recovery_assert_old()' >>cli-recovery.log
-echo 'PASS: CLI recovery before selector update retains the old model and membership'
+if [[ $cli_recovery_mode == crash ]]; then
+    echo 'PASS: CLI recovery before selector update retains the old model and membership'
+fi
 
 # Now the function has returned, so its selector UPDATE ran. The
 # enclosing transaction is still open when the server is killed.
 "${cli_native[@]}" >cli-selector-uncommitted.log 2>&1 <<'SQL' &
+SET application_name='cli-selector-uncommitted';
 SELECT cli_research.maintenance_prepare('cli_items_idx') AS token \gset
 BEGIN;
 SELECT cli_shrink(:'token');
@@ -84,12 +111,12 @@ cli_writer=$!
 timeout 25 bash -c 'until [[ -f cli-selector-updated ]]; do sleep .03; done'
 grep -F published cli-selector-uncommitted.log
 "${cli_native[@]}" -c 'SELECT pg_switch_wal()' >>cli-recovery.log
-"$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+cli_interrupt cli-selector-uncommitted
 if wait "$cli_writer"; then
     echo 'CLI fixture expected an interrupted publication transaction' >&2
     exit 1
 fi
-start
+cli_restart
 "${cli_native[@]}" >>cli-recovery.log 2>&1 <<'SQL'
 SELECT cli_recovery_assert_old();
 SELECT cli_research.maintenance_prepare('cli_items_idx') AS token \gset
@@ -98,7 +125,9 @@ SELECT cli_shrink(:'token');
 ROLLBACK;
 SELECT cli_recovery_assert_old();
 SQL
-echo 'PASS: CLI recovery and explicit rollback discard uncommitted selector updates'
+if [[ $cli_recovery_mode == crash ]]; then
+    echo 'PASS: CLI recovery and explicit rollback discard uncommitted selector updates'
+fi
 
 "${cli_native[@]}" >>cli-recovery.log 2>&1 <<'SQL'
 SELECT cli_research.maintenance_prepare('cli_items_idx') AS token \gset
@@ -113,8 +142,7 @@ SELECT :'outcome' = 'published' AS did_publish \gset
 COMMIT;
 SQL
 cli_committed_digest=$("${cli_native[@]}" -Atc "SELECT cli_research.maintenance_prepare('cli_items_idx')")
-"$bin/pg_ctl" -D "$base/data" -m immediate -w stop
-start
+cli_crash_committed
 "${cli_native[@]}" -v committed_digest="$cli_committed_digest" >>cli-recovery.log 2>&1 <<'SQL'
 SELECT cli_generation_assert(3);
 SELECT cli_research.maintenance_prepare('cli_items_idx') = :'committed_digest' AS matches \gset
@@ -128,14 +156,21 @@ SELECT cli_assert(ARRAY[8]);
 CHECKPOINT;
 INSERT INTO cli_items VALUES (9, '[1,0.125]', 0);
 SQL
-"$bin/pg_ctl" -D "$base/data" -m immediate -w stop
-start
+cli_crash_committed
 "${cli_native[@]}" >>cli-recovery.log 2>&1 <<'SQL'
 SELECT cli_generation_assert(3);
 SET cli.search_budget=1;
 SELECT cli_assert(ARRAY[9,8]);
 SET cli.search_budget=100;
 SELECT cli_assert(ARRAY[9,8,6,2,5,4,3]);
+SQL
+"${cli_native[@]}" -At <<'SQL' >cli-generation-evidence.txt
+CREATE FUNCTION cli_fixture_generation(regclass) RETURNS text
+AS '$libdir/vector' LANGUAGE C STRICT;
+SELECT cli_fixture_generation('cli_items_idx');
+SQL
+if [[ $cli_recovery_mode == crash ]]; then
+    "${cli_native[@]}" >>cli-recovery.log 2>&1 <<'SQL'
 BEGIN;
 -- The old root contains a valid but earlier generation. A selected
 -- generation mismatch must error instead of opening that graph.
@@ -180,3 +215,4 @@ SELECT cli_assert(ARRAY[9,8,6,2,5,4,3]);
 SQL
 grep -F 'generation=3 logits=2 buckets=1 slots=1 tombstones=0 visibility_probes=1 scored=1' cli-recovery.log
 echo 'PASS: CLI recovery preserves the committed selector and later append, rejecting a torn selector'
+fi
