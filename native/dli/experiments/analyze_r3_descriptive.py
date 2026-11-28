@@ -37,7 +37,7 @@ def evidence_windows(archives, scenario, panel):
     windows = {}
     for root in archives:
         checked_files(root, "ARTIFACTS.SHA256", (
-            "COMPLETE", "validation.json", "plan/plan.json", f"plan/{panel}.queries.f32",
+            "COMPLETE", "validation.json", "plan/plan.json",
             "replay/batches.jsonl", "replay/rows.jsonl",
         ))
         info = json.loads((root / "validation.json").read_text())
@@ -58,9 +58,13 @@ def verify_shared_plan(root, expected, panel):
     for key in ("scenario", "rows", "seed", "batches", "meta", "gold_rule", "files"):
         if observed[key] != expected[key]:
             raise ValueError(f"cross-engine plan differs in {key}")
-    filename = f"{panel}.queries.f32"
-    if file_hash(source / filename) != expected["files"][filename]:
-        raise ValueError("test panel payload differs from the shared plan")
+    # IDS queries vary by snapshot; OOD and Constant-R can share a file.
+    # The frozen batch metadata is the authority for each panel's input path.
+    filenames = sorted({batch["sets"][panel]["queries"] for batch in expected["batches"]})
+    checked_files(root, "ARTIFACTS.SHA256", [f"plan/{name}" for name in filenames])
+    for name in filenames:
+        if file_hash(source / name) != expected["files"][name]:
+            raise ValueError(f"test panel payload differs from the shared plan: {name}")
 
 
 def postgres_rows(root, window, arms, panel):
