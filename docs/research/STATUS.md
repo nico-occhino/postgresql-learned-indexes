@@ -1,16 +1,28 @@
 # PostgreSQL learned-index research status
 
 **Running:** six frozen PostgreSQL Shift jobs (IDS and OOD batches
-5–9, 10–14, 15–19). Their first-window gates and stage checks passed.
-All five sustained-maintenance pairs already passed. No pairs remain.
+5–9, 10–14 and 15–19), and the DLI-best Constant-R post-fix pilot
+26077108 queued at the 11:33 CET check. All five sustained-maintenance
+pairs already passed. No pairs remain.
 
 **Held:** frozen R3 Constant-R has 0 of 3 accepted windows. Windows
-0–6, 7–13 and 14–20 remain unsubmitted because its exhaustive-work
-gate is shared with the two DLI-best pilot failures. DLI-best
-Constant-R stays stopped while the local posting audit runs. The
-10.12M projection is still above 40 h. Q10/Q11 require shared freeze.
+0–6, 7–13 and 14–20 remain unsubmitted pending a separate decision
+for its frozen runner. No DLI-best delete result is available until
+the post-fix archive validates. The 10.12M projection is still above
+40 h. Q10/Q11 and the Trigger V2 draft await peer/author freeze.
 
 ## 2026-11-28
+
+### 11:33 Constant-R post-fix release
+
+- **26077108** queued, seventh active PostgreSQL allocation. The
+  exact-prefix pin fixture reproduced 135 removable TIDs missed by
+  ordinary VACUUM. Audited cleanup reconciled all 100,000 IDs before
+  publication, and the new gate and recovery tests passed. The native
+  binary is byte-identical to the prior release.
+- [Full TID audit and immutable receipt](DLI_BEST_CONSTANT_R_TID_AUDIT.md).
+  The original 26074468 and 26074838 failures remain preserved.
+
 
 ### Shift releases and shared-protocol checkpoint
 

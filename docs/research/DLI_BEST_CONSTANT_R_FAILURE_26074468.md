@@ -89,3 +89,7 @@ posting-TID reconciliation. The failed gate remains in force.
 
 The remote and copied repeat manifest verified, SHA-256
 `b8db07c929b57ec50fe06fba43c48b5a9e8fd749a729dd7817f9b4848b8b3182`.
+
+The [controlled TID audit and post-fix run](DLI_BEST_CONSTANT_R_TID_AUDIT.md)
+reproduce the same count under heap cleanup-lock contention and retain
+the original failed records.

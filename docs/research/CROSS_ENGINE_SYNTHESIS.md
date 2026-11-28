@@ -197,7 +197,13 @@ gates. The three batch-0 rehearsals also passed, with Recall@30 = 1.000 against
 stored-halfvec exact gold in each panel. The PG Constant-R job 26074468 failed the exhaustive work gate in
 E1 before DLI-best started. Batch 11 had 100,130 non-tombstoned
 postings for 100,000 heap-live IDs. The Constant-R retry failed separately
-in DLI-best at batch 4. Insert-only and Shift passed their gates.
+in DLI-best at batch 4. The controlled local replay reproduced
+135 retained dead TIDs from cleanup-lock contention. The post-fix
+runner adds a logged, bounded VACUUM follow-up before publication and
+keeps the original exhaustive gate. Post-fix job 26077108 is queued;
+neither its full delete result nor a frozen R3 Constant-R result is
+available. [TID audit](DLI_BEST_CONSTANT_R_TID_AUDIT.md)
+Insert-only and Shift passed their gates.
 Work ratios versus E1 at 0.90 validation recall were 0.9014 on Insert-only
 and 0.8815 (MQ), 0.7788 (IDS), 0.7066 (OOD) on Shift. [PostgreSQL pilot results](DLI_BEST_NATIVE_PILOT_RESULTS.md) [Failure evidence](DLI_BEST_CONSTANT_R_FAILURE_26074468.md) Directional
 agreement cannot yet be assessed. Qdrant pilot report revision
