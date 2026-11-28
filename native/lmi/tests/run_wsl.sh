@@ -100,7 +100,10 @@ weights = w1 + [0] * h + w2 + [0, 0]
 print(struct.pack(f"<4s3I{len(weights)}f", b"LMI1", 2, h, 2, *weights).hex())
 PYMODEL
 )
-    "${cli_native[@]}" -v model="$cli_model" -f "$cli_src/tests/native_am.sql" >cli-native.log 2>&1 || {
+    if [[ ${CLI_CENTROID_NATIVE:-0} == 1 ]]; then
+        cli_model=$(python3 -c 'import struct; print(struct.pack("<4s3I4f",b"CLC1",2,0,2,1,0,0,1).hex())')
+    fi
+    "${cli_native[@]}" -v model="$cli_model" -v centroid="${CLI_CENTROID_NATIVE:-0}" -f "$cli_src/tests/native_am.sql" >cli-native.log 2>&1 || {
         tail -80 cli-native.log >&2
         exit 1
     }
@@ -108,12 +111,19 @@ PYMODEL
     stop
     start
     "${cli_native[@]}" -c "SET cli.search_budget=100; SELECT cli_assert(ARRAY[1,2,6,5,4,3]);"
-    echo 'PASS: named CLI SQL scan, multi-page LMI1 reopen, and stored-halfvec exact parity'
+    if [[ ${CLI_CENTROID_NATIVE:-0} == 1 ]]; then
+        echo 'PASS: named C-CLI SQL scan, CLC1 reopen, and stored-halfvec exact parity'
+    else
+        echo 'PASS: named CLI SQL scan, multi-page LMI1 reopen, and stored-halfvec exact parity'
+    fi
     # This fixture uses the runner's disposable connection and scratch directory.
     source "$cli_src/tests/mvcc.sh"
     echo 'PASS: CLI snapshot-visible membership, HOT, rollback, VACUUM and reused TID'
 
     cli_next_model=$(python3 -c 'import struct; print(struct.pack("<4s3I15f", b"LMI1", 2, 2, 3, 1,0,0,1,0,0, 1,0,0,1,2,0, 0,0,0).hex())')
+    if [[ ${CLI_CENTROID_NATIVE:-0} == 1 ]]; then
+        cli_next_model=$(python3 -c 'import struct; print(struct.pack("<4s3I6f",b"CLC1",2,0,3,-1,0,0,1,1,0).hex())')
+    fi
     "${cli_native[@]}" -v next_model="$cli_next_model" -f "$cli_src/tests/publication.sql" >cli-publication.log 2>&1 || {
         cat cli-publication.log >&2
         exit 1
@@ -139,7 +149,9 @@ PYMODEL
     )
     cmp cli-generation-evidence.txt "$twin/cli-generation-evidence.txt"
     echo 'PASS: CLI recovered generation equals its never-crashed twin'
-    source "$cli_src/tests/concurrency.sh"
+    if [[ ${CLI_CENTROID_NATIVE:-0} != 1 ]]; then
+        source "$cli_src/tests/concurrency.sh"
+    fi
     if [[ -n ${CLI_REPLICATION_TEST_PYTHON:-} ]]; then
         (
             cd "$src/../.."
@@ -148,6 +160,15 @@ PYMODEL
                 --scratch "$base/cli-replication-fixture"
         )
         echo 'PASS: CLI replication driver and independent validator on synthetic inputs'
+    fi
+    if [[ -n ${CLI_CENTROID_TEST_PYTHON:-} ]]; then
+        "$bin/createdb" -h "$base/socket" centroid_publication
+        (
+            cd "$src/../.."
+            OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$CLI_CENTROID_TEST_PYTHON" \
+                -m native.cli.tests.centroid_publication --socket "$base/socket"
+        )
+        echo 'PASS: C-CLI growth-driven native DEDRIFT and unit-centroid validation'
     fi
     if [[ -n ${CLI_DEDRIFT_PYTHON:-} ]]; then
         "$bin/createdb" -h "$base/socket" cli_dedrift
@@ -163,6 +184,9 @@ PYMODEL
         "$bin/createdb" -h "$base/socket" cli_smoke
         cli_smoke=("${CLI_SMOKE_PYTHON:?}" -m native.cli.tests.smoke --socket "$base/socket"
             --prefixes "$CLI_SMOKE_PREFIXES" --corpus "${CLI_SMOKE_CORPUS:?}" --out "${CLI_SMOKE_OUT:?}")
+        if [[ ${CLI_CENTROID_NATIVE:-0} == 1 ]]; then
+            cli_smoke+=(--centroid)
+        fi
         (
             cd "$src/../.."
             OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "${cli_smoke[@]}"

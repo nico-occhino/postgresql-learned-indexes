@@ -85,7 +85,7 @@ def main():
     args.scratch.mkdir(exist_ok=False)
     runtime = configure_runtime(1)
     completed = []
-    for arm, db in (("CLI", "cli_replication_entropy_fixture"), ("CLI-I", "cli_replication_imbalance_fixture")):
+    for arm, db in (("CLI", "cli_replication_entropy_fixture"), ("CLI-I", "cli_replication_imbalance_fixture"), ("C-CLI", "cli_replication_centroid_fixture")):
         inputs, output = args.scratch / db / "inputs", args.scratch / db / "output"
         fixture(inputs, arm)
         output.mkdir()
@@ -104,6 +104,8 @@ def main():
     paired = analyze(completed[0][0], completed[1][0], completed[0][1], completed[1][1])
     assert paired["resamples"] == 10000
     assert len(paired["panels"]["test"]["batches"]) == 3
+    exploratory = analyze(completed[0][0], completed[2][0], completed[0][1], completed[2][1])
+    assert exploratory["exploratory"] and exploratory["panels"]["test"]["W90"]["descriptive"]
     print("Paired analyzer completed 10,000 resamples on independently verified fixture arms")
 
 

@@ -80,13 +80,18 @@ def verify_batch(row, claim, job, previous):
         require(publication in ("published", "noop", "idle_empty"), "invalid isolated publication outcome")
         require(row["selected_generation"] == previous["selected_generation"] + (publication == "published"),
                 "recorded generation did not advance exactly once")
-        require(row["spec_sha256"] == job["spec_sha256"] and row["replay_fraction"] == [2, 100]
-                and row["replay_target"] == n // 50 and row["fine_tune_epochs_configured"] == 20,
-                "frozen maintenance settings differ")
-        count = row["replay_rows"]
-        require(count == sum(row["replay_quotas"].values())
-                and 0 <= count <= min(row["replay_target"], row["replay_eligible"])
-                and row["fine_tune_epochs_run"] in (0, 20), "invalid replay or epoch record")
+        if job["arm"] == "C-CLI":
+            require(row["routing"] == "centroid" and all(row[key] is None for key in
+                    ("entropy", "drift", "replay_rows", "fine_tune_epochs_run", "routing_loss")),
+                    "invalid centroid maintenance receipt")
+        else:
+            require(row["spec_sha256"] == job["spec_sha256"] and row["replay_fraction"] == [2, 100]
+                    and row["replay_target"] == n // 50 and row["fine_tune_epochs_configured"] == 20,
+                    "frozen maintenance settings differ")
+            count = row["replay_rows"]
+            require(count == sum(row["replay_quotas"].values())
+                    and 0 <= count <= min(row["replay_target"], row["replay_eligible"])
+                    and row["fine_tune_epochs_run"] in (0, 20), "invalid replay or epoch record")
     else:
         require(row["selected_generation"] == 1 and row["publication"] == "build", "invalid build generation")
 

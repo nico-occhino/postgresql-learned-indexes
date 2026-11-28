@@ -11,8 +11,13 @@ INSERT INTO cli_items (id, embedding) VALUES
 SELECT cli_research.heap_digest('cli_items', 'embedding') AS digest \gset
 BEGIN;
 SET LOCAL cli.build_bucket_max = 10;
+\if :centroid
+SET LOCAL cli.build_entropy = 0;
+SET LOCAL cli.build_imbalance = off;
+\else
 SET LOCAL cli.build_entropy = 0.75;
 SET LOCAL cli.build_imbalance = on;
+\endif
 SELECT set_config('cli.build_model', :'model', true) IS NOT NULL;
 SELECT set_config('cli.build_heap_digest', :'digest', true) IS NOT NULL;
 CREATE INDEX cli_items_idx ON cli_items USING cli (embedding cli_research.halfvec_cosine_ops);
@@ -64,3 +69,7 @@ END
 $$;
 SET cli.search_budget = 1;
 SELECT cli_assert(ARRAY[1,2]);
+\if :centroid
+-- Both centroid logits are equal; only the lower stable ID is probed.
+SELECT cli_assert(ARRAY[2,1], '[1,1]');
+\endif

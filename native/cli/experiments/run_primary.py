@@ -15,7 +15,7 @@ import torch
 
 from native.cli.experiments.replication_contract import Inputs, emit, live_digest, require
 from native.cli.tests.smoke import apply_batch, digest, read_census, router_input
-from native.cli.trainer import Router, Settings, build, configure_runtime, maintain
+from native.cli.trainer import CentroidRouter, Router, Settings, build, configure_runtime, maintain
 
 INDEX = "cli_primary_idx"
 TABLE = sql.Identifier("cli_primary")
@@ -103,11 +103,12 @@ def create_index(conn, inputs, ids, settings):
     seal = conn.execute("SELECT cli_research.heap_digest('cli_primary','embedding')").fetchone()[0]
     conn.commit()
     start = perf_counter()
-    trained, trace = build(ids, router_input(raw), inputs.job["b_max"], settings)
+    trained, trace = build(ids, router_input(raw), inputs.job["b_max"], settings,
+                           centroid=inputs.job["arm"] == "C-CLI")
     duration = perf_counter() - start
     with conn.transaction():
         for setting, value in dict(build_model=trained.hex(), build_heap_digest=seal,
-                                   build_entropy=str(trace["initial_entropy"]),
+                                   build_entropy=str(trace["initial_entropy"] or 0),
                                    build_bucket_max=str(inputs.job["b_max"]),
                                    build_imbalance="on" if inputs.job["arm"] == "CLI-I" else "off").items():
             conn.execute("SELECT set_config(%s,%s,true)", ("cli." + setting, value))
@@ -117,11 +118,14 @@ def create_index(conn, inputs, ids, settings):
 
 @torch.no_grad()
 def model_diagnostics(model_bytes, bucket_ids, vectors, inserted, old_assignment, affected, actual=None, conn=None):
-    model = Router.decode(model_bytes)
+    centroid = model_bytes[:4] == b"CLC1"
+    model = CentroidRouter.decode(model_bytes) if centroid else Router.decode(model_bytes)
     total, maximum, cells, untouched, mismatch = 0.0, None, 0, 0, 0
     for start in range(0, len(vectors), 2048):
         stop = min(start + 2048, len(vectors))
-        logits = model(torch.from_numpy(vectors[start:stop]))
+        vectors_chunk = vectors[start:stop]
+        logits = (torch.from_numpy(model.logits(vectors_chunk)) if centroid
+                  else model(torch.from_numpy(vectors_chunk)))
         if actual is None:
             selected = logits[inserted[start:stop]]
             if selected.numel():
@@ -137,12 +141,18 @@ def model_diagnostics(model_bytes, bucket_ids, vectors, inserted, old_assignment
             # The external BLAS can break nearly tied logits differently.
             # Confirm disagreements through the native scalar router.
             for j in np.flatnonzero(~stable & (proposed != actual[start:stop])):
-                raw = vector_literal(vectors[start + int(j)])
-                exact = conn.execute("SELECT lmi_research.router_logits(%s,%s::vector)",
-                                     (model_bytes, raw)).fetchone()[0]
+                vector = vectors[start + int(j)]
+                if centroid:
+                    exact = np.zeros(len(bucket_ids), dtype=np.float32)
+                    for d, coordinate in enumerate(vector):
+                        exact += model.centers[:, d] * coordinate
+                else:
+                    raw = vector_literal(vector)
+                    exact = conn.execute("SELECT lmi_research.router_logits(%s,%s::vector)",
+                                         (model_bytes, raw)).fetchone()[0]
                 require(bucket_ids[int(np.argmax(exact))] == actual[start + j], "affected argmax mismatch")
     return ({"batch_logit_mean": total / cells if cells else None, "batch_logit_max": maximum}
-            if actual is None else {"routing_loss": mismatch / untouched if untouched else 0.0})
+            if actual is None else {"routing_loss": None if centroid else mismatch / untouched if untouched else 0.0})
 
 
 def maintain_index(conn, inputs, ids, inserted_ids, batch, settings):
@@ -156,7 +166,9 @@ def maintain_index(conn, inputs, ids, inserted_ids, batch, settings):
     duration = perf_counter() - start
     trace.update(model_diagnostics(before["model"], np.asarray(before["bucket_ids"]), vectors[inserted],
                                    np.ones(int(inserted.sum()), dtype=bool), old, None),
-                 initial_entropy=before["initial_entropy"], training_wall_seconds=duration)
+                 initial_entropy=None if trained[:4] == b"CLC1" else before["initial_entropy"],
+                 training_wall_seconds=None if trained[:4] == b"CLC1" else duration,
+                 preparation_and_training_wall_seconds=duration)
     if trace["path"] in ("noop", "idle_empty"):
         trace["publication"] = trace["path"]
     else:

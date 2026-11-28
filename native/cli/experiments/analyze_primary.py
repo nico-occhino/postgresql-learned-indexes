@@ -69,9 +69,12 @@ def analyze(left_inputs, right_inputs, left, right, draws=DRAWS):
     for path in (left, right):
         receipt(path)
     a, b = left_inputs.job, right_inputs.job
-    require((a["arm"], b["arm"]) == ("CLI", "CLI-I") and left_inputs.grid == right_inputs.grid
-            and all(a[key] == b[key] for key in ("seed", "workload", "plan_sha256", "corpus_sha256", "b_max")),
-            "paired arms do not share the same verified plan and capacity")
+    arms = (a["arm"], b["arm"])
+    require(arms in (("CLI", "CLI-I"), ("CLI", "C-CLI")) and left_inputs.grid == right_inputs.grid
+            and all(a[key] == b[key] for key in ("seed", "workload", "plan_sha256", "corpus_sha256"))
+            and (arms[1] == "C-CLI" or a["b_max"] == b["b_max"]),
+            "paired arms do not share the required plan and capacity")
+    exploratory = arms[1] == "C-CLI"
     streams = [lines(left / "rows.jsonl"), lines(right / "rows.jsonl")]
     panels = left_inputs.panels
     rng = np.random.default_rng(SEED)
@@ -84,7 +87,7 @@ def analyze(left_inputs, right_inputs, left, right, draws=DRAWS):
             labels = ("W90", "R50")
             include = bool(i or a["workload"] == "W3")
             item = {"batch": i, "eligible": include, "arms": {}}
-            for arm, values in zip(("CLI", "CLI-I"), point):
+            for arm, values in zip(arms, point):
                 w90, r50, right_bracket, fraction = (float(v[0]) for v in values)
                 pos = int(right_bracket)
                 item["arms"][arm] = {
@@ -116,25 +119,26 @@ def analyze(left_inputs, right_inputs, left, right, draws=DRAWS):
             used = [x for x in data if x["joint"][metric]]
             counts = sum(row["eligible"] for row in data)
             mean = [float(np.mean([row["arms"][arm][metric] for row in used]))
-                    for arm in ("CLI", "CLI-I")] if used else None
+                    for arm in arms] if used else None
             contrast = None if not mean else (mean[1] / mean[0] if m == 0 else mean[1] - mean[0])
             share = len(used) / counts if counts else 0
             panel_result[metric] = {
                 "joint_batches": len(used), "joint_share": share, "arm_means": mean,
-                "contrast": contrast, "descriptive": share < 0.8,
+                "contrast": contrast, "descriptive": exploratory or share < 0.8,
                 **ratio_interval("ratio" if m == 0 else "difference", totals[p][m], len(used)),
             }
         results[p] = panel_result
-    return {"seed": a["seed"], "workload": a["workload"], "b_max": a["b_max"],
+    return {"seed": a["seed"], "workload": a["workload"], "b_max": dict(zip(arms, (a["b_max"], b["b_max"]))),
+            "exploratory": exploratory,
             "resamples": draws, "bootstrap_seed": SEED, "panels": results}
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ("cli-inputs", "cli-i-inputs", "cli-archive", "cli-i-archive", "output"):
+    for name in ("cli-inputs", "comparison-inputs", "cli-archive", "comparison-archive", "output"):
         p.add_argument("--" + name, type=Path, required=True)
     args = p.parse_args()
-    result = analyze(Inputs(args.cli_inputs), Inputs(args.cli_i_inputs), args.cli_archive, args.cli_i_archive)
+    result = analyze(Inputs(args.cli_inputs), Inputs(args.comparison_inputs), args.cli_archive, args.comparison_archive)
     with args.output.open("x") as stream:
         emit(stream, result)
 

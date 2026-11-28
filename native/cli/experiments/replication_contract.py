@@ -13,6 +13,7 @@ EXHAUSTIVE = 2_000_000
 K = 30
 EPSILON = 768 * 2**-24
 SPEC_SHA256 = "8ad6afc0f3180001230fc5c0e040e28c5e2754dc23dd41d6a017a3b0e695de03"
+C1_SHA256 = "9bd7bec3e3677160fd874ebe4507260fb5282be324a6ec3be185eb8fae259642"
 WORKLOADS = {"W1": ("insert_only", 21, ("test",)), "W2": ("constant_r", 21, ("test",)),
              "W3": ("shift", 20, ("mq", "ids", "ood"))}
 
@@ -71,13 +72,17 @@ class Inputs:
         self.job = read_json(root / "job.json")
         j = self.job
         require(j.get("profile") == ("fixture" if fixture else "primary"), "job profile and runtime mode differ")
-        require(j.get("arm") in ("CLI", "CLI-I") and j.get("workload") in WORKLOADS, "invalid arm/workload")
+        require(j.get("arm") in ("CLI", "CLI-I", "C-CLI") and j.get("workload") in WORKLOADS, "invalid arm/workload")
         require(j.get("spec_sha256") == SPEC_SHA256, "frozen trainer spec pin differs")
         choice = read_json(root / "selection.json")
         if not fixture:
             require(j.get("seed") in (20261201, 20261205), "unregistered seed")
             require(j.get("b_max") in (500, 1000, 2000) and j["b_max"] == choice.get("b_max"),
                     "unresolved or differing shared b_max")
+            if j["arm"] == "C-CLI":
+                require(j.get("c1_sha256") == C1_SHA256, "centroid addendum pin differs")
+            else:
+                require(j["b_max"] == 500, "MLP capacity differs from the shared choice")
             self.k, self.dims, self.grid, self.exhaustive = K, 768, GRID, EXHAUSTIVE
         else:
             require(j.get("b_max", 0) > 0 and j["b_max"] == choice.get("b_max"), "invalid fixture choice")

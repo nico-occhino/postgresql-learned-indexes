@@ -246,6 +246,58 @@ CheckDirectory(const CliGeneration *state, const CliPostingChain *chains, BlockN
     pfree(anchors);
 }
 
+/* CLC1 uses the same 16-byte little-endian header shape as LMI1,
+ * with hidden=0 and one Float32 unit centroid per output row. */
+LmiModel *
+CliDecodeModel(unsigned char *raw, Size bytes, int dimensions, int buckets)
+{
+    LmiModel *model;
+    pg_cryptohash_ctx *sha;
+    int failed;
+    Size count;
+
+    if (bytes < 4 || memcmp(raw, "CLC1", 4) != 0)
+        return LmiDecode(raw, bytes, dimensions, buckets);
+    if (dimensions < 1 || dimensions > IVFFLAT_MAX_DIM ||
+        buckets < 1 || buckets > IVFFLAT_MAX_LISTS || bytes < 16 || bytes > LMI_MAX_BYTES ||
+        LmiReadU32(raw + 4) != dimensions || LmiReadU32(raw + 8) != 0 ||
+        LmiReadU32(raw + 12) != buckets)
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid CLC1 model header")));
+    count = (Size) dimensions * buckets;
+    if (bytes != 16 + count * sizeof(float))
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid CLC1 centroid length")));
+    model = palloc0(offsetof(LmiModel, weights) + count * sizeof(float));
+    model->dims = dimensions;
+    model->buckets = buckets;
+    model->bytes = bytes;
+    model->raw = raw;
+    for (int b = 0; b < buckets; b++)
+    {
+        double norm = 0;
+        for (int d = 0; d < dimensions; d++)
+        {
+            Size i = (Size) b * dimensions + d;
+            uint32 bits = LmiReadU32(raw + 16 + i * 4);
+            float weight;
+
+            memcpy(&weight, &bits, sizeof(weight));
+            if (!isfinite(weight))
+                ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("nonfinite CLC1 centroid")));
+            model->weights[i] = weight;
+            norm += (double) weight * weight;
+        }
+        if (fabs(norm - 1.0) > 1e-5)
+            ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("CLC1 centroid is not unit length")));
+    }
+    sha = pg_cryptohash_create(PG_SHA256);
+    failed = pg_cryptohash_init(sha) || pg_cryptohash_update(sha, raw, bytes) ||
+        pg_cryptohash_final(sha, model->digest, sizeof(model->digest));
+    pg_cryptohash_free(sha);
+    if (failed)
+        elog(ERROR, "could not hash CLC1 model");
+    return model;
+}
+
 BlockNumber
 CliStoreGeneration(Relation index, const CliGeneration *state, const CliPostingChain *chains,
                    unsigned char *model, Size modelBytes)
@@ -258,7 +310,7 @@ CliStoreGeneration(Relation index, const CliGeneration *state, const CliPostingC
         Corrupt();
     CheckState(state);
     CheckDirectory(state, chains, RelationGetNumberOfBlocks(index));
-    decoded = LmiDecode(model, modelBytes, state->dimensions, state->buckets);
+    decoded = CliDecodeModel(model, modelBytes, state->dimensions, state->buckets);
     memset(&manifest, 0, sizeof(manifest));
     manifest.state.generation = state->generation;
     manifest.state.dimensions = state->dimensions;
@@ -307,7 +359,7 @@ CliLoadGeneration(Relation index, int64 generation, BlockNumber root)
     CheckDirectory(&loaded.state, loaded.chains, manifest.directory);
     raw = palloc(manifest.modelBytes);
     ReadBlob(index, CLI_MODEL, generation, manifest.modelRoot, raw, manifest.modelBytes);
-    loaded.model = LmiDecode(raw, manifest.modelBytes, loaded.state.dimensions, loaded.state.buckets);
+    loaded.model = CliDecodeModel(raw, manifest.modelBytes, loaded.state.dimensions, loaded.state.buckets);
     if (memcmp(loaded.model->digest, manifest.digest, sizeof(manifest.digest)) != 0)
         Corrupt();
     loaded.model->half_input = true;

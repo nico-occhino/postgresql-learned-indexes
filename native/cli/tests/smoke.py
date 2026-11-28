@@ -108,7 +108,7 @@ def check_normalization(conn, table, ids, raw):
     conn.commit()
 
 
-def workload(conn, name, batches, corpus, root, settings, runtime, live_claims=None, bucket_max=1000):
+def workload(conn, name, batches, corpus, root, settings, runtime, live_claims=None, bucket_max=1000, centroid=False):
     table = sql.Identifier(name)
     index = name + "_cli"
     dimensions = corpus.shape[1]
@@ -124,10 +124,10 @@ def workload(conn, name, batches, corpus, root, settings, runtime, live_claims=N
             conn.commit()
             raw = corpus[ids.astype(np.int64) - 1]
             check_normalization(conn, table, ids, raw)
-            trained, trace = build(ids, router_input(raw), bucket_max, settings)
+            trained, trace = build(ids, router_input(raw), bucket_max, settings, centroid=centroid)
             with conn.transaction():
                 for key, val in (("build_model", trained.hex()), ("build_heap_digest", seal),
-                                 ("build_entropy", str(trace["initial_entropy"])), ("build_bucket_max", str(bucket_max))):
+                                 ("build_entropy", str(trace["initial_entropy"] or 0)), ("build_bucket_max", str(bucket_max))):
                     conn.execute("SELECT set_config(%s,%s,true)", ("cli." + key, val))
                 conn.execute(sql.SQL("CREATE INDEX {} ON {} USING cli (embedding cli_research.halfvec_cosine_ops)")
                              .format(sql.Identifier(index), table))
@@ -173,6 +173,7 @@ def main():
     p.add_argument("--prefixes", type=Path, required=True)
     p.add_argument("--corpus", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--centroid", action="store_true")
     p.add_argument("--verify", action="store_true")
     args = p.parse_args()
     corpus = np.memmap(args.corpus, mode="r", dtype="<f2").reshape(-1, 768)
@@ -205,11 +206,11 @@ def main():
                 assert digest((prefix / name).read_bytes()) == wanted
             batches = [[np.fromfile(prefix / f"batch_{i:02d}/{name}.u32", dtype="<u4")
                         for name in ("insert", "delete")] for i in range(3)]
-            workload(conn, label.lower(), batches, corpus, args.out, settings, runtime, manifest["live"])
+            workload(conn, label.lower(), batches, corpus, args.out, settings, runtime, manifest["live"], centroid=args.centroid)
         workload(conn, "small_delete", [(np.arange(1, 121), np.empty(0, np.int64)),
                                        (np.arange(121, 139), np.arange(1, 19)),
                                        (np.empty(0, np.int64), np.arange(19, 42))],
-                 tiny, args.out, settings, runtime, bucket_max=90)
+                 tiny, args.out, settings, runtime, bucket_max=90, centroid=args.centroid)
 
 
 if __name__ == "__main__":

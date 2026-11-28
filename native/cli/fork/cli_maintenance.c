@@ -416,7 +416,8 @@ DropEmptyOutputs(CliGeneration *next, CliPostingChain *chains, LmiModel *model,
                  const bool *nonempty, Size *bytes)
 {
     Size prefix = 16 + (Size) model->hidden * (model->dims + 1) * 4;
-    Size rowBytes = model->hidden * 4;
+    Size rowBytes = (model->hidden ? model->hidden : model->dims) * 4;
+    Size biasBytes = model->hidden ? 4 : 0;
     const unsigned char *weights = model->raw + prefix;
     const unsigned char *bias = weights + model->buckets * rowBytes;
     unsigned char *raw;
@@ -429,7 +430,7 @@ DropEmptyOutputs(CliGeneration *next, CliPostingChain *chains, LmiModel *model,
         elog(ERROR, "CLI cannot drop every output of a nonempty index");
     if (survivors == model->buckets)
         return model->raw;
-    *bytes = prefix + survivors * (rowBytes + 4);
+    *bytes = prefix + survivors * (rowBytes + biasBytes);
     raw = palloc(*bytes);
     memcpy(raw, model->raw, prefix);
     for (int i = 0; i < 4; i++)
@@ -438,7 +439,8 @@ DropEmptyOutputs(CliGeneration *next, CliPostingChain *chains, LmiModel *model,
         if (nonempty[i])
         {
             memcpy(raw + prefix + dest * rowBytes, weights + i * rowBytes, rowBytes);
-            memcpy(raw + prefix + survivors * rowBytes + dest * 4, bias + i * 4, 4);
+            if (biasBytes)
+                memcpy(raw + prefix + survivors * rowBytes + dest * 4, bias + i * 4, 4);
             chains[dest++] = chains[i];
         }
     next->buckets = survivors;
@@ -479,8 +481,10 @@ cli_maintenance_publish(PG_FUNCTION_ARGS)
         bool *nonempty;
 
         payload = PG_GETARG_BYTEA_PP(2);
-        model = LmiDecode((unsigned char *) VARDATA_ANY(payload), VARSIZE_ANY_EXHDR(payload),
+        model = CliDecodeModel((unsigned char *) VARDATA_ANY(payload), VARSIZE_ANY_EXHDR(payload),
                           next.dimensions, next.buckets);
+        if ((model->hidden == 0) != (state.loaded.model->hidden == 0))
+            ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("cannot change CLI routing kind")));
         model->half_input = true;
         nonempty = ReplaceMembership(&state, chains, model, affected, dropEmpty);
         bytes = model->bytes;

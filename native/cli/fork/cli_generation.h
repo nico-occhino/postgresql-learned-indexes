@@ -24,6 +24,7 @@ typedef struct CliLoadedGeneration
     struct LmiModel *model;
 } CliLoadedGeneration;
 
+struct LmiModel *CliDecodeModel(unsigned char *raw, Size bytes, int dimensions, int buckets);
 void CliInitMetapage(Relation index, int dimensions);
 int CliReadMetapage(Relation index);
 BlockNumber CliStoreGeneration(Relation index, const CliGeneration *state,

@@ -20,6 +20,9 @@ cli_crash_committed() {
     fi
 }
 cli_small_model=$(python3 -c 'import struct; print(struct.pack("<4s3I12f",b"LMI1",2,2,2,1,0,0,1,0,0, 0,1,2,0, 0,0).hex())')
+if [[ ${CLI_CENTROID_NATIVE:-0} == 1 ]]; then
+    cli_small_model=$(python3 -c 'import struct; print(struct.pack("<4s3I4f",b"CLC1",2,0,2,0,1,1,0).hex())')
+fi
 "${cli_native[@]}" -v shrink_model="$cli_small_model" >cli-recovery.log 2>&1 <<'SQL'
 ALTER TABLE cli_test_model ADD COLUMN shrink bytea;
 UPDATE cli_test_model SET shrink=decode(:'shrink_model','hex');

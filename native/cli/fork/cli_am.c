@@ -370,7 +370,9 @@ Build(Relation heap, Relation index, IndexInfo *info)
     state.bucketMax = buildBucketMax;
     state.initialEntropy = buildEntropy;
     state.imbalance = buildImbalance;
-    build.model = LmiDecode(raw, modelBytes, state.dimensions, state.buckets);
+    build.model = CliDecodeModel(raw, modelBytes, state.dimensions, state.buckets);
+    if (build.model->hidden == 0 && (state.imbalance || state.initialEntropy != 0))
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("C-CLI only supports growth triggering")));
     build.model->half_input = true;
 
     CliInitMetapage(index, state.dimensions);

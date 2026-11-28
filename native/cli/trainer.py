@@ -132,6 +132,46 @@ class Router(nn.Module):
         return model
 
 
+@dataclass(frozen=True)
+class CentroidRouter:
+    centers: np.ndarray
+
+    @classmethod
+    def decode(cls, raw):
+        magic, d, h, b = HEADER.unpack_from(raw)
+        if (magic != b"CLC1" or h or not 1 <= d <= 2000 or not 1 <= b <= 32768
+                or len(raw) != HEADER.size + 4 * d * b or len(raw) > MAX_BYTES):
+            raise ValueError("invalid CLC1 shape")
+        model = cls(np.frombuffer(raw, dtype="<f4", offset=HEADER.size).reshape(b, d))
+        model.validate()
+        return model
+
+    def validate(self):
+        norm = np.sum(self.centers.astype(np.float64) ** 2, axis=1)
+        if not np.isfinite(norm).all() or np.any(abs(norm - 1) > 1e-5):
+            raise ValueError("CLC1 requires finite unit centroids")
+
+    def encode(self):
+        self.validate()
+        b, d = self.centers.shape
+        raw = HEADER.pack(b"CLC1", d, 0, b) + self.centers.astype("<f4").tobytes()
+        if len(raw) > MAX_BYTES:
+            raise ValueError("router exceeds native CLC1 byte limit")
+        return raw
+
+    def logits(self, vectors):
+        return vectors @ self.centers.T
+
+
+def replace_centroids(centers, old_rows, labels, learned):
+    """Replace reused stable IDs and append the remaining cluster centers."""
+    for label, center in zip(labels, learned):
+        if label in old_rows:
+            centers[old_rows[label]] = center
+        else:
+            centers.append(center)
+
+
 def fit(model: Router, data: np.ndarray, labels: np.ndarray, epochs: int, seed: int) -> None:
     if epochs < 1 or not len(data):
         raise ValueError("training requires examples and positive epochs")
@@ -168,7 +208,7 @@ def check_input(ids: np.ndarray, vectors: np.ndarray) -> None:
         raise ValueError("expected canonical IDs and finite nonzero float32 router inputs")
 
 
-def build(ids: np.ndarray, vectors: np.ndarray, bucket_max: int, settings: Settings) -> tuple[bytes, dict]:
+def build(ids: np.ndarray, vectors: np.ndarray, bucket_max: int, settings: Settings, *, centroid=False) -> tuple[bytes, dict]:
     check_input(ids, vectors)
     k, count = initial_shape(len(ids), bucket_max)
     if count < k or count == len(ids):
@@ -178,7 +218,11 @@ def build(ids: np.ndarray, vectors: np.ndarray, bucket_max: int, settings: Setti
     kmeans_seed = seed_for(settings.seed, "build/cluster")
     init_seed = seed_for(settings.seed, "build/weights")
     shuffle_seed = seed_for(settings.seed, "build/shuffle")
-    _, labels = targets(vectors[picked], k, kmeans_seed)
+    centers, labels = targets(vectors[picked], k, kmeans_seed)
+    if centroid:
+        return CentroidRouter(centers).encode(), {"path": "build", "bucket_ids": list(range(k)),
+            "next_bucket": k, "buckets_last": k, "initial_entropy": None, "samples": samples,
+            "cluster_seed": kmeans_seed, "routing": "centroid"}
     torch.manual_seed(init_seed)
     model = Router(vectors.shape[1], settings.hidden, k)
     fit(model, vectors[picked], labels, settings.build_epochs, shuffle_seed)
@@ -193,14 +237,16 @@ def build(ids: np.ndarray, vectors: np.ndarray, bucket_max: int, settings: Setti
 def maintain(ids: np.ndarray, vectors: np.ndarray, assignment: np.ndarray, inserted: np.ndarray,
              payload: bytes, state: dict, settings: Settings) -> tuple[bytes, dict]:
     check_input(ids, vectors)
-    current = Router.decode(payload)
+    centroid = payload[:4] == b"CLC1"
+    current = CentroidRouter.decode(payload) if centroid else Router.decode(payload)
+    b, d = current.centers.shape if centroid else (current.output.out_features, current.hidden.in_features)
     allocated = state["bucket_ids"]
     old_rows = {bucket: i for i, bucket in enumerate(allocated)}
     next_id = state["next_bucket"]
-    if (current.output.out_features != len(allocated) or allocated != sorted(set(allocated))
+    if (b != len(allocated) or allocated != sorted(set(allocated))
             or next_id <= allocated[-1] or len(assignment) != len(ids)
             or assignment.ndim != 1 or assignment.dtype.kind not in "iu"
-            or not np.isin(assignment, allocated).all() or vectors.shape[1] != current.hidden.in_features
+            or not np.isin(assignment, allocated).all() or vectors.shape[1] != d
             or inserted.ndim != 1 or len(np.unique(inserted)) != len(inserted)
             or not np.isin(inserted, ids).all()):
         raise ValueError("model/map shape or snapshot membership mismatch")
@@ -211,9 +257,9 @@ def maintain(ids: np.ndarray, vectors: np.ndarray, assignment: np.ndarray, inser
     counts = np.bincount(ordinal, minlength=len(allocated))
     pools = dict(zip(allocated, np.split(grouped, np.cumsum(counts)[:-1])))
     sizes.update((bucket, len(pools[bucket])) for bucket in allocated)
-    entropy = mean_entropy(current, vectors[np.searchsorted(ids, inserted)])
+    entropy = None if centroid else mean_entropy(current, vectors[np.searchsorted(ids, inserted)])
     growth = growth_trigger(len(allocated), state["buckets_last"])
-    drift = (imbalance_trigger(tuple(sizes.values())) if state["imbalance"]
+    drift = None if centroid else (imbalance_trigger(tuple(sizes.values())) if state["imbalance"]
              else entropy_trigger(entropy, state["initial_entropy"]))
     recluster = bool(len(ids) and (growth or drift))
     b_max = state["bucket_max"]
@@ -235,11 +281,15 @@ def maintain(ids: np.ndarray, vectors: np.ndarray, assignment: np.ndarray, inser
                 "affected": list(affected), "entropy": entropy, "growth": growth, "drift": drift,
                 "live": len(ids), "recluster": bool(groups and recluster), "samples": [],
                 "clusters": [], "replay_quotas": {}, "bucket_ids": list(allocated)}
+    if centroid:
+        manifest.update(routing="centroid", replay_fraction=None, replay_target=None, replay_eligible=None,
+                        replay_rows=None, fine_tune_epochs_configured=None, fine_tune_epochs_run=None)
     if not len(ids):
         manifest["path"] = "idle_empty"
         return payload, manifest
     output_ids = list(allocated)
     donors = []
+    replacement = list(current.centers) if centroid else None
     partitions = []
     labels = []
     # Namespace streams by committed generation and plan batch. No operation
@@ -251,15 +301,17 @@ def maintain(ids: np.ndarray, vectors: np.ndarray, assignment: np.ndarray, inser
         stream = prefix + ("/pooled" if recluster else f"/split/{group[0]}")
         picked = sample(pool, count, ids, settings.seed, stream + "/sample", manifest["samples"])
         cluster_seed = seed_for(settings.seed, stream + "/cluster")
-        centroid, label = targets(vectors[picked], k, cluster_seed)
+        learned, label = targets(vectors[picked], k, cluster_seed)
         reused = list(group[:k])
         added = list(range(next_id, next_id + k - len(reused)))
         next_id += len(added)
         output_ids.extend(added)
-        if recluster:
+        if centroid:
+            replace_centroids(replacement, old_rows, reused + added, learned)
+        elif recluster:
             # Route the actual spherical k-means centroid. v3 intentionally
             # differs from cli_ablation's mean of assigned sample vectors.
-            rounded_centroid = centroid.astype("<f2").astype(np.float32)
+            rounded_centroid = learned.astype("<f2").astype(np.float32)
             with torch.no_grad():
                 parent = current(torch.from_numpy(rounded_centroid)).argmax(dim=1).tolist()
             donors.extend(parent[len(reused):])
@@ -271,7 +323,9 @@ def maintain(ids: np.ndarray, vectors: np.ndarray, assignment: np.ndarray, inser
         partitions.append(picked)
         labels.append(np.searchsorted(output_ids, np.asarray(reused + added)[label]))
 
-    if groups:
+    if groups and centroid:
+        payload = CentroidRouter(np.asarray(replacement, dtype=np.float32)).encode()
+    elif groups:
         quotas = replay_quotas(sizes, affected, numerator, denominator)
         manifest["replay_quotas"] = quotas
         manifest["replay_eligible"] = sum(sizes[bucket] for bucket in quotas)
@@ -306,6 +360,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True, help="new local artifact directory")
     parser.add_argument("--state", type=Path)
     parser.add_argument("--current-model", type=Path)
+    parser.add_argument("--centroid", action="store_true")
     parser.add_argument("--bucket-max", type=int, default=1000)
     for name, default in asdict(Settings()).items():
         parser.add_argument("--" + name.replace("_", "-"), type=int, default=default)
@@ -314,7 +369,7 @@ def main() -> None:
     runtime = configure_runtime(settings.threads)
     with np.load(args.input, allow_pickle=False) as dataset:
         if args.operation == "build":
-            raw, manifest = build(dataset["ids"], dataset["vectors"], args.bucket_max, settings)
+            raw, manifest = build(dataset["ids"], dataset["vectors"], args.bucket_max, settings, centroid=args.centroid)
         else:
             if args.state is None or args.current_model is None:
                 parser.error("maintenance requires --state and --current-model")

@@ -334,7 +334,7 @@ LmiPredict(const LmiModel *model, Datum input)
     const float *b1 = w1 + model->hidden * model->dims;
     const float *w2 = b1 + model->hidden;
     const float *b2 = w2 + model->buckets * model->hidden;
-    float *hidden = palloc_array(float, model->hidden);
+    float *hidden = NULL;
     float *logits = palloc_array(float, model->buckets);
 
     if (model->half_input)
@@ -351,6 +351,22 @@ LmiPredict(const LmiModel *model, Datum input)
     else
         coordinates = ((const Vector *) DatumGetPointer(input))->x;
 
+    /* The CLI-specific decoder represents a CLC1 router with hidden=0. */
+    if (model->hidden == 0)
+    {
+        for (int b = 0; b < model->buckets; b++)
+        {
+            float value = 0;
+            CHECK_FOR_INTERRUPTS();
+            for (int d = 0; d < model->dims; d++)
+                value += model->weights[(Size) b * model->dims + d] * coordinates[d];
+            logits[b] = value;
+        }
+        if (decoded != NULL)
+            pfree(decoded);
+        return logits;
+    }
+    hidden = palloc_array(float, model->hidden);
     for (int i = 0; i < model->hidden; i++)
     {
         CHECK_FOR_INTERRUPTS();
