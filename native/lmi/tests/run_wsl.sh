@@ -121,6 +121,7 @@ PYMODEL
     grep -F 'generation=2 logits=3 buckets=1 slots=1 tombstones=0 visibility_probes=1 scored=1' cli-publication.log
     echo 'PASS: CLI selector publication, stale preparation, MVCC deferral, and affected-only routing'
     source "$cli_src/tests/recovery.sh"
+    source "$cli_src/tests/concurrency.sh"
 fi
 if [[ ${1:-} == --learned ]]; then
     "$bin/createdb" -h "$base/socket" lmi_learned

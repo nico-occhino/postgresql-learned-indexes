@@ -203,3 +203,48 @@ Exact command on PostgreSQL 18.6 under WSL:
 ```sh
 bash native/lmi/tests/run_wsl.sh --cli-storage
 ```
+
+## G4 prepared reads, inserts and VACUUM across publication
+
+[`concurrency.sh`](../../native/cli/tests/concurrency.sh) holds
+an older repeatable-read snapshot before it accesses the indexed
+table. A later index-key update and concurrent VACUUM leave a version
+that snapshot can still see. Publication defers, the old snapshot
+can still query that version through CLI, and a later VACUUM
+unblocks the maintenance path.
+
+The fixture then runs an admitted prepared query twice while the
+publisher waits for the index's AccessExclusiveLock. Both executions
+trace generation 3. After the publisher updates the selector inside
+its still-open transaction, a new reader waits for index AccessShareLock
+and an insert waits for heap RowExclusiveLock. An independent VACUUM
+gets the expected lock-timeout SQLSTATE 55P03. The fixture observes
+the waits in `pg_locks` before releasing the publisher. The queued
+reader uses generation 4 with its previously established heap
+snapshot. The writer appends to the new generation. A fresh scan sees
+all three rows in the highest-ranked bucket, and the exhaustive
+known answer and visible heap/index census agree.
+
+Exact commands on PostgreSQL 18.6 under WSL:
+
+```sh
+python -m unittest discover -s tests -p test_cli_policy.py
+python -m unittest discover -s tests
+bash native/lmi/tests/run_wsl.sh --learned --corruption
+```
+
+G1 passed 10 tests, and the full offline suite passed 60, including
+those 10. The full native suite exited successfully. The CLI cases
+exercise a hand-authored model, bounded SQL fixtures and recorded
+lock states. They do not establish scientific parity, scaled stability
+or crash recovery against a separate never-crashed twin.
+
+The Qdrant [centroid control](https://github.com/nico-occhino/qdrant/blob/b7fe26547457d7b0976ceb8dc2ab7f49766d7ad8/research/dli/cli/RESULTS_CENTROID_CONTROL.md)
+was read at commit `b7fe26547457d7b0976ceb8dc2ab7f49766d7ad8`,
+SHA-256 `6baf45660281f2736fedf0933309b58f8426175891d537d67a1f0fa4e9d6cc24`.
+It is a descriptive validation-panel result. It prompts no change
+to this native gate. Replay size and fine-tune epochs belong in
+the later external trainer's configuration, with the realized
+parameters recorded in the training manifest. The native SQL
+boundary accepts prepared model bytes and has no fixed replay size
+or fine-tune epoch count. The shared spec remains unfrozen.
