@@ -24,6 +24,9 @@ for name in ("dli_temporal_route.c", "dli_temporal_route.h", "dli_generation.c",
              "dli_postings.c", "dli_postings.h", "dli_directory.c", "dli_directory.h",
              "dli_am.c", "dli_am.h", "dli_recycle.c", "dli_recycle.h"):
     shutil.copyfile(dli_fork / name, src / name)
+cli_fork = Path(__file__).resolve().parents[2] / "cli" / "fork"
+for name in ("cli_postings.c", "cli_postings.h"):
+    shutil.copyfile(cli_fork / name, src / name)
 edit("ivfflat.h",
      ("}			IvfflatOptions;", "	int model_offset;	/* learned AM only */\n	int digest_offset;\n}			IvfflatOptions;"),
      ("typedef struct IvfflatBuildState\n{", "struct LmiModel;\n\ntypedef struct IvfflatBuildState\n{\n	struct LmiModel *lmiModel;"))

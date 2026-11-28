@@ -4,6 +4,7 @@
 set -euo pipefail
 src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 dli_src="$(dirname -- "$src")/dli"
+cli_src="$(dirname -- "$src")/cli"
 base=$(mktemp -d /tmp/lmi-stage1.XXXXXXXX)
 echo "Scratch: $base"
 cd "$base"
@@ -19,14 +20,16 @@ headers="$root/usr/include/postgresql/18/server"
 revision=f37c13f68b57d2c3472b2214fbcff699d6d34876
 curl -fsSL --max-time 60 "https://codeload.github.com/pgvector/pgvector/tar.gz/$revision" | tar xz
 vector="$base/pgvector-$revision"
-if [[ ${1:-} == --learned ]]; then
+cli_fixture_sources=()
+if [[ ${1:-} == --learned || ${1:-} == --cli-storage ]]; then
     python3 "$src/fork/apply_overlay.py" "$vector"
+    cli_fixture_sources+=("$cli_src/tests/posting_fixture.c")
 fi
 reclaim_test_flags=()
 if [[ ${DLI_RECLAIM_TEST_BUILD:-0} == 1 ]]; then
     reclaim_test_flags+=(-DDLI_RECLAIM_TEST_FAULTS)
 fi
-gcc "${reclaim_test_flags[@]}" -O2 -ffp-contract=off -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$vector"/src/*.c -o "$lib/vector.so"
+gcc "${reclaim_test_flags[@]}" -O2 -ffp-contract=off -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" -I"$vector/src" "$vector"/src/*.c "${cli_fixture_sources[@]}" -o "$lib/vector.so"
 gcc -O2 -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$src/lmi.c" -o "$lib/lmi.so"
 cp "$vector/vector.control" "$share/extension/"
 cp "$vector/sql/vector.sql" "$share/extension/vector--0.8.7.sql"
@@ -45,6 +48,46 @@ stop
 start
 "$bin/psql" -X -h "$base/socket" -d postgres -v ON_ERROR_STOP=1 -c 'SET enable_seqscan=off; SELECT lmi_check(ARRAY[1,8,3,4,5]);'
 echo "PASS: native SQL and clean restart"
+
+if [[ ${1:-} == --learned || ${1:-} == --cli-storage ]]; then
+    "$bin/createdb" -h "$base/socket" cli_storage
+    cli_psql=("$bin/psql" -X -h "$base/socket" -d cli_storage -v ON_ERROR_STOP=1)
+    "${cli_psql[@]}" -f "$cli_src/tests/posting_fixture.sql" >cli-storage.log 2>&1 || {
+        cat cli-storage.log >&2
+        exit 1
+    }
+    "$bin/pg_ctl" -D "$base/data" -m immediate -w stop
+    start
+    "${cli_psql[@]}" <<'SQL'
+DO $$
+BEGIN
+  IF (SELECT array_agg(label) FROM cli_posting_commits) IS DISTINCT FROM ARRAY['after-checkpoint'] THEN
+    RAISE EXCEPTION 'CLI fixture heap commit did not survive recovery';
+  END IF;
+END
+$$;
+SELECT cli_posting_assert('cli_posting_mock', 17, first, '6000:3000:9000000') FROM cli_posting_anchors;
+SELECT cli_posting_assert('cli_posting_mock', 21, other, '1:0:9') FROM cli_posting_anchors;
+SQL
+    if [[ ${2:-} == --corruption || ${1:-} == --cli-storage ]]; then
+        "${cli_psql[@]}" <<'SQL'
+SELECT cli_posting_fixture('cli_posting_mock', 'damage', 17, first, 0,
+    (pg_relation_size('cli_posting_mock') / current_setting('block_size')::int - 1)::int)
+FROM cli_posting_anchors;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM cli_posting_fixture('cli_posting_mock', 'check', 17, first, 0, 0) FROM cli_posting_anchors;
+    RAISE EXCEPTION 'CLI accepted a damaged data page';
+  EXCEPTION WHEN index_corrupted THEN
+    NULL;
+  END;
+END
+$$;
+SQL
+    fi
+    echo 'PASS: CLI posting append, ownership, tombstones, and WAL replay'
+fi
 if [[ ${1:-} == --learned ]]; then
     "$bin/createdb" -h "$base/socket" lmi_learned
     "$bin/psql" -X -h "$base/socket" -d lmi_learned -v ON_ERROR_STOP=1 -f "$dli_src/tests/temporal_route.sql"
