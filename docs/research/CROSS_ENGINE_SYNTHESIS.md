@@ -106,21 +106,14 @@ draft also plans an older S1 Phase 3 replay (seed 20261121) as its
 in-sample primary. Keep that result separate from the PostgreSQL S2
 comparison. The threshold keeps its frozen value whether it fires or not.
 
-**Status and results.** First PG S2 window stayed below threshold
-(eligible maximum 2.85×). Trigger and E1 averaged 92.88% at 50K
-versus 94.17% for E1R. Validation through batch 11 found one retrain,
-at publication 44 on level 2 (9.868×). Cumulative MQ R@30 at 50K was
-78.12% E1, 80.35% trigger and 83.40% E1R. Fit counts were 12, 13 and 110, respectively,
-with 58.08, 63.68 and 333.26 s of trainer wall time.
-Per-arm trainer CPU was not recorded. Batch 12–14 is queued, with
-two further windows awaiting capacity.
-[Trigger cost checkpoint](DLI_TRIGGER_INTERIM_COST.md) Qdrant
-motivates the threshold through its original Shift bucket evidence.
-The reciprocal implementation and gates are in preparation. There is
-no agreement verdict yet. The Qdrant Q5 preregistration at the pinned
-uniform commit has SHA-256
-b0731a95bfb7530e39423ad84565d8217956bc087c1150bbc81d90ff76a574fa.
-[PostgreSQL trigger protocol](PREREGISTRATION_DLI_IMBALANCE_TRIGGER.md)
+**Status and results.** All seven PostgreSQL S2 windows passed.
+Mean MQ R@30 at 50K was 80.83% E1, 82.03% trigger and 83.88% E1R.
+One retrain at publication 44 (level 2, 9.868×) recovered 39.4% of
+the E1R gain using 12.1% of its trainer wall time. The preregistered
+50% recovery criterion was unmet. Per-arm trainer CPU and independent
+buffer-ready timestamps are unavailable. A validated reciprocal
+Qdrant S2 comparison remains pending.
+[PostgreSQL trigger results](DLI_IMBALANCE_TRIGGER_RESULTS.md)
 
 ## Q6. Maintenance under load
 
@@ -190,8 +183,10 @@ rebuild, consolidation and proportional allocation passed controlled local
 gates. The three batch-0 rehearsals also passed, with Recall@30 = 1.000 against
 stored-halfvec exact gold in each panel. The PG Constant-R job 26074468 failed the exhaustive work gate in
 E1 before DLI-best started. Batch 11 had 100,130 non-tombstoned
-postings for 100,000 heap-live IDs. The Insert-only and Shift pilots
-continue under their own gates. [Failure evidence](DLI_BEST_CONSTANT_R_FAILURE_26074468.md) Directional
+postings for 100,000 heap-live IDs. The Constant-R retry failed separately
+in DLI-best at batch 3. Insert-only and Shift passed their gates.
+Work ratios versus E1 at 0.90 validation recall were 0.9014 on Insert-only
+and 0.8815 (MQ), 0.7788 (IDS), 0.7066 (OOD) on Shift. [Failure evidence](DLI_BEST_CONSTANT_R_FAILURE_26074468.md) Directional
 agreement cannot yet be assessed. Qdrant pilot report revision
 34dbeffd7517c829f305c7887859a9544de7c867 and SHA-256
 e956d72fbcb8f7347514abbd0f33bdf71ed1be1a852857c5c195812d7df9899d.

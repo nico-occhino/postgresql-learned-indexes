@@ -1,8 +1,8 @@
 # PostgreSQL learned-index research status
 
-**Running:** seven PostgreSQL jobs at 21:36 CET. DLI-best Insert-only and
-Shift, trigger windows 12–14, 15–17 and 18–19, and Shift IDS/OOD first
-windows remain running and were left untouched.
+**Running:** none at the 10:45 CET MetaCentrum check on 2026-11-28.
+All seven previously active PostgreSQL experiments completed with exit 0.
+Their remote and local archive checks and independent validators passed.
 
 **Blocked / author decision:** PostgreSQL P0 v1 diagnostic 26075073
 passed and explained the PBS memory-plus-swap message with measured
@@ -13,6 +13,25 @@ matched Qdrant. DLI-best Constant-R
 retry 26074838 failed the exhaustive-work gate, so Constant-R remains
 stopped. The 10.12M projection remains above the 40 h admission limit.
 Kerberos was valid at this check.
+
+## 2026-11-28
+
+| PBS job | Scope | Walltime | Verified result |
+|---|---|---:|---|
+| 26074467 | DLI-best Insert-only | 02:06:07 | Known-answer and mechanism gates pass. Work/E1 0.9014 at R@30 = 0.90 on validation. |
+| 26074469 | DLI-best Shift | 02:19:14 | Known-answer and mechanism gates pass. Work/E1 0.8815 MQ, 0.7788 IDS and 0.7066 OOD on validation. |
+| 26074473 | Trigger 12–14 | 08:11:49 | 157,896 timed rows valid. |
+| 26074818 | Trigger 15–17 | 08:36:23 | 157,896 timed rows valid. |
+| 26074822 | Trigger 18–19 | 05:54:20 | 105,264 timed rows valid. |
+| 26074823 | Shift IDS 0–4 | 04:12:23 | Known-answer and recall-bracketing gates pass. |
+| 26074824 | Shift OOD 0–4 | 04:20:23 | Known-answer and recall-bracketing gates pass. |
+
+Archive copies and independent validator outputs are in
+`Research-Results/2026-11-28-pg-completed-jobs`. Trigger S2 completed.
+The single retrain recovered 39.4% of E1R's recall gain at 12.1% of
+its training time, below the 50% recovery criterion.
+[Trigger results](DLI_IMBALANCE_TRIGGER_RESULTS.md) No new jobs were
+submitted during this status check.
 
 ## 2026-11-27
 
