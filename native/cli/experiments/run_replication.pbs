@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+#PBS -N pg-cli-replication
+#PBS -j oe
+#PBS -S /bin/bash
+# Walltime and resource requests will be fixed after release admission.
+set -euo pipefail
+umask 077
+
+check_stage() {
+    (
+        cd "$1"
+        sha256sum -c --strict STAGE.sha256
+        sha256sum -c --strict inputs.sha256
+    )
+}
+if [[ ${1:-} == --check-stage ]]; then
+    check_stage "${2:?provide a stage}"
+    exit
+fi
+
+: "${PBS_JOBID:?}" "${SCRATCHDIR:?}" "${CLI_STAGE:?}" "${CLI_ARCHIVE_ROOT:?}"
+[[ $PBS_JOBID =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]
+case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in
+    nfs*|cifs|smb*|fuse.sshfs|"") echo 'node-local scratch required' >&2; exit 1 ;;
+esac
+out="$CLI_ARCHIVE_ROOT/$PBS_JOBID"
+work=$(mktemp -d "$SCRATCHDIR/cli.XXXXXXXX")
+mkdir -- "$out"
+mkdir -- "$work/stage" "$work/results"
+exec > >(tee "$out/job.log") 2>&1
+
+persist() {
+    local rc=$?
+    trap - EXIT
+    set +e
+    # Logs and partial evidence survive a failed gate. Hash the copied
+    # results and write the terminal marker only after validation.
+    cp -R -- "$work/results/." "$out/" || rc=1
+    if [[ -f $work/stage/STAGE.sha256 ]]; then
+        cp -- "$work/stage"/{revision.txt,STAGE.sha256,inputs.sha256} "$out/" || rc=1
+    fi
+    if ! (cd "$out" &&
+        find . -type f ! -name job.log ! -name SHA256SUMS ! -name COMPLETE ! -name FAILED -print0 |
+        LC_ALL=C sort -z | xargs -0r sha256sum >SHA256SUMS &&
+        [[ -s SHA256SUMS ]] && sha256sum -c --strict SHA256SUMS); then
+        rc=1
+    fi
+    if ((rc == 0)); then
+        printf '%s\n' "$PBS_JOBID" >"$out/COMPLETE"
+    else
+        printf '%s\n' "$rc" >"$out/FAILED"
+    fi
+    exit "$rc"
+}
+trap persist EXIT
+
+check_stage "$CLI_STAGE"
+cp -R -p -- "$CLI_STAGE/." "$work/stage/"
+check_stage "$work/stage"
+stage="$work/stage"
+results="$work/results"
+# The final release supplies the frozen protocol receipt and both reviewed
+# executables. The local smoke is never accepted as a primary runner.
+for required in frozen_protocol.sha256 selection.json job.json; do
+    [[ -s $stage/inputs/$required ]]
+done
+for executable in run-primary validate-primary; do
+    [[ -x $stage/inputs/runner/$executable ]]
+done
+for required in inputs/frozen_protocol.sha256 inputs/selection.json inputs/job.json inputs/runner/run-primary inputs/runner/validate-primary; do
+    awk -v path="$required" '$2 == path { found=1 } END { exit !found }' "$stage/inputs.sha256"
+done
+mkdir "$work/source"
+tar -xf "$stage/source.tar" -C "$work/source"
+protocol=docs/research/CLI_PG_REPLICATION_PREREGISTRATION.md
+# The draft itself is a deliberate no-go, even if a caller supplies a
+# checksum of it. The author adds this status to the frozen amendment.
+grep -q '^\*\*Status: FROZEN' "$work/source/$protocol"
+read -r protocol_receipt <"$stage/inputs/frozen_protocol.sha256"
+[[ $protocol_receipt == "$(cd "$work/source" && sha256sum "$protocol")" ]]
+python3 - "$stage/inputs" <<'PYJOB'
+import json
+from pathlib import Path
+import sys
+
+i = Path(sys.argv[1])
+job = json.loads((i / "job.json").read_text())
+choice = json.loads((i / "selection.json").read_text())
+if not (job.get("workload") in {"W1", "W2", "W3"}
+        and job.get("arm") in {"CLI", "CLI-I"}
+        and job.get("seed") in {20261201, 20261205}
+        and job.get("b_max") in {500, 1000, 2000}
+        and job["b_max"] == choice.get("b_max")
+        and job.get("spec_sha256") == "8ad6afc0f3180001230fc5c0e040e28c5e2754dc23dd41d6a017a3b0e695de03"):
+    raise SystemExit("unadmitted CLI job manifest")
+PYJOB
+mkdir "$results/provenance"
+cp -- "$stage"/inputs/{job.json,selection.json,frozen_protocol.sha256} "$results/provenance/"
+"$stage/inputs/runner/run-primary" "$work/source" "$stage/inputs" "$results"     >"$results/primary.log" 2>&1
+"$stage/inputs/runner/validate-primary" "$work/source" "$stage/inputs" "$results"     >"$results/validator.log" 2>&1
+[[ -s $results/validation.json ]]
