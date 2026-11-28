@@ -185,6 +185,23 @@ def validate(root, plan, plan_dir):
     for panel in panels:
         observed = [pair for (p, _), pair in matched.items() if p == panel]
         contrasts[panel] = {**matched_work(observed), **paired_ratio_ci(panel, count, panels_by_budget)}
+    cleanup_stats = {}
+    if scope.get("delete_cleanup") == "audited_one_retry":
+        cleanup_count = 0
+        cleanup = index_by(records(root, "cleanup"), "arm", "batch")
+        expected = {(arm, b): plan["batches"][b]["live_count"]
+                    for arm in ARMS for b in range(count) if plan["batches"][b]["deletes"]}
+        if cleanup.keys() != expected.keys():
+            raise ValueError("incomplete audited delete cleanup")
+        for key, heap in expected.items():
+            row = cleanup[key]
+            first = row["postings_after_first_vacuum"]
+            if (row["heap_live"] != heap or row["postings_after_cleanup"] != heap
+                    or first < heap or row["vacuum_retried"] != (first > heap)
+                    or bool(row["vacuum_reports"]) != row["vacuum_retried"]):
+                raise ValueError("invalid audited delete cleanup")
+            cleanup_count += row["vacuum_retried"]
+        cleanup_stats["cleanup_retries"] = cleanup_count
     rebuilds = list(records(root, "vacuum"))
     positions = {key: [sum(bucket["live"] for bucket in level["buckets"])
                        for level in snap["census"]["levels"]] for key, snap in snapshots.items()}
@@ -203,7 +220,7 @@ def validate(root, plan, plan_dir):
     stop_ratio = any(r["work_ratio"] is not None and r["work_ratio"] > 1.05 for r in contrasts.values())
     return {"scope": scope, "validated_rows": len(seen), "known_answer_pass": bool(gate),
             "mechanism_pass": mechanism_pass, "ratio_stop": stop_ratio,
-            "vacuum_publications": len(rebuilds), "e1_final_populations": positions["e1", count - 1],
+            "vacuum_publications": len(rebuilds), **cleanup_stats, "e1_final_populations": positions["e1", count - 1],
             "best_final_populations": positions["best", count - 1], "panels": batch_panels,
             "matched_contrasts": contrasts}
 

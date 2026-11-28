@@ -79,6 +79,44 @@ def capture(db, args, batch, arm, ids, census, panel, out):
             write(out["rows"], {**base, "budget": budget, "ids": returned, **work})
 
 
+def posting_count(census):
+    """Count non-tombstoned postings, including the insertion buffer."""
+    return census["buffer_live"] + sum(
+        bucket["live"] for level in census["levels"] for bucket in level["buckets"]
+    )
+
+
+def reconcile_delete_cleanup(db, expected, meta, out):
+    """Verify the isolated pilot's ordinary VACUUM before rebuilding or scoring.
+
+    VACUUM can skip pruning a pinned heap page. The index AM only prunes
+    TIDs that PostgreSQL declares removable, so it can retain such rows
+    correctly. Retry once before changing the index generation. A quiet
+    lab still requires exact posting/heap count parity to admit timings.
+    """
+    sql = "SELECT dli_research.temporal_bucket_census('temporal_idx')"
+    first = posting_count(db.execute(sql).fetchone()[0])
+    observed = first
+    reports = []
+    retried = first > expected
+    if retried:
+        def notice(diag):
+            if diag.severity_nonlocalized in ("INFO", "WARNING"):
+                reports.append({"message": diag.message_primary, "detail": diag.message_detail})
+
+        db.add_notice_handler(notice)
+        try:
+            db.execute("VACUUM (INDEX_CLEANUP ON, VERBOSE) live")
+        finally:
+            db.remove_notice_handler(notice)
+        observed = posting_count(db.execute(sql).fetchone()[0])
+    write(out, {**meta, "heap_live": expected, "postings_after_first_vacuum": first,
+                "postings_after_cleanup": observed, "vacuum_retried": retried,
+                "vacuum_reports": reports})
+    if observed != expected:
+        raise ValueError(f"post-VACUUM posting/heap mismatch at {meta}: {observed} != {expected}")
+
+
 def run(db, args, plan, snapshots, out):
     for ddl in ("CREATE EXTENSION vector", "CREATE EXTENSION lmi", "CREATE EXTENSION dli",
                 "SET jit=off", "SET max_parallel_workers_per_gather=0"):
@@ -101,6 +139,8 @@ def run(db, args, plan, snapshots, out):
                                             iteration, 4, out[f"publications-{arm}"])
             if any(not row["published"] for row in events):
                 raise ValueError("buffer publication was not recorded")
+            if plan["scenario"] == "constant_r" and batch["deletes"]:
+                reconcile_delete_cleanup(db, len(ids), meta, out["cleanup"])
             if arm == "best" and batch["deletes"]:
                 while True:
                     event = db.execute("SELECT dli_research.vacuum_temporal('temporal_idx')").fetchone()[0]
@@ -136,11 +176,13 @@ def main():
     args.corpus_map = np.memmap(args.corpus, dtype="<f2", mode="r").reshape(-1, DIM)
     args.out.mkdir()
     snapshots = 1 if args.rehearsal else batches
-    (args.out / "scope.json").write_text(json.dumps({"scenario": plan["scenario"],
-            "rehearsal": args.rehearsal, "snapshots": snapshots}) + "\n")
+    scope = {"scenario": plan["scenario"], "rehearsal": args.rehearsal, "snapshots": snapshots}
+    if plan["scenario"] == "constant_r":
+        scope["delete_cleanup"] = "audited_one_retry"
+    (args.out / "scope.json").write_text(json.dumps(scope) + "\n")
     with psycopg.connect(autocommit=True, prepare_threshold=None) as db, ExitStack() as files:
         out = {name: files.enter_context((args.out / f"{name}.jsonl").open("x"))
-               for name in ("rows", "plans", "gold", "inputs", "snapshots", "vacuum",
+               for name in ("rows", "plans", "gold", "inputs", "snapshots", "vacuum", "cleanup",
                             "publications-e1", "publications-best")}
         run(db, args, plan, snapshots, out)
     (args.out / "COMPLETE").write_text("Validation-only replay completed\n")
