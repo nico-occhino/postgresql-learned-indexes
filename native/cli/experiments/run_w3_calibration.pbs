@@ -21,14 +21,18 @@ if [[ ${1:-} == --inside ]]; then
     venv/bin/python -m pip check
     mkdir -m 700 socket
     "$bin/initdb" -D data -L "$share" --auth-local=trust --auth-host=reject --no-locale --encoding=UTF8
-    trap 'if [[ -f data/postmaster.pid ]]; then "$bin/pg_ctl" -D data -m fast -w stop; fi' EXIT
+    trap 'if [[ -f /lab/data/postmaster.pid ]]; then "$bin/pg_ctl" -D /lab/data -m fast -w stop; fi' EXIT
     "$bin/pg_ctl" -D data -l server.log -o "-h '' -k /lab/socket -c dynamic_shared_memory_type=mmap" -w start
     "$bin/createdb" -h /lab/socket cli_calibration
     cd source
     ../venv/bin/python -m unittest discover -s tests -p test_cli_policy.py > ../g1.log 2>&1
-    /usr/bin/time -v ../venv/bin/python -m native.cli.experiments.calibrate_w3 \
+    # The minimal release container has Bash but does not contain /usr/bin/time.
+    # Phase times and trainer peak RSS are captured inside the Python driver.
+    TIMEFORMAT='real=%3R user=%3U sys=%3S'
+    { time ../venv/bin/python -m native.cli.experiments.calibrate_w3 \
         --plan /lab/plan --corpus /lab/corpus.f16le --socket /lab/socket --out /lab/calibration.jsonl \
-        --plan-sha "$(cat /lab/plan.sha256)" --corpus-sha "$(cat /lab/corpus.sha256)" 2>/lab/time.log
+        --plan-sha "$(cat /lab/plan.sha256)" --corpus-sha "$(cat /lab/corpus.sha256)"; } 2>/lab/time.log
+    ../venv/bin/python -c 'import json; from pathlib import Path; from native.cli.experiments.project_calibration import summarize; print(json.dumps(summarize(Path("/lab/calibration.jsonl")), sort_keys=True))' >/lab/calibration-summary.json
     exit
 fi
 
@@ -44,14 +48,14 @@ persist() {
     local rc=$?
     trap - EXIT
     set +e
-    for f in calibration.jsonl server.log g1.log time.log resources.txt revision.txt inputs.sha256; do
+    for f in calibration.jsonl calibration-summary.json server.log g1.log time.log resources.txt revision.txt inputs.sha256; do
         [[ ! -f $work/$f ]] || cp "$work/$f" "$out/" || rc=1
     done
     (cd "$out" && find . -maxdepth 1 -type f ! -name job.log ! -name SHA256SUMS -print0 |
         LC_ALL=C sort -z | xargs -0r sha256sum > SHA256SUMS &&
         [[ -s SHA256SUMS ]] && sha256sum -c --strict SHA256SUMS) || rc=1
     if ((rc == 0)); then
-        [[ -s $out/calibration.jsonl ]] || rc=1
+        [[ -s $out/calibration.jsonl && -s $out/calibration-summary.json ]] || rc=1
     fi
     if ((rc == 0)); then printf '%s\n' "$PBS_JOBID" >"$out/COMPLETE";
     else printf '%s\n' "$rc" >"$out/FAILED"; fi

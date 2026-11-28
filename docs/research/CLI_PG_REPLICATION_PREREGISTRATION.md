@@ -1,6 +1,8 @@
 # PostgreSQL CLI final-benchmark replication extension
 
-**Draft for author freeze, 28 November 2026.** No PostgreSQL CLI
+**Draft, 28 November 2026.** The C-CLI capacity and platform
+walltime evidence are pending. This draft is awaiting both before
+being marked ready for author freeze. No PostgreSQL CLI
 selection pilot, primary run, or test-panel inspection is authorized
 by this document. The shared CLI algorithm is frozen. This
 PostgreSQL protocol, the release and the cluster submission remain
@@ -13,7 +15,8 @@ That section covers W1 and W2 with DLI and pgvector baselines. This
 draft adds **CLI**, **CLI-I** and exploratory **C-CLI** on W1–W3 under the §3.6/A5 CLI
 extension, with W3 added explicitly for drift. Existing baseline
 protocols and results remain independent. The primary within-engine
-contrast is CLI-I versus CLI. Cross-engine comparisons use matching
+contrast is CLI-I versus CLI. Comparisons involving C-CLI are
+exploratory, even if all batches attain the target. Cross-engine comparisons use matching
 arms, seeds, panels and work units when the corresponding Qdrant
 runs are available. No common latency scale is assumed.
 
@@ -222,9 +225,12 @@ per-arm maintenance placeholders of roughly **1.2 h (W1)**,
 and has no scale-representative VACUUM check. These are arithmetic
 projections, not walltime requests or bounds. The full 1,000-query
 grid, exhaustive oracle, I/O and repeats are unpriced by G6.
-Leave the requested walltimes unset in the PBS template. Record
-a separately reviewed resource projection and its evidence before
-the author approves actual submissions.
+Leave the requested walltimes unset in the PBS template. The
+[one authorized calibration](CLI_PG_W3_CALIBRATION.md) exited before
+the trainer started. A successful calibration is required for the
+per-arm table using 1.5× the estimate. W3 remains the binding case.
+Record a separately reviewed resource projection and its evidence
+before the author approves actual submissions.
 
 The draft packaging wrapper was verified against an advertised
 commit in a disposable local Git repository. A valid package

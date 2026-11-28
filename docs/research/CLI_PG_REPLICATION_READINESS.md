@@ -79,14 +79,14 @@ freeze. No rows or batches can be dropped to fit a queue.
 
 ## Current blockers
 
-Qdrant's published CLI branch was checked read-only at
-`19c0b22536e27a484cafe3f916d35f415caf5c70`. It has the selection
-job submission record and no capacity decision or native admission
-receipt. The shared `b_max` remains unresolved. No PostgreSQL
-selection was run. The PostgreSQL protocol is still a draft.
-Author freeze and separate submission authorization are required
-after importing the choice and verifying resource feasibility.
-No primary stage, benchmark panel or scheduler job was opened.
+Qdrant selected b_max = 500 for the two MLP arms from its W1
+validation pilot. The exploratory C-CLI choice still has no
+published selection receipt. The one authorized W3 calibration
+stopped during startup before measuring recall-independent scoring
+or training. See the [calibration receipt](CLI_PG_W3_CALIBRATION.md).
+The protocol remains a draft. A new calibration requires separate
+authorization, then the author freezes the protocol and separately
+authorizes replication. No replication test panels were opened.
 
 The final synthetic rehearsal also passed against a local release
 candidate compiled from the pinned pgvector overlay with
