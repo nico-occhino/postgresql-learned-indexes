@@ -48,3 +48,15 @@ query before treating an import as numerically equivalent.
 - Frozen PostgreSQL binary digest d12671f7fe2226f318474f65d1bd2190285f963600619293c7cf9c1bf5e32164.
 
 [Exporter](../../native/dli/experiments/export_q4_routers.py) · [Original replay](DLI_SHIFT_TOPOLOGY_REPLAY.md)
+
+## 28 November handoff verification
+
+Both retained export copies passed the checksum manifest again. This
+is the original export already published in
+`c68a6062a6744a4f6ce093d065630253d48c7c19`. The Qdrant status file
+explicitly acknowledges that Q4(c) is unblocked. It is pinned at
+`5850fdbd44a1eb19ba61728e04b0cd19a07e7b84`, path
+`research/dli/uniform/STATUS.md`, SHA-256
+`d75e36963821b81493ed5ce375c0ba5f3c620a2b557aa64cf8eb13f6c4cf77ce`.
+The peer acknowledgment establishes availability of the handoff.
+Its router import and logit parity remain reciprocal checks.

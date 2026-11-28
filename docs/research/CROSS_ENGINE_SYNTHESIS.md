@@ -93,7 +93,7 @@ its level-3 topology. The reciprocal port plans a Qdrant own-schedule
 replay, PG-schedule replay (117 matching publication targets/populations)
 and PG-router replay. PostgreSQL has now exported the exact original
 LMI1 payloads from both schedules at batches 10–12, with all live-ID
-and publication hashes checked. The reciprocal import and logit check
+and publication hashes checked. Qdrant acknowledged the export. The reciprocal import and logit check
 remain pending. [Router export](Q4_ROUTER_EXPORT.md) This snapshot is
 consistent with a publication-timing effect. Residual batch-10 gaps need
 separate examination of router fitting and selected buckets.
@@ -116,9 +116,17 @@ Mean MQ R@30 at 50K was 80.83% E1, 82.03% trigger and 83.88% E1R.
 One retrain at publication 44 (level 2, 9.868×) recovered 39.4% of
 the E1R gain using 12.1% of its trainer wall time. The preregistered
 50% recovery criterion was unmet. Per-arm trainer CPU and independent
-buffer-ready timestamps are unavailable. A validated reciprocal
-Qdrant S2 comparison remains pending.
-[PostgreSQL trigger results](DLI_IMBALANCE_TRIGGER_RESULTS.md)
+buffer-ready timestamps are unavailable. Qdrant's same-input S2
+job 26075075 was validated after its preregistered rounding
+classification and also missed the 50% recovery rule. It recovered
+21.3%, with a +0.24 pp gain and 22.8% of E1R's trainer time.
+PostgreSQL's one firing was in batch 4, Qdrant's in batch 7. This
+supports limited transfer of the fixed threshold. It does not
+explain the publication and model differences between engines.
+Qdrant's report is pinned at `5850fdbd44a1eb19ba61728e04b0cd19a07e7b84`,
+SHA-256 `74d250c04b4496c92d4b99e92a0b1505b488c1109b4721717a06052a560561a9`.
+[PostgreSQL trigger results](DLI_IMBALANCE_TRIGGER_RESULTS.md) ·
+[Unfrozen V2 draft](PREREGISTRATION_TRIGGER_V2.md)
 
 ## Q6. Maintenance under load
 
@@ -234,3 +242,5 @@ verified all final I1 IDs and published sorted u64 LE hashes. All four
 sizes and hashes match the pinned Qdrant manifest exactly. PostgreSQL's two-node preflight was not
 submitted after the enforcement stop. No placement or scale results
 exist. [Membership and coordinator proposal](SCALE_SPEC_REVIEW.md)
+
+[PostgreSQL feasibility for Q10/Q11](SCALE_SPEC_PG_REVIEW.md)
