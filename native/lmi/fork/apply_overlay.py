@@ -25,8 +25,12 @@ for name in ("dli_temporal_route.c", "dli_temporal_route.h", "dli_generation.c",
              "dli_am.c", "dli_am.h", "dli_recycle.c", "dli_recycle.h"):
     shutil.copyfile(dli_fork / name, src / name)
 cli_fork = Path(__file__).resolve().parents[2] / "cli" / "fork"
-for name in ("cli_postings.c", "cli_postings.h"):
+for name in ("cli_postings.c", "cli_postings.h", "cli_generation.c", "cli_generation.h",
+             "cli_am.c", "cli_am.h", "cli_scan.c"):
     shutil.copyfile(cli_fork / name, src / name)
+edit("vector.c",
+     ('#include "vector.h"', '#include "vector.h"\n\nextern void CliInit(void);'),
+     ("\tIvfflatInit();", "\tIvfflatInit();\n\tCliInit();"))
 edit("ivfflat.h",
      ("}			IvfflatOptions;", "	int model_offset;	/* learned AM only */\n	int digest_offset;\n}			IvfflatOptions;"),
      ("typedef struct IvfflatBuildState\n{", "struct LmiModel;\n\ntypedef struct IvfflatBuildState\n{\n	struct LmiModel *lmiModel;"))

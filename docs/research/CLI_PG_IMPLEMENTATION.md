@@ -62,3 +62,45 @@ maintenance publication must preserve or defer any still-protected TID.
   VACUUM callbacks. Snapshot-visible scans and membership remain
   G2 work. This posting replay fixture covers part of G3. Generation
   publication faults, MVCC deferral, concurrent SQL and G4 remain open.
+
+## Generation metadata and SQL access method
+
+The metapage checks relation identity and fixed dimensions. Each
+manifest commits to one LMI1 SHA-256 digest and a directory linking
+output ordinals to stable bucket IDs and posting anchors. Directory
+and model pages carry generation and relation identifiers, bounded
+chunk offsets and checksums. The reader checks strictly descending
+links and fails closed on a missing or invalid selector. The initial
+selector row is written by the same transaction as the serial index
+build.
+
+The SQL extension registers `USING cli` with a halfvec cosine
+operator class. A build requires an explicit LMI1 payload plus a
+digest of the heap identity, visible TIDs and stored vector bits.
+The build rechecks that digest under PostgreSQL's build lock and
+checks the initial bucket/sample rules. Ordinary insert routes by
+argmax. VACUUM alone identifies removable postings through its
+index callback. The ordered scan probes the heap using the SQL
+snapshot before counting a candidate, completes each selected
+bucket, and scores with the same stored-halfvec cosine function
+as the exact SQL control. The executor still receives root TIDs
+for its standard HOT lookup.
+
+The fixture [`native_am.sql`](../../native/cli/tests/native_am.sql)
+uses a multi-page hand-authored LMI1 model. It checks a named CLI
+index scan, independent exact ordering, a one-bucket known answer
+and clean-restart reopening. Exact command on PostgreSQL 18.6 under
+WSL:
+
+```sh
+bash native/lmi/tests/run_wsl.sh --cli-storage
+```
+
+The initial engineering scan keeps its candidate array in memory.
+The planner estimate remains conservative. The extension requires
+a non-null query vector and one plain, logged halfvec index key.
+Serial REINDEX requires fresh explicit inputs. Mutable publication,
+membership stress, native-concurrency coverage and an external
+trainer remain separate checkpoints. When a trainer is integrated,
+replay size and fine-tune epochs will be explicit inputs pending the
+author's shared-spec decision.

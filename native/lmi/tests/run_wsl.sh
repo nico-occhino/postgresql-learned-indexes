@@ -35,6 +35,7 @@ cp "$vector/vector.control" "$share/extension/"
 cp "$vector/sql/vector.sql" "$share/extension/vector--0.8.7.sql"
 cp "$src"/extension/* "$share/extension/"
 cp "$dli_src"/extension/* "$share/extension/"
+cp "$cli_src"/extension/* "$share/extension/"
 mkdir -m 700 socket
 "$bin/initdb" -D "$base/data" -L "$share" --no-locale --encoding=UTF8 --auth-local=trust --auth-host=reject >/dev/null
 
@@ -87,6 +88,27 @@ $$;
 SQL
     fi
     echo 'PASS: CLI posting append, ownership, tombstones, and WAL replay'
+
+    "$bin/createdb" -h "$base/socket" cli_native
+    cli_native=("$bin/psql" -X -h "$base/socket" -d cli_native -v ON_ERROR_STOP=1)
+    cli_model=$(python3 - <<'PYMODEL'
+import struct
+h = 1024
+w1 = [1, 0, 0, 1] + [0] * (h * 2 - 4)
+w2 = [1] + [0] * h + [1] + [0] * (h - 2)
+weights = w1 + [0] * h + w2 + [0, 0]
+print(struct.pack(f"<4s3I{len(weights)}f", b"LMI1", 2, h, 2, *weights).hex())
+PYMODEL
+)
+    "${cli_native[@]}" -v model="$cli_model" -f "$cli_src/tests/native_am.sql" >cli-native.log 2>&1 || {
+        tail -80 cli-native.log >&2
+        exit 1
+    }
+    grep -F 'generation=1 logits=2 buckets=1 slots=2 tombstones=0 visibility_probes=2 scored=2' cli-native.log
+    stop
+    start
+    "${cli_native[@]}" -c "SET cli.search_budget=100; SELECT cli_assert(ARRAY[1,2,6,5,4,3]);"
+    echo 'PASS: named CLI SQL scan, multi-page LMI1 reopen, and stored-halfvec exact parity'
 fi
 if [[ ${1:-} == --learned ]]; then
     "$bin/createdb" -h "$base/socket" lmi_learned
