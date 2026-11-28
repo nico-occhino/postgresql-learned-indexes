@@ -129,3 +129,45 @@ bash native/lmi/tests/run_wsl.sh --cli-storage
 This covers G2 for ordinary SQL mutations and snapshot-visible budgets.
 G2 also requires membership after each maintenance publication. That
 part is exercised with the selector in the following checkpoint.
+
+## Transactional publication and G2 after maintenance
+
+Preparation takes heap ShareLock then index AccessShareLock and
+takes a fresh snapshot. It independently compares each visible heap
+TID with the complete index census, rejecting missing and duplicate
+membership. The preparation digest binds the stored vector bits,
+visible and root TIDs, stable assignments, generation, chain anchors
+and current LMI1 digest. An external trainer can release its
+transaction before training.
+
+Publication acquires heap ShareLock then index AccessExclusiveLock
+and keeps both through the commit. It repeats the census and returns
+`stale` on a digest mismatch. It returns `deferred_invisible` if
+any non-tombstoned posting has no visible version in that census.
+A later VACUUM can make the same visible preparation publishable.
+An empty index retains its current shape. For a valid publication,
+the caller supplies LMI1, the sorted output IDs, affected old
+bucket IDs and the recluster flag. The backend reroutes affected
+rows under the new model, preserves other assignments, and writes
+replacement chains only for changed membership or newly allocated
+buckets. Any destination receiving a moved row is included in those
+replacements. One WAL-logged selector update publishes the new
+root. PostgreSQL forces a synchronous commit for it.
+
+[`publication.sql`](../../native/cli/tests/publication.sql) checks
+a stale token after a same-count HOT update, deferral on an aborted
+insert, successful retry after VACUUM, a 2-to-3-output model change,
+unchanged membership of the untouched chain, and exhaustive SQL
+results and census after publication. The first publication test
+found that PostgreSQL's fast builtin array decoder does not handle
+`bigint[]`. The corrected implementation uses the declared
+PostgreSQL type metadata and generic array decoder.
+
+Exact command on PostgreSQL 18.6 under WSL:
+
+```sh
+bash native/lmi/tests/run_wsl.sh --cli-storage
+```
+
+The fixture supplies hand-authored model bytes. The client-side
+trainer and its replay/epoch settings are still pending.

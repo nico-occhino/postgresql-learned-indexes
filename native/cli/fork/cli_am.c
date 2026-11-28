@@ -110,26 +110,39 @@ InsertSelector(Relation index, int64 generation, BlockNumber root)
     table_close(selector, NoLock);
 }
 
-CliLoadedGeneration
-CliReadCurrent(Relation index)
+static SysScanDesc
+ScanSelector(Relation selector, Relation index)
 {
-    Relation selector = table_open(SelectorOid(), AccessShareLock);
     Oid keyIndex = get_relname_relid("generations_pkey", RelationGetNamespace(selector));
     Datum key[4];
     ScanKeyData keys[4];
-    SysScanDesc scan;
-    HeapTuple tuple;
-    bool isnull;
-    int64 generation;
-    int64 root;
 
     SelectorKey(index, key);
     for (int i = 0; i < lengthof(keys); i++)
         ScanKeyInit(&keys[i], i + 1, BTEqualStrategyNumber, F_OIDEQ, key[i]);
-    scan = systable_beginscan(selector, keyIndex, OidIsValid(keyIndex), SnapshotSelf, lengthof(keys), keys);
-    tuple = systable_getnext(scan);
+    return systable_beginscan(selector, keyIndex, OidIsValid(keyIndex), SnapshotSelf, lengthof(keys), keys);
+}
+
+static HeapTuple
+SelectorTuple(SysScanDesc scan)
+{
+    HeapTuple tuple = systable_getnext(scan);
+
     if (!HeapTupleIsValid(tuple))
         ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("CLI index has no current selector")));
+    return tuple;
+}
+
+CliLoadedGeneration
+CliReadCurrent(Relation index)
+{
+    Relation selector = table_open(SelectorOid(), AccessShareLock);
+    SysScanDesc scan = ScanSelector(selector, index);
+    HeapTuple tuple = SelectorTuple(scan);
+    bool isnull;
+    int64 generation;
+    int64 root;
+
     generation = DatumGetInt64(heap_getattr(tuple, 5, RelationGetDescr(selector), &isnull));
     if (isnull || generation < 1)
         ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("invalid CLI selector generation")));
@@ -139,6 +152,27 @@ CliReadCurrent(Relation index)
     systable_endscan(scan);
     table_close(selector, AccessShareLock);
     return CliLoadGeneration(index, generation, (BlockNumber) root);
+}
+
+void
+CliSwitchSelector(Relation index, int64 generation, BlockNumber root)
+{
+    Relation selector = table_open(SelectorOid(), RowExclusiveLock);
+    SysScanDesc scan = ScanSelector(selector, index);
+    HeapTuple current = heap_copytuple(SelectorTuple(scan));
+    HeapTuple replacement;
+    Datum values[6] = {0};
+    bool nulls[6] = {false};
+    bool replace[6] = {false, false, false, false, true, true};
+
+    systable_endscan(scan);
+    values[4] = Int64GetDatum(generation);
+    values[5] = Int64GetDatum(root);
+    replacement = heap_modify_tuple(current, RelationGetDescr(selector), values, nulls, replace);
+    CatalogTupleUpdate(selector, &current->t_self, replacement);
+    heap_freetuple(replacement);
+    heap_freetuple(current);
+    table_close(selector, NoLock);
 }
 
 void
@@ -174,8 +208,8 @@ HashWord(pg_cryptohash_ctx *sha, uint32 value)
     ShaUpdate(sha, &value, sizeof(value));
 }
 
-static char *
-HeapDigest(Relation heap, AttrNumber attr, Snapshot snapshot, int64 *population)
+char *
+CliHeapDigest(Relation heap, AttrNumber attr, Snapshot snapshot, int64 *population)
 {
     int dimensions = TupleDescAttr(RelationGetDescr(heap), attr - 1)->atttypmod;
     pg_cryptohash_ctx *sha = pg_cryptohash_create(PG_SHA256);
@@ -252,7 +286,7 @@ cli_heap_digest(PG_FUNCTION_ARGS)
         TupleDescAttr(RelationGetDescr(heap), attr - 1)->atttypid != halfvec ||
         TupleDescAttr(RelationGetDescr(heap), attr - 1)->atttypmod < 1)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("CLI requires a fixed halfvec heap column")));
-    digest = HeapDigest(heap, attr, GetActiveSnapshot(), &population);
+    digest = CliHeapDigest(heap, attr, GetActiveSnapshot(), &population);
     table_close(heap, AccessShareLock);
     PG_RETURN_TEXT_P(cstring_to_text(digest));
 }
@@ -314,7 +348,7 @@ Build(Relation heap, Relation index, IndexInfo *info)
     state.dimensions = TupleDescAttr(RelationGetDescr(index), 0)->atttypmod;
     if (state.dimensions < 1 || state.dimensions > IVFFLAT_MAX_DIM)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("CLI requires a fixed halfvec dimension")));
-    if (strcmp(HeapDigest(heap, info->ii_IndexAttrNumbers[0], GetLatestSnapshot(), &population),
+    if (strcmp(CliHeapDigest(heap, info->ii_IndexAttrNumbers[0], GetLatestSnapshot(), &population),
                buildHeapDigest) != 0)
         ereport(ERROR, (errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
                         errmsg("sealed heap input changed before CLI build")));

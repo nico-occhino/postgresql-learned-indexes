@@ -26,7 +26,7 @@ for name in ("dli_temporal_route.c", "dli_temporal_route.h", "dli_generation.c",
     shutil.copyfile(dli_fork / name, src / name)
 cli_fork = Path(__file__).resolve().parents[2] / "cli" / "fork"
 for name in ("cli_postings.c", "cli_postings.h", "cli_generation.c", "cli_generation.h",
-             "cli_am.c", "cli_am.h", "cli_scan.c"):
+             "cli_am.c", "cli_am.h", "cli_scan.c", "cli_maintenance.c"):
     shutil.copyfile(cli_fork / name, src / name)
 edit("vector.c",
      ('#include "vector.h"', '#include "vector.h"\n\nextern void CliInit(void);'),

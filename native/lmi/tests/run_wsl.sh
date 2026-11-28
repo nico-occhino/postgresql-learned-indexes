@@ -112,6 +112,14 @@ PYMODEL
     # This fixture uses the runner's disposable connection and scratch directory.
     source "$cli_src/tests/mvcc.sh"
     echo 'PASS: CLI snapshot-visible membership, HOT, rollback, VACUUM and reused TID'
+
+    cli_next_model=$(python3 -c 'import struct; print(struct.pack("<4s3I15f", b"LMI1", 2, 2, 3, 1,0,0,1,0,0, 1,0,0,1,2,0, 0,0,0).hex())')
+    "${cli_native[@]}" -v next_model="$cli_next_model" -f "$cli_src/tests/publication.sql" >cli-publication.log 2>&1 || {
+        cat cli-publication.log >&2
+        exit 1
+    }
+    grep -F 'generation=2 logits=3 buckets=1 slots=1 tombstones=0 visibility_probes=1 scored=1' cli-publication.log
+    echo 'PASS: CLI selector publication, stale preparation, MVCC deferral, and affected-only routing'
 fi
 if [[ ${1:-} == --learned ]]; then
     "$bin/createdb" -h "$base/socket" lmi_learned

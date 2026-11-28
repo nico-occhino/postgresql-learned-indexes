@@ -22,3 +22,11 @@ FOR TYPE @extschema:vector@.halfvec USING cli AS
     FUNCTION 5 @extschema:vector@.ivfflat_halfvec_support(internal);
 CREATE FUNCTION cli_research.heap_digest(regclass, name)
 RETURNS text AS '$libdir/vector', 'cli_heap_digest' LANGUAGE C STRICT VOLATILE;
+
+CREATE FUNCTION cli_research.maintenance_prepare(regclass) RETURNS text
+AS '$libdir/vector', 'cli_maintenance_prepare' LANGUAGE C STRICT VOLATILE PARALLEL UNSAFE;
+
+-- The owner supplies trained LMI1, sorted stable output IDs, affected old
+-- bucket IDs, and whether this was a recluster that resets the baseline.
+CREATE FUNCTION cli_research.maintenance_publish(regclass, text, bytea, bigint[], bigint[], boolean)
+RETURNS text AS '$libdir/vector', 'cli_maintenance_publish' LANGUAGE C STRICT VOLATILE PARALLEL UNSAFE;
