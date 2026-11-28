@@ -140,6 +140,22 @@ PYMODEL
     cmp cli-generation-evidence.txt "$twin/cli-generation-evidence.txt"
     echo 'PASS: CLI recovered generation equals its never-crashed twin'
     source "$cli_src/tests/concurrency.sh"
+    if [[ -n ${CLI_SMOKE_PREFIXES:-} ]]; then
+        "$bin/createdb" -h "$base/socket" cli_smoke
+        cli_smoke=("${CLI_SMOKE_PYTHON:?}" -m native.cli.tests.smoke --socket "$base/socket"
+            --prefixes "$CLI_SMOKE_PREFIXES" --corpus "${CLI_SMOKE_CORPUS:?}" --out "${CLI_SMOKE_OUT:?}")
+        (
+            cd "$src/../.."
+            OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "${cli_smoke[@]}"
+        )
+        stop
+        start
+        (
+            cd "$src/../.."
+            OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "${cli_smoke[@]}" --verify
+        )
+        echo 'PASS: CLI G6 W1, W3 and delete fixtures preserve correctness after restart'
+    fi
 fi
 if [[ ${1:-} == --learned ]]; then
     "$bin/createdb" -h "$base/socket" lmi_learned

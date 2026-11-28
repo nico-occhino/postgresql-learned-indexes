@@ -327,3 +327,62 @@ tests. The engine-local pin uses NumPy 2.2.6, FAISS 1.11.0, and
 PyTorch 2.7.1+cpu. The receipt records one FAISS, Torch intra-op and
 Torch inter-op thread. Cross-library weights and RNG sample
 identity are outside the deterministic policy comparison.
+
+## G6 local W1/W3 and delete smoke
+
+The W1 and W3 inputs are batches 0–2 of the actual seed-20261202
+plans. All 12 reconstructed insertion/deletion files matched the
+archived byte hashes before ingestion. The two source plan ledger
+SHA-256 values are:
+
+| Ledger | SHA-256 |
+|---|---|
+| W1 | `985cd223cd12bc2445d03dcc8c19fcb7ece6d53efcec0f3c483d318f50674afb` |
+| W3 | `9f56abe212fd0bcdbb146b4c016014f133af8abd020402f3c4230e491e3b2f18` |
+
+The planner sources come from Qdrant commit
+`e525aecfaf183a31c50714fd6eefaa1a8304d448`.
+`research/dli/final_benchmark/fb_plan.py` has SHA-256
+`86e3c68079b19d453496e0fa3d784e9dbe9912733fb94460c43ca81d7d269b75`.
+`research/dli/emma_path/phase3_plan.py` has SHA-256
+`b6d46be1d646a41e8a16849fa10c461f70dd908739a6a3db34d082eb5408bec4`.
+Only mutations were regenerated. Queries were fixed correctness
+queries drawn from each fixture's live IDs. No benchmark panel
+or latency was evaluated.
+
+| Fixture | Batch 0, 1, 2 live rows | Selected generations | Receipt SHA-256 |
+|---|---|---|---|
+| W1 | 100,000 / 145,000 / 190,000 | 1 / 2 / 3 | `4181b12114d7fa5b9d41021c06ecf15292c54ad3282cef183d46d1d73cd753b5` |
+| W3 | 46,117 / 92,234 / 138,352 | 1 / 2 / 3 | `f21d058b0fc7e2fdcaa1a81595044ffc365d44b16989641267016f45293f279d` |
+| Small delete | 120 / 120 / 97 | 1 / 1 / 1 | `6ecce84c4e798eedacb15f92f5f1df3f6ff0cb4ac3a7086534f38566d0e3be60` |
+
+W1 and W3 each published two real trainer-produced split
+generations. The small fixture exercised delete/insert and
+delete-only batches with VACUUM, with no maintenance publication
+needed. All nine batch checks validated live IDs, named index use,
+stored-halfvec exhaustive parity, and monotone returned candidate
+sets as the budget increased. All three final snapshots retained
+their preparation digest, model digest and known answers after
+restart. DEDRIFT training was exercised by G5. Neither W1 nor W3
+triggered DEDRIFT in these two maintenance batches.
+
+The full PostgreSQL 18.6 WSL suite passed 43 checkpoints, including
+10 CLI checkpoints. The nine G6 batch checks and three restart
+checks are grouped under one G6 checkpoint. All receipts and
+the checksum manifest are archived in
+`Research-Results/2026-11-28-pg-cli-v3-correctness`.
+
+Exact fixture commands, with the source planner exported at the
+pinned revision and the trainer runtime available:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 \
+  python -m native.cli.tests.prepare_smoke --planner "$PINNED_PLANNER" \
+  --corpus "$CLI_SMOKE_CORPUS" --w1-ledger "$W1_LEDGER" --w3-ledger "$W3_LEDGER" \
+  --out "$CLI_SMOKE_PREFIXES"
+export CLI_SMOKE_PYTHON CLI_SMOKE_PREFIXES CLI_SMOKE_CORPUS CLI_SMOKE_OUT
+bash native/lmi/tests/run_wsl.sh --learned --corruption
+```
+
+Spec v3 remains a draft awaiting the author. The local gates do
+not authorize a benchmark or a cluster run.
