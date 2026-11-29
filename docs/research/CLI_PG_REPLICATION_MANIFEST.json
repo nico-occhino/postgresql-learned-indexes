@@ -1,0 +1,95 @@
+{
+  "archive_manifest_sha256": "626a37eb501e992057767303ac0d52d14c06415f2a87c258d947f54e85f6e7cd",
+  "batch_window": [
+    0,
+    20
+  ],
+  "freeze_revision": "c3f75c60445bd36e00d5494b10afc507948b450a",
+  "gates_sha256": "785b32e4eca11cae0c40957202fd24b973711cc49ff80436e95a0d24d706433a",
+  "jobs": [
+    {
+      "arm": "CLI",
+      "hours": 11,
+      "original_archive_sha256": "47a1f5ac2edfabb3a00f814dee206ca01a475141291856d4485517b8d407f87b",
+      "original_exit_code": 1,
+      "original_job": "26131254.pbs-m1.metacentrum.cz",
+      "original_stage_sha256": "098b173c174ed0eb53a8878cfaf43bd10258f6f9004c0f0e45860844f64c9ecf",
+      "original_walltime": "00:09:41",
+      "retry_job": "26132133.pbs-m1.metacentrum.cz",
+      "retry_label": "pgc-w2-cli-r1",
+      "retry_state_at_submission": "Q",
+      "stage": "w2-cli-00-20",
+      "stage_sha256": "73469f1210708446d13bb8af67ac1769acc2c8a3b4ccfa293902a3b557ff7f61",
+      "window": [
+        0,
+        20
+      ],
+      "workload": "W2"
+    },
+    {
+      "arm": "CLI-I",
+      "hours": 11,
+      "original_archive_sha256": "2f81ab8fee4f4cd45ac6d7744e5cc5da489bd4c7a5af4edf0877970138a52c47",
+      "original_exit_code": 1,
+      "original_job": "26131255.pbs-m1.metacentrum.cz",
+      "original_stage_sha256": "4ea2e62bed9935454c3bec2e3536591a8f9ec2a767cc14b0b9d1e34dc8d0c195",
+      "original_walltime": "00:11:51",
+      "retry_job": "26132134.pbs-m1.metacentrum.cz",
+      "retry_label": "pgc-w2-clii-r1",
+      "retry_state_at_submission": "Q",
+      "stage": "w2-cli-i-00-20",
+      "stage_sha256": "6ba31d0f887e86eb5e81596e61587e025efb35b6e353aeb9798753d58fd8642b",
+      "window": [
+        0,
+        20
+      ],
+      "workload": "W2"
+    },
+    {
+      "arm": "C-CLI",
+      "hours": 11,
+      "original_archive_sha256": "9d09d50cec92b5ef78b4166342be9aa043d8f986c062917846e8dcf199baac7a",
+      "original_exit_code": 1,
+      "original_job": "26131258.pbs-m1.metacentrum.cz",
+      "original_stage_sha256": "35817d4eb4e4179b26849d31a4d3e263172421fe1bf22acbc95a1b19ef119977",
+      "original_walltime": "00:11:04",
+      "retry_job": "26132135.pbs-m1.metacentrum.cz",
+      "retry_label": "pgc-w2-ccli-r1",
+      "retry_state_at_submission": "Q",
+      "stage": "w2-c-cli-00-20",
+      "stage_sha256": "829671dcef269eb32cb36a63f241af91d838aeed43260293129f1e0ade34360f",
+      "window": [
+        0,
+        20
+      ],
+      "workload": "W2"
+    }
+  ],
+  "option": "A",
+  "original_revision": "6510d07cc1ca051ae3c99913f4054a41a1550a32",
+  "pilot_batch_1_counts": {
+    "delete_events": 45000,
+    "insert_events": 45000,
+    "insert_then_delete": 14107,
+    "live_rows": 100000,
+    "map_rows": 400,
+    "model_rows": 400,
+    "unmapped_assignments": 0,
+    "visible_inserts": 30893
+  },
+  "pilot_plan_sha256": "2d543557c7705a81dda52745eae3f72d5a645a72850f7e18d7fd7df8b545da26",
+  "primary_batch_1_counts": {
+    "delete_events": 45000,
+    "insert_events": 45000,
+    "insert_then_delete": 14124,
+    "live_rows": 100000,
+    "visible_inserts": 30876
+  },
+  "reason": "Same-batch deleted insert IDs were passed to the visible-only trainer cohort.",
+  "release_sha256": "908db7e0fb630c5e9775debcfc85126af61fb0dafeb2a0c7943a09085cab5230",
+  "retry_number": 1,
+  "retry_revision": "89bef3fd894c7ea9e4e2fd8d16488c77829c8cb3",
+  "seed": 20261201,
+  "stage_job_ledger_sha256": "131a49f16f9b64200fddb089334c28aac0788f3f87197f349d8f8cc77d9d50d8",
+  "workload": "W2"
+}

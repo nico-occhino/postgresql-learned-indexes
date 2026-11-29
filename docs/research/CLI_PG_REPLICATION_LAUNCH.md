@@ -65,3 +65,34 @@ correctness, parity, integrity or resource gate fails.
 
 Operational evidence is archived outside Git in
 `Research-Results/2026-11-29-pg-cli-replication-launch`.
+
+## W2 Constant-R failure and authorized retry
+
+All three original W2 jobs stopped at the first maintenance
+batch. The [implementation diagnosis](CLI_PG_IMPLEMENTATION.md#constant-r-maintenance-cohort-correction)
+records the visible-cohort mismatch and the G1–G6 rerun. The
+fix is `89bef3fd894c7ea9e4e2fd8d16488c77829c8cb3`.
+The frozen seed, plan, corpus, options, search grids, binary
+and resource requests carry over. The failed attempts are
+retained for diagnosis and excluded from the primary analysis.
+
+| Arm | Failed job (exit 1) | Observed walltime | Retry job | State at release |
+|---|---|---:|---|---|
+| CLI | `26131254.pbs-m1.metacentrum.cz` | 00:09:41 | `26132133.pbs-m1.metacentrum.cz` | Queued |
+| CLI-I | `26131255.pbs-m1.metacentrum.cz` | 00:11:51 | `26132134.pbs-m1.metacentrum.cz` | Queued |
+| C-CLI | `26131258.pbs-m1.metacentrum.cz` | 00:11:04 | `26132135.pbs-m1.metacentrum.cz` | Queued |
+
+The checksum gate caught an arm-specific receipt collision
+during retry staging. The corrected builder copies each
+arm's job and selection receipts independently. The rejected
+partial stage was preserved before any scheduler submission.
+The three sealed retries restore the PostgreSQL count to
+eight. The five original W1 and W3 jobs were still running
+at the retry checkpoint.
+
+The [machine-readable replication manifest](CLI_PG_REPLICATION_MANIFEST.json)
+records original and retry stage hashes and job IDs. Its source
+retry ledger SHA-256 is `131a49f16f9b64200fddb089334c28aac0788f3f87197f349d8f8cc77d9d50d8`.
+The full failed archives, local gate logs and retry receipts
+are in `Research-Results/2026-11-29-pg-cli-w2-failure`, verified
+by aggregate manifest SHA-256 `626a37eb501e992057767303ac0d52d14c06415f2a87c258d947f54e85f6e7cd`.
