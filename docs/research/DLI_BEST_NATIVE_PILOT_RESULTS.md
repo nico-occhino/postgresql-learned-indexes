@@ -13,7 +13,7 @@ The pilot used SISAP23 Float16 data, seed 20261121, PostgreSQL
 `halfvec(768)` cosine gold and 32 validation queries per panel per
 snapshot. Both arms ran on the same node within each job. DLI-best
 combines threshold rebuild, consolidation (ρ = 0.25) and proportional
-allocation. Neither successful run emitted a threshold rebuild
+allocation. Neither growth workload emitted a threshold rebuild
 publication. The comparison does not identify separate effects of
 consolidation and allocation. The post-fix Constant-R run
 separately validates the audited deletion path.
@@ -64,7 +64,8 @@ from realized work. Use the matched-recall columns for efficiency.
 | Shift | L1 20K / L2 330K / L3 550K → L1 5K / L3 895K | 3.23 → 4.12 | 20 → 24 | 75.20 → 82.17 |
 | Constant-R, post-fix | L1 31,117 / L2 68,883 → L1 10,360 / L2 89,640 | 2.04 → 1.98 | 18 → 35 | 18.96 → 27.54 |
 
-Final heap-live counts were 1,000,000 and 900,508, respectively.
+Final heap-live counts were 1,000,000 for Insert-only, 900,508
+for Shift and 100,000 for Constant-R.
 Both Shift arms retained 508 buffer entries. DLI-best concentrated
 more postings in the deepest learned level and met the final
 shallower-to-deepest ρ bound. The larger index and extra training are

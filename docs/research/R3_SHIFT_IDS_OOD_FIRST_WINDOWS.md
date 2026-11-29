@@ -1,5 +1,7 @@
 # R3 Shift IDS and OOD, first windows
 
+[Complete 20-snapshot report](R3_SHIFT_IDS_OOD_RESULTS.md).
+
 28 November 2026. Re-fitting occupied routers improved PostgreSQL
 Recall@30 at nominal 50K by **2.59 pp on IDS** and **2.68 pp on OOD**
 over batches 0–4. Mean scoring work at 0.90 recall fell by **38.9%**

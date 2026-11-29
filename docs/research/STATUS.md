@@ -1,15 +1,27 @@
 # PostgreSQL learned-index research status
 
-**Running:** six frozen PostgreSQL Shift jobs (IDS and OOD batches
-5–9, 10–14 and 15–19), and the DLI-best Constant-R post-fix pilot
-26077108 queued at the 11:33 CET check. All five sustained-maintenance
-pairs already passed. No pairs remain.
+**Running:** the eight first-wave CLI Option A windows, including the
+three W2 retries. Accepted CLI windows at the reporting checkpoint: 0/17.
+The results and pending gates are in `CLI_PG_REPLICATION_RESULTS.md`
+on the research CLI branch.
 
-**Held:** frozen R3 Constant-R has 0 of 3 accepted windows. Windows
-0–6, 7–13 and 14–20 remain unsubmitted pending a separate decision
-for its frozen runner. No DLI-best delete result is available until
-the post-fix archive validates. The 10.12M projection is still above
-40 h. Q10/Q11 and the Trigger V2 draft await peer/author freeze.
+**Held:** frozen R3 Constant-R has 0 of 3 windows submitted. The 10.12M
+same-node projection remains above 40 h. Q10/Q11 and Trigger V2 await
+freeze. The remaining nine CLI Shift windows await first-window
+acceptance and available slots.
+
+## 2026-11-29 verified results
+
+- All eight R3 Shift IDS/OOD windows accepted. The [full report](R3_SHIFT_IDS_OOD_RESULTS.md)
+  records 20 snapshots per panel, paired intervals and the unchanged
+  confirmatory MQ decision.
+- Native DLI-best's post-fix Constant-R pilot 26077108 passed. The
+  independent validator reproduced the archive. Matched work was
+  0.751 [0.695, 0.779] of E1 across 21 validation snapshots.
+  [Complete pilot report](DLI_BEST_NATIVE_PILOT_RESULTS.md)
+- Insert-only and the trigger campaign retain their completed
+  results documents. The five-pair maintenance report is already
+  recorded on the engineering branch at `578cf1654a576ba9380d33cd5849100b76de1404`.
 
 ## 2026-11-28
 

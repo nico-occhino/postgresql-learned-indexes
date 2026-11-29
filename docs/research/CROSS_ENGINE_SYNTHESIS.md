@@ -50,10 +50,11 @@ peak level-2 bucket imbalance of 10–16× the mean with reuse versus about
 margin. Matching aggregate gains can coexist with different individual
 routers and publication timing. [Shift MQ results](R3_SHIFT_MQ_RESULTS.md)
 
-The first descriptive IDS/OOD windows (batches 0–4) yield paired
-retraining gains of +2.59 and +2.68 pp in PostgreSQL, versus +2.79 and
-+2.64 pp in Qdrant at nominal 50K. The other windows are required for
-the full descriptive report. [First-window analysis](R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md)
+The full descriptive IDS/OOD panels each cover all 20 snapshots.
+PostgreSQL gained +7.36 pp on IDS and +7.15 pp on OOD at nominal 50K.
+Paired matched-work ratios were 0.462 and 0.628, respectively.
+The paired intervals and Qdrant results are in the
+[full descriptive report](R3_SHIFT_IDS_OOD_RESULTS.md).
 
 ## Q3. Insert-only and Constant-R
 
@@ -200,13 +201,19 @@ postings for 100,000 heap-live IDs. The Constant-R retry failed separately
 in DLI-best at batch 4. The controlled local replay reproduced
 135 retained dead TIDs from cleanup-lock contention. The post-fix
 runner adds a logged, bounded VACUUM follow-up before publication and
-keeps the original exhaustive gate. Post-fix job 26077108 is queued;
-neither its full delete result nor a frozen R3 Constant-R result is
-available. [TID audit](DLI_BEST_CONSTANT_R_TID_AUDIT.md)
-Insert-only and Shift passed their gates.
-Work ratios versus E1 at 0.90 validation recall were 0.9014 on Insert-only
-and 0.8815 (MQ), 0.7788 (IDS), 0.7066 (OOD) on Shift. [PostgreSQL pilot results](DLI_BEST_NATIVE_PILOT_RESULTS.md) [Failure evidence](DLI_BEST_CONSTANT_R_FAILURE_26074468.md) Directional
-agreement cannot yet be assessed. Qdrant pilot report revision
+keeps the original exhaustive gate. Post-fix job 26077108
+passed all checks, with 30 threshold publications and four
+follow-up cleanup cases. Its Constant-R work ratio was
+0.751 [0.695, 0.779] against Qdrant's 0.632 [0.587, 0.668].
+Insert-only and Shift also passed their PostgreSQL gates.
+Work ratios were 0.9014 on Insert-only and 0.8815 (MQ),
+0.7788 (IDS), 0.7066 (OOD) on Shift. Both engines show lower
+matched work in the validation pilots. Differences in gold and
+joint attainment limit comparisons of magnitude. Frozen R3
+Constant-R remains pending.
+[PostgreSQL pilot results](DLI_BEST_NATIVE_PILOT_RESULTS.md)
+[Failure evidence](DLI_BEST_CONSTANT_R_FAILURE_26074468.md)
+Qdrant pilot report revision
 34dbeffd7517c829f305c7887859a9544de7c867 and SHA-256
 e956d72fbcb8f7347514abbd0f33bdf71ed1be1a852857c5c195812d7df9899d.
 [PostgreSQL release rehearsal](DLI_BEST_NATIVE_REHEARSAL.md)
