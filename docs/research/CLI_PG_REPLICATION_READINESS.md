@@ -54,49 +54,118 @@ from the archived source revision. The release bundle must supply:
   checks run again. A platform-equivalent release receipt and the
   actual MetaCentrum runtime packaging remain to be verified.
 
-## Resource admission
+## Target-node calibration
 
-`python -m native.cli.experiments.project_resources W1 "$LEDGER" --hours 24`
-reads workload metadata only. With the existing seed-20261202
-ledger sizes it gives the following floors per arm and seed for
-the current runner, counting exact SQL gold, the native exhaustive
-control, and the nominal grid at min(budget, live rows).
+The [calibration report](CLI_PG_W3_CALIBRATION.md) records job
+`26087302.pbs-m1.metacentrum.cz` on `alfrid3`. It exited 0
+after 16 min 06 s. The archive SHA-256 manifest and independent
+receipt check verified 576 validation queries and 10,944 settings.
+PBS reported 8,090,676 KiB of job memory (7.72 GiB). Trainer-process
+peak RSS was 3,796,096 KiB (3.62 GiB).
 
-| Workload | Minimum vector-score computations | Average scores/s required in 24 h |
-|---|---:|---:|
-| W1 | 45,964,500,000 | 531,997 |
-| W2 | 19,246,500,000 | 222,760 |
-| W3 | 121,039,050,000 | 1,400,915 |
+| Phase | Aggregate scored vectors/s | Slowest measured batch vectors/s | Slow-host planning rate |
+|---|---:|---:|---:|
+| Exact SQL | 1,198,052 | 1,068,434 | 534,217 |
+| Native exhaustive CLI | 512,417 | 389,807 | 194,903 |
+| Native CLI budget grid | 579,384 | 416,562 | 208,281 |
 
-These are arithmetic work requirements. Bucket overshoot,
-training, visibility probes, planning, validation, I/O and queues
-add work. Existing G6 elapsed time covers only short correctness
-prefixes. It cannot establish the full-panel operator rate or
-resource headroom. Walltimes remain unset. Resource admission
-requires the agreed release runtime and a permitted representative
-throughput check, or an author-approved batch-window split before
-freeze. No rows or batches can be dropped to fit a queue.
+| Batch | Live rows | Ingest seconds | Build or maintenance seconds, including trainer | Trainer seconds |
+|---|---:|---:|---:|---:|
+| 0 | 46,117 | 0.65 | 9.85 | 3.91 |
+| 1 | 92,234 | 21.58 | 16.90 | 4.55 |
+| 2 | 138,352 | 24.20 | 24.02 | 6.58 |
+
+## Projection for slower eligible hosts
+
+Qdrant final-benchmark preregistration amendment A7, verified at
+`6c1aa1ca43cc0bee65c45e3ca59e81159d38a081`, SHA-256
+`4b294e6264287f01d87525b07f80bdcc02442f131c4263c3605c19d2644b39e0`,
+records four authorized walltime extensions and attributes the
+pressure to host speed and large live sets. Its original and revised
+requests are distinct from measured slowdown ratios. For planning,
+use the upper end, **2.0×**, of the author's reported 1.8–2×
+slowdown as a conservative combined host and large-live-set
+scenario. No slow PostgreSQL node or full-size PostgreSQL snapshot
+has been measured. This is an admission scenario, not a verified
+upper bound.
+
+Use half the slowest calibration-batch rate for each scoring phase
+and double the maximum measured ingest-plus-maintenance seconds per
+live row. The grid also retains the observed overshoot multiplier
+of 1.003838. Then apply **1.5×** to the modeled slow-host duration
+and round up to full request hours. Use the real batch sizes and
+panel counts from the six verified plan ledgers. CLI-I and C-CLI
+are timing transfers from CLI, with no assumed centroid speedup
+and no measured W2 delete rate.
+
+| Workload | Seed | CLI projected → requested | CLI-I proxy | C-CLI proxy |
+|---|---:|---:|---:|---:|
+| W1 | Both | 55.75 → 84 h | 55.75 → 84 h | 55.75 → 84 h |
+| W2 | Both | 24.72 → 38 h | 24.72 → 38 h | 24.72 → 38 h |
+| W3 | 20261201 | 143.22 → 215 h | 143.22 → 215 h | 143.22 → 215 h |
+| W3 | 20261205 | 140.24 → 211 h | 140.24 → 211 h | 140.24 → 211 h |
+
+The [machine-readable projection](CLI_PG_SLOW_HOST_PROJECTION.json)
+pins the ledger and calibration hashes and lists every window.
+The previous calibration-node proposal of 54 jobs is superseded
+for scheduling. All three whole-workload requests exceed 24 h,
+and W3 remains binding.
+
+## Proposed submission plan and deadline
+
+Use one job per seed, arm and batch window. Extend each window
+through the latest successive batch that fits the 24-hour request
+limit. Charge each job for all mutations and maintenance from
+batch 0 through its endpoint, and for queries only in its
+assigned window. The windows below apply to each of CLI, CLI-I
+and C-CLI independently.
+
+| Workload | Seed | Inclusive batch windows | Walltime requests in window order |
+|---|---:|---|---|
+| W1 | Both | 0–7, 8–12, 13–16, 17–19, 20 | 23, 22, 21, 19, 10 h |
+| W2 | Both | 0–12, 13–20 | 23, 15 h |
+| W3 | 20261201 | 0–3, 4–5, 6–7, 8–9, then each batch 10–19 separately | 22, 18, 21, 23, 13, 13, 14, 15, 15, 16, 17, 17, 18, 19 h |
+| W3 | 20261205 | 0–3, 4–5, 6–7, 8–9, 10–11, then each batch 12–19 separately | 22, 18, 20, 22, 24, 14, 14, 15, 16, 16, 17, 18, 18 h |
+
+| Workload | Jobs, all arms and seeds | Requested node-hours | Requested CPU-hours at 8 CPUs/job |
+|---|---:|---:|---:|
+| W1 | 30 | 570 | 4,560 |
+| W2 | 12 | 228 | 1,824 |
+| W3 | 81 | 1,425 | 11,400 |
+| **Total** | **123** | **2,223** | **17,784** |
+
+At eight continuously available PostgreSQL slots the total
+requests imply a hard scheduling lower bound of about 278 hours.
+A longest-request-first simulation completes in **283 hours
+(11 days 19 hours)** with all jobs eligible immediately. This
+counts reserved walltime. Queue delays, staging, retries, merge
+validation and overlap with other PostgreSQL jobs are outside
+that simulation. At six continuously available slots the
+arithmetic minimum alone is 370.5 hours.
+
+To leave 19 December for final archive checks before the
+**20 December 2026 results freeze**, plan to finish execution
+by the start of 19 December (Europe/Rome). The eight-slot model
+puts the latest start at about **7 December, 05:00** with zero
+queue or validation delay. Target release by **5 December** to
+leave about two days for those delays under the model. Neither
+eight slots nor that start date is guaranteed. If queue or replay
+evidence invalidates the schedule, report it before relying on
+an extension. No registered batch or arm can be omitted under
+this draft.
 
 ## Current blockers
 
-Qdrant selected b_max = 500 for the two MLP arms from its W1
-validation pilot. The exploratory C-CLI choice still has no
-published selection receipt. The initial W3 calibration stopped
-during startup before scoring or training. The separately authorized
-corrected calibration, `26087302.pbs-m1.metacentrum.cz`, passed
-and has a verified archive. See the [calibration record](CLI_PG_W3_CALIBRATION.md).
-The 1.5× requests exceed 24 hours for W1 and W3. The author must
-approve the job partition and the C-CLI selection must be pinned
-before freeze. The replication protocol and separate submission
-authorization remain open. No replication test panels were opened.
-
-The final synthetic rehearsal also passed against a local release
-candidate compiled from the pinned pgvector overlay with
-`gcc -O2 -ffp-contract=off -fPIC -shared` and no fixture source.
-`nm -D` found neither CLI fixture symbol. The candidate
-`vector.so` SHA-256 is
-`4104dff09e40cc549175a578982c50388a8b0fd951080db601029a4c62cac3b7`.
-This is local binary evidence. The MetaCentrum binary/runtime gate
-must validate the exact artifacts staged there. The full WSL
-learned and corruption run passed 43 checkpoints and the offline
-suite passed 64 tests.
+**Draft, not ready for freeze.** All three arms now use
+`b_max = 500`; the separate C-CLI choice is pinned in the
+[preregistration](CLI_PG_REPLICATION_PREREGISTRATION.md). The
+corrected calibration passed and the earlier failed attempt is
+retained in the archive. The proposed 123-job partition needs
+the author's approval. The current runner still scores the
+whole plan and has no batch-window interface. Implement and
+validate window scoping, full-prefix replay, cross-window
+completeness and exact release staging before declaring
+readiness. A release-equivalent checksum-bound runtime/gate
+receipt is still required. The author freezes the verified
+protocol and authorizes submission in one step. No replication
+test panels were opened and no replication jobs were submitted.

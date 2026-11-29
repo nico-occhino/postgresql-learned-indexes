@@ -3,8 +3,10 @@
 C-CLI implements shared-spec Addendum C1, read from Qdrant commit
 `3e601a0948a03f5e18dea642e06c57ac754928e4`, SHA-256
 `9bd7bec3e3677160fd874ebe4507260fb5282be324a6ec3be185eb8fae259642`.
-The capacity remains pending Qdrant's separate C-CLI pilot.
-A fixed fixture capacity is only used for local correctness tests.
+The separate Qdrant C-CLI pilot selected `b_max = 500` at
+`73ea462f8f213964e7304e5c082bf03423bcbce1`, §9. This is the
+replication capacity for all three arms. Fixed fixture capacities
+only apply to local correctness tests.
 
 ## Model and publication
 

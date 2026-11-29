@@ -206,21 +206,22 @@ results on both seeds.
 
 ## 6. Staging and provisional time projections
 
-Job partitioning remains an author decision. The initial draft
-unit of one job per workload, seed and arm would give 18 jobs.
-The completed platform calibration projects margin-adjusted
-requests of 42 h for W1, 19 h for W2, and 108 h and 106 h for W3
-under the two seeds. These are explicit CLI-based transfer
-estimates for CLI-I and exploratory C-CLI. The 1.5× margin and
-all projection assumptions are recorded in the
-[calibration report](CLI_PG_W3_CALIBRATION.md).
+Job partitioning remains an author decision. The target-node
+calibration passed. The [slower-host readiness projection](CLI_PG_REPLICATION_READINESS.md#projection-for-slower-eligible-hosts)
+uses Qdrant A7's host and live-set lesson, the 2× slowdown scenario,
+and a separate 1.5× request margin. Full-workload requests are
+84 h for W1, 38 h for W2 and 215 h / 211 h for W3 under the two
+seeds. W3 remains binding. The previous 54-job calibration-node
+estimate is historical.
 
-The [window proposal](CLI_PG_W3_CALIBRATION.md#proposal-for-a-24-hour-queue-limit)
-retains every registered batch with a full mutation-prefix replay
-per window. It would fit the 24-hour request limit in the
-projection, subject to an approved and independently validated
-window runner. W3 is the binding case. Neither the longer requests
-nor the split are authorized by this draft.
+The [proposed partition](CLI_PG_REPLICATION_READINESS.md#proposed-submission-plan-and-deadline)
+fits the 24-hour request limit in the planning model, with 123 jobs
+and 17,784 requested CPU-hours at eight CPUs per job. Every job
+replays the full prefix through its final batch and evaluates only
+its assigned window. The author must approve the partition and
+the window runner must pass independent validation before this
+draft is ready for freeze. No submissions or extensions are
+authorized by this document.
 
 The staging wrapper
 [`stage_replication.sh`](../../native/cli/experiments/stage_replication.sh)
