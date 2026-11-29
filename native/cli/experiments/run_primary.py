@@ -15,7 +15,7 @@ import torch
 
 from native.cli.experiments.replication_contract import Inputs, emit, live_digest, require
 from native.cli.tests.smoke import apply_batch, digest, read_census, router_input
-from native.cli.trainer import CentroidRouter, Router, Settings, build, configure_runtime, maintain
+from native.cli.trainer import CentroidRouter, Router, Settings, build, configure_runtime, maintain, visible_insertions
 
 INDEX = "cli_primary_idx"
 TABLE = sql.Identifier("cli_primary")
@@ -160,6 +160,7 @@ def maintain_index(conn, inputs, ids, inserted_ids, batch, settings):
     require(np.array_equal(ids, actual), "preparation membership differs from plan")
     before["batch"] = batch
     vectors = router_input(inputs.corpus[ids.astype(np.int64) - 1])
+    inserted_ids = visible_insertions(inserted_ids, actual)
     inserted = np.isin(ids, inserted_ids)
     start = perf_counter()
     trained, trace = maintain(ids, vectors, old, inserted_ids, before["model"], before, settings)

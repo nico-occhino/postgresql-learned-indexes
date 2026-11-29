@@ -10,7 +10,7 @@ import numpy as np
 import psycopg
 from psycopg import sql
 
-from native.cli.trainer import Settings, build, configure_runtime, maintain
+from native.cli.trainer import Settings, build, configure_runtime, maintain, visible_insertions
 
 
 def digest(data):
@@ -137,7 +137,7 @@ def workload(conn, name, batches, corpus, root, settings, runtime, live_claims=N
             before = dict(zip(ids.tolist(), assignment.tolist()))
             state["batch"] = batch
             trained, trace = maintain(ids, router_input(corpus[ids.astype(np.int64) - 1]), assignment,
-                                      inserted.astype(np.uint64), state["model"], state, settings)
+                                      visible_insertions(inserted, ids), state["model"], state, settings)
             if trace["path"] not in ("noop", "idle_empty"):
                 outcome = conn.execute(
                     "SELECT cli_research.maintenance_publish(%s::regclass,%s,%s,%s::bigint[],%s::bigint[],%s,true)",
@@ -208,7 +208,7 @@ def main():
                         for name in ("insert", "delete")] for i in range(3)]
             workload(conn, label.lower(), batches, corpus, args.out, settings, runtime, manifest["live"], centroid=args.centroid)
         workload(conn, "small_delete", [(np.arange(1, 121), np.empty(0, np.int64)),
-                                       (np.arange(121, 139), np.arange(1, 19)),
+                                       (np.arange(121, 139), np.r_[1:13, 121:127]),
                                        (np.empty(0, np.int64), np.arange(19, 42))],
                  tiny, args.out, settings, runtime, bucket_max=90, centroid=args.centroid)
 

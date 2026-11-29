@@ -234,6 +234,13 @@ def build(ids: np.ndarray, vectors: np.ndarray, bucket_max: int, settings: Setti
                  "cluster_seed": kmeans_seed, "init_seed": init_seed, "shuffle_seed": shuffle_seed}
 
 
+def visible_insertions(inserted_ids: np.ndarray, live_ids: np.ndarray) -> np.ndarray:
+    """Retain the plan order of inserts that survived the batch's deletes."""
+    # Constant-R draws deletes after adding the batch, so a new ID may
+    # also be deleted before maintenance. Entropy uses the visible cohort.
+    return inserted_ids[np.isin(inserted_ids, live_ids)]
+
+
 def maintain(ids: np.ndarray, vectors: np.ndarray, assignment: np.ndarray, inserted: np.ndarray,
              payload: bytes, state: dict, settings: Settings) -> tuple[bytes, dict]:
     check_input(ids, vectors)

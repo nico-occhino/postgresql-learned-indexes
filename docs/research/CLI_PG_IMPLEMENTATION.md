@@ -429,3 +429,60 @@ rows. Earlier G5 and G6 fixtures exercise replay with eligible rows.
 The full native suite passed 43 checkpoints, including both trigger
 cases grouped under one DEDRIFT checkpoint. These are correctness
 fixtures. No test panel or benchmark job was run.
+
+## Constant-R maintenance cohort correction
+
+The first W2 jobs at release `6510d07cc1ca051ae3c99913f4054a41a1550a32`
+each built batch 0 and stopped at batch 1 with the trainer's
+model/map or snapshot membership error. PBS recorded exit 1.
+The failed archives were preserved for diagnosis. They do not
+contribute measurements to the frozen replication.
+
+The mutation ledger inserts rows before drawing random deletions
+from the resulting population. A newly inserted ID can therefore
+also be deleted in the same batch. The runner passed the complete
+insert-event list to `maintain`, which accepts only members of
+the post-delete visible census. In primary W2 batch 1 (seed
+20261201), 14,124 of 45,000 insert events were also deleted, so
+only 30,876 new IDs were visible. In pilot W2 (seed 20261202),
+the corresponding quantities were 14,107 and 30,893. The pilot
+reproduced the exception through the primary maintenance entry
+point for all three arms on the exact hook-free release binary.
+The heap ledger and posting census both contained 100,000 IDs
+and the same 100,000 assignments. There were 400 model outputs
+and 400 ordered map rows in each arm, with no unmapped assignments.
+The model was LMI1 for CLI and CLI-I and CLC1 for C-CLI.
+
+Intersect the input insert-event list with the independently
+verified visible census, retaining its original order, before
+calling the trainer. Use that same visible cohort in the
+insert-logit diagnostics. The strict trainer check stays in place.
+Visible population sizes, allocated bucket rows, empty-bucket
+handling, triggers, seeds, publication, WAL and the frozen
+replication design keep their existing definitions.
+
+The earlier G6 delete smoke selected every deletion from rows
+that existed before the batch. It exercised VACUUM and posting
+pruning while leaving the insert-event list a subset of the
+post-delete census. Its first mixed batch now deletes six
+freshly inserted IDs. The three-arm driver fixture also uses two
+Constant-R maintenance batches, with deletion samples drawn
+from both previous rows and new rows. The new fixture reproduces
+the original error on the old driver and exercises the repaired
+primary and independent validator entry points.
+
+W1 and W3 have zero deletions in their frozen ledgers. Filtering
+preserves their entire insert sequences, including event order,
+so the correction is confined to W2 for this study. See the
+[replication launch record](CLI_PG_REPLICATION_LAUNCH.md) for the
+failed attempts, replacement job IDs and evidence fingerprints.
+
+The rerun passed 66 offline tests, 13 G5 reference cases and
+three byte-identical training repeats. The full native suite
+passed 46 checkpoints, including the corrected G6 delete and
+restart path, recovery twin, and concurrent publication. The
+three-arm driver/validator fixture checked 144 search settings
+and nine independent Float64 audits. All three exact-binary W2
+pilot replays published generation 2 and retained the pinned
+100,000-row census. Each agreed with the exhaustive SQL
+correctness query and passed monotone candidate coverage.

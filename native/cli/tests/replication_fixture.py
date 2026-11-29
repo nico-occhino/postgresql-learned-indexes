@@ -1,4 +1,4 @@
-"""A synthetic two-arm driver/validator rehearsal, isolated from test panels."""
+"""Three-arm Constant-R regression through the primary driver and validator."""
 
 import argparse
 import json
@@ -33,22 +33,25 @@ def fixture(inputs, arm):
         sub.mkdir()
         new = np.arange(start, end, dtype="<u4")
         new.tofile(sub / "insert.u32")
-        (sub / "delete.u32").write_bytes(b"")
-        live = np.concatenate((live, new))
+        # Draw deletions from both old and newly inserted rows. The
+        # trainer must see only surviving inserts, in their event order.
+        deleted = np.concatenate((live[:len(new) // 2], new[:len(new) - len(new) // 2])) if batch else live
+        deleted.tofile(sub / "delete.u32")
+        live = np.setdiff1d(np.concatenate((live, new)), deleted)
         vectors = corpus[live - 1].astype(np.float64)
         v = vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
         q = query.astype(np.float64)
         q /= np.linalg.norm(q, axis=1, keepdims=True)
         ids = live[np.argsort(-(q @ v.T), axis=1, kind="stable")[:, :k]]
         ids.astype("<u8").tofile(sub / "test.gold.u64")
-        batches.append({"index": batch, "inserts": len(new), "deletes": 0,
+        batches.append({"index": batch, "inserts": len(new), "deletes": len(deleted),
                         "live_count": len(live), "live_sha256": live_digest(live),
                         "sets": {"test": {"queries": "test.queries.f32", "n": len(query),
                                           "gold": f"batch_{batch:02d}/test.gold.u64"}}})
     hashes = {str(p.relative_to(plan)): sha_file(p) for p in plan.rglob("*") if p.is_file()}
-    (plan / "plan.json").write_text(json.dumps({"seed": 71, "scenario": "insert_only", "rows": len(corpus),
+    (plan / "plan.json").write_text(json.dumps({"seed": 71, "scenario": "constant_r", "rows": len(corpus),
                                                "batches": batches, "files": hashes}))
-    (inputs / "job.json").write_text(json.dumps({"profile": "fixture", "workload": "W1", "arm": arm,
+    (inputs / "job.json").write_text(json.dumps({"profile": "fixture", "workload": "W2", "arm": arm,
                                                  "seed": 71, "spec_sha256": SPEC_SHA256, "b_max": 90,
                                                  "k": k, "dimensions": dims, "grid": [2, 8, 32],
                                                  "exhaustive": 1000,
@@ -95,8 +98,11 @@ def main():
         with psycopg.connect(host=str(args.socket), dbname=db) as conn:
             run(conn, bundle, output, runtime)
         result = validate(bundle, output)
-        assert result["counts"] == {"stored_samples": 288, "float64_audits": 3,
+        assert result["counts"] == {"stored_samples": 240, "float64_audits": 3,
                                      "queries_at_budget": 48, "batch_panels": 3, "batches": 3}
+        batch_rows = [json.loads(row) for row in (output / "batches.jsonl").read_text().splitlines()]
+        assert [row["live_count"] for row in batch_rows] == [120, 120, 120]
+        assert all(row["batch_logit_mean"] is not None for row in batch_rows[1:])
         reject_bad_work(bundle, output)
         (output / "validation.json").write_text(json.dumps(result, sort_keys=True) + "\n")
         completed.append((bundle, output))
