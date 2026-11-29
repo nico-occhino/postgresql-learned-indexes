@@ -1,5 +1,9 @@
 # PostgreSQL CLI replication readiness
 
+**READY FOR FREEZE, 29 November 2026.** Option A is selected. The
+local W1 replay gate passed. Freeze and cluster submission await
+author approval.
+
 ## Implemented and verified locally
 
 The [primary driver](../../native/cli/experiments/run_primary.py)
@@ -94,78 +98,144 @@ and double the maximum measured ingest-plus-maintenance seconds per
 live row. The grid also retains the observed overshoot multiplier
 of 1.003838. Then apply **1.5×** to the modeled slow-host duration
 and round up to full request hours. Use the real batch sizes and
-panel counts from the six verified plan ledgers. CLI-I and C-CLI
+panel counts from the three verified seed-20261201 plan ledgers. CLI-I and C-CLI
 are timing transfers from CLI, with no assumed centroid speedup
 and no measured W2 delete rate.
 
-| Workload | Seed | CLI projected → requested | CLI-I proxy | C-CLI proxy |
-|---|---:|---:|---:|---:|
-| W1 | Both | 55.75 → 84 h | 55.75 → 84 h | 55.75 → 84 h |
-| W2 | Both | 24.72 → 38 h | 24.72 → 38 h | 24.72 → 38 h |
-| W3 | 20261201 | 143.22 → 215 h | 143.22 → 215 h | 143.22 → 215 h |
-| W3 | 20261205 | 140.24 → 211 h | 140.24 → 211 h | 140.24 → 211 h |
+## Replication options for the 12 December target
 
-The [machine-readable projection](CLI_PG_SLOW_HOST_PROJECTION.json)
-pins the ledger and calibration hashes and lists every window.
-The previous calibration-node proposal of 54 jobs is superseded
-for scheduling. All three whole-workload requests exceed 24 h,
-and W3 remains binding.
+The 29 November redesign supersedes the 123-job plan. Both
+options use seed 20261201 and every registered snapshot of each
+workload. Keep exact PostgreSQL stored-halfvec sequential SQL
+gold for every query and retain the planner's original source gold
+for a separate comparison. Qdrant's stored gold uses a different
+storage normalization. It cannot replace the PostgreSQL SQL oracle.
 
-## Proposed submission plan and deadline
+Use 32 evenly spread queries per snapshot and panel for the
+exhaustive CLI control. Every other query retains every finite
+budget in its registered subset. The subsets are computed from
+both archived b_max 500 validation curves (MLP and centroid),
+using the first brackets for W@0.90 and R@30 at 50K, with one
+guard point on each available side. They contain 4–12 finite
+settings rather than 17 in A, and 5–11 in B. The machine-readable
+[option manifest](CLI_PG_REPLICATION_OPTIONS.json) pins all six
+pilot row checksums, all three source ledgers, and every range
+and budget. The [generator](../../native/cli/experiments/design_windows.py)
+verifies the hashes before projecting. It charges each prefix
+again, gives no speed credit to centroid routing, and retains the
+cost of all exact SQL gold.
 
-Use one job per seed, arm and batch window. Extend each window
-through the latest successive batch that fits the 24-hour request
-limit. Charge each job for all mutations and maintenance from
-batch 0 through its endpoint, and for queries only in its
-assigned window. The windows below apply to each of CLI, CLI-I
-and C-CLI independently.
+| Option | Included W3 panels | Jobs | Requested node-hours | Requested CPU-hours at 8 CPUs/job | Eight-slot makespan |
+|---|---|---:|---:|---:|---:|
+| **A (recommended)** | MQ, IDS, OOD | 17 | 309 | 2,472 | 45 h |
+| **B** | MQ | 11 | 192 | 1,536 | 25 h |
 
-| Workload | Seed | Inclusive batch windows | Walltime requests in window order |
-|---|---:|---|---|
-| W1 | Both | 0–7, 8–12, 13–16, 17–19, 20 | 23, 22, 21, 19, 10 h |
-| W2 | Both | 0–12, 13–20 | 23, 15 h |
-| W3 | 20261201 | 0–3, 4–5, 6–7, 8–9, then each batch 10–19 separately | 22, 18, 21, 23, 13, 13, 14, 15, 15, 16, 17, 17, 18, 19 h |
-| W3 | 20261205 | 0–3, 4–5, 6–7, 8–9, 10–11, then each batch 12–19 separately | 22, 18, 20, 22, 24, 14, 14, 15, 16, 16, 17, 18, 18 h |
+Both omit seed 20261205, CLI-I on W1, the finite budgets outside
+the registered subsets, and 968 of 1,000 exhaustive CLI control
+queries per retained snapshot/panel. B additionally drops W3 IDS
+and OOD for all arms. Neither option drops test queries from its
+retained finite sweeps or omits any batch. The audit cut alone
+removes 113.09 billion score calls in A and 56.67 billion in B.
+At the slowed native-exhaustive rate with the 1.5× margin this
+removes 241.8 and 121.2 modeled hours, respectively, before
+repartitioning and rounding. These are saved control costs,
+independent of the unchanged exact SQL pass. Less exhaustive
+coverage reduces sensitivity to rare execution defects. Narrow
+grids can also miss a PostgreSQL crossing or produce wider
+interpolation brackets. Report non-attainment and first-point
+bounds explicitly and keep the exhaustive point out of interpolation.
 
-| Workload | Jobs, all arms and seeds | Requested node-hours | Requested CPU-hours at 8 CPUs/job |
-|---|---:|---:|---:|
-| W1 | 30 | 570 | 4,560 |
-| W2 | 12 | 228 | 1,824 |
-| W3 | 81 | 1,425 | 11,400 |
-| **Total** | **123** | **2,223** | **17,784** |
+| Workload and arms | A windows and request per arm | B windows and request per arm |
+|---|---|---|
+| W1, CLI and C-CLI | 0–20 (24 h) | 0–20 (24 h) |
+| W2, CLI, CLI-I and C-CLI | 0–20 (11 h) | 0–20 (11 h) |
+| W3, CLI, CLI-I and C-CLI | 0–8 (23 h), 9–13 (22 h), 14–18 (23 h), 19 (8 h) | 0–13 (23 h), 14–19 (14 h) |
 
-At eight continuously available PostgreSQL slots the total
-requests imply a hard scheduling lower bound of about 278 hours.
-A longest-request-first simulation completes in **283 hours
-(11 days 19 hours)** with all jobs eligible immediately. This
-counts reserved walltime. Queue delays, staging, retries, merge
-validation and overlap with other PostgreSQL jobs are outside
-that simulation. At six continuously available slots the
-arithmetic minimum alone is 370.5 hours.
+The simulation assigns the longest requests first to the
+earliest free of eight slots. It uses rounded requests under the
+2× slowdown and additional 1.5× margin. With a 12 December
+00:00 CET completion target, the latest zero-delay starts are
+10 December 03:00 for A and 10 December 23:00 for B. A start on
+5 December leaves about five days beyond A's modeled execution
+for queueing and acceptance. Existing jobs reduce available
+slots, and neither queue times nor full-scale rates were measured.
+Choose A to preserve panel-level replication of the Shift
+finding when capacity allows. Choose B before freeze if the
+time or slot budget favors MQ only.
 
-To leave 19 December for final archive checks before the
-**20 December 2026 results freeze**, plan to finish execution
-by the start of 19 December (Europe/Rome). The eight-slot model
-puts the latest start at about **7 December, 05:00** with zero
-queue or validation delay. Target release by **5 December** to
-leave about two days for those delays under the model. Neither
-eight slots nor that start date is guaranteed. If queue or replay
-evidence invalidates the schedule, report it before relying on
-an extension. No registered batch or arm can be omitted under
-this draft.
+## Readiness and launch gates
 
-## Current blockers
+The proposed partition uses a maximum 24 h request per job and
+requires full-prefix replay. All three arms use b_max = 500.
+Option A is selected for the draft. The author freezes the
+protocol and authorizes submission. Final admission requires the exact
+hook-free runtime and gate receipt, checksum-verified input
+staging and available resources. No replication data or jobs
+are part of the local verification.
 
-**Draft, not ready for freeze.** All three arms now use
-`b_max = 500`; the separate C-CLI choice is pinned in the
-[preregistration](CLI_PG_REPLICATION_PREREGISTRATION.md). The
-corrected calibration passed and the earlier failed attempt is
-retained in the archive. The proposed 123-job partition needs
-the author's approval. The current runner still scores the
-whole plan and has no batch-window interface. Implement and
-validate window scoping, full-prefix replay, cross-window
-completeness and exact release staging before declaring
-readiness. A release-equivalent checksum-bound runtime/gate
-receipt is still required. The author freezes the verified
-protocol and authorizes submission in one step. No replication
-test panels were opened and no replication jobs were submitted.
+## Local window-runner gate
+
+The gate uses the archived W1 validation plan for seed 20261202,
+SHA-256 `985cd223cd12bc2445d03dcc8c19fcb7ece6d53efcec0f3c483d318f50674afb`.
+The fixture keeps the first three batches (100,000, 145,000 and
+190,000 live rows), the actual CLIP-768 halfvec corpus prefix,
+and two archived validation queries. It uses b_max 500 and one
+exhaustive CLI query per snapshot to exercise the sampling path.
+It opens no primary test panel.
+
+For each arm, stage the unwindowed 0–2 control and the 0–0 and
+1–2 windows from the same advertised commit. The fixture
+decodes the selected generation and model bytes, including CLC1
+for C-CLI, and the ordered directory and posting-chain SHA-256
+values. It compares the entire serialization at each window's
+first batch with the unwindowed state. The independent validator
+requires only the assigned query rows and accepts the complete
+prefix receipt. The archive reader also rejects missing and
+duplicate coverage. The PostgreSQL probe is fixture-only.
+
+```sh
+CLI_CENTROID_NATIVE=1 CLI_REPLICATION_TEST_PYTHON="$PINNED_PYTHON" \
+  bash native/lmi/tests/run_wsl.sh --cli-storage
+"$PINNED_PYTHON" -m native.cli.tests.window_fixture prepare \
+  --plan "$W1_VALIDATION_PLAN" --corpus "$PINNED_CORPUS" --output "$FIXTURE"
+bash native/cli/experiments/stage_replication.sh \
+  "$REVISION" origin "$BRANCH" "$JOB_INPUTS" "$JOB_STAGE"
+bash "$JOB_STAGE/run_replication.pbs" --check-stage "$JOB_STAGE"
+# Run from the source extracted from the verified stage.
+"$PINNED_PYTHON" -m native.cli.tests.window_fixture run \
+  --socket "$FIXTURE_SOCKET" --inputs "$JOB_STAGE/inputs" --output "$JOB_OUTPUT"
+"$PINNED_PYTHON" -m native.cli.tests.window_fixture compare \
+  --stages "$FIXTURE/stages" --outputs "$FIXTURE/output"
+```
+
+**Passed on PostgreSQL 18.6.** All nine staged fixture runs used
+`6a066113b179bc1ba77d358e3984e2899122856f`. For each arm, the
+two start-state serializations matched byte for byte. The windows
+produced nine settings per arm, matching the unwindowed control's
+ordered query IDs, returned neighbors, distances and counters.
+The assembler rejected both missing and duplicate coverage for
+every arm. Nine archive manifests and the copied aggregate
+manifest verified independently. The offline suite passed all
+66 tests. The staged launcher also refused a draft and wrote a
+verified failure archive before invoking the primary driver.
+
+A separate local C-CLI 1–2 run from the same stage passed the
+independent validator with a hook-free build and reproduced all
+six window settings. The oracle used `Seq Scan` and `Sort`.
+ANN used the named `cli_primary_idx` scan with an incremental
+sort. The local hook-free `vector.so` SHA-256 is
+`2bcb125467b78214d69ec831daaaf7b76fef27122fa5c9d60cf3a55c8ed974d5`.
+Its validation receipt SHA-256 is
+`139c371f97ab64da0255919162da513480632511bdcd52ee547efdb95142753d`.
+The final approved cluster runtime and its binary-bound gate
+receipt still need to be packaged and admitted.
+
+| Local evidence | SHA-256 |
+|---|---|
+| Derived W1 fixture plan | `dc2665938ce87050da91de3feca10dd3eb0c53979eb37af79ede212e1b7f53b7` |
+| Derived W1 fixture corpus | `e920e3464635221bf075e1d498c0159146db8c7b179602a6f0787dc75ffa3222` |
+| [Window fixture receipt](CLI_PG_WINDOW_FIXTURE_EVIDENCE.json) | `ceceb1c0cd6d64a47075cfdadf3a0ac0db9a7fb114986b7eaea03c765d21f737` |
+| Aggregate archive `SHA256SUMS` | `051551c78e698e8049dba17a064549f7baf046f8fc2adb8720cd33f25c2afb2d` |
+
+Full fixture artifacts remain outside Git in
+`Research-Results/2026-11-29-pg-cli-windows`.

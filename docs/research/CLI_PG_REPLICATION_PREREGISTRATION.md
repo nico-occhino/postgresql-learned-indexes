@@ -1,13 +1,9 @@
 # PostgreSQL CLI final-benchmark replication extension
 
-**Draft, 28 November 2026.** Target-platform calibration is
-complete, and all three capacity choices are pinned. The author
-must approve the job partition before this can be marked ready
-for freeze. No PostgreSQL CLI selection pilot, primary run, or
-test-panel inspection is authorized
-by this document. The shared CLI algorithm is frozen. This
-PostgreSQL protocol, the release and the cluster submission remain
-separate decisions.
+**Status: READY FOR FREEZE.** 29 November 2026. Option A is the
+selected draft design. The local W1 replay and archive gate passed. The shared CLI algorithm and all three
+capacity choices are pinned. The author freezes the protocol
+and authorizes submission.
 
 ## 1. Scope and source pins
 
@@ -78,8 +74,10 @@ replay, or fine-tuning.
 ## 3. Identical streams, panels and PostgreSQL gold
 
 Use the shared 1M SISAP23 CLIP-768 corpus and the exact archived
-mutation and query artifacts for both plan seeds **20261201** and
-**20261205**. Treat seed 20261205 as replication of 20261201.
+mutation and query artifacts for plan seed **20261201**. The second
+seed remains with the Qdrant study. Under recommended option A,
+retain CLI and C-CLI on W1–W3, and CLI-I on W2 and W3. Option B
+has the same scope except that W3 keeps MQ only.
 
 | Workload | All snapshots to collect | Batches used for mean contrasts | Test panels |
 |---|---|---|---|
@@ -87,8 +85,7 @@ mutation and query artifacts for both plan seeds **20261201** and
 | W2 Constant-R, random deletion | 0–20 | 1–20 | `test`, 1,000 queries |
 | W3 Shift | 0–19 | 0–19 | `mq`, `ids`, `ood`, 1,000 each per snapshot |
 
-Uniform panels reuse the parent panel seed 20261203, including
-between plan seeds. W3 uses the matching per-plan holdouts and
+Uniform panels reuse the parent panel seed 20261203. W3 uses the matching per-plan holdouts and
 batch-specific IDS queries. Independently verify corpus prefix,
 plan seed/scenario, ordered query IDs and input bytes, and every
 batch's live ID count and SHA-256. Seed 20261202 stays outside the
@@ -113,10 +110,25 @@ from PostgreSQL's and are not imported as PostgreSQL gold.
 ## 4. Work grid and frozen-analysis proposal
 
 The parent grid is 1K, 2K, 3.5K, 5K, 7K, 10K, 14K, 20K, 28K,
-40K, 50K, 56K, 80K, 113K, 160K, 226K and 320K. The 2M
-setting is a correctness control and is excluded from fitted
-work/recall results. Count vectors actually scored after resolving
-visibility, including whole-bucket overshoot. Each row stores the
+40K, 50K, 56K, 80K, 113K, 160K, 226K and 320K. Use the selected
+option's exact per-batch, per-panel subsets from
+[the window design receipt](CLI_PG_REPLICATION_OPTIONS.json).
+Take the union of the validation pilot's CLI and C-CLI brackets
+for 0.90 recall and 50,000 scored, plus one available grid point
+outside each end of each bracket. If finite-budget validation
+never reaches recall 0.90, retain the two highest finite points
+for that curve. If validation never reaches 50,000 scored, no
+fixed-work bracket is added for that curve. Use the same retained
+settings for all retained arms at each snapshot. CLI-I borrows
+the shared grid and may have additional censored results.
+
+Run the 2M exhaustive CLI control at 32 fixed positions per
+batch/panel, using indices floor(j × n / 32) for j = 0–31 in
+the archived query order. It remains outside the work/recall
+curves. Exact PostgreSQL SQL gold and the archived source gold
+comparison retain all 1,000 queries per retained panel. Count
+vectors scored after resolving visibility, including whole-bucket
+overshoot. Each row stores the
 requested budget and work separately. Use exact named CLI plans.
 A sequential fallback fails the scan gate.
 
@@ -129,7 +141,7 @@ A sequential fallback fails the scan gate.
 - **Secondary R@30 at 50K** interpolates mean G1 recall at 50,000
   actual vectors scored. A missing bracket is reported. Merely
   asking for a 50K soft budget does not establish that work.
-- **Paired inference.** For each seed and workload/panel use
+- **Paired inference.** For each workload/panel use
   10,000 batch-stratified query bootstrap resamples with seed
   20261204. Within each batch, keep query pairing across arms,
   grids and engines, and equally weight included batches.
@@ -139,8 +151,8 @@ A sequential fallback fails the scan gate.
   by mean W of CLI, plus the paired difference in R@30 at 50K.
   Report 95% percentile intervals, joint attainment share and
   the share of valid bootstrap draws. Ratios with fewer than
-  80% jointly attained batches are descriptive. Run seed
-  20261205 separately and report agreement or disagreement.
+  80% jointly attained batches are descriptive. The one-seed
+  result does not estimate variation between mutation streams.
 - If latency is recorded in the final release, use server-side
   warm, single-client timings in a separate untraced pass with
   the same results and named plan. Only compare latency under
@@ -159,7 +171,7 @@ record physical slots, tombstones, visibility probes, vectors
 scored, WAL bytes, phase/lock times, size, hardware, threads and
 database build/runtime identity. Distinguish unsupported, missing
 and zero counters. Record model and storage changes and negative
-results on both seeds.
+results on the retained seed.
 
 ## 5. Release and per-job gates
 
@@ -191,10 +203,13 @@ results on both seeds.
    Both cases passed locally. Repeat before admitting the primary
    release, even if the benchmark streams never fire.
 5. **Completeness and independent oracle.** Require every
-   (batch, panel, query, arm, budget) row, and 1,000 evenly spaced
-   stored-vector read-backs at first and last snapshots per arm
+   (batch, panel, query, arm, registered budget) row and the
+   32-query control sample. Require 1,000 evenly spaced
+   stored-vector read-backs at first and last snapshots per window
    against corpus bits. Exhaustive-budget G1 mean recall must be
-   at least 0.999 for every batch and panel. Require monotone
+   at least 0.999 on each batch/panel sample. This verifies the
+   sampled exhaustive path and does not bound rare failures
+   outside the sample. Require monotone
    work per query along the grid and exact no-fallback plan
    evidence. Record first failure and preserve that archive.
    A failed scientific gate stops the affected workload. No
@@ -204,42 +219,33 @@ results on both seeds.
    files before analysis. Keep failed and negative results, record
    code/run identifiers and record verifier commands.
 
-## 6. Staging and provisional time projections
+## 6. Staging and walltime
 
-Job partitioning remains an author decision. The target-node
-calibration passed. The [slower-host readiness projection](CLI_PG_REPLICATION_READINESS.md#projection-for-slower-eligible-hosts)
-uses Qdrant A7's host and live-set lesson, the 2× slowdown scenario,
-and a separate 1.5× request margin. Full-workload requests are
-84 h for W1, 38 h for W2 and 215 h / 211 h for W3 under the two
-seeds. W3 remains binding. The previous 54-job calibration-node
-estimate is historical.
+The recommended single-seed design is **option A** in the
+[readiness report](CLI_PG_REPLICATION_READINESS.md) and its
+[machine-readable manifest](CLI_PG_REPLICATION_OPTIONS.json).
+The manifest SHA-256 is
+`9545019e088b07939abec2b819e4bda1eefda2dc897da48826592ff962bbfd33`.
+A retains every planned W3 panel, costs 309 requested node-hours
+across 17 windows, and takes 45 hours in the eight-slot model.
+B retains MQ and costs 192 node-hours across 11 windows with a
+25-hour modeled makespan. Each arm/window requests at most 24 h,
+replays from batch 0 through its last batch, and evaluates exactly
+the inclusive range in the manifest. The merged independent
+receipts must cover each kept batch exactly once. The local
+[window gate](CLI_PG_REPLICATION_READINESS.md#local-window-runner-gate)
+passed for CLI, CLI-I and C-CLI.
 
-The [proposed partition](CLI_PG_REPLICATION_READINESS.md#proposed-submission-plan-and-deadline)
-fits the 24-hour request limit in the planning model, with 123 jobs
-and 17,784 requested CPU-hours at eight CPUs per job. Every job
-replays the full prefix through its final batch and evaluates only
-its assigned window. The author must approve the partition and
-the window runner must pass independent validation before this
-draft is ready for freeze. No submissions or extensions are
-authorized by this document.
+The stage is immutable and sourced from an advertised pushed
+commit. The launcher checks the source, plan, corpus, runtime,
+release receipt and option manifest. The validator independently
+replays the ledger and checks the assigned records. The analyzer
+admits only complete, disjoint window coverage. Full raw receipts
+remain outside Git.
 
-The staging wrapper
-[`stage_replication.sh`](../../native/cli/experiments/stage_replication.sh)
-verifies the advertised remote commit, archives pushed source,
-writes `inputs.sha256` and `STAGE.sha256`, and makes the stage
-read-only. [`run_replication.pbs`](../../native/cli/experiments/run_replication.pbs)
-verifies it before and after copying to scratch and archives
-`SHA256SUMS` with a terminal marker. It invokes the primary driver
-and independent validator from the committed source. The actual
-release runtime receipt and admitted primary stage inputs remain
-pending. The launcher refuses a draft protocol, an unresolved
-selection, and a job manifest outside the registered arms, seeds
-and workloads. No draft stage contains benchmark panels or a
-submission command.
-
-The draft packaging wrapper was verified against an advertised
-commit in a disposable local Git repository. A valid package
-passed `--check-stage`, the launcher refused the draft before
-invoking its marker driver, the failure archive checksums passed,
-and a tampered `job.json` failed checksum verification. These
-tests used synthetic metadata and no benchmark inputs.
+When freezing, record the timestamp, commit, manifest SHA-256
+and one exact selected-option line (for example,
+`**Selected option: A.**`). The launcher requires this line and
+a `**Status: FROZEN ...` line before admitting a primary manifest.
+The checksum-bound hook-free runtime stage remains a launch
+gate after approval.
