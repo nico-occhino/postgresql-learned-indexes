@@ -204,7 +204,7 @@ def evaluate(conn, inputs, batch, rows, gold, plans, notices):
             plan, truth = oracle(conn, params)
             emit(gold, dict(identity, **truth, source=source.tolist()))
             emit(plans, dict(identity, budget=None, plan=plan))
-            for budget in (*inputs.grid, inputs.exhaustive):
+            for budget in inputs.budgets(batch, panel_name, order, len(panel.ids)):
                 plan, result = approximate(conn, params, budget, notices)
                 returned = set(result["returned"])
                 result["g1"] = len(returned & set(truth["ties"])) / inputs.k
@@ -214,7 +214,7 @@ def evaluate(conn, inputs, batch, rows, gold, plans, notices):
                 emit(plans, dict(identity, budget=budget, plan=plan))
 
 
-def run(conn, inputs, output, config):
+def run(conn, inputs, output, config, *, fixture_state=None):
     notices = []
     conn.add_notice_handler(lambda Diagnostic: notices.append(Diagnostic.message_primary))
     settings = Settings()
@@ -232,7 +232,7 @@ def run(conn, inputs, output, config):
                         "unsupported_counters": ["isolated_lock_wait_seconds", "untraced_server_latency"]})
         conn.commit()
         live = np.zeros(inputs.rows + 1, dtype=bool)
-        for batch, claim in enumerate(inputs.batches):
+        for batch, claim in enumerate(inputs.batches[:inputs.last + 1]):
             lsn = conn.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
             conn.commit()
             start = perf_counter()
@@ -264,7 +264,11 @@ def run(conn, inputs, output, config):
                                allocated_buckets=len(sizes), residual_overflow=sum(n > inputs.job["b_max"] for n in sizes),
                                max_mean=max(sizes) * len(sizes) / len(ids), ingest_wall_seconds=ingest,
                                wal_cluster_delta=int(wal), index_bytes=install_size, table_total_bytes=relation_size))
-            if batch in (0, len(inputs.batches) - 1):
+            if batch < inputs.first:
+                continue
+            if fixture_state is not None:
+                fixture_state(conn, batch)
+            if batch in (inputs.first, inputs.last):
                 write_sample(conn, ids, inputs.corpus, batch, stored)
             evaluate(conn, inputs, batch, rows, gold, plans, notices)
 

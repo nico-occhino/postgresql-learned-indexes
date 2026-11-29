@@ -73,7 +73,7 @@ protocol=docs/research/CLI_PG_REPLICATION_PREREGISTRATION.md
 grep -q '^\*\*Status: FROZEN' "$work/source/$protocol"
 read -r protocol_receipt <"$stage/inputs/frozen_protocol.sha256"
 [[ $protocol_receipt == "$(cd "$work/source" && sha256sum "$protocol")" ]]
-python3 - "$stage/inputs" <<'PYJOB'
+python3 - "$stage/inputs" "$work/source/$protocol" <<'PYJOB'
 import json
 from pathlib import Path
 import sys
@@ -81,12 +81,15 @@ import sys
 i = Path(sys.argv[1])
 job = json.loads((i / "job.json").read_text())
 choice = json.loads((i / "selection.json").read_text())
+protocol = Path(sys.argv[2]).read_text().splitlines()
 if not (job.get("workload") in {"W1", "W2", "W3"}
         and job.get("arm") in {"CLI", "CLI-I", "C-CLI"}
-        and job.get("seed") in {20261201, 20261205}
-        and job.get("b_max") in {500, 1000, 2000}
+        and job.get("seed") == 20261201
+        and job.get("option") in {"A", "B"}
+        and f'**Selected option: {job["option"]}.**' in protocol
+        and job.get("b_max") == 500
         and job["b_max"] == choice.get("b_max")
-        and (job["b_max"] == 500 if job.get("arm") != "C-CLI" else
+        and (job.get("arm") != "C-CLI" or
              job.get("c1_sha256") == "9bd7bec3e3677160fd874ebe4507260fb5282be324a6ec3be185eb8fae259642")
         and job.get("spec_sha256") == "8ad6afc0f3180001230fc5c0e040e28c5e2754dc23dd41d6a017a3b0e695de03"):
     raise SystemExit("unadmitted CLI job manifest")
@@ -97,6 +100,6 @@ mkdir "$work/runtime"
 tar --no-same-owner -xzf "$stage/inputs/runtime.tar.gz" -C "$work/runtime"
 export CLI_SOURCE_REVISION
 CLI_SOURCE_REVISION=$(<"$stage/revision.txt")
-"$stage/inputs/runner/run-primary" "$work/source" "$stage/inputs" "$results"     >"$results/primary.log" 2>&1
-"$stage/inputs/runner/validate-primary" "$work/source" "$stage/inputs" "$results"     >"$results/validator.log" 2>&1
+bash "$work/source/native/cli/experiments/run_primary_release.sh" "$work/source" "$stage/inputs" "$results" "$work/runtime" >"$results/primary.log" 2>&1
+bash "$work/source/native/cli/experiments/validate_primary_release.sh" "$work/source" "$stage/inputs" "$results" "$work/runtime" >"$results/validator.log" 2>&1
 [[ -s $results/validation.json ]]

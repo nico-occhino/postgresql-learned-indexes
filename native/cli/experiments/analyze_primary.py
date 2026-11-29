@@ -1,6 +1,7 @@
 """Paired first-crossing analysis of independently validated CLI arm archives."""
 
 import argparse
+from itertools import chain
 from pathlib import Path
 
 import numpy as np
@@ -43,15 +44,38 @@ def receipt(path):
         require(sha_file(path / f"{name}.jsonl") == wanted, "post-validation artifact checksum mismatch")
 
 
+def rows_for_windows(inputs, archives):
+    """Admit independent receipts before exposing an arm's ordered rows."""
+    windows = []
+    for archive in archives:
+        receipt(archive)
+        gate = read_json(archive / "validation.json")
+        actual = {k: v for k, v in gate["job"].items() if k != "window"}
+        expected = {k: v for k, v in inputs.job.items() if k != "window"}
+        require(actual == expected, "archive job identity differs")
+        windows.append((*gate["window"], archive))
+    windows.sort(key=lambda window: window[0])
+    cursor = 0
+    for first, last, archive in windows:
+        require(first == cursor and first <= last < len(inputs.batches), "window coverage overlaps or has a gap")
+        cursor = last + 1
+    require(cursor == len(inputs.batches), "incomplete window coverage")
+    if not inputs.fixture:
+        require([[first, last] for first, last, _ in windows] == [w[:2] for w in inputs.design["windows"]],
+                "archive partition differs from the registered window design")
+    return chain.from_iterable(lines(archive / "rows.jsonl") for _, _, archive in windows)
+
+
 def load_panel(stream, inputs, b, p):
     panel = inputs.panel(b, p)
-    matrix = np.empty((len(panel.ids), len(inputs.grid), 2), dtype=np.float64)
+    grid = inputs.grid_for(b, p)
+    matrix = np.empty((len(panel.ids), len(grid), 2), dtype=np.float64)
     for q, qid in enumerate(panel.ids):
         key = {"batch": b, "panel": p, "position": q, "query_id": int(qid)}
-        for j, budget in enumerate(inputs.grid):
+        for j, budget in enumerate(inputs.budgets(b, p, q, len(panel.ids))):
             row = take(stream, **key, budget=budget)
-            matrix[q, j] = (row["counters"]["scored"], row["g1"])
-        take(stream, **key, budget=inputs.exhaustive)
+            if budget != inputs.exhaustive:
+                matrix[q, j] = (row["counters"]["scored"], row["g1"])
     return matrix
 
 
@@ -66,22 +90,24 @@ def ratio_interval(draws, total, count):
 
 
 def analyze(left_inputs, right_inputs, left, right, draws=DRAWS):
-    for path in (left, right):
-        receipt(path)
     a, b = left_inputs.job, right_inputs.job
     arms = (a["arm"], b["arm"])
     require(arms in (("CLI", "CLI-I"), ("CLI", "C-CLI")) and left_inputs.grid == right_inputs.grid
             and all(a[key] == b[key] for key in ("seed", "workload", "plan_sha256", "corpus_sha256"))
+            and left_inputs.panels == right_inputs.panels and a.get("option") == b.get("option")
             and (arms[1] == "C-CLI" or a["b_max"] == b["b_max"]),
             "paired arms do not share the required plan and capacity")
     exploratory = arms[1] == "C-CLI"
-    streams = [lines(left / "rows.jsonl"), lines(right / "rows.jsonl")]
+    archives = ([left] if isinstance(left, Path) else left, [right] if isinstance(right, Path) else right)
+    streams = [rows_for_windows(inputs, paths) for inputs, paths in zip((left_inputs, right_inputs), archives)]
     panels = left_inputs.panels
     rng = np.random.default_rng(SEED)
     batches = {p: [] for p in panels}
     totals = {p: np.zeros((2, 2, draws), dtype=np.float64) for p in panels}
     for i, _ in enumerate(left_inputs.batches):
         for panel in panels:
+            grid = left_inputs.grid_for(i, panel)
+            require(grid == right_inputs.grid_for(i, panel), "paired budget grids differ")
             curves = [load_panel(stream, inputs, i, panel) for stream, inputs in zip(streams, (left_inputs, right_inputs))]
             point = [summaries(curve.mean(axis=0, keepdims=True)) for curve in curves]
             labels = ("W90", "R50")
@@ -94,7 +120,7 @@ def analyze(left_inputs, right_inputs, left, right, draws=DRAWS):
                     "W90": w90 if np.isfinite(w90) else None,
                     "R50": r50 if np.isfinite(r50) else None,
                     "W90_status": "not_attained" if pos < 0 else "upper_bound" if pos == 0 else "bracketed",
-                    "W90_budgets": [left_inputs.grid[max(0, pos - 1)], left_inputs.grid[pos]] if pos >= 0 else None,
+                    "W90_budgets": [grid[max(0, pos - 1)], grid[pos]] if pos >= 0 else None,
                     "W90_fraction": fraction if pos >= 0 else None,
                 }
             selected = [include and all(np.isfinite(v[m][0]) for v in point) for m in range(2)]
@@ -135,8 +161,10 @@ def analyze(left_inputs, right_inputs, left, right, draws=DRAWS):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ("cli-inputs", "comparison-inputs", "cli-archive", "comparison-archive", "output"):
+    for name in ("cli-inputs", "comparison-inputs", "output"):
         p.add_argument("--" + name, type=Path, required=True)
+    for name in ("cli-archive", "comparison-archive"):
+        p.add_argument("--" + name, type=Path, action="append", required=True)
     args = p.parse_args()
     result = analyze(Inputs(args.cli_inputs), Inputs(args.comparison_inputs), args.cli_archive, args.comparison_archive)
     with args.output.open("x") as stream:

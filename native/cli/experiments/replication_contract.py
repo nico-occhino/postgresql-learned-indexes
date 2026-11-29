@@ -69,6 +69,7 @@ class Inputs:
 
     def __init__(self, root, fixture=False):
         self.root = root
+        self.fixture = fixture
         self.job = read_json(root / "job.json")
         j = self.job
         require(j.get("profile") == ("fixture" if fixture else "primary"), "job profile and runtime mode differ")
@@ -76,13 +77,19 @@ class Inputs:
         require(j.get("spec_sha256") == SPEC_SHA256, "frozen trainer spec pin differs")
         choice = read_json(root / "selection.json")
         if not fixture:
-            require(j.get("seed") in (20261201, 20261205), "unregistered seed")
-            require(j.get("b_max") in (500, 1000, 2000) and j["b_max"] == choice.get("b_max"),
-                    "unresolved or differing shared b_max")
+            option_file = Path(__file__).resolve().parents[3] / "docs/research/CLI_PG_REPLICATION_OPTIONS.json"
+            design = read_json(option_file)
+            require(j.get("seed") == design["seed"] and j.get("option") in design["options"],
+                    "unregistered seed or replication option")
+            require(j.get("options_sha256") == sha_file(option_file), "window design checksum differs")
+            self.design = design["options"][j["option"]]["workloads"][j["workload"]]
+            require(j["arm"] in self.design["arms"] and j.get("b_max") == choice.get("b_max") == 500,
+                    "unadmitted arm or capacity")
+            require(j.get("plan_sha256") == design["ledgers"][j["workload"]], "plan differs from the window design")
             if j["arm"] == "C-CLI":
                 require(j.get("c1_sha256") == C1_SHA256, "centroid addendum pin differs")
-            else:
-                require(j["b_max"] == 500, "MLP capacity differs from the shared choice")
+            require(j.get("window") in [w[:2] for w in self.design["windows"]], "unregistered batch window")
+            self.audit = design["audit_per_panel"]
             self.k, self.dims, self.grid, self.exhaustive = K, 768, GRID, EXHAUSTIVE
         else:
             require(j.get("b_max", 0) > 0 and j["b_max"] == choice.get("b_max"), "invalid fixture choice")
@@ -94,6 +101,17 @@ class Inputs:
         require(self.plan["scenario"] == scenario and self.plan["seed"] == j["seed"], "plan identity mismatch")
         self.rows = self.plan["rows"]
         self.batches = self.plan["batches"]
+        window = j.get("window", [0, len(self.batches) - 1])
+        require(isinstance(window, list) and len(window) == 2 and all(type(i) is int for i in window)
+                and 0 <= window[0] <= window[1] < len(self.batches), "invalid batch window")
+        self.first, self.last = window
+        if fixture:
+            self.audit = j.get("audit", 0)
+            require(type(self.audit) is int and self.audit >= 0, "invalid fixture audit")
+            self.panels = tuple(j.get("panels", self.panels))
+        else:
+            self.panels = tuple(self.design["panels"])
+
         if not fixture:
             require(self.rows == 1_000_000 and len(self.batches) == count, "non-primary plan scope")
         require([b["index"] for b in self.batches] == list(range(len(self.batches))),
@@ -101,6 +119,17 @@ class Inputs:
         corpus_path = pinned_file(root, "corpus.f16le", j["corpus_sha256"])
         require(corpus_path.stat().st_size == self.rows * self.dims * 2, "corpus byte count mismatch")
         self.corpus = np.memmap(corpus_path, dtype="<f2", mode="r", shape=(self.rows, self.dims))
+
+    def grid_for(self, batch, panel):
+        return self.grid if self.fixture else tuple(self.design["grids"][str(batch)][panel])
+
+    def budgets(self, batch, panel, position, size):
+        grid = self.grid_for(batch, panel)
+        # Spread fixed sample positions across the ordered query IDs.
+        # A zero audit size retains full audit for the legacy fixture.
+        n = min(self.audit or size, size)
+        selected = position == ((position * n + size - 1) // size) * size // n
+        return (*grid, self.exhaustive) if selected else grid
 
     def file(self, name):
         return pinned_file(self.plan_root, name, self.plan["files"][name])

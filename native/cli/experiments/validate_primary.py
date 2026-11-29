@@ -103,7 +103,7 @@ def validate(inputs, output):
     count = defaultdict(int)
     worst = 1.0
     previous = None
-    for batch, claim in enumerate(inputs.batches):
+    for batch, claim in enumerate(inputs.batches[:inputs.last + 1]):
         new, deleted = inputs.mutations(batch)
         require(not live[new].any(), "input replay repeated an insertion")
         live[new] = True
@@ -115,7 +115,9 @@ def validate(inputs, output):
         batch_row = take(streams["batches"], batch=batch)
         verify_batch(batch_row, claim, inputs.job, previous)
         previous = batch_row
-        if batch in (0, len(inputs.batches) - 1):
+        if batch < inputs.first:
+            continue
+        if batch in (inputs.first, inputs.last):
             count["stored_samples"] += stored_sample(streams["stored"], inputs, ids, batch)
         for panel_name in inputs.panels:
             exhaustive = []
@@ -135,7 +137,7 @@ def validate(inputs, output):
                     count["float64_audits"] += 1
                 ties = set(ties)
                 prior_work = 0
-                for budget in (*inputs.grid, inputs.exhaustive):
+                for budget in inputs.budgets(batch, panel_name, i, len(panel.ids)):
                     row = take(streams["rows"], **key, budget=budget)
                     check_plan(take(streams["plans"], **key, budget=budget)["plan"], True)
                     counters = row["counters"]
@@ -173,7 +175,7 @@ def validate(inputs, output):
             count["batch_panels"] += 1
         count["batches"] += 1
     require(all(next(s, None) is None for s in streams.values()), "unexpected trailing results")
-    return {"passed": True, "counts": dict(count), "minimum_exhaustive_g1": worst,
+    return {"passed": True, "job": inputs.job, "window": [inputs.first, inputs.last], "counts": dict(count), "minimum_exhaustive_g1": worst,
             "receipt_sha256": {name: sha_file(output / f"{name}.jsonl") for name in RECEIPTS}}
 
 
