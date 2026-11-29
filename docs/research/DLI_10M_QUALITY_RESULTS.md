@@ -80,6 +80,95 @@ queries (24% of R1a resamples fell outside the measured range).
   different node); index 37.4 GiB; maintenance WAL 214.4 GiB; sampled cgroup peak
   124.7 GiB; work directory peak 104.7 GiB. Quality phase 1,401 s (exact 678 s).
 
+## Memory footprint and maintenance
+
+**Descriptive measures outside the preregistered estimands.**
+The analysis uses completed, gate-passing archives and verifies
+checksums on MetaCentrum before reading the logged metrics.
+Tables show one uninterrupted full replay per workload and panel.
+The derived JSON also records the shorter completed R3 prefix
+replays and each job's own PBS accounting. Their repeated batches
+are excluded from the full-replay totals.
+
+### 10.12M temporal quality
+
+The empty-index DDL was untimed. Each logged publication after
+that build drained 5,000 rows. Its `maintenance_ms` covers
+training or reuse, publication and commit. Heap INSERT runs
+before this timer. The final 191 buffered rows had no timed
+publication. The existing 7,827.49 s combined insert and
+maintenance value is a wider elapsed interval. The first
+publication took 1.98 s and is included below as a post-build
+operation. The query-order seed was 20261122.
+
+| Arm | PBS job | Timed publications | Maintenance total / mean, s | Initial build, s | Index bytes, measured | B/live tuple | PBS peak GiB, whole job |
+|---|---|---:|---:|---:|---:|---:|---:|
+| E1 | 25859979 | 2,024 | 7,740.66 / 3.824 | — | 40,184,348,672 | 3,970.7 | — |
+
+### R3 Insert-only and Shift, seed 20261121
+
+The R3 per-batch timer includes COPY, index maintenance,
+live-ID reconciliation, size and WAL checks, and DLI census capture. Query evaluation
+is outside the timer. Totals exclude batch 0. Its elapsed
+time and the separately timed control index DDL are shown
+in different columns. All four Insert-only arms shared
+job 26041873 and finished at 1,000,000 live rows. Each
+Shift panel used one job for E1 and E1R, finishing at
+900,508 live rows. Shift times are comparable between arms
+within the same job. The panel replays ran on different nodes.
+
+| Workload / panel | Arm | PBS job | Post-build batches | Maintenance total / mean, s | Batch 0 / index DDL, s | Index bytes, measured | B/live tuple | PBS peak GiB, whole job |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Insert-only / test | E1 | 26041873 | 20 | 439.14 / 21.96 | 31.69 / — | 3,991,576,576 | 3,991.6 | — |
+| Insert-only / test | IVFFlat | 26041873 | 20 | 46.56 / 2.33 | 6.63 / 4.41 | 1,638,924,288 | 1,638.9 | — |
+| Insert-only / test | HNSW default | 26041873 | 20 | 4,061.24 / 203.06 | 149.74 / 147.53 | 2,031,820,800 | 2,031.8 | — |
+| Insert-only / test | HNSW m=4 | 26041873 | 20 | 1,333.03 / 66.65 | 35.89 / 33.61 | 2,035,122,176 | 2,035.1 | — |
+| Shift / MQ | E1 | 25940234 | 19 | 404.06 / 21.27 | 8.73 / — | 3,466,838,016 | 3,849.9 | — |
+| Shift / MQ | E1R | 25940234 | 19 | 1,645.75 / 86.62 | 46.85 / — | 3,533,135,872 | 3,923.5 | — |
+| Shift / IDS | E1 | 26077003 | 19 | 641.82 / 33.78 | 14.76 / — | 3,466,838,016 | 3,849.9 | 52.61 |
+| Shift / IDS | E1R | 26077003 | 19 | 3,374.22 / 177.59 | 101.82 / — | 3,533,135,872 | 3,923.5 | 52.61 |
+| Shift / OOD | E1 | 26077010 | 19 | 1,778.80 / 93.62 | 98.27 / — | 3,466,911,744 | 3,850.0 | 51.73 |
+| Shift / OOD | E1R | 26077010 | 19 | 8,041.58 / 423.24 | 49.03 / — | 3,533,062,144 | 3,923.4 | 51.73 |
+
+### Measurement limits and Qdrant comparison
+
+- **Index allocation.** The PostgreSQL values are measured final
+  `pg_relation_size` main-fork bytes. They include index-local
+  model, buckets and postings for DLI and physically allocated
+  pages, including reusable or unreachable pages. Separate
+  fork and side-relation totals were unavailable. Every included
+  run had a measured main-fork value, so no topology estimate
+  was substituted.
+- **Heap.** Physical heap bytes and bytes per live tuple were
+  unavailable for every included run. R3 used separate equivalent
+  heaps for the arms. Heap and query/input relations are excluded
+  from the reported index numbers.
+- **Peak memory.** A dash means that current PBS history did not
+  supply `resources_used.mem`. The values shown cover the whole
+  job, shared across its arms. The earlier provenance table
+  preserves the historical 10.12M PBS capture separately.
+- **Pending scope.** Eight release or retry CLI jobs had no
+  accepted archive at extraction. The DLI-best validation pilot
+  is outside this primary-run summary.
+
+Qdrant reports lower maintenance time for incremental E1 and
+DLI-best than for S-LMI and IVF rebuilt after every plan batch.
+PostgreSQL's Insert-only IVFFlat keeps its initial centroids and
+is maintained by insertion. On the same job it took 2.33 s per
+batch, versus E1's 21.96 s and default HNSW's 203.06 s. There
+is no repeated-rebuild comparator in this PostgreSQL run.
+Qdrant's topology estimate puts DLI below IVF and HNSW in
+index overhead. PostgreSQL's measured E1 main fork is larger
+than both on Insert-only. Allocated relation pages and logical
+topology estimates account for different storage, so this is
+a difference in observed direction under the respective definitions.
+[Qdrant results §4](https://github.com/nico-occhino/qdrant/blob/d0d3d32029e38a7ce8d3a15fbe7aadbcaecb120c/research/dli/final_benchmark/RESULTS_PRIMARY.md#4-memory-footprint-and-maintenance-descriptive-not-preregistered-estimands)
+
+[Read-only analysis script](../../native/dli/experiments/report_space_maintenance.py)
+and [derived JSON](PG_SPACE_MAINTENANCE.json). JSON SHA-256
+`a85722a093bcc1974e34a155166806485d9957189fc0b5beea3880dd79eeaeeb`. The script takes the temporal and CLI run roots and
+writes the derived result to stdout.
+
 ## Limits
 
 One run per engine, independent training draws, so R1b cannot separate training variance
