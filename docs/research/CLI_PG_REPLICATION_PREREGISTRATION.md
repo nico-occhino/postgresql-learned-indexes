@@ -1,9 +1,17 @@
 # PostgreSQL CLI final-benchmark replication extension
 
-**Status: READY FOR FREEZE.** 29 November 2026. Option A is the
-selected draft design. The local W1 replay and archive gate passed. The shared CLI algorithm and all three
-capacity choices are pinned. The author freezes the protocol
-and authorizes submission.
+**Status: FROZEN — 29 November 2026.**
+
+**Selected option: A.**
+
+The author approved the Option A protocol and cluster submission
+on 29 November 2026. Freeze recorded at `2026-11-29T18:00:29+01:00` (Europe/Rome)
+from the reviewed readiness revision
+`3044e74800428dfc3e23e6e25830381c4f728a35`.
+The commit introducing this header is the freeze commit. Option A
+fixes the seed, arms, panels, budgets, audit positions, windows and
+analysis. Cluster submission still requires release and stage
+admission.
 
 ## 1. Scope and source pins
 
@@ -243,9 +251,6 @@ replays the ledger and checks the assigned records. The analyzer
 admits only complete, disjoint window coverage. Full raw receipts
 remain outside Git.
 
-When freezing, record the timestamp, commit, manifest SHA-256
-and one exact selected-option line (for example,
-`**Selected option: A.**`). The launcher requires this line and
-a `**Status: FROZEN ...` line before admitting a primary manifest.
-The checksum-bound hook-free runtime stage remains a launch
-gate after approval.
+The launcher binds the selected option and this frozen protocol
+to the checksummed stage. The hook-free runtime and its binary-bound
+gate receipt are required before launch.
