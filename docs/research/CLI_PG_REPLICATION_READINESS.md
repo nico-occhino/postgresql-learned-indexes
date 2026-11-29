@@ -1,8 +1,8 @@
 # PostgreSQL CLI replication readiness
 
-**READY FOR FREEZE, 29 November 2026.** Option A is selected. The
-local W1 replay gate passed. Freeze and cluster submission await
-author approval.
+**FROZEN, 29 November 2026.** The author approved Option A. The
+local W1 replay gate passed and PBS accepted the first wave. See
+[launch and stage evidence](CLI_PG_REPLICATION_LAUNCH.md).
 
 ## Implemented and verified locally
 
