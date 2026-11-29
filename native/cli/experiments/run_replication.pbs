@@ -18,6 +18,19 @@ if [[ ${1:-} == --check-stage ]]; then
     exit
 fi
 
+if [[ ${1:-} == --inside ]]; then
+    cd /lab
+    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+    /lab/runtime/python/bin/python3.12 -m venv /lab/runtime/venv
+    /lab/runtime/venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps /lab/runtime/wheels/*.whl
+    /lab/runtime/venv/bin/python -m pip check
+    export CLI_SOURCE_REVISION
+    CLI_SOURCE_REVISION=$(</lab/stage/revision.txt)
+    bash /lab/source/native/cli/experiments/run_primary_release.sh /lab/source /lab/stage/inputs /lab/results /lab/runtime >/lab/results/primary.log 2>&1
+    bash /lab/source/native/cli/experiments/validate_primary_release.sh /lab/source /lab/stage/inputs /lab/results /lab/runtime >/lab/results/validator.log 2>&1
+    exit
+fi
+
 : "${PBS_JOBID:?}" "${SCRATCHDIR:?}" "${CLI_STAGE:?}" "${CLI_ARCHIVE_ROOT:?}"
 [[ $PBS_JOBID =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]
 case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in
@@ -61,7 +74,7 @@ stage="$work/stage"
 results="$work/results"
 # Only tracked driver and validator entry points in the pushed source
 # are used. Engine and training runtimes are a separately pinned release.
-for required in frozen_protocol.sha256 job.json selection.json release.json gates.json runtime.tar.gz; do
+for required in frozen_protocol.sha256 job.json selection.json release.json gates.json runtime.tar.gz runtime.sif; do
     [[ -s $stage/inputs/$required ]]
     awk -v path="inputs/$required" '$2 == path { found=1 } END { exit !found }' "$stage/inputs.sha256"
 done
@@ -98,8 +111,7 @@ mkdir "$results/provenance"
 cp -- "$stage"/inputs/{job.json,selection.json,frozen_protocol.sha256,release.json,gates.json} "$results/provenance/"
 mkdir "$work/runtime"
 tar --no-same-owner -xzf "$stage/inputs/runtime.tar.gz" -C "$work/runtime"
-export CLI_SOURCE_REVISION
-CLI_SOURCE_REVISION=$(<"$stage/revision.txt")
-bash "$work/source/native/cli/experiments/run_primary_release.sh" "$work/source" "$stage/inputs" "$results" "$work/runtime" >"$results/primary.log" 2>&1
-bash "$work/source/native/cli/experiments/validate_primary_release.sh" "$work/source" "$stage/inputs" "$results" "$work/runtime" >"$results/validator.log" 2>&1
+{ hostname; lscpu; free -b; df -PB1 "$SCRATCHDIR"; } >"$results/resources.txt"
+cp -- "$stage/run_replication.pbs" "$work/runner.pbs"
+singularity exec --cleanenv --bind "$work:/lab" "$stage/inputs/runtime.sif" /bin/bash /lab/runner.pbs --inside
 [[ -s $results/validation.json ]]

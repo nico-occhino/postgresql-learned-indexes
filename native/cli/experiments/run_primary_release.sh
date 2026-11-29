@@ -9,7 +9,7 @@ results=$3
 runtime=$4
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 postgres="$runtime/postgres"
-python="$runtime/python/bin/python3"
+python="$runtime/venv/bin/python"
 export LD_LIBRARY_PATH="$postgres/extra-libs:$postgres/usr/lib/x86_64-linux-gnu"
 bin="$postgres/usr/lib/postgresql/18/bin"
 share="$postgres/usr/share/postgresql/18"
@@ -28,6 +28,11 @@ release = read_json(inputs / "release.json")
 gates = inputs / "gates.json"
 require(release["source_revision"] == os.environ["CLI_SOURCE_REVISION"], "release/source revision differs")
 require(sha_file(vector) == release["vector_sha256"], "release shared library checksum differs")
+# These exported test symbols would survive stripping. This check also
+# works in the minimal job image, which has no build-tool dependency.
+library = vector.read_bytes()
+require(all(symbol not in library for symbol in
+            (b"cli_posting_fixture\0", b"cli_fixture_generation\0")), "fixture symbols in release binary")
 for name, wanted in release["extension_sha256"].items():
     require(name in ("cli.control", "cli--0.1.sql", "vector.control", "vector--0.8.7.sql", "lmi.control",
                      "lmi--0.4.sql"), "unexpected extension receipt file")
@@ -40,11 +45,6 @@ require(gate["source_revision"] == release["source_revision"] and gate["vector_s
 require(all(gate["passed"].get(name) is True for name in ("G1", "G2", "G3_twin", "G4", "G5", "G6", "dedrift_both")),
         "release gate evidence is incomplete")
 PY
-symbols=$(nm -D "$vector")
-if [[ $symbols == *cli_posting_fixture* || $symbols == *cli_fixture_generation* ]]; then
-    echo 'fixture symbols in release binary' >&2
-    exit 1
-fi
 "$bin/postgres" --version | grep -F 'PostgreSQL) 18.6'
 cluster=$(mktemp -d "$(dirname "$results")/cluster.XXXXXXXX")
 [[ ${#cluster} -lt 87 ]]
