@@ -130,6 +130,113 @@ within the same job. The panel replays ran on different nodes.
 | Shift / OOD | E1 | 26077010 | 19 | 1,778.80 / 93.62 | 98.27 / — | 3,466,911,744 | 3,850.0 | 51.73 |
 | Shift / OOD | E1R | 26077010 | 19 | 8,041.58 / 423.24 | 49.03 / — | 3,533,062,144 | 3,923.4 | 51.73 |
 
+### Why the E1 main fork is larger
+
+**Descriptive ownership audit.** The current graph costs about
+**1,643 B per live tuple**, including its metapage. About 59% of
+the allocated main fork lies outside that graph on both completed
+scales. The largest non-serving category is unclassified
+unreachable pages, followed by the learned posting reuse pool.
+
+| Main-fork category | 10.12M pages | 10.12M bytes | 10.12M B/live | 1M R3 pages | 1M R3 bytes | 1M R3 B/live |
+|---|---:|---:|---:|---:|---:|---:|
+| Allocated | 4,905,316 | 40,184,348,672 | 3,970.7 | 487,253 | 3,991,576,576 | 3,991.6 |
+| Current graph and metapage | 2,029,502 | 16,625,680,384 | 1,642.8 | 200,661 | 1,643,814,912 | 1,643.8 |
+| Unclassified unreachable | 2,039,405 | 16,706,805,760 | 1,650.8 | 200,551 | 1,642,913,792 | 1,642.9 |
+| Reusable learned posting pool | 835,407 | 6,843,654,144 | 676.2 | 85,039 | 696,639,488 | 696.6 |
+| Protected fallback | 1,002 | 8,208,384 | 0.8 | 1,002 | 8,208,384 | 8.2 |
+| Pending retirement | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Page counts come from the measured native census in the
+checksum-verified archives for jobs 25859979 and 26041873.
+Bytes and per-tuple values are derived from 8,192-byte pages
+and the final live row counts. The current graph includes
+learned and mutable posting pages, the buffer anchor, and
+the current model, level-directory and hierarchy pages.
+Protected fallback remains a separate reachability category.
+The raw 10.12M and R3 relation files were unavailable in their
+run archives.
+
+**One serving copy.** The released
+[posting layout](../../native/dli/fork/dli_postings.c) stores
+1,536 bytes of Float16 coordinates and a 6-byte TID per slot.
+The 1,544-byte halfvec datum includes an 8-byte header that
+the posting does not store. With 112 bytes of page and posting
+headers, five slots fit and leave a 370-byte free gap on a full
+page. The following derived fill is the fraction of the
+five available slots occupied by live postings. The two growth
+ledgers supply the populations and the native census supplies
+the allocated posting pages.
+
+| Reachable posting pages | Postings per page | Slot fill | Mean free gap, B/page | Allocated B/live posting |
+|---|---:|---:|---:|---:|
+| 10.12M learned, 2,028,576 pages | 4.9887 | 99.774% | 387.39 | 1,642.10 |
+| 10.12M mutable tail, 39 posting pages | 4.8974 | 97.949% | 528.15 | 1,672.71 |
+| 1M learned, 200,434 pages | 4.9892 | 99.783% | 386.69 | 1,641.96 |
+
+**Retained local replay, measured.** A stopped 300K-class
+planner fixture still had both physical relation segments.
+The offline reader followed the hierarchy selected by its
+saved generation-61 native census, walked each bucket and the
+mutable chain, and matched their page counts to that census.
+Its 60,042 reachable learned posting pages held 300,000
+physical slots and 299,744 non-tombstoned slots. That is 4.9922
+non-tombstoned slots per page, 99.845% live-slot fill and
+99.930% physical-slot fill. Of those pages, 59,954 had the
+370-byte free gap of a full page. Measured free gaps ranged
+from 370 to 6,538 bytes and averaged 375.39 bytes. The buffer
+had 128 non-tombstoned slots on 26 posting pages. These are
+physical counts. Heap visibility was not rescanned. The page
+headers attribute 59,059 of 59,426 unclassified pages to
+superseded mutable buffers and the remaining 367 to stale
+hierarchy, directory and model pages. There were zero
+unclassified learned posting pages.
+
+**What the merge history leaves.** The 10.12M ledger records
+27,146,189 learned-page retirement events and 26,310,782
+consumptions from the reuse pool. Their difference is exactly
+835,407 pages, matching the final census. These are lifecycle
+events, so a reused block can contribute more than once.
+The 1M replay similarly records 1,795,339 retirements and
+1,710,300 consumptions, leaving 85,039 reusable pages.
+
+In the released allocator, each 5,000-row drain supersedes one
+mutable anchor and 1,000 posting pages. The first buffer stays
+fallback-protected. Thus the 2,024 publications imply
+**2,025,023 superseded buffer pages** outside the current graph
+and fallback, or **16,588,988,416 bytes**. That accounts for
+99.29% of the unclassified category, leaving 14,382 pages
+without a measured physical type breakdown. For 1M, the same
+calculation gives 199,199 superseded-buffer pages and a
+1,352-page remainder. In both runs the entire allocation also
+reconciles as three initial pages, mutable posting extensions
+including the final tail, and the sum of logged publication
+`new_pages`. The local physical split corroborates the buffer
+attribution. The large-run counts by stale metadata type and
+per-page free-gap distributions remain unavailable.
+
+**Reclamation boundary.** The measured releases recycle
+retired **learned** posting extents with generation-aware
+grants. Their VACUUM path can tombstone heap TIDs, while these
+unclassified buffer and metadata blocks lack the grants the
+allocator requires. Reusing retired blocks also leaves the
+allocated relation size intact until blocks can actually be
+returned or the relation rewritten. Later engineering commits
+`b658474`, `c97983c` and `9400b52` add typed retirement and
+reuse for drained buffer chains, anchors and obsolete
+generation metadata. Those changes are outside the measured
+benchmark releases. This audit does not establish their
+full-scale footprint or recover arbitrary legacy orphan blocks.
+[Reclamation design](DLI_POSTING_RECLAMATION.md)
+
+[Audit script](../../tools/audit_dli_page_footprint.py) and
+[derived census JSON](DLI_E1_PAGE_FOOTPRINT.json), SHA-256
+`28145848d2dabcadff3b568bdeabc3d61c0385a20b952555ae01c506a203915b`.
+The JSON records the archive manifests, saved local census,
+and physical segment hashes. The archive analysis ran on
+MetaCentrum and only derived counters were transferred.
+The retained relation was read offline without starting PostgreSQL.
+
 ### Measurement limits and Qdrant comparison
 
 - **Index allocation.** The PostgreSQL values are measured final
