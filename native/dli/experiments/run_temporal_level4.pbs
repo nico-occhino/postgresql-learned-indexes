@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+#PBS -N pg-dli-temporal-level4
+#PBS -l select=1:ncpus=8:mem=128gb:scratch_ssd=400gb
+#PBS -l walltime=12:00:00
+#PBS -j oe
+#PBS -S /bin/bash
+set -euo pipefail
+umask 077
+
+if [[ ${1:-} == --inside ]]; then
+    cd /lab
+    rows=${3:-5500000}
+    python/bin/python3.12 -m venv venv
+    venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps wheels/*.whl
+    venv/bin/python -m pip check
+    extra=()
+    if [[ "$2" == recycle ]]; then
+        extra+=(--recycle-postings)
+    fi
+    if [[ ${4:-} == quality ]]; then
+        extra+=(--quality /lab/quality)
+    fi
+    exec bash source/native/dli/experiments/run_native_resource_pilot.sh \
+        runtime corpus.f16le queries.copy db-run venv/bin/python \
+        --rows "$rows" --scratch-reserve-gib 32 --threads 8 "${extra[@]}"
+fi
+
+: "${PBS_JOBID:?}" "${PBS_O_WORKDIR:?}" "${SCRATCHDIR:?}" "${DLI_LEVEL4_STAGE:?}" "${DLI_CANONICAL_CORPUS:?}"
+rows=${DLI_TEMPORAL_ROWS:-5500000}
+case "$rows" in
+    5500000|10120191) ;;
+    *) echo "DLI_TEMPORAL_ROWS must be 5500000 or 10120191" >&2; exit 2 ;;
+esac
+if [[ "$rows" == 10120191 ]]; then
+    : "${DLI_RESOURCE_GATE_DIR:?}" "${DLI_RESOURCE_GATE_JOB:?}"
+fi
+allocator=${DLI_LEVEL4_ALLOCATOR:-append}
+# Optional preregistered query-quality phase (PREREGISTRATION_TEMPORAL_QUALITY.md).
+quality=${DLI_TEMPORAL_QUALITY:-0}
+case "$quality" in
+    0|1) ;;
+    *) echo "DLI_TEMPORAL_QUALITY must be 0 or 1" >&2; exit 2 ;;
+esac
+case "$allocator" in
+    append|recycle) ;;
+    *) echo "allocator must be append or recycle" >&2; exit 2 ;;
+esac
+output="$PBS_O_WORKDIR/runs/$PBS_JOBID"
+work=$(mktemp -d "$SCRATCHDIR/pg-dli-level4.XXXXXXXX")
+mkdir "$output"
+exec > >(tee "$output/job.log") 2>&1
+monitor_pid=
+
+persist() {
+    local rc=$? file
+    trap - EXIT
+    set +e
+    if [[ -n "$monitor_pid" ]]; then
+        kill "$monitor_pid" 2>/dev/null
+        wait "$monitor_pid" 2>/dev/null
+    fi
+    local files=(host.txt revision.txt DEPLOYMENT.SHA256 resources.tsv)
+    if [[ -f "$output/resource-gate.json" ]]; then
+        files+=(resource-gate.json)
+    fi
+    for file in server.log workload.log; do
+        if [[ -f "$work/db-run/$file" ]]; then
+            cp -- "$work/db-run/$file" "$output/" || rc=1
+            files+=("$file")
+        elif (( rc == 0 )); then
+            rc=1
+        fi
+    done
+    local outputs=(validation.json publications.jsonl audits.jsonl resources.jsonl memory-phases.jsonl)
+    if [[ "$quality" == 1 ]]; then
+        outputs+=(quality-exact.jsonl quality-timed.jsonl quality-work.jsonl quality-plans.jsonl)
+    fi
+    for file in "${outputs[@]}" ARTIFACTS.SHA256; do
+        if [[ -f "$work/db-run/out/$file" ]]; then
+            if [[ "$file" == ARTIFACTS.SHA256 ]]; then
+                cp -- "$work/db-run/out/$file" "$output/DRIVER.SHA256" || rc=1
+                files+=(DRIVER.SHA256)
+            else
+                cp -- "$work/db-run/out/$file" "$output/" || rc=1
+                files+=("$file")
+            fi
+        elif (( rc == 0 )); then
+            rc=1
+        fi
+    done
+    if (( rc == 0 )); then
+        files+=(independent-validation.json)
+        if [[ "$quality" == 1 ]]; then
+            files+=(quality-validation.json)
+        fi
+        (cd "$output" && sha256sum -c DRIVER.SHA256 &&
+            sha256sum -- "${files[@]}" > ARTIFACTS.SHA256 && sha256sum -c ARTIFACTS.SHA256) || rc=1
+    fi
+    if (( rc == 0 )); then
+        printf '%s\n' "$PBS_JOBID" > "$output/COMPLETE"
+    else
+        printf '%s\n' "$rc" > "$output/FAILED"
+    fi
+    exit "$rc"
+}
+trap persist EXIT
+trap 'exit 143' TERM INT
+
+{
+    hostname -f
+    date -u --iso-8601=seconds
+    lscpu
+    df -PB1 "$SCRATCHDIR"
+    findmnt -T "$SCRATCHDIR" -o SOURCE,FSTYPE,TARGET
+    cat /proc/self/cgroup
+    printf 'allocator=%s\n' "$allocator"
+    printf 'quality=%s\n' "$quality"
+} > "$output/host.txt"
+case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in
+    nfs*|cifs|fuse*|"") echo "node-local scratch required" >&2; exit 1 ;;
+esac
+df -PB1 "$SCRATCHDIR" | awk 'NR==2 {exit !($4 >= 350*1024^3)}'
+
+# Read the job's cgroup when the scheduler exposes it. PBS remains
+# the independent source for high-water job accounting after completion.
+cg2=$(awk -F: '$1 == "0" {print $3}' /proc/self/cgroup)
+cg1=$(awk -F: '$2 ~ /(^|,)memory(,|$)/ {print $3}' /proc/self/cgroup)
+memory_file=/dev/null
+if [[ -n "$cg2" && -r "/sys/fs/cgroup$cg2/memory.current" ]]; then
+    memory_file="/sys/fs/cgroup$cg2/memory.current"
+elif [[ -n "$cg1" && -r "/sys/fs/cgroup/memory$cg1/memory.usage_in_bytes" ]]; then
+    memory_file="/sys/fs/cgroup/memory$cg1/memory.usage_in_bytes"
+fi
+printf 'sampled_cgroup_file=%s\n' "$memory_file" >> "$output/host.txt"
+(
+    printf 'utc\tfilesystem_free_bytes\twork_allocated_bytes\tcgroup_memory_bytes\n'
+    while true; do
+        free=$(df -PB1 "$work" | awk 'NR==2 {print $4}')
+        used=$(du -sB1 "$work" 2>/dev/null | cut -f1) || used=NA
+        memory=$(cat "$memory_file")
+        printf '%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$free" "$used" "${memory:-NA}"
+        sleep 10
+    done
+) > "$output/resources.tsv" &
+monitor_pid=$!
+
+cp -- "$DLI_LEVEL4_STAGE/"{DEPLOYMENT.SHA256,revision.txt} "$output/"
+cp -- "$DLI_LEVEL4_STAGE/"{DEPLOYMENT.SHA256,revision.txt,ubuntu-26.04.sif,postgres18-pgvector087.tar.gz,python.tar.gz,wheels.tar.gz,source.tar.gz,vector.so,queries.copy,run_temporal_level4.pbs} "$work/"
+if [[ "$quality" == 1 ]]; then
+    cp -- "$DLI_LEVEL4_STAGE/quality.tar.gz" "$work/"
+fi
+cd "$work"
+sha256sum -c DEPLOYMENT.SHA256
+mkdir runtime python wheels source
+tar -xzf postgres18-pgvector087.tar.gz -C runtime
+tar -xzf python.tar.gz -C python
+tar -xzf wheels.tar.gz -C wheels
+tar -xzf source.tar.gz -C source
+if [[ "$quality" == 1 ]]; then
+    grep -q ' quality.tar.gz$' DEPLOYMENT.SHA256 || { echo "quality inputs are not in the deployment manifest" >&2; exit 1; }
+    mkdir quality
+    tar -xzf quality.tar.gz -C quality
+fi
+if [[ "$rows" == 10120191 ]]; then
+    python3 source/native/dli/experiments/validate_temporal_scale_gate.py \
+        "$DLI_RESOURCE_GATE_DIR" "$DLI_RESOURCE_GATE_JOB" > "$output/resource-gate.json"
+    cat "$output/resource-gate.json"
+fi
+cp -- vector.so runtime/usr/lib/postgresql/18/lib/
+cp -- source/native/dli/extension/*.sql source/native/dli/extension/dli.control \
+    runtime/usr/share/postgresql/18/extension/
+cp -- "$DLI_CANONICAL_CORPUS" corpus.f16le
+singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
+    /bin/bash /lab/source/native/dli/experiments/run_temporal_level4.pbs --inside "$allocator" "$rows" \
+    "$([[ "$quality" == 1 ]] && echo quality || echo none)"
+(cd source && python3 -m native.dli.experiments.validate_temporal_resource_pilot "$work/db-run/out" \
+    --expected-rows "$rows") | tee "$output/independent-validation.json"
+if [[ "$quality" == 1 ]]; then
+    singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif /bin/bash -c \
+        "cd /lab/source && /lab/venv/bin/python -m native.dli.experiments.validate_temporal_quality \
+            /lab/db-run/out /lab/quality --expected-rows $rows" | tee "$output/quality-validation.json"
+fi

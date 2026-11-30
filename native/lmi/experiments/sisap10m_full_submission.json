@@ -1,0 +1,16 @@
+{
+  "job_id": "25751324.pbs-m1.metacentrum.cz",
+  "state_at_submission": "Q",
+  "queue_at_submission": "q_1d",
+  "precision": "halfvec",
+  "corpus_rows": 10120191,
+  "source_revision": "ec8f5177c9a788bc486ab935f3041d91785f9f55",
+  "requested_cpu": 8,
+  "requested_ram_gib": 128,
+  "requested_ssd_gib": 300,
+  "walltime": "24:00:00",
+  "deployment_sha256": "270594ccca5b60fad59f81d889870a377552de2f9081c6b44f345f7154060ecd",
+  "scheduler_snapshot_sha256": "31b833ba58f21ce6e3049484fc51b94fec0b8d0e809c52b6e1009034915ad388",
+  "accepted_router_native_sha256": "865237123898dbbc7c48fbb8cb452190f0cc3cab5a6c21dc48ed2a641a9117ba",
+  "preflight_job_id": "25749156.pbs-m1.metacentrum.cz"
+}

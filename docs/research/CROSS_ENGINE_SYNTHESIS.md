@@ -1,0 +1,303 @@
+# One question set for PostgreSQL and Qdrant learned indexing
+
+Thesis Task 4. Task 4.1 examines PostgreSQL's index access method, WAL,
+MVCC and planner. Task 4.2 examines Qdrant's native segment, routing and
+maintenance integration. Task 4.3 compares algorithms under shared inputs
+and makes system-specific trade-offs visible.
+
+For common R3 questions the Phase 3 plan starts from the same 1M CLIP-768
+Float16 source and seed 20261121. Match live-ID ledgers and query payloads
+before pairing. Test panels have 1,000 queries and validation panels 32.
+Report actual vectors scored at mean Recall@30 = 0.90 (W@0.90) and mean
+Recall@30 at nominal 50K wherever the measured grid supports them. A curve
+can fail to bracket the target. Never extrapolate. If a protocol uses other
+cohorts or metrics, record that below. Keep cross-engine work and
+within-engine latency separate. Record gold representation, tie treatment,
+and run provenance. A probe count is a control setting.
+
+Qdrant's [uniform-questions reference](https://github.com/nico-occhino/qdrant/blob/33140583f953eabedc52b626a0047a1a714c56a5/research/dli/uniform/UNIFORM_QUESTIONS.md)
+was read at commit 33140583f953eabedc52b626a0047a1a714c56a5.
+SHA-256 f19130bd42f1297c1e863d8555980df86e88293ad7fb1e5a3b4829e75b282589.
+This pins the document and its reported status, not new benchmark outcomes.
+
+## Q1. Multi-level penalty at 10M
+
+**Shared protocol.** SISAP23 10,120,191 rows, matched validation rows
+900–931 and test rows 9000–9255, official top-30 gold and PostgreSQL exact
+sensitivity. Use the prior pinned quality fixture and shared scored-work
+frontier. PG measured ten budgets from 10K through 640K with 40K and 57K
+bracketing 50K. Report measured points and W@0.90. The trained models and
+query conversion differ independently by engine.
+
+**Results and agreement.** PG E1 scored 79,889 vectors at 0.90. Qdrant E1
+scored 81,580 versus 34,023 for its static LMI. The PG E1/static ratio was
+2.35 [1.88, 3.19] and the Qdrant ratio 2.40 [2.03, 2.79]. The multi-level
+penalty reproduces. Strict E1 cross-engine equivalence remains inconclusive
+at 0.979 [0.802, 1.300]. The matched topology and different router fits
+limit attribution to one component. [10.12M quality results](DLI_10M_QUALITY_RESULTS.md)
+
+## Q2. Retraining under drift
+
+**Shared protocol.** Phase 3 Shift E1 versus E1R over all 20 MQ test
+snapshots. Official-plan gold with raw and tie-excluded checks. Use the
+shared 1K–80K grid, fixed 50K contrast and no W@0.90 extrapolation. PG
+also used 113K–320K to bracket hard late snapshots. IDS/OOD are descriptive.
+
+**Results and agreement.** PG gained +10.31 pp [10.05, 10.57] and Qdrant
++11.44 pp at 50K. Both support retraining under Shift. Qdrant observed
+peak level-2 bucket imbalance of 10–16× the mean with reuse versus about
+2× with retraining. Only six PG snapshots passed the ±2 pp E1 equivalence
+margin. Matching aggregate gains can coexist with different individual
+routers and publication timing. [Shift MQ results](R3_SHIFT_MQ_RESULTS.md)
+
+The full descriptive IDS/OOD panels each cover all 20 snapshots.
+PostgreSQL gained +7.36 pp on IDS and +7.15 pp on OOD at nominal 50K.
+Paired matched-work ratios were 0.462 and 0.628, respectively.
+The paired intervals and Qdrant results are in the
+[full descriptive report](R3_SHIFT_IDS_OOD_RESULTS.md).
+
+## Q3. Insert-only and Constant-R
+
+**Shared protocol.** Phase 3 uniform workloads, batches 0–20, matched
+test panels and snapshot gold. Use shared DLI grid and work/recall at
+0.90/50K. PG also includes same-node IVFFlat and HNSW controls during
+growth, and one descriptive Constant-R E1 index-cleanup policy. Treat
+pgvector work as unavailable unless actually instrumented.
+
+**Status and results.** All 21 PostgreSQL Insert-only snapshots passed
+the frozen ±2 pp E1 equivalence test at 50K against Qdrant. At 1M,
+PG E1 scored 28,582 vectors versus 29,102 for Qdrant at W@0.90.
+On the same PG node, E1, IVFFlat and small HNSW took 31.651, 46.802
+and 10.474 ms at the target. Default HNSW reached 90.18% at ef=30
+in 2.164 ms, an upper bound. Fixed-centroid IVFFlat was quicker than
+E1 in batches 0–9 and slower in 10–20. The Qdrant Insert-only E1R
+gain was +0.54 pp at 50K and its consolidation ratio was 0.841
+[0.831, 0.852]. For Constant-R, Qdrant E1V gained +1.20 pp
+[1.15, 1.24] at 50K and reduced selected dead share from 30.8% to
+7.0%, with 41 extra publications. PG Constant-R is held while the common exhaustive-work mismatch is diagnosed.
+Qdrant soft deletion and PG MVCC/index cleanup generate different
+physical posting histories. [Insert-only results](R3_INSERT_ONLY_RESULTS.md)
+
+## Q4. Snapshot parity
+
+**Shared protocol.** Phase 3 Shift seed 20261121, batches 10–12 before
+and after level-3 publication, on MQ validation. Reuse exact gold and live
+IDs. Record level populations, budget, realized work and query IDs. This
+diagnostic holds topology constant to narrow possible explanations for
+the primary difference. Retain 50K and W@0.90 where supported.
+
+**Status and results.** PG matched aggregate topology at all three selected
+snapshots in the independent replay. At batch 11 the difference narrowed
+from 22.50 pp to 0.21 pp. PG went from 0.6802 to 0.9760 at the same
+500,279 live IDs. The Qdrant archived comparator had already published
+its level-3 topology. The reciprocal port plans a Qdrant own-schedule
+replay, PG-schedule replay (117 matching publication targets/populations)
+and PG-router replay. PostgreSQL has now exported the exact original
+LMI1 payloads from both schedules at batches 10–12, with all live-ID
+and publication hashes checked. Qdrant acknowledged the export. The reciprocal import and logit check
+remain pending. [Router export](Q4_ROUTER_EXPORT.md) This snapshot is
+consistent with a publication-timing effect. Residual batch-10 gaps need
+separate examination of router fitting and selected buckets.
+[Topology replay](DLI_SHIFT_TOPOLOGY_REPLAY.md)
+
+## Q5. Imbalance trigger
+
+**Shared protocol.** The direct comparison uses S2, the fresh stream
+from source rows 1,000,001–2,000,000, seed 20261127, MQ
+test/validation and E1/E1R controls. The trigger fires at ≥8×
+maximum-to-mean on the target occupied learned level at level 2 or
+above. Match gold, actual scored work, fit time, decisions and observed
+max/mean by batch and level. Report W@0.90 and R@30 at 50K. Qdrant's
+draft also plans an older S1 Phase 3 replay (seed 20261121) as its
+in-sample primary. Keep that result separate from the PostgreSQL S2
+comparison. The threshold keeps its frozen value whether it fires or not.
+
+**Status and results.** All seven PostgreSQL S2 windows passed.
+Mean MQ R@30 at 50K was 80.83% E1, 82.03% trigger and 83.88% E1R.
+One retrain at publication 44 (level 2, 9.868×) recovered 39.4% of
+the E1R gain using 12.1% of its trainer wall time. The preregistered
+50% recovery criterion was unmet. Per-arm trainer CPU and independent
+buffer-ready timestamps are unavailable. Qdrant's same-input S2
+job 26075075 was validated after its preregistered rounding
+classification and also missed the 50% recovery rule. It recovered
+21.3%, with a +0.24 pp gain and 22.8% of E1R's trainer time.
+PostgreSQL's one firing was in batch 4, Qdrant's in batch 7. This
+supports limited transfer of the fixed threshold. It does not
+explain the publication and model differences between engines.
+Qdrant's report is pinned at `5850fdbd44a1eb19ba61728e04b0cd19a07e7b84`,
+SHA-256 `74d250c04b4496c92d4b99e92a0b1505b488c1109b4721717a06052a560561a9`.
+[PostgreSQL trigger results](DLI_IMBALANCE_TRIGGER_RESULTS.md) ·
+[Unfrozen V2 draft](PREREGISTRATION_TRIGGER_V2.md)
+
+## Q6. Maintenance under load
+
+**Protocol.** Both engines record maintenance alongside serving. PG uses a
+paced 768d mixed load, both worker modes on one node, fixed trace and
+exact/recovery checks, then alternates order. Qdrant's cited concurrence
+experiment used a 16d exhaustive fixture. Keep publication/backlog,
+discarded fits and writer tails in their original experiments. The 50K
+and W@0.90 query-quality endpoints do not apply to this concurrency contrast.
+
+**Status and results.** Across five accepted pairs, the unlocked worker
+had higher writer service p99 each time (median +476.89 ms, exact
+two-sided sign p = 0.0625). Locked completed 59 publications in every
+pair versus 16–25 unlocked. Peak backlog rose from 6K to 55K–58K.
+Unlocked discarded 65–77 fits per pair. The 16d Qdrant concurrency
+fixture reported 2–14.9% busy fraction. Its concurrency and publication
+semantics preclude a paired comparison with this PostgreSQL workload.
+[Five-pair replication](https://github.com/nico-occhino/postgresql-learned-indexes/blob/578cf1654a576ba9380d33cd5849100b76de1404/docs/research/DLI_SUSTAINED_MAINTENANCE_RESULTS.md)
+
+## Q7. Filtering
+
+**Shared protocol.** The frozen 60K fixture uses 32 held-out corpus queries,
+seeded integer predicates at 0.1%, 1%, 10% and 50%, and each engine's own
+exact stored-representation top-30. Record recall, underfill, scored work
+and predicate enumeration, plus shared work/recall summaries where defined.
+[Fixture spec](FILTER_FIXTURE_SPEC.md)
+
+**Status and results.** On the frozen PG fixture, routed R@30 at 50K
+was 90.31%, 99.38%, 99.90% and 100% as selectivity rose from 0.1% to 50%.
+Routed W@0.90 was 50,088, 26,558, 12,701 and 11,277 scores. Exact
+scored 60, 600, 6,000 and 30,000 respectively, while visiting the full
+heap. All 128 exhaustive routed comparisons matched exact ordered IDs.
+[PostgreSQL shared-fixture results](FILTER_FIXTURE_PG_RESULTS.md)
+
+A separate warm PG timing run found no exact/routed crossover at
+10%, 20%, 30% or 50%. Exact was faster at every measured selectivity,
+including at 30% and 50% where routing saved distance evaluations.
+This scope is one local fixture and its materialized candidate plan.
+[Exploratory latency results](Q7_WARM_FILTER_LATENCY.md)
+
+Qdrant's exploratory 300K static-LMI MLP run
+used exact indexed payload matches at the two most selective shared
+points and got 100% R@10. It got 88.38% and 92.27% with routing at 10%
+and 50%. The evidence supports a common selective exact-search hypothesis.
+Corpus, k, and heap versus indexed-payload enumeration differ. The shared
+fixture comparison awaits the matched Qdrant run. The Qdrant
+port plans native LMI/DLI payload prefiltering and filtered HNSW.
+Qdrant
+exploratory result SHA-256 is
+9042bacc48ff27be5c4875a56e2ecda690744e978f3ef544adc8dd1b79912b68.
+
+## Q8. DLI-best versus E1
+
+**Shared protocol.** Phase 3 plans and validation panels only, seed
+20261121. Compare E1 against E1 plus threshold rebuild, consolidation
+and population-proportional allocation. Run the policy replay shared
+grid and 2M full search, pin work per row to an independent allocator
+and report W@0.90, attainment and 50K recall. PG criterion 3 uses exact
+SQL over PG's stored representation and records raw-source sensitivity.
+
+**Status and results.** Qdrant matched native proportional to offline
+control in every work row. It measured 0.614–0.909 DLI-best/E1 ratios
+over jointly attaining validation snapshots. Insert-only and Shift failed
+the preregistered 0.995 full-search gate when raw Float16 gold disagreed
+with cosine-normalized Float16 storage. Constant-R passed. PG threshold
+rebuild, consolidation and proportional allocation passed controlled local
+gates. The three batch-0 rehearsals also passed, with Recall@30 = 1.000 against
+stored-halfvec exact gold in each panel. The PG Constant-R job 26074468 failed the exhaustive work gate in
+E1 before DLI-best started. Batch 11 had 100,130 non-tombstoned
+postings for 100,000 heap-live IDs. The Constant-R retry failed separately
+in DLI-best at batch 4. The controlled local replay reproduced
+135 retained dead TIDs from cleanup-lock contention. The post-fix
+runner adds a logged, bounded VACUUM follow-up before publication and
+keeps the original exhaustive gate. Post-fix job 26077108
+passed all checks, with 30 threshold publications and four
+follow-up cleanup cases. Its Constant-R work ratio was
+0.751 [0.695, 0.779] against Qdrant's 0.632 [0.587, 0.668].
+Insert-only and Shift also passed their PostgreSQL gates.
+Work ratios were 0.9014 on Insert-only and 0.8815 (MQ),
+0.7788 (IDS), 0.7066 (OOD) on Shift. Both engines show lower
+matched work in the validation pilots. Differences in gold and
+joint attainment limit comparisons of magnitude. Frozen R3
+Constant-R remains pending.
+[PostgreSQL pilot results](DLI_BEST_NATIVE_PILOT_RESULTS.md)
+[Failure evidence](DLI_BEST_CONSTANT_R_FAILURE_26074468.md)
+Qdrant pilot report revision
+34dbeffd7517c829f305c7887859a9544de7c867 and SHA-256
+e956d72fbcb8f7347514abbd0f33bdf71ed1be1a852857c5c195812d7df9899d.
+[PostgreSQL release rehearsal](DLI_BEST_NATIVE_REHEARSAL.md)
+
+## Q9. Final benchmark
+
+**Protocol status.** The shared subset is deferred. Qdrant's final plan
+uses stream seed 20261201, selection seed 20261202, and uniform
+query seed 20261203. It uses fresh corpus-row 1,000 test and 64
+validation cohorts and stored-representation/tie-aware gold. See the pinned final preregistration
+at Qdrant revision 34dbeffd7517c829f305c7887859a9544de7c867, SHA-256
+f55bf2117aa19538be046748ba5c8b485871b775228db153fa4bddce5350f1c6.
+Qdrant reports that its final campaign is running independently. There is no agreed final
+same-question estimate or verdict yet. The conditional native PostgreSQL
+10.12M comparator has its own [protocol](PREREGISTRATION_DLI_10M_SAME_NODE.md)
+and [dated resource amendment](DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
+The [updated projection](DLI_10M_SAME_NODE_PROJECTION_1M.md) is 42.90 h
+including contingency, above the 40 h admission gate.
+
+### Memory footprint and maintenance
+
+**Descriptive comparison.** On Insert-only, incremental E1
+was cheaper to maintain than default HNSW in both engines.
+The Qdrant W1 summaries put HNSW at about 1.5× E1. The
+PostgreSQL R3 final-prefix replay measured 203.06 s per batch
+for default HNSW and 21.96 s for E1 on the same node
+(9.25×). Qdrant's per-batch S-LMI and IVF rebuilds took
+55–200× the DLI arms' time. PostgreSQL IVFFlat used fixed
+centroids, maintained its index by insertion and took
+2.33 s per batch on the same R3 job. Per-batch rebuild and
+fixed-centroid insert are different maintenance treatments.
+
+For space, the common unit is bytes per live point, with the
+vector-copy and allocation boundaries stated separately.
+Qdrant indexes reference shared Float16 vector storage. Its
+topology estimates exclude those vectors and put DLI at
+5–8 B per live point on the larger uniform workloads,
+IVF at about 35–60 B and HNSW at about 140 B. The PostgreSQL
+index relations include their own vector payload. An ordinary
+halfvec(768) datum is 1,544 B. An E1 posting stores the
+1,536-byte coordinates plus a 6-byte TID, packed into pages.
+The current E1 serving graph with its metapage costs about
+1,643 B/live tuple, close to the measured 1,639 B/live tuple
+for IVFFlat and below default HNSW's 2,032 B/live tuple.
+
+The benchmark's allocated E1 main fork is about 2.4× its
+current serving graph. Superseded mutable buffers account
+for almost all unclassified unreachable pages. Retired learned
+posting pages in the reuse pool remain physically allocated,
+even when available for later publication. The benchmark
+release lacks buffer retirement grants for the stranded pages.
+The footprint of later reclamation changes at these scales
+remains unmeasured.
+
+These are descriptive measurements outside the preregistered
+estimands. Qdrant sizes are logical topology estimates.
+PostgreSQL sizes use measured relation pages, with serving-graph
+bytes derived from measured page counts. The workload seeds,
+hosts, batch boundaries and timer scopes differ across engines.
+The whole-job PBS peaks provide resource context only.
+[PostgreSQL space, maintenance and page audit](DLI_10M_QUALITY_RESULTS.md#memory-footprint-and-maintenance)
+[Qdrant results §4](https://github.com/nico-occhino/qdrant/blob/d0d3d32029e38a7ce8d3a15fbe7aadbcaecb120c/research/dli/final_benchmark/RESULTS_PRIMARY.md#4-memory-footprint-and-maintenance-descriptive-not-preregistered-estimands)
+
+## Q10. Memory budget (draft)
+
+The proposed common design reuses final 1M I1 at matched recall and
+compares each engine's own tail degradation as its memory budget
+tightens. PostgreSQL proposed separating its shared buffers from
+disk-backed cache in the relative budget and using identical serving
+artifacts across limits. Both engines demonstrated v1 file-cache
+charging and eviction on the same node with an 8 GiB cap and a
+12 GiB file. The PostgreSQL diagnostic observed 2,570 combined
+memory-plus-swap limit hits and zero sampled OOM kills in the file
+probe. Host PSI and process I/O have different scope from cgroup
+v2 metrics. The v2 protocol remains unmet and no Q10 benchmark
+or PostgreSQL two-node P0 was run. [Pinned draft, review and P0 evidence](SCALE_SPEC_REVIEW.md)
+
+## Q11. Distributed scale (draft)
+
+The proposed common design holds total resources fixed and places four
+stable shards on one, two or four nodes. PostgreSQL's local shard gate
+verified all final I1 IDs and published sorted u64 LE hashes. All four
+sizes and hashes match the pinned Qdrant manifest exactly. PostgreSQL's two-node preflight was not
+submitted after the enforcement stop. No placement or scale results
+exist. [Membership and coordinator proposal](SCALE_SPEC_REVIEW.md)
+
+[PostgreSQL feasibility for Q10/Q11](SCALE_SPEC_PG_REVIEW.md)

@@ -1,0 +1,1067 @@
+{
+  "archive": "results/temporal300k/scaling-20261121-01",
+  "exporter_revision": "6e015d2e6469d8c70831f387c5bcf81a977e3883",
+  "census_revision": "7a79baeaeab61841023d81134e74922cfec965c1",
+  "postgresql_version": "18.6",
+  "native_binary_sha256": "746d42682b9e6ce68868f4f81d63466fe3d12376fea8fa51422ca0ccbeb4d9d4",
+  "historical_level4_job": "25820777.pbs-m1.metacentrum.cz",
+  "fixed_source_ab": {
+    "status": "passed",
+    "source_rows": 120000,
+    "chunk_rows": 10000,
+    "range_and_stream_equivalence": true,
+    "sample_bytes_and_order_equivalence": true,
+    "models_byte_identical": true,
+    "partial_consumption_and_invalid_ordinals": "passed",
+    "server_plan": [
+      {
+        "Plan": {
+          "Node Type": "ProjectSet",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.0,
+          "Total Cost": 5.02,
+          "Plan Rows": 1000,
+          "Plan Width": 32,
+          "Disabled": false,
+          "Plans": [
+            {
+              "Node Type": "Result",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 0.0,
+              "Total Cost": 0.01,
+              "Plan Rows": 1,
+              "Plan Width": 0,
+              "Disabled": false
+            }
+          ]
+        }
+      }
+    ],
+    "profiles": [
+      {
+        "shape": [
+          768,
+          128,
+          100
+        ],
+        "population": 120000,
+        "sample_count": 100000,
+        "sample_order_sha256": "6957fb63a65d44e30163925d43059aba94fc549fdd6c3e23e33bfb36df560ed6",
+        "sample_sha256": "9eeea892690465ac1752076c24237918372a18004658dd4e75e35526568f83d0",
+        "seed": 44,
+        "threads": 4,
+        "epochs": 10,
+        "batch_size": 256,
+        "learning_rate": 0.001,
+        "training_invocations": 1,
+        "model_sha256": "33e12e331dc0475484130836d810139f23a317f650f720dca6d04c97c1925ca0",
+        "format": "LMI1",
+        "sampling_seconds": 2.105613777999679,
+        "clustering_seconds": 2.631537963001392,
+        "model_fit_and_export_seconds": 7.38100303399915,
+        "versions": {
+          "numpy": "2.2.6",
+          "torch": "2.7.1+cpu",
+          "faiss": "1.11.0"
+        },
+        "export_sha256": "1546029ce10ddb863af7c036d36ec9be13fbbbc4eea65da1235dd9ceaf3eeab5",
+        "export_mode": "range",
+        "export_chunk_rows": 10000,
+        "stream_and_spool_seconds": 2.0923121029991307,
+        "stream_client_cpu_seconds": 0.33586916600000194,
+        "client_matrix_write_seconds": 0.16347863899864024,
+        "exported_rows": 120000,
+        "exported_vector_bytes": 184320000,
+        "source_export_visits": 1440000
+      },
+      {
+        "shape": [
+          768,
+          128,
+          100
+        ],
+        "population": 120000,
+        "sample_count": 100000,
+        "sample_order_sha256": "6957fb63a65d44e30163925d43059aba94fc549fdd6c3e23e33bfb36df560ed6",
+        "sample_sha256": "9eeea892690465ac1752076c24237918372a18004658dd4e75e35526568f83d0",
+        "seed": 44,
+        "threads": 4,
+        "epochs": 10,
+        "batch_size": 256,
+        "learning_rate": 0.001,
+        "training_invocations": 1,
+        "model_sha256": "33e12e331dc0475484130836d810139f23a317f650f720dca6d04c97c1925ca0",
+        "format": "LMI1",
+        "sampling_seconds": 1.5818896620003216,
+        "clustering_seconds": 2.6790877000003093,
+        "model_fit_and_export_seconds": 6.746456326000043,
+        "versions": {
+          "numpy": "2.2.6",
+          "torch": "2.7.1+cpu",
+          "faiss": "1.11.0"
+        },
+        "trainer_wall_seconds": 11.009127146999163,
+        "source_generation": 2,
+        "source_export_visits": 120000,
+        "native_traversal_seconds": 0.343191,
+        "stream_and_spool_seconds": 0.7409203039987915,
+        "stream_client_cpu_seconds": 0.2991144869999971,
+        "client_matrix_write_seconds": 0.19368883999959507,
+        "stream_frames": 44,
+        "exported_rows": 120000,
+        "exported_vector_bytes": 184320000,
+        "export_sha256": "1546029ce10ddb863af7c036d36ec9be13fbbbc4eea65da1235dd9ceaf3eeab5",
+        "export_mode": "full",
+        "metadata_seconds": 0.16506199699870194,
+        "select_ordinals_seconds": 1.0330004442948848e-06
+      },
+      {
+        "shape": [
+          768,
+          128,
+          100
+        ],
+        "population": 120000,
+        "sample_count": 100000,
+        "sample_order_sha256": "6957fb63a65d44e30163925d43059aba94fc549fdd6c3e23e33bfb36df560ed6",
+        "sample_sha256": "9eeea892690465ac1752076c24237918372a18004658dd4e75e35526568f83d0",
+        "seed": 44,
+        "threads": 4,
+        "epochs": 10,
+        "batch_size": 256,
+        "learning_rate": 0.001,
+        "training_invocations": 1,
+        "model_sha256": "33e12e331dc0475484130836d810139f23a317f650f720dca6d04c97c1925ca0",
+        "format": "LMI1",
+        "sampling_seconds": 1.5783417160000681,
+        "clustering_seconds": 2.658624220999627,
+        "model_fit_and_export_seconds": 6.981010335999599,
+        "versions": {
+          "numpy": "2.2.6",
+          "torch": "2.7.1+cpu",
+          "faiss": "1.11.0"
+        },
+        "trainer_wall_seconds": 11.219303077999939,
+        "source_generation": 2,
+        "source_export_visits": 120000,
+        "native_traversal_seconds": 0.201826,
+        "stream_and_spool_seconds": 0.6272818839988759,
+        "stream_client_cpu_seconds": 0.32901750499999594,
+        "client_matrix_write_seconds": 0.20944433600197954,
+        "stream_frames": 37,
+        "exported_rows": 100000,
+        "exported_vector_bytes": 153600000,
+        "export_sha256": "1546029ce10ddb863af7c036d36ec9be13fbbbc4eea65da1235dd9ceaf3eeab5",
+        "export_mode": "sample",
+        "metadata_seconds": 0.07350576699900557,
+        "select_ordinals_seconds": 0.008243001000664663
+      },
+      {
+        "shape": [
+          768,
+          128,
+          100
+        ],
+        "population": 120000,
+        "sample_count": 100000,
+        "sample_order_sha256": "6957fb63a65d44e30163925d43059aba94fc549fdd6c3e23e33bfb36df560ed6",
+        "sample_sha256": "9eeea892690465ac1752076c24237918372a18004658dd4e75e35526568f83d0",
+        "seed": 44,
+        "threads": 4,
+        "epochs": 10,
+        "batch_size": 256,
+        "learning_rate": 0.001,
+        "training_invocations": 1,
+        "model_sha256": "33e12e331dc0475484130836d810139f23a317f650f720dca6d04c97c1925ca0",
+        "format": "LMI1",
+        "sampling_seconds": 1.8298593509989587,
+        "clustering_seconds": 2.9052901989998645,
+        "model_fit_and_export_seconds": 6.997395354999753,
+        "versions": {
+          "numpy": "2.2.6",
+          "torch": "2.7.1+cpu",
+          "faiss": "1.11.0"
+        },
+        "trainer_wall_seconds": 11.734378077000656,
+        "source_generation": 2,
+        "source_export_visits": 120000,
+        "native_traversal_seconds": 0.21162,
+        "stream_and_spool_seconds": 0.6309583490001387,
+        "stream_client_cpu_seconds": 0.3166589000000073,
+        "client_matrix_write_seconds": 0.18959516399809218,
+        "stream_frames": 37,
+        "exported_rows": 100000,
+        "exported_vector_bytes": 153600000,
+        "export_sha256": "1546029ce10ddb863af7c036d36ec9be13fbbbc4eea65da1235dd9ceaf3eeab5",
+        "export_mode": "sample",
+        "metadata_seconds": 0.0589490679994924,
+        "select_ordinals_seconds": 0.009063330999197206
+      },
+      {
+        "shape": [
+          768,
+          128,
+          100
+        ],
+        "population": 120000,
+        "sample_count": 100000,
+        "sample_order_sha256": "6957fb63a65d44e30163925d43059aba94fc549fdd6c3e23e33bfb36df560ed6",
+        "sample_sha256": "9eeea892690465ac1752076c24237918372a18004658dd4e75e35526568f83d0",
+        "seed": 44,
+        "threads": 4,
+        "epochs": 10,
+        "batch_size": 256,
+        "learning_rate": 0.001,
+        "training_invocations": 1,
+        "model_sha256": "33e12e331dc0475484130836d810139f23a317f650f720dca6d04c97c1925ca0",
+        "format": "LMI1",
+        "sampling_seconds": 1.6695406859998911,
+        "clustering_seconds": 2.789029929001117,
+        "model_fit_and_export_seconds": 7.877907828000389,
+        "versions": {
+          "numpy": "2.2.6",
+          "torch": "2.7.1+cpu",
+          "faiss": "1.11.0"
+        },
+        "trainer_wall_seconds": 12.341185741999652,
+        "source_generation": 2,
+        "source_export_visits": 120000,
+        "native_traversal_seconds": 0.213292,
+        "stream_and_spool_seconds": 0.5702502479998657,
+        "stream_client_cpu_seconds": 0.25362626199998317,
+        "client_matrix_write_seconds": 0.15838465300657845,
+        "stream_frames": 44,
+        "exported_rows": 120000,
+        "exported_vector_bytes": 184320000,
+        "export_sha256": "1546029ce10ddb863af7c036d36ec9be13fbbbc4eea65da1235dd9ceaf3eeab5",
+        "export_mode": "full",
+        "metadata_seconds": 0.06450437099920237,
+        "select_ordinals_seconds": 1.7570000636624172e-06
+      },
+      {
+        "shape": [
+          768,
+          128,
+          100
+        ],
+        "population": 120000,
+        "sample_count": 100000,
+        "sample_order_sha256": "6957fb63a65d44e30163925d43059aba94fc549fdd6c3e23e33bfb36df560ed6",
+        "sample_sha256": "9eeea892690465ac1752076c24237918372a18004658dd4e75e35526568f83d0",
+        "seed": 44,
+        "threads": 4,
+        "epochs": 10,
+        "batch_size": 256,
+        "learning_rate": 0.001,
+        "training_invocations": 1,
+        "model_sha256": "33e12e331dc0475484130836d810139f23a317f650f720dca6d04c97c1925ca0",
+        "format": "LMI1",
+        "sampling_seconds": 1.8009562529987306,
+        "clustering_seconds": 2.757004297000094,
+        "model_fit_and_export_seconds": 6.887408669001161,
+        "versions": {
+          "numpy": "2.2.6",
+          "torch": "2.7.1+cpu",
+          "faiss": "1.11.0"
+        },
+        "export_sha256": "1546029ce10ddb863af7c036d36ec9be13fbbbc4eea65da1235dd9ceaf3eeab5",
+        "export_mode": "range",
+        "export_chunk_rows": 10000,
+        "stream_and_spool_seconds": 2.406105246000152,
+        "stream_client_cpu_seconds": 0.35543865399998253,
+        "client_matrix_write_seconds": 0.15644810600315395,
+        "exported_rows": 120000,
+        "exported_vector_bytes": 184320000,
+        "source_export_visits": 1440000
+      }
+    ],
+    "median_export_seconds_by_mode": {
+      "range": 2.2492086744996413,
+      "full": 0.7703698549985347,
+      "sample": 0.7040006999986872
+    }
+  },
+  "first_publication_fresh_process_reproduction": [
+    {
+      "shape": [
+        768,
+        128,
+        10
+      ],
+      "population": 5000,
+      "sample_count": 5000,
+      "sample_order_sha256": "4ec6ed411e48bc8f5792e06a257a87b0015a6d02b12582e5c89688a0b6ba914a",
+      "sample_sha256": "e2bda9e6b9078f3351e4d19e572a6e46067bd81c12f60c82916859cf4dfe44c5",
+      "seed": 43,
+      "threads": 4,
+      "epochs": 10,
+      "batch_size": 256,
+      "learning_rate": 0.001,
+      "training_invocations": 1,
+      "model_sha256": "0827661bc9368265b8baa48732406b5df82dbba2531ffb37952db2cc26e63bbb",
+      "format": "LMI1",
+      "sampling_seconds": 1.015704495999671,
+      "clustering_seconds": 0.06535424300091108,
+      "model_fit_and_export_seconds": 2.028109720999055,
+      "versions": {
+        "numpy": "2.2.6",
+        "torch": "2.7.1+cpu",
+        "faiss": "1.11.0"
+      },
+      "export_sha256": "1dd05f0c8960db42fcca00670a403805033165d97a7d32c47894c6489bf8fcb4",
+      "python_version": "3.12.14",
+      "mode": "range"
+    },
+    {
+      "shape": [
+        768,
+        128,
+        10
+      ],
+      "population": 5000,
+      "sample_count": 5000,
+      "sample_order_sha256": "4ec6ed411e48bc8f5792e06a257a87b0015a6d02b12582e5c89688a0b6ba914a",
+      "sample_sha256": "e2bda9e6b9078f3351e4d19e572a6e46067bd81c12f60c82916859cf4dfe44c5",
+      "seed": 43,
+      "threads": 4,
+      "epochs": 10,
+      "batch_size": 256,
+      "learning_rate": 0.001,
+      "training_invocations": 1,
+      "model_sha256": "53d2b5e12d35a3ad87ab87250dbb490ddf4a53fdcd7dbe5f5f434f559b8257f4",
+      "format": "LMI1",
+      "sampling_seconds": 0.18569436300094821,
+      "clustering_seconds": 0.05282108299979882,
+      "model_fit_and_export_seconds": 1.4622061949994531,
+      "versions": {
+        "numpy": "2.2.6",
+        "torch": "2.7.1+cpu",
+        "faiss": "1.11.0"
+      },
+      "trainer_wall_seconds": 1.7226313629998913,
+      "source_generation": 1,
+      "source_export_visits": 5000,
+      "native_traversal_seconds": 0.009349,
+      "stream_and_spool_seconds": 0.04852469999968889,
+      "stream_client_cpu_seconds": 0.06056331699999995,
+      "client_matrix_write_seconds": 0.00578206099999079,
+      "stream_frames": 2,
+      "exported_rows": 5000,
+      "exported_vector_bytes": 7680000,
+      "export_sha256": "1dd05f0c8960db42fcca00670a403805033165d97a7d32c47894c6489bf8fcb4",
+      "export_mode": "sample",
+      "metadata_seconds": 0.005612615999780246,
+      "select_ordinals_seconds": 0.9720318070012581,
+      "python_version": "3.12.14",
+      "mode": "sample"
+    },
+    {
+      "shape": [
+        768,
+        128,
+        10
+      ],
+      "population": 5000,
+      "sample_count": 5000,
+      "sample_order_sha256": "4ec6ed411e48bc8f5792e06a257a87b0015a6d02b12582e5c89688a0b6ba914a",
+      "sample_sha256": "e2bda9e6b9078f3351e4d19e572a6e46067bd81c12f60c82916859cf4dfe44c5",
+      "seed": 43,
+      "threads": 4,
+      "epochs": 10,
+      "batch_size": 256,
+      "learning_rate": 0.001,
+      "training_invocations": 1,
+      "model_sha256": "53d2b5e12d35a3ad87ab87250dbb490ddf4a53fdcd7dbe5f5f434f559b8257f4",
+      "format": "LMI1",
+      "sampling_seconds": 0.08713849800005846,
+      "clustering_seconds": 0.04865519800114271,
+      "model_fit_and_export_seconds": 1.843185714998981,
+      "versions": {
+        "numpy": "2.2.6",
+        "torch": "2.7.1+cpu",
+        "faiss": "1.11.0"
+      },
+      "trainer_wall_seconds": 2.949631069001043,
+      "source_generation": 1,
+      "source_export_visits": 5000,
+      "native_traversal_seconds": 0.007349,
+      "stream_and_spool_seconds": 0.046584001000155695,
+      "stream_client_cpu_seconds": 0.027877749000000007,
+      "client_matrix_write_seconds": 0.009272323000914184,
+      "stream_frames": 2,
+      "exported_rows": 5000,
+      "exported_vector_bytes": 7680000,
+      "export_sha256": "1dd05f0c8960db42fcca00670a403805033165d97a7d32c47894c6489bf8fcb4",
+      "export_mode": "full",
+      "metadata_seconds": 0.005561611998928129,
+      "select_ordinals_seconds": 8.379993232665583e-07,
+      "python_version": "3.12.14",
+      "mode": "full"
+    },
+    {
+      "shape": [
+        768,
+        128,
+        10
+      ],
+      "population": 5000,
+      "sample_count": 5000,
+      "sample_order_sha256": "4ec6ed411e48bc8f5792e06a257a87b0015a6d02b12582e5c89688a0b6ba914a",
+      "sample_sha256": "e2bda9e6b9078f3351e4d19e572a6e46067bd81c12f60c82916859cf4dfe44c5",
+      "seed": 43,
+      "threads": 4,
+      "epochs": 10,
+      "batch_size": 256,
+      "learning_rate": 0.001,
+      "training_invocations": 1,
+      "model_sha256": "53d2b5e12d35a3ad87ab87250dbb490ddf4a53fdcd7dbe5f5f434f559b8257f4",
+      "format": "LMI1",
+      "sampling_seconds": 0.3752494230011507,
+      "clustering_seconds": 0.05153374099973007,
+      "model_fit_and_export_seconds": 1.4505669119989761,
+      "versions": {
+        "numpy": "2.2.6",
+        "torch": "2.7.1+cpu",
+        "faiss": "1.11.0"
+      },
+      "trainer_wall_seconds": 1.8955853469997237,
+      "source_generation": 1,
+      "source_export_visits": 5000,
+      "native_traversal_seconds": 0.009446,
+      "stream_and_spool_seconds": 0.33584994100056065,
+      "stream_client_cpu_seconds": 0.3613949000000001,
+      "client_matrix_write_seconds": 0.0922967089991289,
+      "stream_frames": 2,
+      "exported_rows": 5000,
+      "exported_vector_bytes": 7680000,
+      "export_sha256": "1dd05f0c8960db42fcca00670a403805033165d97a7d32c47894c6489bf8fcb4",
+      "export_mode": "sample",
+      "metadata_seconds": 0.005373825000788202,
+      "select_ordinals_seconds": 1.047404844999619,
+      "python_version": "3.12.14",
+      "mode": "sample"
+    },
+    {
+      "shape": [
+        768,
+        128,
+        10
+      ],
+      "population": 5000,
+      "sample_count": 5000,
+      "sample_order_sha256": "4ec6ed411e48bc8f5792e06a257a87b0015a6d02b12582e5c89688a0b6ba914a",
+      "sample_sha256": "e2bda9e6b9078f3351e4d19e572a6e46067bd81c12f60c82916859cf4dfe44c5",
+      "seed": 43,
+      "threads": 4,
+      "epochs": 10,
+      "batch_size": 256,
+      "learning_rate": 0.001,
+      "training_invocations": 1,
+      "model_sha256": "53d2b5e12d35a3ad87ab87250dbb490ddf4a53fdcd7dbe5f5f434f559b8257f4",
+      "format": "LMI1",
+      "sampling_seconds": 0.6989641580003081,
+      "clustering_seconds": 0.051901680999435484,
+      "model_fit_and_export_seconds": 2.7224314300001424,
+      "versions": {
+        "numpy": "2.2.6",
+        "torch": "2.7.1+cpu",
+        "faiss": "1.11.0"
+      },
+      "export_sha256": "1dd05f0c8960db42fcca00670a403805033165d97a7d32c47894c6489bf8fcb4",
+      "python_version": "3.12.14",
+      "mode": "range"
+    },
+    {
+      "shape": [
+        768,
+        128,
+        10
+      ],
+      "population": 5000,
+      "sample_count": 5000,
+      "sample_order_sha256": "4ec6ed411e48bc8f5792e06a257a87b0015a6d02b12582e5c89688a0b6ba914a",
+      "sample_sha256": "e2bda9e6b9078f3351e4d19e572a6e46067bd81c12f60c82916859cf4dfe44c5",
+      "seed": 43,
+      "threads": 4,
+      "epochs": 10,
+      "batch_size": 256,
+      "learning_rate": 0.001,
+      "training_invocations": 1,
+      "model_sha256": "53d2b5e12d35a3ad87ab87250dbb490ddf4a53fdcd7dbe5f5f434f559b8257f4",
+      "format": "LMI1",
+      "sampling_seconds": 0.5412536500007263,
+      "clustering_seconds": 0.05503912499989383,
+      "model_fit_and_export_seconds": 13.446856978998767,
+      "versions": {
+        "numpy": "2.2.6",
+        "torch": "2.7.1+cpu",
+        "faiss": "1.11.0"
+      },
+      "export_sha256": "1dd05f0c8960db42fcca00670a403805033165d97a7d32c47894c6489bf8fcb4",
+      "python_version": "3.12.14",
+      "mode": "range"
+    }
+  ],
+  "optimized_300k": {
+    "validation": {
+      "status": "passed",
+      "arm": "E1",
+      "publications": 60,
+      "observations": 4140,
+      "plan_checks": 35,
+      "exhaustive_audits": 14,
+      "checkpoints": {
+        "50000": [
+          50000
+        ],
+        "100000": [
+          45000,
+          55000
+        ],
+        "150000": [
+          40000,
+          110000
+        ],
+        "200000": [
+          35000,
+          165000
+        ],
+        "250000": [
+          30000,
+          220000
+        ],
+        "300000": [
+          25000,
+          275000
+        ]
+      },
+      "training_events": 7,
+      "reuse_events": 53,
+      "entries_assigned": 550000,
+      "entries_written": 2275000,
+      "maintenance_wal_bytes": 3595364760,
+      "maintenance_ms": 65020.17273699494,
+      "insert_ms": 7186.148188999141,
+      "index_bytes_final_ingest": 4226580480,
+      "source_exact_sha256": "1b5ef12dc32ac17e3cd29765cbf761cef59933c7f194e49189e0cc14693b7852"
+    },
+    "final_and_mutated_32k": [
+      {
+        "phase": "300000",
+        "budget": 32000,
+        "panel": "qdrant",
+        "queries": 1000,
+        "p50_p95_p99_ms": [
+          26.182000000000002,
+          38.224399999999996,
+          52.31750999999999
+        ],
+        "recall_at_10": 0.942,
+        "recall_at_30": 0.928
+      },
+      {
+        "phase": "300000",
+        "budget": 32000,
+        "panel": "validation",
+        "queries": 40,
+        "p50_p95_p99_ms": [
+          26.616,
+          36.36234999999995,
+          55.914899999999996
+        ],
+        "recall_at_10": 0.9475000000000001,
+        "recall_at_30": 0.9316666666666666
+      },
+      {
+        "phase": "post_update",
+        "budget": 32000,
+        "panel": "qdrant",
+        "queries": 100,
+        "p50_p95_p99_ms": [
+          29.581,
+          47.2849,
+          52.37303000000002
+        ],
+        "recall_at_10": 0.9230000000000002,
+        "recall_at_30": 0.9116666666666667
+      },
+      {
+        "phase": "post_update",
+        "budget": 32000,
+        "panel": "validation",
+        "queries": 40,
+        "p50_p95_p99_ms": [
+          28.8235,
+          41.309699999999985,
+          53.316109999999995
+        ],
+        "recall_at_10": 0.9450000000000001,
+        "recall_at_30": 0.93
+      }
+    ],
+    "matching_fresh_router_hashes": 6,
+    "matching_ordered_query_results": 4140,
+    "native_wall_ms_totals": {
+      "selector": 19.470209,
+      "hierarchy": 2.264787,
+      "lock_acquire": 0.391637,
+      "source_count": 1536.194358,
+      "seal_with_wal": 13901.58563,
+      "model_write_load": 35.392996,
+      "routing_and_collect": 33895.658808,
+      "directory_and_hierarchy": 4.109705
+    }
+  },
+  "optimized_1m": {
+    "validation": {
+      "status": "passed",
+      "rows": 1000000,
+      "verified_publications": 200,
+      "verified_exhaustive_score_orders": 3,
+      "tie_permutations": 0,
+      "largest_level": 3
+    },
+    "observations": {
+      "status": "passed",
+      "scope": "SISAP23 temporal E1 resource pilot",
+      "rows": 1000000,
+      "publications": 200,
+      "final_level_populations": [
+        10000,
+        440000,
+        550000
+      ],
+      "exhaustive_sql_audits": 3,
+      "learned_postings_written": 9970000,
+      "training_events": 22,
+      "insert_and_maintenance_seconds": 757.3002834159997,
+      "backend_peak_rss_kib": 3290112,
+      "client_peak_rss_kib": 3700040,
+      "index_bytes": 18002321408,
+      "maintenance_wal_bytes": 15753262896,
+      "deep_publications": [
+        {
+          "buckets": 1000,
+          "entries": 550000,
+          "assigned": 550000,
+          "new_pages": 110515,
+          "published": true,
+          "generation": 111,
+          "model_root": 1156751,
+          "model_reused": false,
+          "model_sha256": "39f9b945d8b3a5a5042eaf5863a758735aeb37ec01e2047104f7d60567eea82f",
+          "target_level": 3,
+          "native_wall_ms": {
+            "selector": 1.226093,
+            "hierarchy": 0.122754,
+            "lock_acquire": 0.01631,
+            "source_count": 518.520942,
+            "seal_with_wal": 18153.657162,
+            "model_write_load": 3.203504,
+            "routing_and_collect": 60618.168919,
+            "directory_and_hierarchy": 0.550632
+          },
+          "retained_levels": 0,
+          "retained_entries_copied": 0,
+          "iteration": 110,
+          "index_bytes": 10380517376,
+          "wal_bytes": 869492048,
+          "maintenance_ms": 193037.80645900042,
+          "training": {
+            "shape": [
+              768,
+              128,
+              1000
+            ],
+            "population": 550000,
+            "sample_count": 100000,
+            "sample_order_sha256": "7cda36cb4607594a19af09d739adb4c8602007332e185625e3f34031f88e3073",
+            "sample_sha256": "bfc38cfbcdb46ec3c60ead82193445ce03ee4b975785ac59e21751e77a49e966",
+            "seed": 152,
+            "threads": 4,
+            "epochs": 10,
+            "batch_size": 256,
+            "learning_rate": 0.001,
+            "training_invocations": 1,
+            "model_sha256": "39f9b945d8b3a5a5042eaf5863a758735aeb37ec01e2047104f7d60567eea82f",
+            "format": "LMI1",
+            "sampling_seconds": 11.782482566000908,
+            "clustering_seconds": 87.15818203600065,
+            "model_fit_and_export_seconds": 10.198811707999994,
+            "versions": {
+              "numpy": "2.2.6",
+              "torch": "2.7.1+cpu",
+              "faiss": "1.11.0"
+            },
+            "trainer_wall_seconds": 109.14118324400079,
+            "source_generation": 110,
+            "source_export_visits": 550000,
+            "native_traversal_seconds": 1.982236,
+            "stream_and_spool_seconds": 3.4781737920002342,
+            "stream_client_cpu_seconds": 0.9894634949999954,
+            "client_matrix_write_seconds": 0.7523190749961941,
+            "stream_frames": 37,
+            "exported_rows": 100000,
+            "exported_vector_bytes": 153600000,
+            "export_sha256": "0a8252b07748567f42680daac001b9453a16c95d427c6ddaedf82dfd518fb500",
+            "export_mode": "sample",
+            "metadata_seconds": 0.8744746270003816,
+            "select_ordinals_seconds": 0.025049912999747903
+          },
+          "native_call_seconds": 79.33988509499977,
+          "commit_seconds": 0.05304586800048128
+        }
+      ],
+      "scratch_reserve_bytes": 0,
+      "canonical_corpus_sha256": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
+      "prefix_copy_sha256": "9be1a200b43d8e59f6be66855e68b9507129e1caa4ed2ffa3247981132e63552",
+      "scratch_floor_bytes": 22581248000
+    },
+    "phase_memory_samples": [
+      {
+        "iteration": 110,
+        "phase": "before_export",
+        "utc": "2026-11-21T20:15:16.460743+00:00",
+        "cgroup_version": 2,
+        "anon_bytes": 679149568,
+        "file_bytes": 22048219136,
+        "dirty_bytes": 379850752,
+        "postgres_status_kib": {
+          "VmHWM": 3175200,
+          "VmRSS": 2180180,
+          "RssAnon": 12860,
+          "RssFile": 4604,
+          "RssShmem": 2162716,
+          "VmSwap": 0
+        },
+        "python_status_kib": {
+          "VmHWM": 2939772,
+          "VmRSS": 2035228,
+          "RssAnon": 430840,
+          "RssFile": 1604388,
+          "RssShmem": 0,
+          "VmSwap": 0
+        }
+      },
+      {
+        "iteration": 110,
+        "phase": "after_export",
+        "utc": "2026-11-21T20:15:21.180844+00:00",
+        "cgroup_version": 2,
+        "anon_bytes": 701976576,
+        "file_bytes": 22046130176,
+        "dirty_bytes": 533372928,
+        "postgres_status_kib": {
+          "VmHWM": 3175200,
+          "VmRSS": 2187128,
+          "RssAnon": 19740,
+          "RssFile": 4604,
+          "RssShmem": 2162784,
+          "VmSwap": 0
+        },
+        "python_status_kib": {
+          "VmHWM": 2939772,
+          "VmRSS": 2201060,
+          "RssAnon": 446672,
+          "RssFile": 1754388,
+          "RssShmem": 0,
+          "VmSwap": 0
+        }
+      },
+      {
+        "iteration": 110,
+        "phase": "after_training",
+        "utc": "2026-11-21T20:17:10.358769+00:00",
+        "cgroup_version": 2,
+        "anon_bytes": 717582336,
+        "file_bytes": 20914171904,
+        "dirty_bytes": 262144,
+        "postgres_status_kib": {
+          "VmHWM": 3175200,
+          "VmRSS": 2187128,
+          "RssAnon": 19740,
+          "RssFile": 4604,
+          "RssShmem": 2162784,
+          "VmSwap": 0
+        },
+        "python_status_kib": {
+          "VmHWM": 3700040,
+          "VmRSS": 2201824,
+          "RssAnon": 447416,
+          "RssFile": 1754408,
+          "RssShmem": 0,
+          "VmSwap": 0
+        }
+      },
+      {
+        "iteration": 110,
+        "phase": "after_native_publication",
+        "utc": "2026-11-21T20:18:29.748698+00:00",
+        "cgroup_version": 2,
+        "anon_bytes": 717582336,
+        "file_bytes": 21152903168,
+        "dirty_bytes": 102744064,
+        "postgres_status_kib": {
+          "VmHWM": 3290112,
+          "VmRSS": 2182740,
+          "RssAnon": 15352,
+          "RssFile": 4604,
+          "RssShmem": 2162784,
+          "VmSwap": 0
+        },
+        "python_status_kib": {
+          "VmHWM": 3700040,
+          "VmRSS": 2051824,
+          "RssAnon": 447416,
+          "RssFile": 1604408,
+          "RssShmem": 0,
+          "VmSwap": 0
+        }
+      },
+      {
+        "iteration": 110,
+        "phase": "after_commit",
+        "utc": "2026-11-21T20:18:29.839048+00:00",
+        "cgroup_version": 2,
+        "anon_bytes": 717582336,
+        "file_bytes": 21152911360,
+        "dirty_bytes": 102760448,
+        "postgres_status_kib": {
+          "VmHWM": 3290112,
+          "VmRSS": 2182740,
+          "RssAnon": 15352,
+          "RssFile": 4604,
+          "RssShmem": 2162784,
+          "VmSwap": 0
+        },
+        "python_status_kib": {
+          "VmHWM": 3700040,
+          "VmRSS": 2051824,
+          "RssAnon": 447416,
+          "RssFile": 1604408,
+          "RssShmem": 0,
+          "VmSwap": 0
+        }
+      }
+    ],
+    "cgroup_scope": "WSL init.scope. Boundary snapshots include other processes in that scope."
+  },
+  "checkpoint": {
+    "copy": {
+      "copy_seconds": 40.579209288998754,
+      "copied_file_hashes_match": true
+    },
+    "verification": {
+      "restored": {
+        "rows": 120000,
+        "generation": 2,
+        "ids": [
+          7491,
+          187,
+          44060,
+          85250,
+          89795,
+          70462,
+          40255,
+          36109,
+          93723,
+          13602,
+          72463,
+          36003,
+          61155,
+          111750,
+          44520,
+          104963,
+          60038,
+          67035,
+          1654,
+          82691,
+          83789,
+          72122,
+          105541,
+          86698,
+          97419,
+          92821,
+          3144,
+          5599,
+          105472,
+          101810
+        ],
+        "census": {
+          "generation": 2,
+          "main_pages": 34061,
+          "block_bytes": 8192,
+          "fallback_pages": 10002,
+          "metapage_pages": 1,
+          "reusable_pages": 0,
+          "active_model_pages": 50,
+          "active_buffer_pages": 14001,
+          "active_posting_pages": 10005,
+          "active_directory_pages": 1,
+          "active_hierarchy_pages": 1,
+          "unclassified_unreachable_pages": 0
+        }
+      },
+      "published": {
+        "buckets": 100,
+        "entries": 125000,
+        "assigned": 125000,
+        "new_pages": 25095,
+        "published": true,
+        "generation": 3,
+        "model_root": 35116,
+        "model_reused": false,
+        "model_sha256": "7bcfeb6eea872d7aa7c5e2803bc7efae869390be931aaacd733fcf7641f7396f",
+        "target_level": 2,
+        "native_wall_ms": {
+          "selector": 2.786262,
+          "hierarchy": 0.169699,
+          "lock_acquire": 0.004854,
+          "source_count": 141.599406,
+          "seal_with_wal": 3036.693472,
+          "model_write_load": 1.835854,
+          "routing_and_collect": 14093.075602,
+          "directory_and_hierarchy": 0.102899
+        },
+        "retained_levels": 0,
+        "retained_entries_copied": 0,
+        "iteration": 2,
+        "index_bytes": 492797952,
+        "wal_bytes": 198063728,
+        "maintenance_ms": 39781.95575799873,
+        "training": {
+          "shape": [
+            768,
+            128,
+            100
+          ],
+          "population": 125000,
+          "sample_count": 100000,
+          "sample_order_sha256": "5f7270464e0fd3654cd449f1d36ee9db43eed717798426d6660b0cb4425eb6d5",
+          "sample_sha256": "c323cacf5bd4aeb0460dc672f55689a232e64384a50d9e305714bf28b50587a7",
+          "seed": 44,
+          "threads": 4,
+          "epochs": 10,
+          "batch_size": 256,
+          "learning_rate": 0.001,
+          "training_invocations": 1,
+          "model_sha256": "7bcfeb6eea872d7aa7c5e2803bc7efae869390be931aaacd733fcf7641f7396f",
+          "format": "LMI1",
+          "sampling_seconds": 6.973056926999561,
+          "clustering_seconds": 3.6126291470009164,
+          "model_fit_and_export_seconds": 9.164121660000092,
+          "versions": {
+            "numpy": "2.2.6",
+            "torch": "2.7.1+cpu",
+            "faiss": "1.11.0"
+          },
+          "trainer_wall_seconds": 19.75097538999944,
+          "source_generation": 2,
+          "source_export_visits": 125000,
+          "native_traversal_seconds": 1.546319,
+          "stream_and_spool_seconds": 2.5038051499996072,
+          "stream_client_cpu_seconds": 0.708366614,
+          "client_matrix_write_seconds": 0.4115457329990022,
+          "stream_frames": 37,
+          "exported_rows": 100000,
+          "exported_vector_bytes": 153600000,
+          "export_sha256": "d63577030fbb0b24d769703790dc06182558e200bcc28d608d1969a9a46621eb",
+          "export_mode": "sample",
+          "metadata_seconds": 0.12908351800069795,
+          "select_ordinals_seconds": 0.048438169000291964
+        },
+        "native_call_seconds": 17.287708638001277,
+        "commit_seconds": 0.016918812001676997
+      },
+      "after": {
+        "rows": 125000,
+        "generation": 3,
+        "ids": [
+          7491,
+          187,
+          44060,
+          85250,
+          89795,
+          70462,
+          40255,
+          36109,
+          93723,
+          13602,
+          72463,
+          36003,
+          61155,
+          111750,
+          44520,
+          104963,
+          60038,
+          67035,
+          1654,
+          82691,
+          83789,
+          72122,
+          105541,
+          122703,
+          86698,
+          97419,
+          92821,
+          3144,
+          5599,
+          105472
+        ],
+        "census": {
+          "generation": 3,
+          "main_pages": 60156,
+          "block_bytes": 8192,
+          "fallback_pages": 10002,
+          "metapage_pages": 1,
+          "reusable_pages": 0,
+          "active_model_pages": 56,
+          "active_buffer_pages": 1,
+          "active_posting_pages": 25036,
+          "active_directory_pages": 1,
+          "active_hierarchy_pages": 1,
+          "unclassified_unreachable_pages": 25058
+        }
+      }
+    }
+  },
+  "artifact_sha256": {
+    "ab-server.log": "9fbfc442d67ca7b9d3ee812a2e494e5dc1396e54c6487f17afba9a3bb70d8485",
+    "ab.json": "4c892f8ddfe8453330da5323724e5395a504f51af937b0eada1129bfdbca1aa4",
+    "census-native.log": "6e96e1de872534469fe29afcf74c2f8f4219461cef868618f494068682a9459b",
+    "checkpoint/checkpoint.json": "8d79544faa2213560257736668242e52225355b6f873ab95959f7e39ea92e865",
+    "checkpoint/copy.json": "68a374bf0a76369d6d6970ff96cc9e43de82b0ed7f5c11569f16c4910029f3b2",
+    "checkpoint/server.log": "5fcabbe18ff24c6a2669a1d43f518cf09b7558764a57c08d792511d06d4bd819",
+    "cold/conda.jsonl": "b910292243c4e90366497a1da91d351ef7744dd4d8665a3742df258e84248a84",
+    "cold/first.py": "9fe8cd7cce794f060dba7fc7511f38bfe5bb86ae791b656f0db8a37b8de27f0e",
+    "cold/portable.jsonl": "074624440cf1ba4fdfe999dcef300938b8ee3e2d6b23751ff2eaec0f851b95c2",
+    "cold/server.log": "d08a6975c154b95b4e44fe68319f76c26a9df11987c6afdd7ae65a13047169c9",
+    "native.log": "af7340ea742e8a4a35b297bb9e5859ecbae5caec6b9fe7ee0726812b4e5e2844",
+    "real1m/ARTIFACTS.SHA256": "8752a6967751f46540cc3935f9857060af1f5dddf790027687c604e557a6b8f6",
+    "real1m/audits.jsonl": "fb4d382d455d7fcd0da7686727f18075a78026c3e25d81a85e3553f16b851df1",
+    "real1m/independent-validation.json": "88c398e12474f1dbb9dad7c1e1a2bba80708ac84973dc726f89fc9d790c1f362",
+    "real1m/memory-phases.jsonl": "872bdecc9ca1b3356fb3ceffd4d71228a51d1f29692c1eb42c1a2a92651fdc4a",
+    "real1m/publications.jsonl": "f6013bce454fee3e71105bbabacd238f639cc2070ab878e93c20996130663ca0",
+    "real1m/resources.jsonl": "455dcafe5df36846894f24ccf80a2e4b8cafb3da29cea1d7e5c1334de9d634f3",
+    "real1m/server.log": "0e8f9fa634d153833f042f69d90f2d4abec5079b687a8935fbf2833353d81087",
+    "real1m/validation.json": "db8c6c312fa821019c280e357b473a83dfd2aa48adc2e9b4b98e9e7f56232253",
+    "real1m/workload.log": "c491353a13f4ad2d3e72301288e3faf3ceefb42727754281bbf89e63c51003b5",
+    "real300k/ARTIFACTS.SHA256": "61886a911c0c504a6e1453026ed641bfe2d3a6db383769a14429079828871816",
+    "real300k/audits.jsonl": "37bb9460c3366c0dabc2c72c15cdc4e4f91ad104e5f9f7bf1f93a27038a06a8b",
+    "real300k/COMPLETE": "c74970bb7d0dbbdadb9e2b2b36a2b0feebc44485369ed9fef22439697e6bf16e",
+    "real300k/independent-validation.json": "c0b165ec732afea826b7bf2bce35cfb7a118347be58c04238cf425d9e991ee8d",
+    "real300k/mutations.jsonl": "bfd0d633dde37c3f4292678fccb860c661ee2e1df5bf6fb72e80447ff3cf09d0",
+    "real300k/plans.jsonl": "64d2293bbf6ddd55d8874424064b4b8cdfb1c7c4cf16fab955012eca209c3745",
+    "real300k/publications.jsonl": "2597b5bd71d585b3d61a1d7a9524a6d16b844b4b20eff014bc38bbe189c23170",
+    "real300k/queries.jsonl": "a66dae1edbbcef64f5f55decc1a5c64f4ec19c9ebcbab39543d33cc8cd63808d",
+    "real300k/runtime.txt": "be85c95c2c03b9cdbab77ad4ee158e637a2e8edcc045996096369d613dceeaea",
+    "real300k/server.log": "8ad7a9b19f2fc6c0ed25a39dac1ac8da198800b43647d486cb7f476d2e63da86",
+    "real300k/summary.jsonl": "4cffe9306ea59898ecb26a0ddf3430b27e9fb668ac72fd7a525d9b3e029b330c",
+    "real300k/workload.log": "358b8333aeac32f4169ef1c808f3d55256029ad0fb111ba1f4294c686af415c0",
+    "standalone-trainer.log": "6cf987d311a4f702de0b841cb5d293bf2f99046affb3e6a36153531c3c1adbba",
+    "vector.sha256": "bac239956d92393434226bdf0a955d922b46be12546bbd78d6df9aa8e0a55d5d"
+  }
+}

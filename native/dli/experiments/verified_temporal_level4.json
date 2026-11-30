@@ -1,0 +1,275 @@
+{
+  "status": "passed",
+  "job_id": "25820777.pbs-m1.metacentrum.cz",
+  "source_revision": "77284dea046b2375b698fa3a0f8ffb7df6f0532f",
+  "deployment_sha256": "967598bee13e39c1e3756d6a6914be43590828287e754b6af8a40dedeca9ceac",
+  "archive_sha256": "36048827036cfe1885f2177db5dedd2699bfa53f6cde514e20f9a2852dbaf3f6",
+  "scheduler": {
+    "queue": "q_1d",
+    "host": "vinca1/3*8",
+    "exit_status": 0,
+    "resources_used": {
+      "cpupercent": 118,
+      "cput": "03:57:27",
+      "diag_messages": "'{\"vinca1\": \"Cgroup memsw limit exceeded\"}'",
+      "mem": "134217728kb",
+      "ncpus": 8,
+      "vmem": "134217728kb",
+      "walltime": "03:18:32"
+    }
+  },
+  "independent_validation": {
+    "status": "passed",
+    "rows": 5500000,
+    "verified_publications": 1100,
+    "verified_exhaustive_score_orders": 3,
+    "tie_permutations": 0,
+    "largest_level": 4
+  },
+  "node_samples": {
+    "samples": 1179,
+    "first_utc": "2026-11-21T14:38:35Z",
+    "last_utc": "2026-11-21T17:56:55Z",
+    "min_filesystem_free_bytes": 5009331494912,
+    "max_work_allocated_bytes": 194350374912,
+    "max_sampled_cgroup_memory_bytes": 137433546752
+  },
+  "observations": {
+    "status": "passed",
+    "scope": "SISAP23 temporal E1 resource pilot",
+    "rows": 5500000,
+    "publications": 1100,
+    "final_level_populations": [
+      0,
+      0,
+      0,
+      5500000
+    ],
+    "exhaustive_sql_audits": 3,
+    "learned_postings_written": 82500000,
+    "training_events": 112,
+    "insert_and_maintenance_seconds": 11185.09855499299,
+    "backend_peak_rss_kib": 13363440,
+    "client_peak_rss_kib": 23944208,
+    "index_bytes": 144383090688,
+    "maintenance_wal_bytes": 130327121208,
+    "scratch_reserve_bytes": 34359738368,
+    "canonical_corpus_sha256": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
+    "prefix_copy_sha256": "b6c076f2f55f02a36f8e8abbb782755297b4f5fcb2f894516571d20fe8feb443",
+    "scratch_floor_bytes": 169523200000
+  },
+  "archive_relative": "results/temporal300k/level4-25820777.pbs-m1.metacentrum.cz",
+  "scheduler_accounting_sha256": "a3c01b4b15e01f74610fc7e8096863026af22a9894a6162d74ed801215d75372",
+  "first_level_four_publication": {
+    "buckets": 10000,
+    "entries": 5500000,
+    "assigned": 5500000,
+    "new_pages": 1104807,
+    "published": true,
+    "generation": 1101,
+    "model_root": 16520772,
+    "model_reused": false,
+    "model_sha256": "d59167a9d58def3d5da8e24568524b7a092f70d7d0a9bba79ea5d3d08647ff5e",
+    "target_level": 4,
+    "retained_levels": 0,
+    "iteration": 1100,
+    "index_bytes": 144383090688,
+    "wal_bytes": 8691231032,
+    "maintenance_ms": 8446165.225913996,
+    "training": {
+      "shape": [
+        768,
+        128,
+        10000
+      ],
+      "population": 5500000,
+      "sample_count": 400000,
+      "sample_order_sha256": "2db4b512d08aaf6f466cf61ba732f886b97ff988a71823d675382cd49b4860c6",
+      "seed": 1142,
+      "threads": 8,
+      "epochs": 10,
+      "batch_size": 256,
+      "learning_rate": 0.001,
+      "training_invocations": 1,
+      "model_sha256": "d59167a9d58def3d5da8e24568524b7a092f70d7d0a9bba79ea5d3d08647ff5e",
+      "format": "LMI1",
+      "sampling_seconds": 5.43995505599014,
+      "clustering_seconds": 1753.5015778590023,
+      "model_fit_and_export_seconds": 172.8946282859979,
+      "versions": {
+        "numpy": "2.2.6",
+        "torch": "2.7.1+cpu",
+        "faiss": "1.11.0"
+      },
+      "export_sha256": "5fbe95d7b1bf666f838f44d0a65f9677b9732a70c4089722be37752ef329d330",
+      "export_chunk_rows": 100000
+    }
+  },
+  "derived_analysis": {
+    "GiB": {
+      "index": 134.46723175048828,
+      "disk": 181.00289154052734,
+      "sampled_cgroup": 127.99496459960938,
+      "backend_rss": 12.744369506835938,
+      "client_rss": 22.834976196289062,
+      "wal": 121.37659006565809,
+      "last_wal": 8.094339661300182,
+      "last_index_growth": 8.436637878417969,
+      "projected_posting_floor": 237.83904266357422,
+      "planning_projection_measured_peak_plus_floor_increment": 304.39229917526245
+    },
+    "peak_utc": "2026-11-21T15:25:22Z",
+    "samples_at_95_percent_of_128_gib": 472,
+    "last_maintenance_seconds": 8446.165225913996,
+    "last_training_seconds": [
+      5.43995505599014,
+      1753.5015778590023,
+      172.8946282859979
+    ],
+    "last_unattributed_seconds": 6514.329064713005,
+    "last_workload_fraction": 0.7551265806364894,
+    "measured_groups": [
+      [
+        [
+          1,
+          false
+        ],
+        100,
+        1.257
+      ],
+      [
+        [
+          1,
+          true
+        ],
+        900,
+        0.622
+      ],
+      [
+        [
+          2,
+          false
+        ],
+        10,
+        14.825
+      ],
+      [
+        [
+          2,
+          true
+        ],
+        80,
+        7.447
+      ],
+      [
+        [
+          3,
+          false
+        ],
+        1,
+        174.011
+      ],
+      [
+        [
+          3,
+          true
+        ],
+        8,
+        128.257
+      ],
+      [
+        [
+          4,
+          false
+        ],
+        1,
+        8446.165
+      ]
+    ],
+    "future_counts": [
+      [
+        [
+          1,
+          false
+        ],
+        84
+      ],
+      [
+        [
+          1,
+          true
+        ],
+        756
+      ],
+      [
+        [
+          2,
+          false
+        ],
+        9
+      ],
+      [
+        [
+          2,
+          true
+        ],
+        67
+      ],
+      [
+        [
+          3,
+          false
+        ],
+        1
+      ],
+      [
+        [
+          3,
+          true
+        ],
+        7
+      ]
+    ],
+    "maintenance_only_future_from_measured_group_means_sec": 2280.023886601627,
+    "final_populations": [
+      0,
+      220000,
+      4400000,
+      5500000
+    ],
+    "full_learned_postings": 145750000,
+    "full_assigned": 33180000,
+    "plan_times": [
+      [
+        1,
+        true,
+        null,
+        8923.92
+      ],
+      [
+        1001,
+        true,
+        null,
+        8585.39
+      ],
+      [
+        1002,
+        true,
+        null,
+        8613.144
+      ]
+    ]
+  },
+  "analysis_notes": {
+    "scratch_projection": "Observed 5.5M working-directory allocation peak plus the incremental packed posting floor and 3 copies of the added halfvec payload. Planning estimate, not an upper bound.",
+    "remaining_maintenance_projection": "Per-level mean maintenance by reuse state times remaining scheduled events. Excludes ingestion, queries, recovery and cache/I/O changes.",
+    "unattributed_level_four_time": "Maintenance duration less sampling, FAISS clustering, and model fit/export; range transfer, native assignment and writes are not separately timed.",
+    "plan_times_fields": [
+      "query_id",
+      "ordered_ids_match",
+      "exact_explain_execution_ms",
+      "native_explain_execution_ms"
+    ],
+    "go_no_go": "Correctness gates passed for the prefix. A larger job with 128 GiB is unsupported by the observed memory headroom. Full experiment awaits the resource and recovery decision."
+  }
+}

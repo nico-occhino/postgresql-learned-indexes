@@ -1,0 +1,15 @@
+{
+  "source": "10K real CLIP disposable relations",
+  "probes": 32,
+  "warmup_pairs": 20,
+  "timed_pairs_per_track": 100,
+  "paired_order": "alternated by query ID",
+  "ordered_result_differences": 0,
+  "timing_mode": "PL/pgSQL warm single-backend statement timing, profiling off",
+  "points": [
+    {"type": "vector", "cache": false, "p50_ms": 4.336, "p95_ms": 7.9821, "p99_ms": 8.6713},
+    {"type": "vector", "cache": true, "p50_ms": 1.518, "p95_ms": 2.5785, "p99_ms": 3.77757},
+    {"type": "halfvec", "cache": false, "p50_ms": 4.180, "p95_ms": 7.39855, "p99_ms": 8.43529},
+    {"type": "halfvec", "cache": true, "p50_ms": 1.163, "p95_ms": 2.13, "p99_ms": 2.53037}
+  ]
+}

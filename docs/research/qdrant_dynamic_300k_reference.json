@@ -1,0 +1,78 @@
+{
+  "status": "Qdrant measurements only. PostgreSQL dynamic run pending.",
+  "qdrant": {
+    "original_run_revision": "47ddac824db106014c47e3b56a439d514e921b81",
+    "reviewed_worktree_revision": "42ef487377e13a1542849f91ba6fd04b6f86a217",
+    "separate_post_update_run_revision_prefix": "a1c891046",
+    "original_archive_relative": "continuation-22/benchmark-300k",
+    "original_archive_sha256": {
+      "manifest.json": "ac5fa426337a8d1a7059c612e0161ba9b299c3cc30c3ddabb6c0a3cd7af704e3",
+      "maintenance_events/publications.json": "9c993cf71843b0911a5b15ac244ef6910bd8ef108fdce54f6258d0b4da9418a4",
+      "raw_results/summary.json": "49f2c24c2018fe50e44cb3754dfd041e999bd0349ef95339cb298d02959aa974"
+    },
+    "extracted_sha256": {
+      "vectors.f16": "5df241595af34696e7c3903ac6c5e14fa9965eb22fb8b55def1f5e065cf26d25",
+      "queries.f32": "03ef80fafa40bf09f69562e6304b90a3c1329588a79c5130abb64f691b435bb6",
+      "ground_truth.i32": "72975b06fe60416501d81516ec64c3ddbff554b83a1be91f3af1d2e0a76cd11d"
+    }
+  },
+  "workload": {
+    "corpus": "SISAP23 LAION CLIP-768 canonical 300K",
+    "metric": "cosine",
+    "dimensions": 768,
+    "stored_source_type": "Float16",
+    "query_source_type": "Float32",
+    "corpus_ids_1_based_inclusive": [
+      1,
+      300000
+    ],
+    "batch_size": 50000,
+    "pre_update_query_rows_0_based_inclusive": [
+      0,
+      999
+    ],
+    "post_update_query_rows_0_based_inclusive": [
+      0,
+      99
+    ],
+    "same_vector_upsert_ids_1_based_inclusive": [
+      1,
+      128
+    ],
+    "delete_ids_1_based_inclusive": [
+      129,
+      256
+    ]
+  },
+  "geometric": {
+    "buffer_capacity": 50000,
+    "arity": 2,
+    "original_publications_target_level_output_points": [
+      [
+        1,
+        50000
+      ],
+      [
+        1,
+        100000
+      ],
+      [
+        2,
+        150000
+      ],
+      [
+        1,
+        50000
+      ],
+      [
+        1,
+        100000
+      ],
+      [
+        3,
+        300000
+      ]
+    ],
+    "original_cumulative_output_points": 750000
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "job_id": "25859979.pbs-m1.metacentrum.cz",
+  "job_name": "pg-dli-10m-quality",
+  "scope": "Preregistered 10.12M temporal DLI query-quality run (docs/research/PREREGISTRATION_TEMPORAL_QUALITY.md): validated ingestion path plus the quality phase on the Qdrant Emma-path cohorts.",
+  "submitted_utc": "2026-11-22",
+  "pbs_state_at_submission": "Q",
+  "queue": "q_1d (assigned by the routing queue; direct submission to q_1d is refused with 'Access to queue is denied')",
+  "resources_requested": {
+    "cpus": 8,
+    "memory_gib": 192,
+    "node_local_ssd_gib": 400,
+    "walltime": "24:00:00"
+  },
+  "source_revision": "d8d4bc745209af8673fb68dc465479b84d797c83",
+  "stage": "stage-temporal-quality-d8d4bc745209.PvZxAQOi",
+  "deployment_manifest_sha256": "b9bff2441885f40432016d5566a6b1b7ef52310ec8b158839de75650af66eb62",
+  "reused_from_validated_stage": {
+    "stage": "stage-temporal-full10m-1865196.O8SPjBDx",
+    "job": "25840511.pbs-m1.metacentrum.cz",
+    "files_sha256": {
+      "ubuntu-26.04.sif": "98676ee2f06dc4ff7a1ad67f1ce23e9520e4c324db5d4610a64dea1d16aaee85",
+      "postgres18-pgvector087.tar.gz": "d0a7eb558ad189aaee6923e894f2ba148d87c1e8127bc7bafea0fb64e93abaf3",
+      "python.tar.gz": "f993e28f43db972f15aec2cfc553893142091977d793c5c729563531f447945b",
+      "wheels.tar.gz": "30208272dd95e99831595862e9d8b75a69f8d9de235b760550a81569fc810ad4",
+      "vector.so": "ec88687c6738d3cd9f48215ebf82b109122081d6c195b74a247396834ba57631",
+      "queries.copy": "9e608f9ad80a2ed055e89f49ebd25fef6bb4f02ee55369ebdd87e39d1ae03cc7"
+    }
+  },
+  "environment": {
+    "DLI_TEMPORAL_ROWS": "10120191",
+    "DLI_LEVEL4_ALLOCATOR": "recycle",
+    "DLI_TEMPORAL_QUALITY": "1",
+    "DLI_RESOURCE_GATE_JOB": "25828252.pbs-m1.metacentrum.cz",
+    "DLI_CANONICAL_CORPUS": "/storage/budejovice1/home/nico/lmi-metacentrum/results/sisap23-matched-final-20261028-01/corpus.f16le"
+  },
+  "corpus_sha256": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
+  "pre_submission_validation": {
+    "offline_unittests_passed": 23,
+    "ci_native_regression": "passed (33 checks, run 45060682310)",
+    "local_rehearsals": [
+      "100K through the container inner runner, both validators passed",
+      "1M full cohort and budget grid, quality phase 1,030 s, validator passed"
+    ],
+    "remote_deployment_hash_check": "passed",
+    "remote_reused_file_identity": "passed (6/6 equal to the validated stage)",
+    "remote_pbs_matches_source": "passed",
+    "remote_gate_check": "passed",
+    "stage_read_only": true
+  },
+  "expected_outputs": "runs/25859979.pbs-m1.metacentrum.cz/: COMPLETE or FAILED, validation.json, independent-validation.json, quality-validation.json, quality-{exact,timed,work,plans}.jsonl, ARTIFACTS.SHA256",
+  "final_pbs_accounting": {
+    "job_state": "F",
+    "Exit_status": 0,
+    "exec_host": "haldan11/5*8",
+    "resources_used": {
+      "walltime": "02:47:37",
+      "cput": "03:36:22",
+      "mem": "132498340kb"
+    }
+  },
+  "result": "COMPLETE; see docs/research/DLI_10M_QUALITY_RESULTS.md and verified_temporal_quality10m.json"
+}

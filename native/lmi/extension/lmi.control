@@ -1,0 +1,7 @@
+comment = 'Native LMI research scaffold with a single exhaustive list'
+default_version = '0.1'
+module_pathname = 'lmi'
+requires = 'vector'
+relocatable = false
+schema = 'lmi_research'
+superuser = true

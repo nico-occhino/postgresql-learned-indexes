@@ -1,0 +1,1924 @@
+{
+  "cli_without_accepted_archive": [
+    "26131252.pbs-m1.metacentrum.cz",
+    "26131253.pbs-m1.metacentrum.cz",
+    "26131259.pbs-m1.metacentrum.cz",
+    "26131260.pbs-m1.metacentrum.cz",
+    "26131261.pbs-m1.metacentrum.cz",
+    "26132133.pbs-m1.metacentrum.cz",
+    "26132134.pbs-m1.metacentrum.cz",
+    "26132135.pbs-m1.metacentrum.cz"
+  ],
+  "descriptive": true,
+  "observations": [
+    {
+      "archive_manifest_sha256": "f4bed3ea49592579b9adff93815f8722423e699d7fe021e26cd59f4bb09bf603",
+      "arm": "e1",
+      "complete_prefix": true,
+      "first_publication_seconds": 1.9779229271225631,
+      "initial_batch_seconds": null,
+      "initial_build_seconds": null,
+      "job": "25859979.pbs-m1.metacentrum.cz",
+      "live_tuples": 10120191,
+      "maintenance": {
+        "batch_unit": "5000-row publication",
+        "batches": 2024,
+        "mean_seconds": 3.824434383865147,
+        "source": "publications.jsonl maintenance_ms",
+        "total_seconds": 7740.655192943057
+      },
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": null,
+      "quality_order_seed": 20261122,
+      "size": {
+        "bytes": 40184348672,
+        "bytes_per_live_tuple": 3970.7105006219745,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "d8d4bc745209af8673fb68dc465479b84d797c83",
+      "study": "temporal_quality",
+      "unpublished_tail_rows": 191,
+      "workload": "full_corpus_growth"
+    },
+    {
+      "archive_manifest_sha256": "86b1a8f5b248ace3fae50231181c8d4cf1bc743c7db786ee3a4833e35683c91f",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        0,
+        5
+      ],
+      "initial_batch_seconds": 24.869784760056064,
+      "initial_build_seconds": null,
+      "job": "25998622.pbs-m1.metacentrum.cz",
+      "live_tuples": 325000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 5,
+        "mean_seconds": 9.854934339411557,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 49.274671697057784
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1430609920,
+        "bytes_per_live_tuple": 4401.876676923077,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "86b1a8f5b248ace3fae50231181c8d4cf1bc743c7db786ee3a4833e35683c91f",
+      "arm": "ivfflat",
+      "complete_prefix": false,
+      "evaluated_window": [
+        0,
+        5
+      ],
+      "initial_batch_seconds": 5.715038497932255,
+      "initial_build_seconds": 3.460563854081556,
+      "job": "25998622.pbs-m1.metacentrum.cz",
+      "live_tuples": 325000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 5,
+        "mean_seconds": 1.7848113615764305,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 8.924056807882152
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 532946944,
+        "bytes_per_live_tuple": 1639.8367507692308,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "ivf_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "86b1a8f5b248ace3fae50231181c8d4cf1bc743c7db786ee3a4833e35683c91f",
+      "arm": "hnsw",
+      "complete_prefix": false,
+      "evaluated_window": [
+        0,
+        5
+      ],
+      "initial_batch_seconds": 124.39753596601076,
+      "initial_build_seconds": 122.18457908101846,
+      "job": "25998622.pbs-m1.metacentrum.cz",
+      "live_tuples": 325000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 5,
+        "mean_seconds": 148.67086051676887,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 743.3543025838444
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 661962752,
+        "bytes_per_live_tuple": 2036.8084676923077,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "86b1a8f5b248ace3fae50231181c8d4cf1bc743c7db786ee3a4833e35683c91f",
+      "arm": "hnsw_m4",
+      "complete_prefix": false,
+      "evaluated_window": [
+        0,
+        5
+      ],
+      "initial_batch_seconds": 30.58721577306278,
+      "initial_build_seconds": 28.38108446903061,
+      "job": "25998622.pbs-m1.metacentrum.cz",
+      "live_tuples": 325000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 5,
+        "mean_seconds": 44.87927543974947,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 224.39637719874736
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 662437888,
+        "bytes_per_live_tuple": 2038.2704246153846,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "cc9441cfc3d470d41941fd81d243de8cf05aa271063110e340d9f78324eac9fc",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        6,
+        10
+      ],
+      "initial_batch_seconds": 371.64196757110767,
+      "initial_build_seconds": null,
+      "job": "26041853.pbs-m1.metacentrum.cz",
+      "live_tuples": 550000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 10,
+        "mean_seconds": 95.75128431778867,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 957.5128431778867
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2706907136,
+        "bytes_per_live_tuple": 4921.649338181818,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "cc9441cfc3d470d41941fd81d243de8cf05aa271063110e340d9f78324eac9fc",
+      "arm": "ivfflat",
+      "complete_prefix": false,
+      "evaluated_window": [
+        6,
+        10
+      ],
+      "initial_batch_seconds": 5.4468625478912145,
+      "initial_build_seconds": 3.0060749200638384,
+      "job": "26041853.pbs-m1.metacentrum.cz",
+      "live_tuples": 550000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 10,
+        "mean_seconds": 1.9110792396124452,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 19.110792396124452
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 901627904,
+        "bytes_per_live_tuple": 1639.3234618181818,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "ivf_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "cc9441cfc3d470d41941fd81d243de8cf05aa271063110e340d9f78324eac9fc",
+      "arm": "hnsw",
+      "complete_prefix": false,
+      "evaluated_window": [
+        6,
+        10
+      ],
+      "initial_batch_seconds": 134.52735950797796,
+      "initial_build_seconds": 132.06748031498864,
+      "job": "26041853.pbs-m1.metacentrum.cz",
+      "live_tuples": 550000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 10,
+        "mean_seconds": 166.41828900079707,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 1664.1828900079709
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1119297536,
+        "bytes_per_live_tuple": 2035.0864290909092,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "cc9441cfc3d470d41941fd81d243de8cf05aa271063110e340d9f78324eac9fc",
+      "arm": "hnsw_m4",
+      "complete_prefix": false,
+      "evaluated_window": [
+        6,
+        10
+      ],
+      "initial_batch_seconds": 35.155091220047325,
+      "initial_build_seconds": 32.852140532108024,
+      "job": "26041853.pbs-m1.metacentrum.cz",
+      "live_tuples": 550000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 10,
+        "mean_seconds": 53.23025388661772,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 532.3025388661772
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1120141312,
+        "bytes_per_live_tuple": 2036.6205672727274,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "d384f96f94056b163c485b1730ef029715540ba371d41b7777823513cd1a7b86",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        11,
+        14
+      ],
+      "initial_batch_seconds": 24.08723147888668,
+      "initial_build_seconds": null,
+      "job": "26041859.pbs-m1.metacentrum.cz",
+      "live_tuples": 730000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 14,
+        "mean_seconds": 19.475503514554084,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 272.6570492037572
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 3004801024,
+        "bytes_per_live_tuple": 4116.16578630137,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "d384f96f94056b163c485b1730ef029715540ba371d41b7777823513cd1a7b86",
+      "arm": "ivfflat",
+      "complete_prefix": false,
+      "evaluated_window": [
+        11,
+        14
+      ],
+      "initial_batch_seconds": 5.784991574008018,
+      "initial_build_seconds": 3.411411551060155,
+      "job": "26041859.pbs-m1.metacentrum.cz",
+      "live_tuples": 730000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 14,
+        "mean_seconds": 1.8781893716825704,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 26.294651203555986
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1196482560,
+        "bytes_per_live_tuple": 1639.017205479452,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "ivf_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "d384f96f94056b163c485b1730ef029715540ba371d41b7777823513cd1a7b86",
+      "arm": "hnsw",
+      "complete_prefix": false,
+      "evaluated_window": [
+        11,
+        14
+      ],
+      "initial_batch_seconds": 125.71611099294387,
+      "initial_build_seconds": 123.65406488114968,
+      "job": "26041859.pbs-m1.metacentrum.cz",
+      "live_tuples": 730000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 14,
+        "mean_seconds": 164.17604476928577,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 2298.464626770001
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1485447168,
+        "bytes_per_live_tuple": 2034.8591342465754,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "d384f96f94056b163c485b1730ef029715540ba371d41b7777823513cd1a7b86",
+      "arm": "hnsw_m4",
+      "complete_prefix": false,
+      "evaluated_window": [
+        11,
+        14
+      ],
+      "initial_batch_seconds": 30.34660501196049,
+      "initial_build_seconds": 28.134927781065926,
+      "job": "26041859.pbs-m1.metacentrum.cz",
+      "live_tuples": 730000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 14,
+        "mean_seconds": 54.886876254275975,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 768.4162675598636
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1485938688,
+        "bytes_per_live_tuple": 2035.5324493150686,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "ac18421e1c3172df0f4536af2bd0ac6e0943dbd94bd7bba2325372e796f051cb",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        15,
+        17
+      ],
+      "initial_batch_seconds": 31.607417867984623,
+      "initial_build_seconds": null,
+      "job": "26041860.pbs-m1.metacentrum.cz",
+      "live_tuples": 865000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 17,
+        "mean_seconds": 20.777861899518243,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 353.22365229181014
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 3227836416,
+        "bytes_per_live_tuple": 3731.6027930635837,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "ac18421e1c3172df0f4536af2bd0ac6e0943dbd94bd7bba2325372e796f051cb",
+      "arm": "ivfflat",
+      "complete_prefix": false,
+      "evaluated_window": [
+        15,
+        17
+      ],
+      "initial_batch_seconds": 6.670255217934027,
+      "initial_build_seconds": 4.3700643631163985,
+      "job": "26041860.pbs-m1.metacentrum.cz",
+      "live_tuples": 865000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 17,
+        "mean_seconds": 2.2245890699765263,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 37.818014189600945
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1417740288,
+        "bytes_per_live_tuple": 1639.0061132947976,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "ivf_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "ac18421e1c3172df0f4536af2bd0ac6e0943dbd94bd7bba2325372e796f051cb",
+      "arm": "hnsw",
+      "complete_prefix": false,
+      "evaluated_window": [
+        15,
+        17
+      ],
+      "initial_batch_seconds": 139.23125481489114,
+      "initial_build_seconds": 136.6898789650295,
+      "job": "26041860.pbs-m1.metacentrum.cz",
+      "live_tuples": 865000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 17,
+        "mean_seconds": 189.12214507954195,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 3215.076466352213
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1758199808,
+        "bytes_per_live_tuple": 2032.6009341040462,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "ac18421e1c3172df0f4536af2bd0ac6e0943dbd94bd7bba2325372e796f051cb",
+      "arm": "hnsw_m4",
+      "complete_prefix": false,
+      "evaluated_window": [
+        15,
+        17
+      ],
+      "initial_batch_seconds": 34.0482037239708,
+      "initial_build_seconds": 31.682469955878332,
+      "job": "26041860.pbs-m1.metacentrum.cz",
+      "live_tuples": 865000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 17,
+        "mean_seconds": 62.87784293488435,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 1068.923329893034
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1760280576,
+        "bytes_per_live_tuple": 2035.0064462427745,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "ed2ee721b6504b39d7e846ddea42e43af3a1bf607990e74d29468a4e959314a5",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        18,
+        19
+      ],
+      "initial_batch_seconds": 30.940119456034154,
+      "initial_build_seconds": null,
+      "job": "26041867.pbs-m1.metacentrum.cz",
+      "live_tuples": 955000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 19,
+        "mean_seconds": 21.343633315945656,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 405.5290330029675
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 3736985600,
+        "bytes_per_live_tuple": 3913.0739267015706,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "ed2ee721b6504b39d7e846ddea42e43af3a1bf607990e74d29468a4e959314a5",
+      "arm": "ivfflat",
+      "complete_prefix": false,
+      "evaluated_window": [
+        18,
+        19
+      ],
+      "initial_batch_seconds": 6.541595207003411,
+      "initial_build_seconds": 4.092298749019392,
+      "job": "26041867.pbs-m1.metacentrum.cz",
+      "live_tuples": 955000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 19,
+        "mean_seconds": 2.3963203947856337,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 45.53008750092704
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1565130752,
+        "bytes_per_live_tuple": 1638.8803685863875,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "ivf_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "ed2ee721b6504b39d7e846ddea42e43af3a1bf607990e74d29468a4e959314a5",
+      "arm": "hnsw",
+      "complete_prefix": false,
+      "evaluated_window": [
+        18,
+        19
+      ],
+      "initial_batch_seconds": 172.5456685750396,
+      "initial_build_seconds": 169.98173828196013,
+      "job": "26041867.pbs-m1.metacentrum.cz",
+      "live_tuples": 955000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 19,
+        "mean_seconds": 222.73993869837201,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 4232.058835269068
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1941004288,
+        "bytes_per_live_tuple": 2032.4652230366491,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "ed2ee721b6504b39d7e846ddea42e43af3a1bf607990e74d29468a4e959314a5",
+      "arm": "hnsw_m4",
+      "complete_prefix": false,
+      "evaluated_window": [
+        18,
+        19
+      ],
+      "initial_batch_seconds": 39.06234898901312,
+      "initial_build_seconds": 36.62803541304311,
+      "job": "26041867.pbs-m1.metacentrum.cz",
+      "live_tuples": 955000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 19,
+        "mean_seconds": 70.0224891694716,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 1330.4272942199605
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1942568960,
+        "bytes_per_live_tuple": 2034.1036230366492,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "0db0b727ea38ab9c5ecda281a2e20b0cdec4cf57e72ee69028a5d2130074b936",
+      "arm": "e1",
+      "complete_prefix": true,
+      "evaluated_window": [
+        20,
+        20
+      ],
+      "initial_batch_seconds": 31.690077904000646,
+      "initial_build_seconds": null,
+      "job": "26041873.pbs-m1.metacentrum.cz",
+      "live_tuples": 1000000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 20,
+        "mean_seconds": 21.956938340998022,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 439.13876681996044
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 3991576576,
+        "bytes_per_live_tuple": 3991.576576,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "0db0b727ea38ab9c5ecda281a2e20b0cdec4cf57e72ee69028a5d2130074b936",
+      "arm": "ivfflat",
+      "complete_prefix": true,
+      "evaluated_window": [
+        20,
+        20
+      ],
+      "initial_batch_seconds": 6.633367293979973,
+      "initial_build_seconds": 4.405612942005973,
+      "job": "26041873.pbs-m1.metacentrum.cz",
+      "live_tuples": 1000000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 20,
+        "mean_seconds": 2.327775857152301,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 46.55551714304602
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1638924288,
+        "bytes_per_live_tuple": 1638.924288,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "ivf_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "0db0b727ea38ab9c5ecda281a2e20b0cdec4cf57e72ee69028a5d2130074b936",
+      "arm": "hnsw",
+      "complete_prefix": true,
+      "evaluated_window": [
+        20,
+        20
+      ],
+      "initial_batch_seconds": 149.74314646801213,
+      "initial_build_seconds": 147.53487715299707,
+      "job": "26041873.pbs-m1.metacentrum.cz",
+      "live_tuples": 1000000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 20,
+        "mean_seconds": 203.06194296179746,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 4061.2388592359493
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2031820800,
+        "bytes_per_live_tuple": 2031.8208,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "0db0b727ea38ab9c5ecda281a2e20b0cdec4cf57e72ee69028a5d2130074b936",
+      "arm": "hnsw_m4",
+      "complete_prefix": true,
+      "evaluated_window": [
+        20,
+        20
+      ],
+      "initial_batch_seconds": 35.88852139300434,
+      "initial_build_seconds": 33.60741300799418,
+      "job": "26041873.pbs-m1.metacentrum.cz",
+      "live_tuples": 1000000,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 20,
+        "mean_seconds": 66.6513686584949,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 1333.027373169898
+      },
+      "panel": "test",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2035122176,
+        "bytes_per_live_tuple": 2035.122176,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "hnsw_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "insert_only"
+    },
+    {
+      "archive_manifest_sha256": "396bd4bd2a761b9bab2057efe74794e6ca5ad563a702c40bb85e5d7e64e43d84",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        0,
+        4
+      ],
+      "initial_batch_seconds": 8.979946299979929,
+      "initial_build_seconds": null,
+      "job": "25910367.pbs-m1.metacentrum.cz",
+      "live_tuples": 225127,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 4,
+        "mean_seconds": 14.92439139324415,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 59.6975655729766
+      },
+      "panel": "mq",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1085865984,
+        "bytes_per_live_tuple": 4823.348527719909,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "396bd4bd2a761b9bab2057efe74794e6ca5ad563a702c40bb85e5d7e64e43d84",
+      "arm": "e1r",
+      "complete_prefix": false,
+      "evaluated_window": [
+        0,
+        4
+      ],
+      "initial_batch_seconds": 49.48420783202164,
+      "initial_build_seconds": null,
+      "job": "25910367.pbs-m1.metacentrum.cz",
+      "live_tuples": 225127,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 4,
+        "mean_seconds": 75.70511876624369,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 302.82047506497474
+      },
+      "panel": "mq",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1102036992,
+        "bytes_per_live_tuple": 4895.179130002177,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "e6067559954329e78c4e41f47865698a45a9bf5d47ad0b102ac176e04f703d50",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        5,
+        9
+      ],
+      "initial_batch_seconds": 9.973904167,
+      "initial_build_seconds": null,
+      "job": "25940231.pbs-m1.metacentrum.cz",
+      "live_tuples": 450254,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 9,
+        "mean_seconds": 15.665712812999622,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 140.9914153169966
+      },
+      "panel": "mq",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2178351104,
+        "bytes_per_live_tuple": 4838.049420993484,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "e6067559954329e78c4e41f47865698a45a9bf5d47ad0b102ac176e04f703d50",
+      "arm": "e1r",
+      "complete_prefix": false,
+      "evaluated_window": [
+        5,
+        9
+      ],
+      "initial_batch_seconds": 56.6684901990011,
+      "initial_build_seconds": null,
+      "job": "25940231.pbs-m1.metacentrum.cz",
+      "live_tuples": 450254,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 9,
+        "mean_seconds": 95.99130989900085,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 863.9217890910077
+      },
+      "panel": "mq",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2211495936,
+        "bytes_per_live_tuple": 4911.663052410418,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "086805d3c4f9acaafb11fd8fa6ccc3eb95dc308435f9a2c033bb5a0b81f19adc",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        10,
+        14
+      ],
+      "initial_batch_seconds": 9.993119804000344,
+      "initial_build_seconds": null,
+      "job": "25940232.pbs-m1.metacentrum.cz",
+      "live_tuples": 675381,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 14,
+        "mean_seconds": 27.98114904257149,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 391.73608659600086
+      },
+      "panel": "mq",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2914795520,
+        "bytes_per_live_tuple": 4315.779567384928,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "086805d3c4f9acaafb11fd8fa6ccc3eb95dc308435f9a2c033bb5a0b81f19adc",
+      "arm": "e1r",
+      "complete_prefix": false,
+      "evaluated_window": [
+        10,
+        14
+      ],
+      "initial_batch_seconds": 56.855750843998976,
+      "initial_build_seconds": null,
+      "job": "25940232.pbs-m1.metacentrum.cz",
+      "live_tuples": 675381,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 14,
+        "mean_seconds": 103.73075271057158,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 1452.2305379480022
+      },
+      "panel": "mq",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2964037632,
+        "bytes_per_live_tuple": 4388.689690707912,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "e75ae4c6c4fb050e900cd0ee626d38ef4e6b4616d57508115633e5789b43f3ae",
+      "arm": "e1",
+      "complete_prefix": true,
+      "evaluated_window": [
+        15,
+        19
+      ],
+      "initial_batch_seconds": 8.725202144007199,
+      "initial_build_seconds": null,
+      "job": "25940234.pbs-m1.metacentrum.cz",
+      "live_tuples": 900508,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 19,
+        "mean_seconds": 21.26641569068153,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 404.06189812294906
+      },
+      "panel": "mq",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 3466838016,
+        "bytes_per_live_tuple": 3849.869202716689,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "e75ae4c6c4fb050e900cd0ee626d38ef4e6b4616d57508115633e5789b43f3ae",
+      "arm": "e1r",
+      "complete_prefix": true,
+      "evaluated_window": [
+        15,
+        19
+      ],
+      "initial_batch_seconds": 46.85102507099509,
+      "initial_build_seconds": null,
+      "job": "25940234.pbs-m1.metacentrum.cz",
+      "live_tuples": 900508,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 19,
+        "mean_seconds": 86.61860664642269,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 1645.753526282031
+      },
+      "panel": "mq",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 3533135872,
+        "bytes_per_live_tuple": 3923.491931221044,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "d80c7885d6eedb653c26cd270f3559438a6e86c9eb4a73f4ac5dad734ad4884f",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        0,
+        4
+      ],
+      "initial_batch_seconds": 7.070786273106933,
+      "initial_build_seconds": null,
+      "job": "26074823.pbs-m1.metacentrum.cz",
+      "live_tuples": 225127,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 4,
+        "mean_seconds": 11.897063320036978,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 47.58825328014791
+      },
+      "panel": "ids",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1085915136,
+        "bytes_per_live_tuple": 4823.566857818031,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "d80c7885d6eedb653c26cd270f3559438a6e86c9eb4a73f4ac5dad734ad4884f",
+      "arm": "e1r",
+      "complete_prefix": false,
+      "evaluated_window": [
+        0,
+        4
+      ],
+      "initial_batch_seconds": 38.461274958215654,
+      "initial_build_seconds": null,
+      "job": "26074823.pbs-m1.metacentrum.cz",
+      "live_tuples": 225127,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 4,
+        "mean_seconds": 61.5794983615051,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 246.3179934460204
+      },
+      "panel": "ids",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1102061568,
+        "bytes_per_live_tuple": 4895.288295051238,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "a1d4b7a67402e0f9f0b6e44d22a77e9331099855ff75acb31b5cf9880b85512a",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        5,
+        9
+      ],
+      "initial_batch_seconds": 41.32739672297612,
+      "initial_build_seconds": null,
+      "job": "26076991.pbs-m1.metacentrum.cz",
+      "live_tuples": 450254,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 9,
+        "mean_seconds": 64.76185218824281,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 582.8566696941853
+      },
+      "panel": "ids",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2178301952,
+        "bytes_per_live_tuple": 4837.9402559444225,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "a1d4b7a67402e0f9f0b6e44d22a77e9331099855ff75acb31b5cf9880b85512a",
+      "arm": "e1r",
+      "complete_prefix": false,
+      "evaluated_window": [
+        5,
+        9
+      ],
+      "initial_batch_seconds": 42.58514848188497,
+      "initial_build_seconds": null,
+      "job": "26076991.pbs-m1.metacentrum.cz",
+      "live_tuples": 450254,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 9,
+        "mean_seconds": 69.88160831023318,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 628.9344747920986
+      },
+      "panel": "ids",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2211454976,
+        "bytes_per_live_tuple": 4911.572081536199,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "9a5de0fe149e35b9b26d27a23ecde389f1814c521e6607c4f04eefada210a555",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        10,
+        14
+      ],
+      "initial_batch_seconds": 24.93321861489676,
+      "initial_build_seconds": null,
+      "job": "26076996.pbs-m1.metacentrum.cz",
+      "live_tuples": 675381,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 14,
+        "mean_seconds": 21.02066886157263,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 294.28936406201683
+      },
+      "panel": "ids",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2914803712,
+        "bytes_per_live_tuple": 4315.791696834824,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "9a5de0fe149e35b9b26d27a23ecde389f1814c521e6607c4f04eefada210a555",
+      "arm": "e1r",
+      "complete_prefix": false,
+      "evaluated_window": [
+        10,
+        14
+      ],
+      "initial_batch_seconds": 48.30799411609769,
+      "initial_build_seconds": null,
+      "job": "26076996.pbs-m1.metacentrum.cz",
+      "live_tuples": 675381,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 14,
+        "mean_seconds": 219.8334359917956,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 3077.6681038851384
+      },
+      "panel": "ids",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2963931136,
+        "bytes_per_live_tuple": 4388.532007859268,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "ac08f693dba4355d26b909292304f6029d01a78dea18e5008de537060256de2a",
+      "arm": "e1",
+      "complete_prefix": true,
+      "evaluated_window": [
+        15,
+        19
+      ],
+      "initial_batch_seconds": 14.75933747086674,
+      "initial_build_seconds": null,
+      "job": "26077003.pbs-m1.metacentrum.cz",
+      "live_tuples": 900508,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 19,
+        "mean_seconds": 33.77977017838949,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 641.8156333894003
+      },
+      "panel": "ids",
+      "pbs": {
+        "pbs_mem": "55166716kb",
+        "pbs_status": "available",
+        "whole_job_peak_bytes": 56490717184
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 3466838016,
+        "bytes_per_live_tuple": 3849.869202716689,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "ac08f693dba4355d26b909292304f6029d01a78dea18e5008de537060256de2a",
+      "arm": "e1r",
+      "complete_prefix": true,
+      "evaluated_window": [
+        15,
+        19
+      ],
+      "initial_batch_seconds": 101.82268161396496,
+      "initial_build_seconds": null,
+      "job": "26077003.pbs-m1.metacentrum.cz",
+      "live_tuples": 900508,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 19,
+        "mean_seconds": 177.59052561660982,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 3374.219986715587
+      },
+      "panel": "ids",
+      "pbs": {
+        "pbs_mem": "55166716kb",
+        "pbs_status": "available",
+        "whole_job_peak_bytes": 56490717184
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 3533135872,
+        "bytes_per_live_tuple": 3923.491931221044,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "8b46c5ef77ac82bbda070341ffe3e763065cfc27afb88f599a4b99463edeaa32",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        0,
+        4
+      ],
+      "initial_batch_seconds": 40.62339911493473,
+      "initial_build_seconds": null,
+      "job": "26074824.pbs-m1.metacentrum.cz",
+      "live_tuples": 225127,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 4,
+        "mean_seconds": 16.840424702502787,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 67.36169881001115
+      },
+      "panel": "ood",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1085915136,
+        "bytes_per_live_tuple": 4823.566857818031,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "8b46c5ef77ac82bbda070341ffe3e763065cfc27afb88f599a4b99463edeaa32",
+      "arm": "e1r",
+      "complete_prefix": false,
+      "evaluated_window": [
+        0,
+        4
+      ],
+      "initial_batch_seconds": 42.59506286517717,
+      "initial_build_seconds": null,
+      "job": "26074824.pbs-m1.metacentrum.cz",
+      "live_tuples": 225127,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 4,
+        "mean_seconds": 168.69607966270996,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 674.7843186508399
+      },
+      "panel": "ood",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 1102061568,
+        "bytes_per_live_tuple": 4895.288295051238,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "724e0b3f288d852a7b196d7cac902193649cb117c6b503846835c9d8f592c4d4",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        5,
+        9
+      ],
+      "initial_batch_seconds": 27.162009994965047,
+      "initial_build_seconds": null,
+      "job": "26077006.pbs-m1.metacentrum.cz",
+      "live_tuples": 450254,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 9,
+        "mean_seconds": 21.38397436785615,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 192.45576931070536
+      },
+      "panel": "ood",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2178301952,
+        "bytes_per_live_tuple": 4837.9402559444225,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "724e0b3f288d852a7b196d7cac902193649cb117c6b503846835c9d8f592c4d4",
+      "arm": "e1r",
+      "complete_prefix": false,
+      "evaluated_window": [
+        5,
+        9
+      ],
+      "initial_batch_seconds": 50.45524403289892,
+      "initial_build_seconds": null,
+      "job": "26077006.pbs-m1.metacentrum.cz",
+      "live_tuples": 450254,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 9,
+        "mean_seconds": 75.6671213401585,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 681.0040920614265
+      },
+      "panel": "ood",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2211454976,
+        "bytes_per_live_tuple": 4911.572081536199,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "ca1c2f494c172a937c75f00c48187e4eb56ab6ea8134fb852a1c4d257f699de7",
+      "arm": "e1",
+      "complete_prefix": false,
+      "evaluated_window": [
+        10,
+        14
+      ],
+      "initial_batch_seconds": 7.124204294057563,
+      "initial_build_seconds": null,
+      "job": "26077008.pbs-m1.metacentrum.cz",
+      "live_tuples": 675381,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 14,
+        "mean_seconds": 20.355924505773665,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 284.9829430808313
+      },
+      "panel": "ood",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2914803712,
+        "bytes_per_live_tuple": 4315.791696834824,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "ca1c2f494c172a937c75f00c48187e4eb56ab6ea8134fb852a1c4d257f699de7",
+      "arm": "e1r",
+      "complete_prefix": false,
+      "evaluated_window": [
+        10,
+        14
+      ],
+      "initial_batch_seconds": 42.87679909192957,
+      "initial_build_seconds": null,
+      "job": "26077008.pbs-m1.metacentrum.cz",
+      "live_tuples": 675381,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 14,
+        "mean_seconds": 75.73712793268662,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 1060.3197910576127
+      },
+      "panel": "ood",
+      "pbs": {
+        "pbs_mem": null,
+        "pbs_status": "history_expired",
+        "whole_job_peak_bytes": null
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 2963931136,
+        "bytes_per_live_tuple": 4388.532007859268,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "bff27b46e9fed50581ab4a1858f2ee5cc885b18d00804364a3517be1e801395d",
+      "arm": "e1",
+      "complete_prefix": true,
+      "evaluated_window": [
+        15,
+        19
+      ],
+      "initial_batch_seconds": 98.26612747111358,
+      "initial_build_seconds": null,
+      "job": "26077010.pbs-m1.metacentrum.cz",
+      "live_tuples": 900508,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 19,
+        "mean_seconds": 93.62082763951223,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 1778.7957251507323
+      },
+      "panel": "ood",
+      "pbs": {
+        "pbs_mem": "54244764kb",
+        "pbs_status": "available",
+        "whole_job_peak_bytes": 55546638336
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 3466911744,
+        "bytes_per_live_tuple": 3849.9510765034847,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    },
+    {
+      "archive_manifest_sha256": "bff27b46e9fed50581ab4a1858f2ee5cc885b18d00804364a3517be1e801395d",
+      "arm": "e1r",
+      "complete_prefix": true,
+      "evaluated_window": [
+        15,
+        19
+      ],
+      "initial_batch_seconds": 49.029920550994575,
+      "initial_build_seconds": null,
+      "job": "26077010.pbs-m1.metacentrum.cz",
+      "live_tuples": 900508,
+      "maintenance": {
+        "batch_unit": "plan batch",
+        "batches": 19,
+        "mean_seconds": 423.24080835249714,
+        "source": "replay/batches.jsonl maintenance_and_build_s",
+        "total_seconds": 8041.575358697446
+      },
+      "panel": "ood",
+      "pbs": {
+        "pbs_mem": "54244764kb",
+        "pbs_status": "available",
+        "whole_job_peak_bytes": 55546638336
+      },
+      "plan_seed": 20261121,
+      "size": {
+        "bytes": 3533062144,
+        "bytes_per_live_tuple": 3923.4100574342483,
+        "heap_bytes": null,
+        "heap_bytes_per_live_tuple": null,
+        "relation": "temporal_idx",
+        "source": "pg_relation_size (main fork)",
+        "total_index_and_side_relation_bytes": null
+      },
+      "source_revision": "888adc8db5fa9349bb08656228be0c2fd80f395f",
+      "study": "r3",
+      "workload": "shift"
+    }
+  ]
+}

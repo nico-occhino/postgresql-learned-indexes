@@ -1,0 +1,30 @@
+{
+  "plan": "I1-insert_only-20261121",
+  "plan_sha256": "49cbbd6baa9ae6f74e1cf030257788ee9bfe09fbe0706b322eff3646da0dc058",
+  "archive_job_id": "25998622.pbs-m1",
+  "archive_manifest_sha256": "86b1a8f5b248ace3fae50231181c8d4cf1bc743c7db786ee3a4833e35683c91f",
+  "final_live_u32le_sha256": "ee84c614c72f801d2be6ceb19009cd7ee73a1332cd6ad5485a741c4424155a6d",
+  "shard_encoding": "ascending global IDs, uint64 little-endian",
+  "shards": [
+    {
+      "shard": "s0",
+      "size": 249518,
+      "sha256": "27bcfa3afae5906ae577e3fc03368b327d049221687de516d7382786d7c452e9"
+    },
+    {
+      "shard": "s1",
+      "size": 250139,
+      "sha256": "8a402df973d0a9bf6a141257044aaeef38bdf06da3ba862c38fd1a1de36ef57c"
+    },
+    {
+      "shard": "s2",
+      "size": 249949,
+      "sha256": "bf7bf7b04d49bc77ee1dffcf46b508e5494d93ef0a5a776be510c97dc4ff6518"
+    },
+    {
+      "shard": "s3",
+      "size": 250394,
+      "sha256": "49ad97d29dcd377aa9e2874b7aa47859041e28654f9ad18d6b840b2e75da664f"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+#PBS -N pg-dli-10k
+#PBS -l select=1:ncpus=4:mem=8gb:scratch_ssd=12gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -S /bin/bash
+
+set -euo pipefail
+umask 077
+
+if [[ ${1:-} == --inside ]]; then
+    cd "$2"
+    runtime="$PWD/runtime"
+    export LD_LIBRARY_PATH="$runtime/extra-libs:$runtime/usr/lib/x86_64-linux-gnu"
+    bin="$runtime/usr/lib/postgresql/18/bin"
+    share="$runtime/usr/share/postgresql/18"
+    "$bin/postgres" --version
+    mkdir -m 700 socket
+    "$bin/initdb" -D db -L "$share" --no-locale --encoding=UTF8 --auth-local=trust --auth-host=reject
+    trap 'if [[ -f db/postmaster.pid ]]; then "$bin/pg_ctl" -D db -m fast -w stop; fi' EXIT
+    "$bin/pg_ctl" -D db -l server.log \
+        -o "-h '' -k $PWD/socket -c dynamic_shared_memory_type=mmap -c shared_buffers=512MB -c autovacuum=off" -w start
+    "$bin/psql" -X -h "$PWD/socket" -d postgres -v ON_ERROR_STOP=1 -v pin="$3" \
+        -f preflight.sql 2>&1 | tee postgres.log
+    exit
+fi
+
+: "${PBS_JOBID:?}" "${PBS_O_WORKDIR:?}" "${SCRATCHDIR:?}" "${DLI_STAGE:?}"
+: "${DLI_RUNTIME:?}" "${DLI_SIF:?}"
+out="$PBS_O_WORKDIR/runs/$PBS_JOBID"
+local_run="$SCRATCHDIR/pg-dli-10k"
+mkdir "$out" "$local_run"
+exec > >(tee "$out/job.log") 2>&1
+persist() {
+    rc=$?
+    trap - EXIT
+    set +e
+    files=(host.txt inputs.json DEPLOYMENT.SHA256 revision.txt observations.jsonl plans.jsonl events.jsonl server.log postgres.log validation.json)
+    for file in "${files[@]}"; do
+        if [[ -f "$local_run/$file" ]]; then
+            cp -- "$local_run/$file" "$out/" || rc=1
+        elif (( rc == 0 )); then
+            rc=1
+        fi
+    done
+    if (( rc == 0 )); then
+        (cd "$out" && sha256sum "${files[@]}" > ARTIFACTS.SHA256 && sha256sum -c ARTIFACTS.SHA256) || rc=1
+    fi
+    if (( rc == 0 )); then
+        printf '%s\n' "$PBS_JOBID" > "$out/COMPLETE"
+    else
+        printf '%s\n' "$rc" > "$out/FAILED"
+    fi
+    exit "$rc"
+}
+trap persist EXIT
+
+{
+    hostname -f
+    date -u --iso-8601=seconds
+    lscpu | sed -n -E '/^Architecture:|^CPU\(s\):|^Model name:/p'
+    df -PB1 "$SCRATCHDIR"
+    findmnt -T "$SCRATCHDIR" -o SOURCE,FSTYPE,TARGET
+} > "$local_run/host.txt"
+cat "$local_run/host.txt"
+case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in
+    nfs*|cifs|fuse.sshfs|"") echo "node-local scratch required" >&2; exit 1 ;;
+esac
+df -PB1 "$SCRATCHDIR" | awk 'NR==2 {exit !($4 >= 4*1024^3)}'
+(cd "$DLI_STAGE" && sha256sum -c DEPLOYMENT.SHA256)
+cd "$local_run"
+cp -- "$DLI_STAGE"/{DEPLOYMENT.SHA256,revision.txt,preflight.py,preflight.sql,run_preflight.pbs,inputs.json,corpus.f16,queries.f16,corpus.copy,queries.copy,model.csv,vector.so,dli.control,dli--0.1.sql} .
+sha256sum -c <(sed -E '/  (ubuntu-26.04.sif|postgres18-pgvector087.tar.gz)$/d' DEPLOYMENT.SHA256)
+cp -- "$DLI_SIF" ubuntu-26.04.sif
+cp -- "$DLI_RUNTIME" postgres18-pgvector087.tar.gz
+sha256sum -c <(grep -E '  (ubuntu-26.04.sif|postgres18-pgvector087.tar.gz)$' DEPLOYMENT.SHA256)
+mkdir runtime
+tar -xzf postgres18-pgvector087.tar.gz -C runtime
+cp vector.so runtime/usr/lib/postgresql/18/lib/
+cp dli.control dli--0.1.sql runtime/usr/share/postgresql/18/extension/
+pin=$(python3 -c 'import json; print(json.load(open("inputs.json"))["source_hashes"]["model"])')
+singularity exec --cleanenv --bind "$local_run:/lab" ubuntu-26.04.sif \
+    /bin/bash /lab/run_preflight.pbs --inside /lab "$pin"
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python3 preflight.py validate .

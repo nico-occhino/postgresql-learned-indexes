@@ -1,0 +1,32 @@
+{
+  "job_id": "25794264.pbs-m1.metacentrum.cz",
+  "state_at_submission": "Q",
+  "queue_at_submission": "q_1d",
+  "source_revision": "8e576833afb378ae8dfab8c46fa75c9705c1bd4d",
+  "engine_revision": "c414494278f92b48dfe356ec2c23d4c86169d1cf",
+  "deployment_sha256": "ab4be32f2702585cc3c3b805b96a0436a8736bceffbad132595381afcd289cb0",
+  "scheduler_snapshot_sha256": "caaa3a19631fbdcae16aafe0e806ceaea3f57e1ed6db62c018c4dca411015b02",
+  "vector_so_sha256": "3004ed477c53ee007b4c8bcd197c4174659843c07f8ebdb35d69dd08b2df5b6e",
+  "model_native_sha256": "865237123898dbbc7c48fbb8cb452190f0cc3cab5a6c21dc48ed2a641a9117ba",
+  "rows": 10120191,
+  "base_rows": 10070191,
+  "append_rows": 50000,
+  "requested": {
+    "cpu": 8,
+    "ram_gib": 128,
+    "node_local_ssd_gib": 200,
+    "walltime": "24:00:00",
+    "cpu_vendor": "AMD"
+  },
+  "preflight_job": "25793113.pbs-m1.metacentrum.cz",
+  "driver_smoke": {
+    "rows": 4000,
+    "appended_rows": 500,
+    "observations": 2520,
+    "plan_checks": 24,
+    "status": "passed locally",
+    "exact_float64_max_rank_delta": 9.992007221626409e-16
+  },
+  "scope": "single-level DLI, exact bootstrap/append/drain checkpoints, whole-index rebuild",
+  "result_status": "pending"
+}

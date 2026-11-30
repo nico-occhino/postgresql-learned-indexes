@@ -1,0 +1,20 @@
+{
+  "job_id": "25820777.pbs-m1.metacentrum.cz",
+  "scope": "Canonical SISAP23 temporal E1 resource rehearsal through the first level-four publication",
+  "status_at_submission": "Q",
+  "queue_at_submission": "q_1d",
+  "staged_source_revision": "77284dea046b2375b698fa3a0f8ffb7df6f0532f",
+  "deployment_sha256": "967598bee13e39c1e3756d6a6914be43590828287e754b6af8a40dedeca9ceac",
+  "validated_compute_preflight_job": "25820753.pbs-m1.metacentrum.cz",
+  "stage": "stage-level4.LqKnSbEo",
+  "output_relative": "runs/25820777.pbs-m1.metacentrum.cz",
+  "rows": 5500000,
+  "target_publication": 1100,
+  "scratch_reserve_gib": 32,
+  "requested": {
+    "cpu": 8,
+    "memory_gib": 128,
+    "node_local_ssd_gib": 400,
+    "walltime": "12:00:00"
+  }
+}

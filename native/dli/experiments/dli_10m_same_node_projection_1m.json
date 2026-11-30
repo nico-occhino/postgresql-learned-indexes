@@ -1,0 +1,171 @@
+{
+  "target_rows": 10120191,
+  "admission_cap_h": 40,
+  "requested_walltime_cap_h": 48,
+  "snapshots": 21,
+  "batches": [
+    {
+      "batch": 0,
+      "job": "25998622.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 1,
+      "job": "25998622.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 2,
+      "job": "25998622.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 3,
+      "job": "25998622.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 4,
+      "job": "25998622.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 5,
+      "job": "25998622.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 6,
+      "job": "26041853.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 7,
+      "job": "26041853.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 8,
+      "job": "26041853.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 9,
+      "job": "26041853.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 10,
+      "job": "26041853.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 11,
+      "job": "26041859.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 12,
+      "job": "26041859.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 13,
+      "job": "26041859.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 14,
+      "job": "26041859.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 15,
+      "job": "26041860.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 16,
+      "job": "26041860.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 17,
+      "job": "26041860.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 18,
+      "job": "26041867.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 19,
+      "job": "26041867.pbs-m1.metacentrum.cz"
+    },
+    {
+      "batch": 20,
+      "job": "26041873.pbs-m1.metacentrum.cz"
+    }
+  ],
+  "late_rates": {
+    "e1": {
+      "final_s_per_45k": 16.441243228007806,
+      "late_max_s_per_45k": 16.441243228007806
+    },
+    "ivfflat": {
+      "final_s_per_45k": 2.507944230979774,
+      "late_max_s_per_45k": 2.5439275489770807
+    },
+    "hnsw": {
+      "final_s_per_45k": 227.40757390204817,
+      "late_max_s_per_45k": 251.67009305901593
+    },
+    "hnsw_m4": {
+      "final_s_per_45k": 77.29463314503664,
+      "late_max_s_per_45k": 82.95458957698429
+    }
+  },
+  "ivfflat_training_model": {
+    "from_r3_hours": 0.4866477518401897,
+    "from_548_list_hours": 0.12390556134429705,
+    "r3_initial_seconds": 3.460563854081556,
+    "independent_548_list_initial_seconds": 13.229824,
+    "training_sample_rows": 159100,
+    "lower_bound_array_gib": 1.8859513103961945
+  },
+  "hnsw_log_multiplier": 1.1675314515151767,
+  "ivfflat_rows_per_list_factor": 0.31804497171590196,
+  "scenarios": {
+    "final_rates": {
+      "phases_h": {
+        "e1_ingest": 5.0,
+        "e1_sweep_without_exact": 0.20083333333333334,
+        "all_four_exact_audits": 0.7533333333333333,
+        "ivfflat_training": 0.4866477518401897,
+        "ivfflat_heap_load_assignment_write": 4.985305128897249,
+        "default_hnsw_heap_load_build": 16.586211847930585,
+        "small_hnsw_heap_load_build": 5.637565794549413,
+        "ivfflat_sweep": 1.0760645237444328,
+        "default_hnsw_sweep": 0.019633494532254013,
+        "small_hnsw_sweep": 0.007737809090765866,
+        "staging_archive_validation_allowance": 1.0
+      },
+      "total_h": 35.753333017251556,
+      "total_with_20pct_contingency_h": 42.90399962070187
+    },
+    "late_window_stress": {
+      "phases_h": {
+        "e1_ingest": 5.0,
+        "e1_sweep_without_exact": 0.20083333333333334,
+        "all_four_exact_audits": 0.7533333333333333,
+        "ivfflat_training": 0.4866477518401897,
+        "ivfflat_heap_load_assignment_write": 5.056832963348589,
+        "default_hnsw_heap_load_build": 18.35582433619044,
+        "small_hnsw_heap_load_build": 6.050380701368555,
+        "ivfflat_sweep": 3.3833722254399996,
+        "default_hnsw_sweep": 0.019633494532254013,
+        "small_hnsw_sweep": 0.007737809090765866,
+        "staging_archive_validation_allowance": 1.0
+      },
+      "total_h": 40.31459594847746,
+      "total_with_20pct_contingency_h": 48.37751513817295
+    }
+  },
+  "projected_index_sizes_gib": {
+    "e1": 37.62125721224213,
+    "ivfflat": 15.447127473632813,
+    "hnsw": 19.150240881156922,
+    "hnsw_m4": 19.181356885894775
+  },
+  "unpriced_risks": [
+    "full-scale HNSW graph spill and peak memory",
+    "node-local I/O variance"
+  ],
+  "decision": "hold",
+  "inputs_sha256": {
+    "insert_only_analysis": "8b061aefa6ffd96f0a7abcb14a3694890c416391ede701d2d5536e6fbd4cd413",
+    "ivfflat_548": "77a0827887f31c7a7563728dc0ce32d911a86c2286ccb90b8ffbe1ca23b8d004"
+  }
+}

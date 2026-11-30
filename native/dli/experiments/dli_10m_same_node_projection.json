@@ -1,0 +1,66 @@
+{
+  "protocol_date": "2026-11-27",
+  "decision": "hold",
+  "limits": {
+    "wall_h": 24,
+    "cpus": 8,
+    "ram_gib": 192,
+    "scratch_gib": 400
+  },
+  "target_rows": 10120191,
+  "reference_job": "25998622.pbs-m1.metacentrum.cz",
+  "reference_batch": 5,
+  "reference_live": 325000,
+  "reference_inserted": 45000,
+  "batch_evidence_sha256": "e5ba8eb34d4fa1a65bc84303f7171f165ceca1b749bdb32897c3b97819cc6d5d",
+  "arms": {
+    "e1": {
+      "index_gib_linear": 41.48840227062519,
+      "batch5_index_bytes": 1430609920,
+      "batch5_maintenance_and_build_s": 5.604492121958174
+    },
+    "ivfflat": {
+      "index_gib_linear": 15.455727583359938,
+      "batch5_index_bytes": 532946944,
+      "batch5_maintenance_and_build_s": 1.825743036926724,
+      "linear_proxy_h": 0.11405474228776852
+    },
+    "hnsw": {
+      "index_gib_linear": 19.197250458843524,
+      "batch5_index_bytes": 661962752,
+      "batch5_maintenance_and_build_s": 166.95828389795497,
+      "linear_proxy_h": 10.429936556046474,
+      "stress_proxy_h": 13.255663992493705
+    },
+    "hnsw_m4": {
+      "index_gib_linear": 19.211029640174278,
+      "batch5_index_bytes": 662437888,
+      "batch5_maintenance_and_build_s": 53.379827540018596,
+      "linear_proxy_h": 3.334654631185484,
+      "stress_proxy_h": 4.238094938015924
+    }
+  },
+  "prior_full_scale_e1": {
+    "planning_ingestion_h": 5,
+    "observed_quality_h_rounded": 0.39,
+    "job": 25859979,
+    "cgroup_peak_gib": 124.7,
+    "directory_peak_gib": 104.7
+  },
+  "hnsw_log_growth_stress_multiplier": 1.2709247003817192,
+  "partial_stress_h": 22.88375893050963,
+  "partial_stress_h_with_contingency": 27.460510716611555,
+  "excluded_costs": [
+    "IVFFlat full-snapshot training and build",
+    "exact audit",
+    "control sweeps",
+    "data movement",
+    "validation"
+  ],
+  "uncertainties": [
+    "bulk build versus online insertion",
+    "HNSW spill and peak memory",
+    "IVFFlat list count",
+    "node performance"
+  ]
+}

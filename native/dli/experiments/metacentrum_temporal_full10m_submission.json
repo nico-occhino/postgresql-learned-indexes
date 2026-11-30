@@ -1,0 +1,78 @@
+{
+  "job_id": "25828450.pbs-m1.metacentrum.cz",
+  "scope": "Full canonical SISAP23 temporal DLI publication run with opt-in posting reclamation.",
+  "pbs_state_at_submission": "H",
+  "queue": "q_1d",
+  "dependency": {
+    "type": "afterok",
+    "job_id": "25828252.pbs-m1.metacentrum.cz",
+    "purpose": "Require the 5.5M recycler validation to finish successfully before the full job can start."
+  },
+  "resources_requested": {
+    "cpus": 8,
+    "memory_gib": 192,
+    "node_local_ssd_gib": 400,
+    "walltime": "24:00:00"
+  },
+  "workload": {
+    "rows": 10120191,
+    "dimensions": 768,
+    "storage_type": "halfvec",
+    "allocator": "recycle",
+    "publication_buffer_rows": 5000,
+    "final_mutable_tail_rows": 191,
+    "query_audits": 3
+  },
+  "resource_gate": {
+    "required_gate_rows": 5500000,
+    "maximum_pbs_and_sampled_cgroup_memory_gib": 153,
+    "minimum_sampled_scratch_free_gib": 80,
+    "failure_behavior": "Exit before copying the corpus or starting PostgreSQL."
+  },
+  "corpus": {
+    "path": "/storage/budejovice1/home/nico/lmi-metacentrum/results/sisap23-matched-final-20261028-01/corpus.f16le",
+    "sha256": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5"
+  },
+  "deployment": {
+    "stage": "stage-temporal-full10m-c31eb20",
+    "deployment_manifest_sha256": "dc19e174b9ff0a0eda87feb76815b3cdde69e0ed9c047c905a4d4a21a3b15e24",
+    "source_archive_sha256": "b964b83886e5efb51f10216d613f12238961d31e155d49621befcf84d24deb96",
+    "pbs_script_sha256": "6b98eea94579c83236468c75bbb84ef8cfef3230db6a14fdaeac8d185eebf566",
+    "source_revision": "c31eb20a002eab6eb247997b05c95052d416c77c"
+  },
+  "submission_note": "This is a fresh 10.12M run; no physical data-directory checkpoint is used. The job is held by PBS until the resource gate job finishes successfully, and its startup guard independently enforces the measured headroom thresholds.",
+  "final_pbs_accounting": {
+    "Exit_status": 2,
+    "job_state": "F",
+    "Stageout_status": 1,
+    "queue": "q_1d",
+    "exec_host": "alfrid2/12*8",
+    "resources_used": {
+      "cpupercent": 133,
+      "cput": "04:03:52",
+      "diag_messages": "'{}'",
+      "mem": "131330448kb",
+      "ncpus": 8,
+      "vmem": "131330448kb",
+      "walltime": "03:00:31"
+    }
+  },
+  "retry": {
+    "job_id": "25840511.pbs-m1.metacentrum.cz",
+    "job_name": "pg-dli-10m-recycle-retry",
+    "pbs_state_at_verification": "Q",
+    "queue": "q_1d",
+    "source_revision": "1865196cf21937f4eafac4e246eb330b556cd55a",
+    "stage": "stage-temporal-full10m-1865196.O8SPjBDx",
+    "deployment_manifest_sha256": "a3cfaad6328ac5eeff6ea0d79291087503e3a1d66b40e761283b0a7f5d05bfa2",
+    "source_archive_sha256": "fec6aa07d3afb18ae0a91de3db7fc4837d4a84e6a06ef909107409a077bbef07",
+    "pre_submission_validation": {
+      "offline_unittests_passed": 16,
+      "remote_gate_check": "passed",
+      "remote_original_full_archive_replay": "passed",
+      "remote_bash_syntax_check": "passed",
+      "remote_deployment_hash_check": "passed"
+    },
+    "gate": "Revalidated at startup from the completed 5.5M job archive and final PBS accounting. The retry has no scheduler dependency because the gate already finished."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "source": "nico-occhino/qdrant research/dli/emma_path, job 25827532.pbs-m1.metacentrum.cz, E1/frontier/rows.jsonl",
+  "source_sha256": "a52570bf2281329a2ca1c3ca5a09cb4a1a5d1c9f118e6b6e7584c615e8521fdf",
+  "policies": [
+    "mdn_code",
+    "static_flat"
+  ],
+  "target_recall30": 0.9,
+  "in_job_work_at_target": {
+    "val": {
+      "mdn_code": 29481.502180232645,
+      "static_flat": 14491.585275423757
+    },
+    "test": {
+      "mdn_code": 81579.63433035642,
+      "static_flat": 34023.05297303596
+    }
+  }
+}

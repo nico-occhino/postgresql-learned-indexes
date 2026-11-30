@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+#PBS -S /bin/bash
+#PBS -j oe
+#PBS -l walltime=00:10:00
+
+set -euo pipefail
+umask 077
+: "${PBS_JOBID:?}" "${PBS_O_WORKDIR:?}" "${PBS_NODEFILE:?}" "${SCRATCHDIR:?}" "${PG_SCALE_STAGE:?}" "${PG_SCALE_PROBE:?}"
+output="$PBS_O_WORKDIR/runs/$PBS_JOBID"
+mkdir -- "$output"
+exec 3>&1 4>&2 > "$output/job.log" 2>&1
+
+persist() {
+    local rc=$?
+    trap - EXIT
+    # Close the archived log before computing or checking its checksum.
+    exec 1>&3 2>&4
+    if ((rc == 0)); then printf '%s\n' "$PBS_JOBID" > "$output/COMPLETE"
+    else printf '%s\n' "$rc" > "$output/FAILED"; fi
+    (cd "$output" && sha256sum -- ./* > ARTIFACTS.SHA256 && sha256sum -c ARTIFACTS.SHA256) || rc=1
+    exit "$rc"
+}
+trap persist EXIT
+trap 'exit 143' TERM INT
+(cd "$PG_SCALE_STAGE" && sha256sum -c DEPLOYMENT.SHA256)
+cp -- "$PG_SCALE_STAGE/"{DEPLOYMENT.SHA256,revision.txt} "$output/"
+python3 --version
+case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in
+    ""|nfs*|cifs|fuse*|lustre|gpfs|tmpfs|ramfs) echo "node-local scratch required"; exit 1 ;;
+esac
+
+probe="$PG_SCALE_STAGE/scale_preflight.py"
+case "$PG_SCALE_PROBE" in
+    memory)
+        test "${PBS_RESC_MEM:?missing PBS memory request in bytes}" = 4294967296
+        python3 "$probe" memory 4294967296 "$SCRATCHDIR" > "$output/memory.jsonl"
+        ;;
+    memory-v1-diagnostic)
+        test "${PBS_RESC_MEM:?missing PBS memory request in bytes}" = 8589934592
+        python3 "$probe" memory 8589934592 "$SCRATCHDIR" --v1-diagnostic > "$output/memory.jsonl"
+        ;;
+    network)
+        mapfile -t nodes < <(awk '!seen[$0]++' "$PBS_NODEFILE")
+        (( ${#nodes[@]} == 2 ))
+        # select=2 with one task per node and scatter placement. The first
+        # command runs here and pbsdsh starts the peer inside the PBS job.
+        pbsdsh -n 1 python3 "$probe" network "${nodes[1]}" "${nodes[0]}" 25432 > "$output/network-peer.jsonl" &
+        peer=$!
+        local_rc=0
+        peer_rc=0
+        python3 "$probe" network "${nodes[0]}" "${nodes[1]}" 25432 > "$output/network-local.jsonl" || local_rc=$?
+        wait "$peer" || peer_rc=$?
+        (( local_rc == 0 && peer_rc == 0 ))
+        ;;
+    *) echo "unsupported probe"; exit 1 ;;
+esac
