@@ -1,14 +1,23 @@
 # PostgreSQL learned-index research status
 
-**Running:** the eight first-wave CLI Option A windows, including the
-three W2 retries. Accepted CLI windows at the reporting checkpoint: 0/17.
-The results and pending gates are in `CLI_PG_REPLICATION_RESULTS.md`
-on the research CLI branch.
+**Running:** zero PostgreSQL jobs at the 30 November 12:43 CET
+scheduler check. All eight released CLI windows completed with
+passing independent validator receipts. W2's three retry jobs
+exited zero. No extension or scheduler intervention is needed.
 
-**Held:** frozen R3 Constant-R has 0 of 3 windows submitted. The 10.12M
-same-node projection remains above 40 h. Q10/Q11 and Trigger V2 await
-freeze. The remaining nine CLI Shift windows await first-window
-acceptance and available slots.
+**Held:** nine CLI Shift windows remain staged. Each is within the
+24 h rule. Frozen R3 Constant-R has 0 of 3 windows submitted.
+The 10.12M same-node projection remains above 40 h. Q10/Q11 and
+Trigger V2 await freeze.
+
+## 2026-11-30 operations and synthesis
+
+- The CLI branch records the read-only walltime and archive checkpoint,
+  the complete W2 retry disposition, and the prospective killed-arm
+  amendment proposal. Its document is `CLI_PG_WALLTIME_AUDIT_2026-11-30.md`.
+- Added the descriptive cross-engine comparison of maintenance and
+  space, with measurement boundaries and the E1 page-ownership audit.
+  [Cross-engine synthesis](CROSS_ENGINE_SYNTHESIS.md#memory-footprint-and-maintenance)
 
 ## 2026-11-29 verified results
 

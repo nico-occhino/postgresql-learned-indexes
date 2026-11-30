@@ -233,6 +233,50 @@ and [dated resource amendment](DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
 The [updated projection](DLI_10M_SAME_NODE_PROJECTION_1M.md) is 42.90 h
 including contingency, above the 40 h admission gate.
 
+### Memory footprint and maintenance
+
+**Descriptive comparison.** On Insert-only, incremental E1
+was cheaper to maintain than default HNSW in both engines.
+The Qdrant W1 summaries put HNSW at about 1.5× E1. The
+PostgreSQL R3 final-prefix replay measured 203.06 s per batch
+for default HNSW and 21.96 s for E1 on the same node
+(9.25×). Qdrant's per-batch S-LMI and IVF rebuilds took
+55–200× the DLI arms' time. PostgreSQL IVFFlat used fixed
+centroids, maintained its index by insertion and took
+2.33 s per batch on the same R3 job. Per-batch rebuild and
+fixed-centroid insert are different maintenance treatments.
+
+For space, the common unit is bytes per live point, with the
+vector-copy and allocation boundaries stated separately.
+Qdrant indexes reference shared Float16 vector storage. Its
+topology estimates exclude those vectors and put DLI at
+5–8 B per live point on the larger uniform workloads,
+IVF at about 35–60 B and HNSW at about 140 B. The PostgreSQL
+index relations include their own vector payload. An ordinary
+halfvec(768) datum is 1,544 B. An E1 posting stores the
+1,536-byte coordinates plus a 6-byte TID, packed into pages.
+The current E1 serving graph with its metapage costs about
+1,643 B/live tuple, close to the measured 1,639 B/live tuple
+for IVFFlat and below default HNSW's 2,032 B/live tuple.
+
+The benchmark's allocated E1 main fork is about 2.4× its
+current serving graph. Superseded mutable buffers account
+for almost all unclassified unreachable pages. Retired learned
+posting pages in the reuse pool remain physically allocated,
+even when available for later publication. The benchmark
+release lacks buffer retirement grants for the stranded pages.
+The footprint of later reclamation changes at these scales
+remains unmeasured.
+
+These are descriptive measurements outside the preregistered
+estimands. Qdrant sizes are logical topology estimates.
+PostgreSQL sizes use measured relation pages, with serving-graph
+bytes derived from measured page counts. The workload seeds,
+hosts, batch boundaries and timer scopes differ across engines.
+The whole-job PBS peaks provide resource context only.
+[PostgreSQL space, maintenance and page audit](DLI_10M_QUALITY_RESULTS.md#memory-footprint-and-maintenance)
+[Qdrant results §4](https://github.com/nico-occhino/qdrant/blob/d0d3d32029e38a7ce8d3a15fbe7aadbcaecb120c/research/dli/final_benchmark/RESULTS_PRIMARY.md#4-memory-footprint-and-maintenance-descriptive-not-preregistered-estimands)
+
 ## Q10. Memory budget (draft)
 
 The proposed common design reuses final 1M I1 at matched recall and
