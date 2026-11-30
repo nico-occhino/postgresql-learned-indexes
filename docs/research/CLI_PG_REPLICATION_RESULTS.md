@@ -1,11 +1,11 @@
 # PostgreSQL CLI replication results — PARTIAL
 
-**Status: PARTIAL, 30 November 2026.** Eight of 21 execution windows
-finished with passing independent validators and verified archives.
-W1 and W2 have complete job coverage. W3 has batches 0–8
-for each arm. PBS queued eight of the thirteen A2 continuation windows on
-30 November. Five are staged pending PostgreSQL slot availability. The
-paired primary estimates remain pending separate analysis.
+**Status: PARTIAL, 30 November 2026, 22:27 CET.** Sixteen of 21
+execution windows passed the independent validator and archive checks.
+W1 and W2 have complete coverage for their registered arms. W3 has
+validated CLI and CLI-I through batch 16 and C-CLI through batch 18.
+Five final W3 windows are queued. The paired primary estimates
+remain pending.
 
 - [Frozen Option A protocol](CLI_PG_REPLICATION_PREREGISTRATION.md),
   freeze commit `c3f75c60445bd36e00d5494b10afc507948b450a`.
@@ -28,13 +28,21 @@ paired primary estimates remain pending separate analysis.
 |---|---|---|---|
 | W1 Insert-only, test | CLI | 26131252, 0–20 | Pass |
 | W1 Insert-only, test | C-CLI | 26131253, 0–20 | Pass |
-| W1 Insert-only, test | CLI-I | Missing from PostgreSQL Option A | Not scheduled |
+| W1 Insert-only, test | CLI-I | Not run in PostgreSQL (frozen Option A) | Outside design |
 | W2 Constant-R, test | CLI | 26132133, 0–20 | Pass |
 | W2 Constant-R, test | CLI-I | 26132134, 0–20 | Pass |
 | W2 Constant-R, test | C-CLI | 26132135, 0–20 | Pass |
 | W3 Shift, MQ/IDS/OOD | CLI | 26131259, 0–8 | Pass |
 | W3 Shift, MQ/IDS/OOD | CLI-I | 26131260, 0–8 | Pass |
 | W3 Shift, MQ/IDS/OOD | C-CLI | 26131261, 0–8 | Pass |
+| W3 Shift, MQ/IDS/OOD | CLI | 26159685, 9–11 | Pass |
+| W3 Shift, MQ/IDS/OOD | CLI | 26159687, 12–13 | Pass |
+| W3 Shift, MQ/IDS/OOD | CLI | 26159690, 14–16 | Pass |
+| W3 Shift, MQ/IDS/OOD | CLI-I | 26159686, 9–11 | Pass |
+| W3 Shift, MQ/IDS/OOD | CLI-I | 26159688, 12–13 | Pass |
+| W3 Shift, MQ/IDS/OOD | CLI-I | 26159691, 14–16 | Pass |
+| W3 Shift, MQ/IDS/OOD | C-CLI | 26159684, 9–13 | Pass |
+| W3 Shift, MQ/IDS/OOD | C-CLI | 26159689, 14–18 | Pass |
 
 [Walltime, archive and retry audit](CLI_PG_WALLTIME_AUDIT_2026-11-30.md)
 

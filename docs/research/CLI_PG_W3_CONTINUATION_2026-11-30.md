@@ -89,3 +89,41 @@ matching population counts cannot establish identical membership.
 
 For the cross-engine addendum, label W1 CLI-I
 “not run in PostgreSQL (frozen Option A)”.
+
+## Completion of the first wave and final submissions
+
+At 22:21 CET on 30 November all eight submitted continuations had
+PBS exit status 0. Each archive passed an in-place SHA-256 check,
+the independent validator receipt hashes, the frozen range check
+and the stage identity check. Minimum exhaustive G1 was 1.0 in
+each of the eight windows.
+
+| Job | Elapsed | Archive manifest SHA-256 |
+|---|---:|---|
+| 26159684 | 05:54:49 | `2fbf1473243c543b6bc07b1fc0e5c8c6371af278f70cff535e3983b454bc6cf0` |
+| 26159685 | 03:09:41 | `6f232b5098048d40a2467e9d90c7f71dd055e9c5415eca2aec1b712ba8305bc1` |
+| 26159686 | 02:57:43 | `67c66c07a25929622133248f562428a3808077ec11e8090ba24e092aa6daa7ba` |
+| 26159687 | 02:12:33 | `be3cc1a04de59c9c8dd6e8946f9662beb4c609112ae15fc9276581308d237527` |
+| 26159688 | 02:40:58 | `0cb4c8324ab1a8d7378b095fc9c480d2ee51f6f8ee7e9e7d400cb88485f2b67b` |
+| 26159689 | 06:16:23 | `44e327d438cab06c8a8a82a8ab2f4e80115b59a60761c4b37441797a6f48b60f` |
+| 26159690 | 05:07:13 | `36b27a4aca6b655a24582fd856bef41c02633095fd1e2ae712bf1b9e316ca10a` |
+| 26159691 | 03:42:56 | `7072b329b839faffffdf7a81b2c2899f3427c19c6a3a434dbe67769ce2dc1704` |
+
+The five final jobs were queued without dependencies at 22:27 CET.
+PBS showed all five queued and unassigned at 22:27:41. The
+15-hour pre-submission horizon contained 17 planned reboot
+reservations. The per-host check awaits placement.
+
+| Arm | Evaluated batches | Requested hours | PBS job |
+|---|---|---:|---|
+| CLI | 17–18 | 15 | 26175253 |
+| CLI-I | 17–18 | 15 | 26175254 |
+| C-CLI | 19 | 8 | 26175255 |
+| CLI | 19 | 10 | 26175256 |
+| CLI-I | 19 | 10 | 26175258 |
+
+Final submission receipt SHA-256
+`df0ee760027f85910c7ff87065dbc00ace33425e9b232ea06e6da78d7ec66b3a`.
+Reservation snapshot SHA-256
+`ca3db6085e0c45ceaf9f33c40bb9654d713be5cd02fccb8a5c343cc58fb99f7e`.
+Raw evidence remains on MetaCentrum.
