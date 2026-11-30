@@ -332,3 +332,30 @@ SHA-256 `c34a89db54d69ec84dc5445a645a944abb88f4ffb6ae3fac0742807d94908f1a`.
 [Execution manifest](CLI_PG_W3_EXECUTION_WINDOWS.json),
 SHA-256 `0d5bcd491ab6e6477f8a0d3509680f25a40251a5817377ba7b52ed6a2e7ee7f9`.
 [Projection code](../../native/cli/experiments/project_remaining_w3.py)
+
+## A3. Independent W3 prefix replays and descriptive boundary comparison — 30 November 2026
+
+Each W3 window starts a fresh database, replays every batch from
+0 through its endpoint and checks the replayed live-ID hash against
+the frozen plan at every batch. It evaluates queries only in its
+assigned range. A window can start without a predecessor job or
+archive. The remaining five submissions use independent PBS jobs.
+Existing release stages and per-window admission gates still apply.
+
+After W3 completes, compare each consecutive pair of windows within
+each arm at the earlier window's final batch, using that batch's
+record in the later window's prefix replay. Include the accepted
+0–8 window. Verify each input archive before reading its batch
+records. Compare the recorded model and preparation digests,
+allocated bucket count and bucket populations, live-ID hash,
+and recorded trigger and maintenance history through that batch.
+Use per-bucket membership hashes only where the archive records
+them. Identify unlogged fields explicitly and report identical,
+differing or unavailable for each boundary, with the differing
+fields listed. This check is descriptive, in the spirit of Qdrant
+A8.3's separate W3 panel replays. Divergent MLP states are reported
+as replay variability, with training nondeterminism a possible
+explanation. The comparison adds no acceptance threshold and
+changes no frozen estimand or completeness rule.
+
+Recorded locally at `2026-11-30T16:18:49+01:00`.
