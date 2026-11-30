@@ -28,6 +28,7 @@ primary estimates remain pending separate analysis.
 |---|---|---|---|
 | W1 Insert-only, test | CLI | 26131252, 0–20 | Pass |
 | W1 Insert-only, test | C-CLI | 26131253, 0–20 | Pass |
+| W1 Insert-only, test | CLI-I | Missing from PostgreSQL Option A | Not scheduled |
 | W2 Constant-R, test | CLI | 26132133, 0–20 | Pass |
 | W2 Constant-R, test | CLI-I | 26132134, 0–20 | Pass |
 | W2 Constant-R, test | C-CLI | 26132135, 0–20 | Pass |

@@ -254,3 +254,32 @@ remain outside Git.
 The launcher binds the selected option and this frozen protocol
 to the checksummed stage. The hook-free runtime and its binary-bound
 gate receipt are required before launch.
+
+
+## A1. Killed-arm and incomplete-window rule — approved 30 November 2026
+
+The author approved the prospective rule proposed in
+[the walltime audit](CLI_PG_WALLTIME_AUDIT_2026-11-30.md)
+at `e652df9a3abf651a0e4907973c8a7ef66965aec3`. It applies
+to remaining windows. The frozen cohorts, estimands,
+thresholds and independent gates retain their definitions.
+
+1. A window terminated by walltime, a reboot reservation or
+   infrastructure fails completeness if a required batch or
+   artifact is absent. Record its job ID, cause, independently
+   verified completed batches, missing batches and archive hashes.
+2. Any confirmatory or replication contrast requiring that
+   incomplete arm has a missing result. Complete prespecified
+   contrasts retain their own decisions.
+3. Completed batches may contribute **incomplete, descriptive**
+   findings only if the immutable archive and independent
+   per-batch gates verify. Pair on those same batch and query
+   keys and apply frozen interpolation and bootstrap rules to
+   that subset. Assign no better, equivalent or worse label.
+   Batches without independently verified evidence contribute
+   no quantitative estimates.
+4. Any rerun or extension requires separate author approval.
+   Each fresh job remains within 24 hours and replays its full
+   required prefix.
+
+Recorded before further submission at `2026-11-30T14:51:42+01:00`.
