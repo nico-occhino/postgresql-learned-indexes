@@ -327,7 +327,7 @@ once per arm. The account's eight-PostgreSQL-job limit applies
 across running and queued windows. Any extension requires
 author approval.
 
-[Observed timing summary](CLI_PG_W3_c34a89db54d69ec84dc5445a645a944abb88f4ffb6ae3fac0742807d94908f1a_TIMING.json),
+[Observed timing summary](CLI_PG_W3_OBSERVED_TIMING.json),
 SHA-256 `c34a89db54d69ec84dc5445a645a944abb88f4ffb6ae3fac0742807d94908f1a`.
 [Execution manifest](CLI_PG_W3_EXECUTION_WINDOWS.json),
 SHA-256 `0d5bcd491ab6e6477f8a0d3509680f25a40251a5817377ba7b52ed6a2e7ee7f9`.

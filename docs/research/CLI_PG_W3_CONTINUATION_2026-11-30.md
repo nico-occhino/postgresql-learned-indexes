@@ -54,3 +54,38 @@ jobs and refresh it before releasing the five pending windows.
 W1 CLI and C-CLI passed in jobs 26131252 and 26131253. W1 CLI-I is
 missing from the replication by design under frozen Option A. The
 cross-engine CLI comparison addendum follows W3 completion.
+
+## Independent replay correction, 30 November 2026
+
+The author confirmed that windows are independent full-prefix replays.
+Two scheduler dependencies had been added while jobs 26159690 and
+26159691 were queued. PBS later showed both jobs running since
+15:15:59 CET with the dependency attributes still displayed. The
+installed qalter rejected the dependency-clear requests with
+`illegal -W value`. Neither job was restarted. The five pending
+windows use the sealed stages and submit without a dependency when
+capacity becomes available.
+
+Preregistration A3 was committed at `85e548e` while all eight submitted
+continuation jobs were running. After completion, run the boundary
+audit on MetaCentrum from the repository root and supply the 16 accepted
+W3 archives (three initial windows and thirteen continuations):
+
+```bash
+python -m native.cli.experiments.audit_w3_boundaries \
+  --execution-manifest docs/research/CLI_PG_W3_EXECUTION_WINDOWS.json \
+  "${w3_archives[@]}" > w3_boundary_comparison.json
+```
+
+The release logs model SHA-256, the preparation digest, population
+per bucket, allocated bucket count, generation, live-ID SHA-256 and
+maintenance decisions. It does not log canonical per-bucket
+membership hashes. The preparation digest includes the model,
+directory and visible postings as well as the relation locator,
+block anchors and heap TIDs. Report digest equality separately
+from comparisons of the logged logical fields. A physical-token
+difference alone cannot identify training nondeterminism, and
+matching population counts cannot establish identical membership.
+
+For the cross-engine addendum, label W1 CLI-I
+“not run in PostgreSQL (frozen Option A)”.
