@@ -3,7 +3,7 @@
 **Status: PARTIAL, 30 November 2026.** Eight of 17 windows
 finished with passing independent validators and verified archives.
 W1 and W2 have complete job coverage. W3 has batches 0–8
-for each arm, with the remaining nine windows staged.
+for each arm, with the remaining W3 windows repartitioned under approved A2.
 This checkpoint updates the operational gates. The paired
 primary estimates remain pending separate analysis.
 
@@ -50,8 +50,8 @@ jobs retain the same frozen W2 inputs and settings.
 Require a terminal archive, its verified SHA-256 manifest, independent
 receipt, live membership and stored-vector checks, named index and
 sequential exact plans, accepted exhaustive control, and complete,
-disjoint batch coverage. The later nine W3 windows (9–13, 14–18, and
-19 for each arm) remain staged. The audit left scheduler state unchanged.
+disjoint batch coverage. The later W3 batches are covered by the thirteen disjoint windows in
+[the approved execution manifest](CLI_PG_W3_EXECUTION_WINDOWS.json).
 
 ## Shared specification §7 record
 

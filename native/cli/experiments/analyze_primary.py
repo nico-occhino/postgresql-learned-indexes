@@ -61,7 +61,7 @@ def rows_for_windows(inputs, archives):
         cursor = last + 1
     require(cursor == len(inputs.batches), "incomplete window coverage")
     if not inputs.fixture:
-        require([[first, last] for first, last, _ in windows] == [w[:2] for w in inputs.design["windows"]],
+        require([[first, last] for first, last, _ in windows] == [w[:2] for w in inputs.windows],
                 "archive partition differs from the registered window design")
     return chain.from_iterable(lines(archive / "rows.jsonl") for _, _, archive in windows)
 

@@ -283,3 +283,52 @@ thresholds and independent gates retain their definitions.
    required prefix.
 
 Recorded before further submission at `2026-11-30T14:51:42+01:00`.
+
+
+## A2. W3 slow-host window partition — 30 November 2026
+
+The author authorized the execution repartition for remaining
+W3 windows before submission. The original 0–8 receipts remain
+eligible. Every replacement replays from batch 0 through its
+endpoint and evaluates only its disjoint assigned range. The
+plan, seed, arms, capacity, panels, grids, query sampling,
+gold, gates and estimands retain their frozen definitions.
+
+The window model uses the maximum observed seconds per unit
+of work for each arm and phase, including verified W1/W2
+measurements on their actual hosts. For W3 measurements on
+adan or haldan, it charges a 2× slow-host transfer to account
+for possible zenon placement. It uses maxima across host
+observations and batches. Exact SQL was not timed separately
+in the archive. The model charges the uninstrumented remainder
+of each job's PBS walltime, including setup, exact work,
+untraced overhead, validation and archiving, to its exact
+score workload and takes the slowest normalized job value.
+Grid work uses the largest observed aggregate overshoot per
+arm. Replay includes the full prefix in every projected job.
+Requests retain the 1.5× margin, rounded up to whole hours.
+
+| Arm | Former window | Slow-host estimate, h | With margin, h | Final windows and requests, h |
+|---|---|---:|---:|---|
+| CLI | 9–13 | 20.71 | 32 | 9–11 (19), 12–13 (14) |
+| CLI | 14–18 | 20.38 | 31 | 14–16 (20), 17–18 (15) |
+| CLI | 19–19 | 6.14 | 10 | 19–19 (10) |
+| CLI-I | 9–13 | 21.70 | 33 | 9–11 (20), 12–13 (15) |
+| CLI-I | 14–18 | 21.44 | 33 | 14–16 (21), 17–18 (15) |
+| CLI-I | 19–19 | 6.40 | 10 | 19–19 (10) |
+| C-CLI | 9–13 | 14.00 | 21 | 9–13 (21) |
+| C-CLI | 14–18 | 14.06 | 22 | 14–18 (22) |
+| C-CLI | 19–19 | 4.97 | 8 | 19–19 (8) |
+
+The two longer windows require splitting for CLI and CLI-I.
+C-CLI retains the original boundaries. The thirteen remaining
+requests range from 8 to 22 h. Every endpoint appears exactly
+once per arm. The account's eight-PostgreSQL-job limit applies
+across running and queued windows. Any extension requires
+author approval.
+
+[Observed timing summary](CLI_PG_W3_c34a89db54d69ec84dc5445a645a944abb88f4ffb6ae3fac0742807d94908f1a_TIMING.json),
+SHA-256 `c34a89db54d69ec84dc5445a645a944abb88f4ffb6ae3fac0742807d94908f1a`.
+[Execution manifest](CLI_PG_W3_EXECUTION_WINDOWS.json),
+SHA-256 `0d5bcd491ab6e6477f8a0d3509680f25a40251a5817377ba7b52ed6a2e7ee7f9`.
+[Projection code](../../native/cli/experiments/project_remaining_w3.py)

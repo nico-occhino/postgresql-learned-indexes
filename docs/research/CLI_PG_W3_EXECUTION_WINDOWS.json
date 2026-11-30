@@ -1,0 +1,358 @@
+{
+  "arms": {
+    "C-CLI": {
+      "original": [
+        {
+          "projected_hours": 13.99560112029425,
+          "request_with_margin_hours": 21,
+          "window": [
+            9,
+            13
+          ]
+        },
+        {
+          "projected_hours": 14.057113184839558,
+          "request_with_margin_hours": 22,
+          "window": [
+            14,
+            18
+          ]
+        },
+        {
+          "projected_hours": 4.9702369917260985,
+          "request_with_margin_hours": 8,
+          "window": [
+            19,
+            19
+          ]
+        }
+      ],
+      "overshoot": 1.021759036809816,
+      "rates": {
+        "audit_s_per_score": 5.535879403614672e-06,
+        "grid_s_per_score": 4.971506297901585e-06,
+        "replay_s_per_live_row": 0.0009762249873313312,
+        "residual_s_per_exact_score": 1.3014055202891487e-06
+      },
+      "remaining": [
+        {
+          "projected_hours": 13.99560112029425,
+          "request_hours": 21,
+          "window": [
+            9,
+            13
+          ]
+        },
+        {
+          "projected_hours": 14.057113184839558,
+          "request_hours": 22,
+          "window": [
+            14,
+            18
+          ]
+        },
+        {
+          "projected_hours": 4.9702369917260985,
+          "request_hours": 8,
+          "window": [
+            19,
+            19
+          ]
+        }
+      ],
+      "timing_sources": {
+        "26131253": {
+          "archive_manifest_sha256": "56affec7607e1e0204a07310de6070f007b1af136c66250df08c01144e42638e",
+          "factor": 1,
+          "host": "luna203"
+        },
+        "26131261": {
+          "archive_manifest_sha256": "186c1a191f3e7d970f43373705347227c9c4fdcd4eb7eb344071d72068ce3f5a",
+          "factor": 2,
+          "host": "haldan11"
+        },
+        "26132135": {
+          "archive_manifest_sha256": "2430fee02b458094a982ae6d510dfbd16c486e7020e941e97fa13e528a031c35",
+          "factor": 1,
+          "host": "luna205"
+        }
+      },
+      "windows": [
+        [
+          0,
+          8,
+          23
+        ],
+        [
+          9,
+          13,
+          21
+        ],
+        [
+          14,
+          18,
+          22
+        ],
+        [
+          19,
+          19,
+          8
+        ]
+      ]
+    },
+    "CLI": {
+      "original": [
+        {
+          "projected_hours": 20.714654641047797,
+          "request_with_margin_hours": 32,
+          "window": [
+            9,
+            13
+          ]
+        },
+        {
+          "projected_hours": 20.383340126801276,
+          "request_with_margin_hours": 31,
+          "window": [
+            14,
+            18
+          ]
+        },
+        {
+          "projected_hours": 6.137363680657991,
+          "request_with_margin_hours": 10,
+          "window": [
+            19,
+            19
+          ]
+        }
+      ],
+      "overshoot": 1.0214029447852762,
+      "rates": {
+        "audit_s_per_score": 8.362587425061392e-06,
+        "grid_s_per_score": 7.475752889844952e-06,
+        "replay_s_per_live_row": 0.0009222553474621443,
+        "residual_s_per_exact_score": 2.1331397584252546e-06
+      },
+      "remaining": [
+        {
+          "projected_hours": 12.516833906853092,
+          "request_hours": 19,
+          "window": [
+            9,
+            11
+          ]
+        },
+        {
+          "projected_hours": 9.12221801970133,
+          "request_hours": 14,
+          "window": [
+            12,
+            13
+          ]
+        },
+        {
+          "projected_hours": 12.785309343916198,
+          "request_hours": 20,
+          "window": [
+            14,
+            16
+          ]
+        },
+        {
+          "projected_hours": 9.411272154071622,
+          "request_hours": 15,
+          "window": [
+            17,
+            18
+          ]
+        },
+        {
+          "projected_hours": 6.137363680657991,
+          "request_hours": 10,
+          "window": [
+            19,
+            19
+          ]
+        }
+      ],
+      "timing_sources": {
+        "26131252": {
+          "archive_manifest_sha256": "c12d9fea248458f23aa32f71c0e6acb903920981ac2070f6c11ea3b4928c28f4",
+          "factor": 1,
+          "host": "zenon32"
+        },
+        "26131259": {
+          "archive_manifest_sha256": "ab876b730044508492cd06141e62447b1d43f600f3bf7d76a82c7fbe8fcef333",
+          "factor": 2,
+          "host": "adan13"
+        },
+        "26132133": {
+          "archive_manifest_sha256": "9b86a7c80b1b5474fa6b763e308881311618ef672cbc0a40c2b878d3d343d65f",
+          "factor": 1,
+          "host": "zenon16"
+        }
+      },
+      "windows": [
+        [
+          0,
+          8,
+          23
+        ],
+        [
+          9,
+          11,
+          19
+        ],
+        [
+          12,
+          13,
+          14
+        ],
+        [
+          14,
+          16,
+          20
+        ],
+        [
+          17,
+          18,
+          15
+        ],
+        [
+          19,
+          19,
+          10
+        ]
+      ]
+    },
+    "CLI-I": {
+      "original": [
+        {
+          "projected_hours": 21.69778809869676,
+          "request_with_margin_hours": 33,
+          "window": [
+            9,
+            13
+          ]
+        },
+        {
+          "projected_hours": 21.436337142579134,
+          "request_with_margin_hours": 33,
+          "window": [
+            14,
+            18
+          ]
+        },
+        {
+          "projected_hours": 6.396667344088643,
+          "request_with_margin_hours": 10,
+          "window": [
+            19,
+            19
+          ]
+        }
+      ],
+      "overshoot": 1.0214029447852762,
+      "rates": {
+        "audit_s_per_score": 8.612957756897011e-06,
+        "grid_s_per_score": 7.751278747296439e-06,
+        "replay_s_per_live_row": 0.0009384054012239426,
+        "residual_s_per_exact_score": 2.3189885395355635e-06
+      },
+      "remaining": [
+        {
+          "projected_hours": 13.09433263569253,
+          "request_hours": 20,
+          "window": [
+            9,
+            11
+          ]
+        },
+        {
+          "projected_hours": 9.54404031077251,
+          "request_hours": 15,
+          "window": [
+            12,
+            13
+          ]
+        },
+        {
+          "projected_hours": 13.416445516377571,
+          "request_hours": 21,
+          "window": [
+            14,
+            16
+          ]
+        },
+        {
+          "projected_hours": 9.864885532852782,
+          "request_hours": 15,
+          "window": [
+            17,
+            18
+          ]
+        },
+        {
+          "projected_hours": 6.396667344088643,
+          "request_hours": 10,
+          "window": [
+            19,
+            19
+          ]
+        }
+      ],
+      "timing_sources": {
+        "26131260": {
+          "archive_manifest_sha256": "39b02451295ca64d25a2b49b572b74b9f9d8d60bbfa9934bc6806294d19aa14c",
+          "factor": 2,
+          "host": "adan44"
+        },
+        "26132134": {
+          "archive_manifest_sha256": "ae58b34d8d62a434f0bd36b402eb40faa5242e78eb64a6caa2ff7fdcd4edfe6d",
+          "factor": 1,
+          "host": "zenon33"
+        }
+      },
+      "windows": [
+        [
+          0,
+          8,
+          23
+        ],
+        [
+          9,
+          11,
+          20
+        ],
+        [
+          12,
+          13,
+          15
+        ],
+        [
+          14,
+          16,
+          21
+        ],
+        [
+          17,
+          18,
+          15
+        ],
+        [
+          19,
+          19,
+          10
+        ]
+      ]
+    }
+  },
+  "margin": 1.5,
+  "observations_sha256": "c34a89db54d69ec84dc5445a645a944abb88f4ffb6ae3fac0742807d94908f1a",
+  "option": "A",
+  "options_sha256": "9545019e088b07939abec2b819e4bda1eefda2dc897da48826592ff962bbfd33",
+  "seed": 20261201,
+  "workload": "W3",
+  "zenon_factor": 2
+}

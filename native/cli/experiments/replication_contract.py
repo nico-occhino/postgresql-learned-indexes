@@ -56,6 +56,25 @@ def live_digest(ids):
     return hashlib.sha256(np.asarray(ids, dtype="<u4").tobytes()).hexdigest()
 
 
+def execution_windows(option_file, option, workload, arm, original):
+    """Keep the frozen science and replace only the authorized W3 boundaries."""
+    amendment = option_file.with_name("CLI_PG_W3_EXECUTION_WINDOWS.json")
+    if (option, workload) != ("A", "W3") or not amendment.is_file():
+        return original
+    spec = read_json(amendment)
+    require((spec["option"], spec["workload"], spec["seed"], spec["options_sha256"])
+            == ("A", "W3", 20261201, sha_file(option_file)), "W3 execution amendment identity differs")
+    windows = spec["arms"][arm]["windows"]
+    require(windows and windows[0] == original[0] and
+            all(isinstance(w, list) and len(w) == 3 and all(type(v) is int for v in w)
+                and 0 <= w[0] <= w[1] < 20 and 1 <= w[2] <= 24 for w in windows),
+            "invalid amended W3 window")
+    require([b for first, last, _ in windows for b in range(first, last + 1)] == list(range(20))
+            and all(any(a <= first <= last <= b for a, b, _ in original) for first, last, _ in windows),
+            "amended windows must partition each frozen range and cover every batch")
+    return windows
+
+
 @dataclass(frozen=True)
 class Panel:
     name: str
@@ -88,7 +107,8 @@ class Inputs:
             require(j.get("plan_sha256") == design["ledgers"][j["workload"]], "plan differs from the window design")
             if j["arm"] == "C-CLI":
                 require(j.get("c1_sha256") == C1_SHA256, "centroid addendum pin differs")
-            require(j.get("window") in [w[:2] for w in self.design["windows"]], "unregistered batch window")
+            self.windows = execution_windows(option_file, j["option"], j["workload"], j["arm"], self.design["windows"])
+            require(j.get("window") in [w[:2] for w in self.windows], "unregistered batch window")
             self.audit = design["audit_per_panel"]
             self.k, self.dims, self.grid, self.exhaustive = K, 768, GRID, EXHAUSTIVE
         else:

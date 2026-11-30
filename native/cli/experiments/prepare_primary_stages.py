@@ -67,6 +67,20 @@ def stage(args):
     design_file = args.source / OPTIONS
     design = json.loads(design_file.read_text())
     option = design["options"][args.option]
+    workloads = option["workloads"]
+    if args.remaining_w3:
+        from native.cli.experiments.replication_contract import execution_windows
+
+        require(args.option == "A" and any(line.startswith("## A2. W3 slow-host window partition")
+                                           for line in protocol_text), "W3 execution amendment is absent")
+        workloads = {"W3": workloads["W3"]}
+        w3 = workloads["W3"]
+        planned = {arm: execution_windows(design_file, "A", "W3", arm, w3["windows"])[1:]
+                   for arm in w3["arms"]}
+        expected_jobs = sum(len(w) for w in planned.values())
+        expected_hours = sum(h for ranges in planned.values() for _, _, h in ranges)
+    else:
+        expected_jobs, expected_hours = option["jobs"], option["node_hours"]
     shared = args.output / "shared"
     shared.mkdir()
     corpus = shared / "corpus.f16le"
@@ -89,12 +103,13 @@ def stage(args):
     shutil.copyfile(args.source / "native/cli/experiments/run_replication.pbs", shared / "run_replication.pbs")
     shared_hash = {p.name: digest(p) for p in shared.iterdir()}
     jobs = []
-    for workload, window_spec in option["workloads"].items():
+    for workload, window_spec in workloads.items():
         plan_dir = shared / f"plan-{workload}"
         plan_hash = copy_plan(args.plans / f"{workload}-{design['seed']}", plan_dir,
                               design["ledgers"][workload], window_spec["panels"])
         for arm in window_spec["arms"]:
-            for first, last, hours in window_spec["windows"]:
+            windows = planned[arm] if args.remaining_w3 else window_spec["windows"]
+            for first, last, hours in windows:
                 require(1 <= hours <= 24, "window request exceeds the freeze limit")
                 name = f"{workload.lower()}-{arm.lower()}-{first:02d}-{last:02d}"
                 out = args.output / name
@@ -121,7 +136,7 @@ def stage(args):
                     out, ["source.tar", "run_replication.pbs", "revision.txt", "inputs.sha256"], shared_hash))
                 jobs.append({"stage": name, "workload": workload, "arm": arm, "window": [first, last],
                              "hours": hours, "stage_sha256": digest(out / "STAGE.sha256")})
-    require(len(jobs) == option["jobs"] and sum(j["hours"] for j in jobs) == option["node_hours"],
+    require(len(jobs) == expected_jobs and sum(j["hours"] for j in jobs) == expected_hours,
             "stage count or accounting differs")
     receipt(args.output / "jobs.json", {"revision": args.revision, "option": args.option, "jobs": jobs})
     for path in sorted(args.output.rglob("*"), reverse=True):
@@ -135,6 +150,7 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--option", choices=("A", "B"), required=True)
     parser.add_argument("--revision", required=True)
+    parser.add_argument("--remaining-w3", action="store_true", help="Stage only the amended W3 continuation")
     stage(parser.parse_args())
 
 
