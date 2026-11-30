@@ -1,9 +1,11 @@
 # PostgreSQL CLI replication results — PARTIAL
 
-**Status: PARTIAL, 29 November 2026.** Zero of 17 planned windows
-had a completed, accepted archive at the reporting checkpoint.
-The eight released windows were running in PBS. There is no
-admitted estimate of recall, work, latency or maintenance cost yet.
+**Status: PARTIAL, 30 November 2026.** Eight of 17 windows
+finished with passing independent validators and verified archives.
+W1 and W2 have complete job coverage. W3 has batches 0–8
+for each arm, with the remaining nine windows staged.
+This checkpoint updates the operational gates. The paired
+primary estimates remain pending separate analysis.
 
 - [Frozen Option A protocol](CLI_PG_REPLICATION_PREREGISTRATION.md),
   freeze commit `c3f75c60445bd36e00d5494b10afc507948b450a`.
@@ -22,16 +24,18 @@ admitted estimate of recall, work, latency or maintenance cost yet.
 
 ## Jobs and gates
 
-| Workload and panel | Arm | Accepted window | Running job and window |
+| Workload and panel | Arm | Finished job and window | Validator |
 |---|---|---|---|
-| W1 Insert-only, test | CLI | Pending | 26131252, 0–20 |
-| W1 Insert-only, test | C-CLI | Pending | 26131253, 0–20 |
-| W2 Constant-R, test | CLI | Pending | 26132133, 0–20 |
-| W2 Constant-R, test | CLI-I | Pending | 26132134, 0–20 |
-| W2 Constant-R, test | C-CLI | Pending | 26132135, 0–20 |
-| W3 Shift, MQ/IDS/OOD | CLI | Pending | 26131259, 0–8 |
-| W3 Shift, MQ/IDS/OOD | CLI-I | Pending | 26131260, 0–8 |
-| W3 Shift, MQ/IDS/OOD | C-CLI | Pending | 26131261, 0–8 |
+| W1 Insert-only, test | CLI | 26131252, 0–20 | Pass |
+| W1 Insert-only, test | C-CLI | 26131253, 0–20 | Pass |
+| W2 Constant-R, test | CLI | 26132133, 0–20 | Pass |
+| W2 Constant-R, test | CLI-I | 26132134, 0–20 | Pass |
+| W2 Constant-R, test | C-CLI | 26132135, 0–20 | Pass |
+| W3 Shift, MQ/IDS/OOD | CLI | 26131259, 0–8 | Pass |
+| W3 Shift, MQ/IDS/OOD | CLI-I | 26131260, 0–8 | Pass |
+| W3 Shift, MQ/IDS/OOD | C-CLI | 26131261, 0–8 | Pass |
+
+[Walltime, archive and retry audit](CLI_PG_WALLTIME_AUDIT_2026-11-30.md)
 
 The original W2 jobs (26131254, 26131255 and 26131258) failed at
 the first maintenance batch. The runner's insert-event list still
@@ -46,8 +50,7 @@ Require a terminal archive, its verified SHA-256 manifest, independent
 receipt, live membership and stored-vector checks, named index and
 sequential exact plans, accepted exhaustive control, and complete,
 disjoint batch coverage. The later nine W3 windows (9–13, 14–18, and
-19 for each arm) remain staged behind initial-window acceptance and
-available slots.
+19 for each arm) remain staged. The audit left scheduler state unchanged.
 
 ## Shared specification §7 record
 
