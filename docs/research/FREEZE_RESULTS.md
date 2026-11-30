@@ -213,3 +213,16 @@ awaiting analysis. The known absent items are listed below.
 - [Temporal DLI metric scope](DLI_METRIC_SCOPE.md) places L2 and IP
   outside the proposed freeze and records the existing pgvector
   controls for both metrics.
+
+## Same-plan correction and metric limitation
+
+The shared W1 labels give a re-run on the same plan (run-to-run
+stability). W2 and W3 peer plans have distinct live-set histories.
+PostgreSQL Option A executes seed 20261201 alone, with repeated
+full-prefix W3 windows providing one plan. The
+[frozen cross-engine addendum](CLI_PG_CROSS_ENGINE_ADDENDUM.md)
+pins the input audit, eligible arms and descriptive estimands.
+
+Temporal DLI is cosine-only in the 20 December results freeze.
+Qdrant's research-only Euclidean and inner-product LMI build is
+outside the PostgreSQL result scope. [Metric design note](DLI_METRIC_SCOPE.md)

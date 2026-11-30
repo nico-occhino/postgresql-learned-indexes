@@ -80,3 +80,12 @@ The §7 record remains on MetaCentrum for raw verification. Only
 derived JSON and documentation are retained in Git. Pending
 contrasts carry no frozen verdict until all required gates and
 batch coverage pass.
+
+## Shared plan identity
+
+Option A contributes one PostgreSQL plan per workload at seed
+20261201. The peer's W1 seed 20261205 is a re-run on the same plan
+(run-to-run stability). All 21 live sets, mutation files and each
+query panel match. W2 differs in 20 of 21 live sets and reuses the
+query panels. W3 differs in all 20 live sets and all six panels.
+[Plan audit and frozen comparison](CLI_PG_CROSS_ENGINE_ADDENDUM.md)

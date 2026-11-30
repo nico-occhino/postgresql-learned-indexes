@@ -170,3 +170,11 @@ archive as `draft-windows.json`, SHA-256
 The proposal changes job partitioning while preserving the estimand.
 The author must approve the job partition before protocol freeze.
 No replication job was submitted.
+
+## Identity of the projected W1 plans
+
+The differently labelled W1 ledgers have different ledger digests.
+Their mutations, all live-set hashes, and ordered query panels
+match byte for byte. W1 under seed 20261205 is a re-run on the same
+plan (run-to-run stability). Option A runs PostgreSQL at seed
+20261201 only. [Verified plan audit](CLI_PG_CROSS_ENGINE_ADDENDUM.md)

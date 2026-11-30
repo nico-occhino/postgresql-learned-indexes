@@ -50,3 +50,9 @@ time. Incorrect dispatch can silently compare results scored with
 different objectives, and an incompatible model publication can affect
 the validated cosine path. The current freeze has a narrower, already
 validated metric scope. Keep both additions out of that release.
+
+**Author decision, 30 November 2026.** The 20 December PostgreSQL
+results freeze keeps temporal DLI cosine-only. Qdrant's gated A9
+research build supports Euclidean and inner product on its own
+release path. The current PostgreSQL release has no A9 runs and
+supports no temporal DLI inference for those objectives.

@@ -239,3 +239,10 @@ receipt still need to be packaged and admitted.
 
 Full fixture artifacts remain outside Git in
 `Research-Results/2026-11-29-pg-cli-windows`.
+
+## Interpretation of the seed labels
+
+The shared W1 plan is identical under the two labels, so the Qdrant
+20261205 result is a re-run on the same plan (run-to-run stability).
+Option A evaluates a single PostgreSQL seed. W2 and W3 have
+distinct peer streams. [Verified plan audit](CLI_PG_CROSS_ENGINE_ADDENDUM.md)

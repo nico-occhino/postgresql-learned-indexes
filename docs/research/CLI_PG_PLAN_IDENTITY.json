@@ -1,0 +1,334 @@
+{
+  "seeds": [
+    20261201,
+    20261205
+  ],
+  "workloads": {
+    "W1": {
+      "batches": 21,
+      "different_batches": {
+        "delete_payload": [],
+        "insert_payload": [],
+        "live_count": [],
+        "live_sha256": []
+      },
+      "ledger_sha256": {
+        "20261201": "b152106545873b531529d951847a6a6b85cda5afa8148c2f8e2fdfbe0a5d34a6",
+        "20261205": "4f1c44e1e53ab362e3c164500ca9c56b87cf71d135879f22b6ab0acd963542bb"
+      },
+      "postgresql_20261201_staged_matches_peer": true,
+      "query_panels": {
+        "calib": {
+          "query_ids_and_bytes_differ_at": []
+        },
+        "test": {
+          "query_ids_and_bytes_differ_at": []
+        },
+        "val": {
+          "query_ids_and_bytes_differ_at": []
+        }
+      },
+      "test_panels_verified": [
+        "test"
+      ]
+    },
+    "W2": {
+      "batches": 21,
+      "different_batches": {
+        "delete_payload": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "insert_payload": [],
+        "live_count": [],
+        "live_sha256": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      "ledger_sha256": {
+        "20261201": "1bacc292df252e583fb82a4290364c613b4cab4e64f9fa3a1661c939ca1d8be6",
+        "20261205": "8d066b725d16cc7510bab1d650433015bf6028715abf342eeed1a8f10b3ea9c3"
+      },
+      "postgresql_20261201_staged_matches_peer": true,
+      "query_panels": {
+        "calib": {
+          "query_ids_and_bytes_differ_at": []
+        },
+        "test": {
+          "query_ids_and_bytes_differ_at": []
+        },
+        "val": {
+          "query_ids_and_bytes_differ_at": []
+        }
+      },
+      "test_panels_verified": [
+        "test"
+      ]
+    },
+    "W3": {
+      "batches": 20,
+      "different_batches": {
+        "delete_payload": [],
+        "insert_payload": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "live_count": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "live_sha256": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "ledger_sha256": {
+        "20261201": "bb357d0cf5e78517591aa292db08cba2d4368a6fd68840a70626b0d5730b9621",
+        "20261205": "aef348e19c436907df08b1b6fac7ab2d3825ee558691b93f3e581665ffe23350"
+      },
+      "postgresql_20261201_staged_matches_peer": true,
+      "query_panels": {
+        "ids": {
+          "query_ids_and_bytes_differ_at": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "ids_val": {
+          "query_ids_and_bytes_differ_at": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "mq": {
+          "query_ids_and_bytes_differ_at": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "mq_val": {
+          "query_ids_and_bytes_differ_at": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "ood": {
+          "query_ids_and_bytes_differ_at": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "ood_val": {
+          "query_ids_and_bytes_differ_at": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "test_panels_verified": [
+        "mq",
+        "ids",
+        "ood"
+      ]
+    }
+  }
+}
