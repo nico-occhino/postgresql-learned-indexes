@@ -1,11 +1,11 @@
 # PostgreSQL CLI replication results — PARTIAL
 
-**Status: PARTIAL, 30 November 2026.** Eight of 17 windows
+**Status: PARTIAL, 30 November 2026.** Eight of 21 execution windows
 finished with passing independent validators and verified archives.
 W1 and W2 have complete job coverage. W3 has batches 0–8
-for each arm, with the remaining W3 windows repartitioned under approved A2.
-This checkpoint updates the operational gates. The paired
-primary estimates remain pending separate analysis.
+for each arm. PBS queued eight of the thirteen A2 continuation windows on
+30 November. Five are staged pending PostgreSQL slot availability. The
+paired primary estimates remain pending separate analysis.
 
 - [Frozen Option A protocol](CLI_PG_REPLICATION_PREREGISTRATION.md),
   freeze commit `c3f75c60445bd36e00d5494b10afc507948b450a`.
@@ -43,8 +43,9 @@ the first maintenance batch. The runner's insert-event list still
 contained IDs deleted in the same batch. Their archives are excluded
 from the study. The three authorized retries use the visible-cohort
 correction at `89bef3fd894c7ea9e4e2fd8d16488c77829c8cb3`.
-W1 and W3 have no deletes and use release `6510d07`. The replacement
-jobs retain the same frozen W2 inputs and settings.
+The W1 runs and first W3 windows have no deletes and used release
+`6510d07`. The W2 retries retain the same frozen inputs and settings.
+The W3 continuation stages are bound to release `014f309`.
 [Failure and retry provenance](CLI_PG_REPLICATION_MANIFEST.json)
 
 Require a terminal archive, its verified SHA-256 manifest, independent
@@ -52,6 +53,8 @@ receipt, live membership and stored-vector checks, named index and
 sequential exact plans, accepted exhaustive control, and complete,
 disjoint batch coverage. The later W3 batches are covered by the thirteen disjoint windows in
 [the approved execution manifest](CLI_PG_W3_EXECUTION_WINDOWS.json).
+The [W3 release checkpoint](CLI_PG_W3_CONTINUATION_2026-11-30.md) records
+job IDs, walltime requests and the reboot review.
 
 ## Shared specification §7 record
 
