@@ -1,5 +1,5 @@
 comment = 'Continually Learned Index research access method'
-default_version = '0.1'
+default_version = '0.2'
 module_pathname = 'vector'
 requires = 'vector'
 relocatable = false

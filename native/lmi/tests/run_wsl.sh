@@ -199,6 +199,11 @@ PYMODEL
         )
         echo 'PASS: CLI G6 W1, W3 and delete fixtures preserve correctness after restart'
     fi
+    "${cli_native[@]}" -f "$cli_src/tests/selector_drop.sql"
+    "$bin/createdb" -h "$base/socket" cli_upgrade
+    "$bin/psql" -X -h "$base/socket" -d cli_upgrade -v ON_ERROR_STOP=1 \
+        -f "$cli_src/tests/selector_drop_upgrade.sql"
+    echo 'PASS: CLI transactional selector cleanup and 0.1 upgrade'
 fi
 if [[ ${1:-} == --learned ]]; then
     "$bin/createdb" -h "$base/socket" lmi_learned

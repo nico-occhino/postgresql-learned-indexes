@@ -22,8 +22,19 @@ it indexes. This reproduces metadata accumulation under ordinary
 DDL. It does not show mis-selection or invalidate any measured run,
 which creates a fresh index in a private cluster. The smallest
 correction is transactional cleanup for dropped CLI indexes, with
-tests for plain drop, cascading drop, rollback, and rebuild locator
-changes. Track cleanup of superseded index files separately.
+tests for plain drop, cascading drop and rollback. Track cleanup of
+superseded index files separately.
+
+**Disposition.** Found by review and fixed after the benchmark
+release in CLI extension version 0.2. The benchmark results use
+fresh indexes on the sealed 0.1 release, so the defect and this fix
+do not affect them. The 0.2 upgrade removes legacy rows whose
+index OID is gone, then handles future index drops transactionally
+with an extension-owned `sql_drop` event trigger. The test verifies
+fresh install, direct drop by an ordinary index owner, cascading
+table drop and rollback, and a 0.1-to-0.2 upgrade. The native
+review suite reported 13 passing checkpoints after the fix.
+Rebuild locator changes remain a separate lifecycle question.
 
 **Known scope limit — retired index pages.**
 `native/cli/fork/cli_maintenance.c:374–407,483–497` allocates new
