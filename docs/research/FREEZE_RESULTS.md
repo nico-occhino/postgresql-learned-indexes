@@ -37,9 +37,9 @@ No raw archives were copied during this audit.
 | [`FILTER_FIXTURE_PG_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/04863dfa39481ffb20603b5a06e582af843bd0c8/docs/research/FILTER_FIXTURE_PG_RESULTS.md) | `04863dfa39481ffb20603b5a06e582af843bd0c8` | None | Local filtering fixture. The report pins raw JSONL SHA-256. |
 | [`Q7_WARM_FILTER_LATENCY.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/8bed7864a1a3b99f2fead4d2c083ebe8156830cf/docs/research/Q7_WARM_FILTER_LATENCY.md) | `8bed7864a1a3b99f2fead4d2c083ebe8156830cf` | None | Local exploratory latency fixture. The report pins the raw archive digest. |
 | [`DLI_10M_SAME_NODE_PROJECTION_1M.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/61b8a9124bb4752c928813db932fa83e5cadf87e/docs/research/DLI_10M_SAME_NODE_PROJECTION_1M.md) | `61b8a9124bb4752c928813db932fa83e5cadf87e` | 25998622, 26041853, 26041859, 26041860, 26041867, 26041873 | Resource projection. No 10.12M same-node run. |
-| [`CLI_PG_REPLICATION_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/03c21f36d0b02aa2d32f8bbb4170bc22270ebe43/docs/research/CLI_PG_REPLICATION_RESULTS.md) | `03c21f36d0b02aa2d32f8bbb4170bc22270ebe43` | 26131252, 26131253, 26132133, 26132134, 26132135, 26131259, 26131260, 26131261, 26159684, 26159685, 26159686, 26159687, 26159688, 26159689, 26159690, 26159691 | PARTIAL. Prespecified result JSON and replay audit pending. W1 CLI-I was not run, frozen Option A. |
+| [`CLI_PG_REPLICATION_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/84f5f32b204effad372bc42a692cb0cbd61b88fd/docs/research/CLI_PG_REPLICATION_RESULTS.md) | `84f5f32b204effad372bc42a692cb0cbd61b88fd` | 26131252, 26131253, 26132133, 26132134, 26132135, 26131259, 26159685, 26159687, 26159690, 26175253, 26175256, 26131260, 26159686, 26159688, 26159691, 26175254, 26175258, 26131261, 26159684, 26159689, 26175255 | Complete. W1 CLI-I was not run, frozen Option A. |
 | [`CLI_PG_WALLTIME_AUDIT_2026-11-30.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/e652df9a3abf651a0e4907973c8a7ef66965aec3/docs/research/CLI_PG_WALLTIME_AUDIT_2026-11-30.md) | `e652df9a3abf651a0e4907973c8a7ef66965aec3` | 26131252, 26131253, 26132133, 26132134, 26132135, 26131259, 26131260, 26131261, 26159684, 26159685, 26159686, 26159687, 26159688, 26159689, 26159690, 26159691, 26131254, 26131255, 26131258 | Operational audit and three rejected original W2 archives. |
-| [`CLI_PG_W3_CONTINUATION_2026-11-30.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/03c21f36d0b02aa2d32f8bbb4170bc22270ebe43/docs/research/CLI_PG_W3_CONTINUATION_2026-11-30.md) | `03c21f36d0b02aa2d32f8bbb4170bc22270ebe43` | 26159684, 26159685, 26159686, 26159687, 26159688, 26159689, 26159690, 26159691, 26175253, 26175254, 26175255, 26175256, 26175258 | Final five still running at inventory time. |
+| [`CLI_PG_W3_CONTINUATION_2026-11-30.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/03c21f36d0b02aa2d32f8bbb4170bc22270ebe43/docs/research/CLI_PG_W3_CONTINUATION_2026-11-30.md) | `03c21f36d0b02aa2d32f8bbb4170bc22270ebe43` | 26159684, 26159685, 26159686, 26159687, 26159688, 26159689, 26159690, 26159691, 26175253, 26175254, 26175255, 26175256, 26175258 | Historical launch record. Final SHA-256 manifest receipts are indexed below. |
 | [`DLI_SCALING_OPTIMIZATION.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/51ebbabaf8eeb565b48bbb214476f4a991510bec/docs/research/DLI_SCALING_OPTIMIZATION.md) | `51ebbabaf8eeb565b48bbb214476f4a991510bec` | 25820777 | Level-four rehearsal and scaling evidence. |
 | [`DLI_BEST_NATIVE_REHEARSAL.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/fd4a7bad3ced79e3ffbb0454b0b7a13250d5135e/docs/research/DLI_BEST_NATIVE_REHEARSAL.md) | `fd4a7bad3ced79e3ffbb0454b0b7a13250d5135e` | 25998622, 25910367 | Local rehearsal from verified source plans; job IDs identify the source plans. |
 | [`CLI_PG_W3_CALIBRATION.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/963188fae9265bf0eb5325aa899af6ca355506ae/docs/research/CLI_PG_W3_CALIBRATION.md) | `963188fae9265bf0eb5325aa899af6ca355506ae` | 26087302 | Bounded timing and correctness calibration. Excluded from primary results. |
@@ -90,6 +90,9 @@ awaiting analysis. The known absent items are listed below.
 | `CLI_PG_W3_CALIBRATION.md` | `docs/research/CLI_PG_SLOW_HOST_PROJECTION.json` | `2c0032d10c639075d7902e5f8ad3459dd3488fbf9bf65159e9a243e6304c04b3` | Git at `03c21f3` |
 | `CLI_PG_REPLICATION_READINESS.md` | `docs/research/CLI_PG_WINDOW_FIXTURE_EVIDENCE.json` | `ceceb1c0cd6d64a47075cfdadf3a0ac0db9a7fb114986b7eaea03c765d21f737` | Git at `03c21f3` |
 | `CLI_PG_REPLICATION_READINESS.md` | `docs/research/CLI_PG_REPLICATION_OPTIONS.json` | `9545019e088b07939abec2b819e4bda1eefda2dc897da48826592ff962bbfd33` | Git at `03c21f3` |
+| `CLI_PG_REPLICATION_RESULTS.md` | `CLI_PG_PRIMARY_ADMISSION.json` | `89933575726c27162d26ac204f3d486b030d4d673a8dd967336ee65994cf46a8` | Git at `84f5f32b204e`; MetaCentrum `postgresql-cli-replication-20261129/analysis-20261201.GxI9rCco/CLI_PG_PRIMARY_ADMISSION.json` |
+| `CLI_PG_REPLICATION_RESULTS.md` | `CLI_PG_W3_BOUNDARY_ANALYSIS.json` | `d387d8bfc60f741abb456fe6c74a4274d778baa2b1f927fa9bfaad373e0a0829` | Git at `84f5f32b204e`; MetaCentrum `postgresql-cli-replication-20261129/analysis-20261201.GxI9rCco/CLI_PG_W3_BOUNDARY_ANALYSIS.json` |
+| `CLI_PG_REPLICATION_RESULTS.md` | `CLI_PG_PRIMARY_ANALYSIS.json` | `d082cf37cf958060187fbf158bf8c8d16a07b49be9cdc362915abdd8b7543edd` | Git at `84f5f32b204e`; MetaCentrum `postgresql-cli-replication-20261129/analysis-20261201.GxI9rCco/CLI_PG_PRIMARY_ANALYSIS.json` |
 
 ## MetaCentrum archive manifests
 
@@ -163,11 +166,11 @@ awaiting analysis. The known absent items are listed below.
 | 26159689 | `postgresql-cli-replication-20261129/runs/26159689.pbs-m1.metacentrum.cz/SHA256SUMS` | `44e327d438cab06c8a8a82a8ab2f4e80115b59a60761c4b37441797a6f48b60f` |
 | 26159690 | `postgresql-cli-replication-20261129/runs/26159690.pbs-m1.metacentrum.cz/SHA256SUMS` | `36b27a4aca6b655a24582fd856bef41c02633095fd1e2ae712bf1b9e316ca10a` |
 | 26159691 | `postgresql-cli-replication-20261129/runs/26159691.pbs-m1.metacentrum.cz/SHA256SUMS` | `7072b329b839faffffdf7a81b2c2899f3427c19c6a3a434dbe67769ce2dc1704` |
-| 26175253 | `postgresql-cli-replication-20261129/runs/26175253.pbs-m1.metacentrum.cz/SHA256SUMS` (expected) | Pending completion |
-| 26175254 | `postgresql-cli-replication-20261129/runs/26175254.pbs-m1.metacentrum.cz/SHA256SUMS` (expected) | Pending completion |
-| 26175255 | `postgresql-cli-replication-20261129/runs/26175255.pbs-m1.metacentrum.cz/SHA256SUMS` (expected) | Pending completion |
-| 26175256 | `postgresql-cli-replication-20261129/runs/26175256.pbs-m1.metacentrum.cz/SHA256SUMS` (expected) | Pending completion |
-| 26175258 | `postgresql-cli-replication-20261129/runs/26175258.pbs-m1.metacentrum.cz/SHA256SUMS` (expected) | Pending completion |
+| 26175253 | `postgresql-cli-replication-20261129/runs/26175253.pbs-m1.metacentrum.cz/SHA256SUMS` | `72f7decad8f753a0de06f849475e6d30fe2e6674fd860772ae99eea09602a64c` |
+| 26175254 | `postgresql-cli-replication-20261129/runs/26175254.pbs-m1.metacentrum.cz/SHA256SUMS` | `bff5b06659f0abd3cc343a5ebd7a1e47844c1887685a8e7eaeef3e53f79da87c` |
+| 26175255 | `postgresql-cli-replication-20261129/runs/26175255.pbs-m1.metacentrum.cz/SHA256SUMS` | `c05b2df132cf169b12f82346f48bcdb06ab6ffef771c270e82fc1ad7ca09a22b` |
+| 26175256 | `postgresql-cli-replication-20261129/runs/26175256.pbs-m1.metacentrum.cz/SHA256SUMS` | `c9b54f9061e54f6ce5b10b41d4643e5d968e7d22f4b8b6a9ac063a1233a38e66` |
+| 26175258 | `postgresql-cli-replication-20261129/runs/26175258.pbs-m1.metacentrum.cz/SHA256SUMS` | `e4b4359f4909ac0c1c329c0b5c4e1c933655fdfa4ec50ad1ede98c24e7df3910` |
 | 25820777 | `postgresql-native-temporal-dli-20261121/runs/25820777.pbs-m1.metacentrum.cz/DRIVER.SHA256` | `d06feaa308cbe95ba0e7d3252c1e148eb79f7aaf10eb442c203c48d0fb76c1f5` |
 | 25820777 | `postgresql-native-temporal-dli-20261121/runs/25820777.pbs-m1.metacentrum.cz/ARTIFACTS.SHA256` | `36048827036cfe1885f2177db5dedd2699bfa53f6cde514e20f9a2852dbaf3f6` |
 | 26087302 | `postgresql-cli-calibration-20261128/runs/26087302.pbs-m1.metacentrum.cz/SHA256SUMS` | `6d748a780ae0d68d88dcfe8e1a7e4def12969eaf9b0563b226444c7b51ff8f3c` |
@@ -176,9 +179,8 @@ awaiting analysis. The known absent items are listed below.
 ## Freeze blockers and exclusions
 
 - Failed attempts indexed for provenance only: 25888794 25888796 25888797 25889133 25889136 26000119 26074468 26074838 26131254 26131255 26131258.
-- CLI W3 awaits five archives. Admit each with its terminal marker, independent receipt
-  and checksum verification, then produce the registered W1–W3 paired results and
-  the descriptive boundary audit. Keep W1 CLI-I labelled “not run, frozen Option A”.
+- All CLI W3 archives passed. The PostgreSQL W1–W3 paired analysis and
+  descriptive boundary audit are indexed below.
 - Qdrant A8 completion gates any cross-engine CLI analysis. PostgreSQL A9 runs are outside scope.
 - Failed reclamation job 25828450 retains a driver checksum manifest only.
 - Local-only SQL and filtering fixtures have no MetaCentrum manifest.
@@ -199,17 +201,11 @@ awaiting analysis. The known absent items are listed below.
   26175256, and `fobos18` for 26175258. All five were running at the
   22:39 CET check. Refresh reservations and verify the actual placement
   and end states on completion.
-- Run `native.cli.experiments.audit_w3_boundaries` in place over the
-  16 W3 archives after admission. Then run
-  `native.cli.experiments.analyze_primary` for CLI versus C-CLI in
-  W1–W3, and CLI versus CLI-I in W2 and W3. First verify terminal
-  markers, checksum manifests and all independent receipts. Supply
-  the sealed arm inputs and ordered archive directories. Publish
-  W@0.90, R@30 at 50K actual scores, 10,000 paired bootstrap draws
-  with seed 20261204, joint attainment, valid draws and any
-  upper-bound or unbracketed cells. Apply the registered descriptive
-  labels for C-CLI and low attainment. Keep results and the
-  boundary analysis as derived JSON only.
+- The registered PostgreSQL analysis and descriptive boundary comparison
+  are complete at `84f5f32b204effad372bc42a692cb0cbd61b88fd`. All 21 assigned windows passed.
+  Results and archive links are in the table above. Qdrant A8
+  completion and peer result admission govern the separate
+  descriptive cross-engine comparison.
 - [Temporal DLI metric scope](DLI_METRIC_SCOPE.md) places L2 and IP
   outside the proposed freeze and records the existing pgvector
   controls for both metrics.
