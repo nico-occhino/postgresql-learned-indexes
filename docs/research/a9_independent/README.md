@@ -36,10 +36,9 @@ work field. Timed rows supply `elapsed_ns`. A CLI elapsed value in a
 work row is never used as independently measured latency.
 
 `family_sizes` explicitly declares positive integer values for
-A9-A, A9-B and A9-C. Proposed full-schedule counts are 14, 56
+A9-A, A9-B and A9-C. Author-confirmed full-schedule counts are 14, 56
 (14 cells × 2 baselines × work/latency), and 70 (10 cosine cells ×
-7 work comparisons), respectively. These are reviewable readings,
-with no automatic shrinking after failed or descriptive cells.
+7 work comparisons), respectively. These counts are enforced, including for mirrored sensitivity cells.
 
 The manifest must contain every scheduled comparison, including failed
 arms, and exactly matching panel and plan identities. A gate marked
@@ -54,20 +53,23 @@ For partially unindexed cells the comparison must additionally provide
 Labels come from A9.6b. Primary and f16_query comparisons are separate,
 each using its own plan hash, with no pooling.
 
-## Readings requiring author agreement before results
+## Recorded readings and author rulings
 
-These are explicit choices for comparing the two independent
-implementations. They do not amend the frozen design.
+The author confirmed family sizes, ordinary decision intervals and whole-draw
+rejection on 1 December 2026. Other implementation conventions are disclosed
+below for independent comparison.
 
 | Exact preregistration text | Reading used |
 |---|---|
 | “Bonferroni-adjusted intervals are reported for each family below.” (§5); “up to 14 decisions” (A9.5) | Full scheduled family counts remain fixed, supplied in the manifest. Work and latency each count as decisions in A9-B, consistent with the earlier explicit primary family-B count of 30. A9-C includes all seven A9.4b work comparisons per cosine cell. |
-| “if R(DLI-best, E1) ≤ 0.90 and the 95% CI upper bound is < 1” (A9.5) | Family A decisions use the ordinary 95% interval. B/C also use ordinary 95% intervals because §5.2 says “the CI” without specifying adjusted. Both ordinary and Bonferroni intervals are always reported. The author should confirm B/C's decision interval. |
+| “if R(DLI-best, E1) ≤ 0.90 and the 95% CI upper bound is < 1” (A9.5) | Family A decisions use the ordinary 95% interval. B/C also use ordinary 95% intervals because §5.2 says “the CI” without specifying adjusted. Both ordinary and Bonferroni intervals are always reported. The author confirmed this for all families on 1 December 2026. |
 | “where both arms attain. The attainment share is reported.” (§4) | Point R is the ratio of equal-batch means on observed jointly attaining batches. Zero such batches gives null R and “not attained”. No extrapolation. |
 | “A ratio with an attainment share below 80% is descriptive.” (§5.3) | Use the 20 registered post-build snapshots as denominator. Missing or failed jobs stay failed gates. |
 | “batch-stratified query bootstrap with 10,000 resamples and seed 20261204” (§5) | Keep batches fixed. Independently sample queries within each batch with replacement, and share each draw between arms and all budgets. Recompute mean recall, mean work and crossings per draw. Use NumPy PCG64 and restart that seed for each comparison. |
 | “where both arms attain” (§4), with no resample rule | Observed joint batches are fixed. A draw losing attainment at any of them is invalid for work. Valid/invalid draw counts are reported. This avoids changing the batch estimand within a draw. |
-| “Latency per batch is the median timed query latency at the first grid point whose full-panel mean G1 recall is ≥ 0.90. That point is held fixed within bootstrap resamples” (pre-data analysis rules) | Bootstrap paired timed-query medians at those observed fixed points. Ratio is mean of batch medians for X over mean for Y. Per-batch p50 and p95 are also retained. Work and latency receive separate decisions. |
+| “Latency per batch is the median timed query latency at the first grid point whose full-panel mean G1 recall is ≥ 0.90. That point is held fixed within bootstrap resamples” (pre-data analysis rules) | Bootstrap paired timed-query medians at those observed fixed points. Ratio is mean of batch medians for X over mean for Y. Per-batch p50 and p95 are also retained. Work and latency receive separate decisions. Both reject the whole draw
+if any observed joint batch loses work attainment, with the count reported
+as resamples_not_reached. |
 | “on work and latency” (A9.5), and “a work-only verdict against HNSW is never reported on its own” (§5.2) | No composite verdict is invented. A9-B always emits both metrics. Missing independently timed rows suppress the work decision as not decidable. A9-C remains work only. |
 | “an upper bound on the baseline Y means the true R ≥ the reported R” (A2.2) | Apply the specified direction rule if any included batch is bounded. Both arms bounded means not decidable. Report original decision and bound batches. |
 | “the count of supported cells out of those run” (A9.5) | Report scheduled cells run, gate-passing cells and supported cells separately for primary and f16_query. Failed scheduled attempts remain in the run denominator. |
@@ -77,7 +79,7 @@ implementations. They do not amend the frozen design.
 
 ## Independent checks
 
-Nine synthetic tests cover first crossing, no attained grid point, a
+Fifteen synthetic tests cover first crossing, no attained grid point, a
 first-point upper bound and its directional restrictions, exact R=1
 with identical arms, an equivalence ratio of 1.02, Family A support,
 and manifest parsing with a failed counterpart gate. The core statistical known answers run the full 10,000 draws. Two
@@ -120,3 +122,90 @@ jobs. The accepted checksums were verified again during this audit.
 No further submission was needed. The completed sensitivity plans are
 already in use by the author's Qdrant campaign. This audit opened only
 the PostgreSQL diagnostics' own logs and receipts.
+
+## Shared synthetic fixture format and expected answers
+
+The committed shared_fixture/ tree is generated from build_fixture.py.
+expected.json is hand-authored and copied from fixture_expected.json,
+which is the source of the expected decisions. All inputs are synthetic.
+FILES_SHA256.json pins every fixture file except itself. The manifest
+lists the exact row files and their SHA-256. It uses two query IDs and
+two budgets per batch to make the planted answers inspectable.
+
+Native arms have run/batches.jsonl, run/batch_00 through batch_20 with
+rows.jsonl and timed_rows.jsonl, and run/summary.json. Work rows contain
+set, query, budget, policy, recall30_g1 (integer hits), scored_total and
+elapsed_ns. Timed rows contain query, set, budget, policy and elapsed_ns.
+The native batch number is supplied by its directory/manifest.
+
+The CLI arm has rows.jsonl, batches.jsonl and summary.json directly under
+its arm directory. Each row additionally carries batch and scored.
+Its policy and elapsed fields are synthetic conveniences. The analyzer
+uses scored for work and does not infer a separate timed sweep from it.
+The fixture mirrors the row organization and required consumed fields,
+with minimal synthetic summaries and ledgers. It supplies no production
+binary, oracle or storage gate evidence.
+
+The killed arm contains batches 0–3 only, FAILED.json and no summary.
+Its manifest declares a failed completeness gate. The missing arm has
+gate=missing and no files. Both stay excluded from decisions, with their
+labels retained. The other arms have all 21 batches.
+
+For interpolation, recalls are 0.6 and 1 at work 10 and 30, giving W=25.
+Scaling work by 0.8 gives W=20 and R=0.8. The upper-bound numerator
+already reaches target at work 10, giving R=0.4. Identical arms have
+R=1 exactly. The nonattaining arm tops out at 0.8 recall. All query rows
+within a configuration agree, so eligible bootstrap ratios are constant
+and both interval endpoints equal the planted R. The f16q fixture carries
+the same numerical examples under its sensitivity tag. This fixture
+tests estimator behavior, not an actual change in query representation.
+
+Run the fixture with the normal analyzer and compare its case_id values
+against expected.json. The normal command was also verified with all 10,000 draws on all ten
+cells, matching the manual decisions and constant intervals. The unit
+test covers all cases with 20 draws for speed; the separate core and resample-rejection tests use 10,000 draws.
+The extra C-CLI versus CLI cell has identical work and an equivalence
+verdict. The CLI examples are work-only. The unindexed native example emits
+descriptive decisions for both work and latency.
+
+## Two-implementation comparison protocol
+
+1. Wait until every scheduled A9 job is final. Freeze one manifest
+   containing all attempts, admitted arms, missing cells, failed
+   completeness gates, primary/sensitivity variant pins, policies,
+   budget grids, query identities, topology labels, and every consumed
+   file path plus SHA-256. Record that manifest's own hash.
+2. Run both implementations on exactly that immutable list. Pin each
+   analyzer commit, NumPy/runtime version, RNG convention and execution
+   command. Preserve their original outputs before comparing.
+3. Normalize field names into this analyzer's schema without recomputing
+   values. Both normalized outputs retain the same manifest_sha256,
+   dataset/workload/family/variant/arm identities and metric inventories.
+4. compare.py requires every R, ordinary CI endpoint and Bonferroni
+   endpoint to agree to 1e-9 relative tolerance. Zero must match exactly.
+   Nulls must match nulls. Every decision and reporting label must match
+   exactly. It also checks attainment, bound batches, draw counts and
+   the Family A9-A summary.
+5. Every mismatch is reported with its comparison and field. Preserve
+   both outputs, diagnose against the frozen specification and author
+   rulings, and document the resolution before reporting results.
+   Thresholds, inputs and estimator choices are never tuned to obtain
+   agreement.
+
+No production input list has been assembled or executed by this task.
+
+## Alignment checkpoint — author rulings, 1 December 2026
+
+Family sizes 14/56/70 are now mandatory, including when a cell is
+missing, descriptive or a mirrored f16q sensitivity. Ordinary 95%
+percentile intervals alone decide. Adjusted intervals are reported.
+Whole bootstrap draws that lose target attainment in any point-estimate
+batch are discarded for work and latency, with resamples_not_reached.
+The sensitivity tag is exactly sensitivity (A9.6c), retained separately
+from topology and admission labels.
+
+Known answers separately exercise all three rulings. The committed
+fixture has ten comparison cells and 279 checksum-pinned synthetic
+files. The generator and manual expected JSON allow either engine's
+analyzer to consume the same bytes. This checkpoint is committed
+locally under the author's instruction to wait before pushing.

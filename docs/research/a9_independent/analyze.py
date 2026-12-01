@@ -8,6 +8,7 @@ import numpy as np
 
 RESAMPLES = 10_000
 SEED = 20261204
+FAMILY_SIZES = {"A9-A": 14, "A9-B": 56, "A9-C": 70}
 
 
 def crossing(recall, work):
@@ -151,7 +152,7 @@ def estimate(left, right, batches, family, family_size, resamples=RESAMPLES):
                         work_means[i].append(pair[i])
             if len(work_means[0]) == len(joint):
                 draws["work"].append(float(np.mean(work_means[0]) / np.mean(work_means[1])))
-            if "latency" in point:
+            if "latency" in point and len(work_means[0]) == len(joint):
                 draws["latency"].append(float(np.mean(lat_means[0]) / np.mean(lat_means[1])))
     result = {"attained_share": share, "joint_batches": joint, "upper_bound_batches": bounds,
               "batches": observed, "metrics": {}}
@@ -160,7 +161,8 @@ def estimate(left, right, batches, family, family_size, resamples=RESAMPLES):
         if metric not in point or not values:
             result["metrics"][metric] = {"R": point.get(metric), "ci95": None, "ci_bonferroni": None,
                 "decision": "missing latency" if metric == "latency" and joint else "not attained",
-                "valid_resamples": len(values)}
+                "valid_resamples": len(values),
+                "resamples_not_reached": resamples-len(values) if joint else resamples}
             continue
         ci = np.quantile(values, [.025, .975]).tolist()
         alpha = .05 / family_size
@@ -171,15 +173,14 @@ def estimate(left, right, batches, family, family_size, resamples=RESAMPLES):
             decision = "descriptive (attainment below 80%)"
         result["metrics"][metric] = dict(R=point[metric], ci95=ci, ci_bonferroni=corrected,
             decision=decision, unadjusted_decision=original, valid_resamples=len(values),
-            invalid_resamples=resamples-len(values))
+            invalid_resamples=resamples-len(values), resamples_not_reached=resamples-len(values))
     return result
 
 
 def analyze(manifest, base):
     sizes = manifest["family_sizes"]
-    if any(k not in sizes or not isinstance(sizes[k], int) or sizes[k] < 1
-           for k in ("A9-A", "A9-B", "A9-C")):
-        raise ValueError("explicit positive family sizes required")
+    if sizes != FAMILY_SIZES:
+        raise ValueError("frozen family sizes must be A9-A=14, A9-B=56, A9-C=70")
     comparisons = []
     for c in manifest["comparisons"]:
         family = c["family"]
@@ -198,14 +199,15 @@ def analyze(manifest, base):
             raise ValueError("arm query identity mismatch")
         batches = list(range(1, 21))
         for arm in (c["left"], c["right"]):
-            if arm["batches"] != list(range(21)):
+            if arm["gate"] == "pass" and arm["batches"] != list(range(21)):
                 raise ValueError("incomplete batch inventory")
         a, b = read_arm(c["left"], base), read_arm(c["right"], base)
         if a is None or b is None:
-            result = {"attained_share": None, "metrics": {}, "label": "failed gate"}
+            result = {"attained_share": None, "metrics": {},
+                      "label": "missing arm" if any(arm["gate"] == "missing" for arm in (c["left"],c["right"])) else "failed gate"}
         else:
             result = estimate(a, b, batches, family, sizes[family])
-            result["label"] = "primary" if c["gold_variant"] == "primary" else "sensitivity"
+            result["label"] = "primary" if c["gold_variant"] == "primary" else "sensitivity (A9.6c)"
             dataset = c["dataset"]
             static = c["right"]["name"] in ("HNSW", "S-LMI/4")
             if static and dataset == "llama-128-ip" and c["workload"] == "W2":
@@ -221,13 +223,15 @@ def analyze(manifest, base):
             elif family == "A9-B" and result["metrics"]["latency"]["R"] is None:
                 result["metrics"]["work"]["decision"] = "not decidable (latency missing)"
         result.update({k: c[k] for k in ("dataset", "workload", "family", "gold_variant")})
+        result["case_id"] = c.get("case_id")
+        result["analysis_label"] = "primary" if c["gold_variant"] == "primary" else "sensitivity (A9.6c)"
         result["comparison"] = [c["left"]["name"], c["right"]["name"]]
         comparisons.append(result)
     summary = {}
     for variant in ("primary", "f16_query"):
         cells = [c for c in comparisons if c["family"] == "A9-A" and c["gold_variant"] == variant]
-        summary[variant] = dict(cells_run=len(cells),
-            cells_gate_passing=sum(c.get("label") != "failed gate" for c in cells),
+        summary[variant] = dict(cells_run=sum(c.get("label") != "missing arm" for c in cells), cells_planned=len(cells),
+            cells_gate_passing=sum(c.get("label") not in ("failed gate", "missing arm") for c in cells),
             supported=sum(c["metrics"].get("work", {}).get("decision") == "supported" for c in cells))
     return dict(seed=SEED, resamples=RESAMPLES, family_sizes=sizes,
                 family_A9_A=summary, comparisons=comparisons)

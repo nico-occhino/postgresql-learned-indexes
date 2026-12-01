@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from analyze import crossing, estimate, analyze, bound_adjust
@@ -70,6 +71,89 @@ class KnownAnswers(unittest.TestCase):
         r=estimate(a,b,[1,2],"A9-B",56,resamples=100)
         self.assertEqual(r["attained_share"],.5)
         self.assertEqual(r["metrics"]["work"]["decision"],"descriptive (attainment below 80%)")
+
+
+
+    def test_bonferroni_levels(self):
+        for family,size in (("A9-A",14),("A9-B",56),("A9-C",70)):
+            a={1:(arm()[1][0],arm()[1][1],None)}
+            with patch("analyze.np.quantile",side_effect=[np.array([1.,1.]),np.array([1.,1.])]) as quantile:
+                estimate(a,a,[1],family,size,resamples=2)
+            np.testing.assert_allclose(quantile.call_args_list[1].args[1],
+                                       [.05/size/2,1-.05/size/2],rtol=0,atol=0)
+
+    def test_comparison_protocol(self):
+        import copy
+        from compare import compare
+        c=dict(dataset="fixture",workload="W1",family="A9-A",gold_variant="primary",
+               comparison=["DLI-best","E1"],label="primary",analysis_label="primary",
+               attained_share=1.,upper_bound_batches=[[],[]],
+               metrics={"work":dict(R=.8,ci95=[.79,.81],ci_bonferroni=[.78,.82],
+                  decision="supported",valid_resamples=10_000,resamples_not_reached=0)})
+        a=dict(manifest_sha256="same",comparisons=[c],family_A9_A={})
+        self.assertTrue(compare(a,copy.deepcopy(a))["pass"])
+        b=copy.deepcopy(a)
+        b["comparisons"][0]["metrics"]["work"]["R"]+=1e-8
+        self.assertFalse(compare(a,b)["pass"])
+        b=copy.deepcopy(a)
+        b["comparisons"][0]["metrics"]["work"]["decision"]="not supported"
+        self.assertFalse(compare(a,b)["pass"])
+
+    def test_frozen_family_sizes(self):
+        for family,size in (("A9-A",14),("A9-B",56),("A9-C",70)):
+            manifest={"family_sizes":{"A9-A":14,"A9-B":56,"A9-C":70},"comparisons":[]}
+            self.assertEqual(analyze(manifest,Path("."))["family_sizes"][family],size)
+            manifest["family_sizes"][family]=size-1
+            with self.assertRaises(ValueError):
+                analyze(manifest,Path("."))
+
+    def test_ordinary_interval_decides(self):
+        # Planted ordinary CI supports A; the wider adjusted CI crosses parity.
+        with patch("analyze.np.quantile", side_effect=[np.array([.78,.82]),np.array([.65,1.1])]):
+            a={1:(arm(.8)[1][0],arm(.8)[1][1],None)}
+            b={1:(arm()[1][0],arm()[1][1],None)}
+            result=estimate(a,b,[1],"A9-A",14,resamples=20)["metrics"]["work"]
+        self.assertEqual(result["ci95"],[.78,.82])
+        self.assertEqual(result["ci_bonferroni"],[.65,1.1])
+        self.assertEqual(result["decision"],"supported")
+
+    def test_whole_resample_rejection(self):
+        recall=np.array([[.4,.4,.4,.4],[.8,.8,1.,1.]])
+        work=arm()[1][1]
+        timed=np.ones((2,4))
+        a={1:(recall,work,timed)}
+        b=arm()
+        total=10_000
+        rng=np.random.default_rng(20261204)
+        rejected=sum(np.mean(recall[1,rng.integers(4,size=4)])<.9 for _ in range(total))
+        result=estimate(a,b,[1],"A9-B",56)
+        for metric in ("work","latency"):
+            self.assertEqual(result["metrics"][metric]["resamples_not_reached"],rejected)
+            self.assertEqual(result["metrics"][metric]["valid_resamples"],total-rejected)
+
+    def test_shared_fixture(self):
+        from build_fixture import build
+        expected=json.loads((Path(__file__).parent/"fixture_expected.json").read_text())
+        with tempfile.TemporaryDirectory() as name:
+            root=Path(name)/"fixture"
+            build(root)
+            manifest=json.loads((root/"manifest.json").read_text())
+            def fast(*args,**kwargs):
+                return estimate(*args,**kwargs,resamples=20)
+            with patch("analyze.estimate",side_effect=fast):
+                result=analyze(manifest,root)
+            for cell in result["comparisons"]:
+                known=expected[cell["case_id"]]
+                self.assertEqual(cell["label"],known["label"])
+                self.assertEqual(cell["attained_share"],known["attained_share"])
+                work=cell["metrics"].get("work",{})
+                self.assertEqual(work.get("decision"),known["work_decision"])
+                if known["R"] is None:
+                    self.assertIsNone(work.get("R"))
+                else:
+                    self.assertAlmostEqual(work["R"],known["R"],places=12)
+            self.assertEqual(result["family_A9_A"]["primary"]["supported"],2)
+            self.assertEqual(result["family_A9_A"]["f16_query"]["supported"],1)
 
     def test_manifest_ingestion_and_failed_gate(self):
         with tempfile.TemporaryDirectory() as name:
