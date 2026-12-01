@@ -1,0 +1,3 @@
+A controlled PostgreSQL C-CLI replay showed that FAISS CPU kernel dispatch can affect reproducibility. With the same inputs, seed and single-thread settings, the generic and AVX2 kernels each reproduced their own state. Switching kernels changed centroid bytes before index construction and changed some bucket assignments after subsequent splits. The historical W3 runs did not record the loaded FAISS kernel, so dispatch is a plausible explanation for their replay differences. The archived evidence does not establish that it caused them. Later manifests record the loaded kernel and support pinning it, which controls one source of variation across runs.
+
+[Controlled replay and archive evidence](../../CLI_PG_CCLI_REPLAY_DIAGNOSIS.md)
