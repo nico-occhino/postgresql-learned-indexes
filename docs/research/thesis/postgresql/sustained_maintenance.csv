@@ -1,0 +1,6 @@
+pair,pbs_job,first,writer_p99_locked_seconds,writer_p99_unlocked_seconds,p99_difference_ms,publications_locked,publications_unlocked,mean_backlog_locked,mean_backlog_unlocked,peak_backlog_locked_rounded_rows,peak_backlog_unlocked_rounded_rows,stale_fits_unlocked,discarded_trainer_seconds,source_commit,source_path
+1,26001647,Locked,5.208,5.413,+205.77,59,25,1693,14977,6000,56000,75,152.52,578cf1654a576ba9380d33cd5849100b76de1404,docs/research/DLI_SUSTAINED_MAINTENANCE_RESULTS.md
+2,26074419,Unlocked,5.629,6.692,+1063.31,59,16,1416,14062,6000,56000,77,185.67,578cf1654a576ba9380d33cd5849100b76de1404,docs/research/DLI_SUSTAINED_MAINTENANCE_RESULTS.md
+3,26074463,Locked,5.835,6.168,+333.19,59,16,1387,14190,6000,55000,74,182.70,578cf1654a576ba9380d33cd5849100b76de1404,docs/research/DLI_SUSTAINED_MAINTENANCE_RESULTS.md
+4,26074464,Unlocked,5.850,6.327,+476.89,59,16,1312,15936,6000,58000,69,182.52,578cf1654a576ba9380d33cd5849100b76de1404,docs/research/DLI_SUSTAINED_MAINTENANCE_RESULTS.md
+5,26074465,Locked,5.670,6.538,+868.04,59,16,1398,12877,6000,57000,65,187.60,578cf1654a576ba9380d33cd5849100b76de1404,docs/research/DLI_SUSTAINED_MAINTENANCE_RESULTS.md

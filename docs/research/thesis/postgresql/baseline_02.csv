@@ -1,0 +1,8 @@
+run_id,method,setting,setting_value,recall_at_10,client_p50_ms,client_p95_ms,build_client_ms,index_bytes,source_commit,source_path
+b02_20261102_125029_53499e96,exact,,,,6.20455,8.71771,,,ab05e2fe0f82d38c2ede7ed54ef5dd0dbbe5fb1d,experiments/baseline_02_manifest.json
+b02_20261102_125029_53499e96,ivfflat,ivfflat.probes,1,0.05799999999999999,0.5323,0.99263,1013.2471,5914624,ab05e2fe0f82d38c2ede7ed54ef5dd0dbbe5fb1d,experiments/baseline_02_manifest.json
+b02_20261102_125029_53499e96,ivfflat,ivfflat.probes,5,0.212,0.88385,1.6396399999999995,1013.2471,5914624,ab05e2fe0f82d38c2ede7ed54ef5dd0dbbe5fb1d,experiments/baseline_02_manifest.json
+b02_20261102_125029_53499e96,ivfflat,ivfflat.probes,10,0.326,1.19105,2.1709400000000003,1013.2471,5914624,ab05e2fe0f82d38c2ede7ed54ef5dd0dbbe5fb1d,experiments/baseline_02_manifest.json
+b02_20261102_125029_53499e96,hnsw,hnsw.ef_search,10,0.258,0.9708,1.4574999999999998,6583.3829,8339456,ab05e2fe0f82d38c2ede7ed54ef5dd0dbbe5fb1d,experiments/baseline_02_manifest.json
+b02_20261102_125029_53499e96,hnsw,hnsw.ef_search,40,0.564,1.9501499999999998,2.3514000000000004,6583.3829,8339456,ab05e2fe0f82d38c2ede7ed54ef5dd0dbbe5fb1d,experiments/baseline_02_manifest.json
+b02_20261102_125029_53499e96,hnsw,hnsw.ef_search,100,0.8330000000000003,3.0093,3.836605,6583.3829,8339456,ab05e2fe0f82d38c2ede7ed54ef5dd0dbbe5fb1d,experiments/baseline_02_manifest.json

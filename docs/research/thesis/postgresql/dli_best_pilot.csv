@@ -1,0 +1,6 @@
+workload,panel,batches,mean_e1_work090,mean_best_work090,work_ratio,ratio_ci95_low,ratio_ci95_high,e1_recall30_at_50k,best_recall30_at_50k,source_commit,source_path
+Insert-only,val,21,13500,12169,0.901,0.852,0.988,0.9748,0.9774,b9381fdc285bfdfa7b3e605a73a06accce128fd1,docs/research/DLI_BEST_NATIVE_PILOT_RESULTS.md
+Shift,MQ,20,69787,61519,0.882,0.835,0.930,0.8688,0.8858,b9381fdc285bfdfa7b3e605a73a06accce128fd1,docs/research/DLI_BEST_NATIVE_PILOT_RESULTS.md
+Shift,IDS,20,68586,53417,0.779,0.730,0.825,0.8682,0.9065,b9381fdc285bfdfa7b3e605a73a06accce128fd1,docs/research/DLI_BEST_NATIVE_PILOT_RESULTS.md
+Shift,OOD,20,106377,75167,0.707,0.684,0.770,0.8157,0.8629,b9381fdc285bfdfa7b3e605a73a06accce128fd1,docs/research/DLI_BEST_NATIVE_PILOT_RESULTS.md
+Constant-R,"val, post-fix",21,8105,6084,0.751,0.695,0.779,0.9887,0.9968,b9381fdc285bfdfa7b3e605a73a06accce128fd1,docs/research/DLI_BEST_NATIVE_PILOT_RESULTS.md

@@ -1,0 +1,10 @@
+corpus,representation,method,build_ms,index_bytes,heap_bytes,toast_bytes,backend_peak_rss_kib,source_commit,source_path
+SISAP23-300K,halfvec,ivfflat,49022.618,494215168,491782144,8192,1264072,ad8c7e2d5f4ded97aac6ccb2a26af5a2fa0d179e,native/lmi/experiments/verified_sisap300k.json
+SISAP23-300K,halfvec,hnsw,453763.048,611065856,491782144,8192,1515520,ad8c7e2d5f4ded97aac6ccb2a26af5a2fa0d179e,native/lmi/experiments/verified_sisap300k.json
+SISAP23-300K,halfvec,lmi,97195.994,496926720,491782144,8192,971220,ad8c7e2d5f4ded97aac6ccb2a26af5a2fa0d179e,native/lmi/experiments/verified_sisap300k.json
+SISAP23-300K,vector,ivfflat,148342.085,1232158720,15728640,1242660864,2018600,ad8c7e2d5f4ded97aac6ccb2a26af5a2fa0d179e,native/lmi/experiments/verified_sisap300k.json
+SISAP23-300K,vector,hnsw,947833.441,1222017024,15728640,1242660864,2191932,ad8c7e2d5f4ded97aac6ccb2a26af5a2fa0d179e,native/lmi/experiments/verified_sisap300k.json
+SISAP23-300K,vector,lmi,134855.205,1234911232,15728640,1242660864,2023784,ad8c7e2d5f4ded97aac6ccb2a26af5a2fa0d179e,native/lmi/experiments/verified_sisap300k.json
+SISAP23-10.12M,halfvec,ivfflat,3271572.375,16596443136,16581132288,8192,28648188,4c94905742d7f33a8ff8991e0db211bea4aa1e8b,native/lmi/experiments/verified_sisap10m_full.json
+SISAP23-10.12M,halfvec,hnsw,14663226.455,20372996096,16581132288,8192,35077648,4c94905742d7f33a8ff8991e0db211bea4aa1e8b,native/lmi/experiments/verified_sisap10m_full.json
+SISAP23-10.12M,halfvec,lmi,16670296.783,16604454912,16581132288,8192,28651564,4c94905742d7f33a8ff8991e0db211bea4aa1e8b,native/lmi/experiments/verified_sisap10m_full.json

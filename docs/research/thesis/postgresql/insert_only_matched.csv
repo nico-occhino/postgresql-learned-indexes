@@ -1,0 +1,5 @@
+arm,mean_warm_ms_at_recall_090,latency_is_upper_bound,ratio_to_e1,ratio_ci95_low,ratio_ci95_high,final_index_bytes,final_batch_maintenance_seconds,source_commit,source_path
+E1,31.651,False,1.000,,,3991576576,16.441,7d25cd11774594561de7655549cf3a73c47f6995,docs/research/R3_INSERT_ONLY_RESULTS.md
+IVFFlat,46.802,False,1.479,1.384,1.564,1638924288,2.508,7d25cd11774594561de7655549cf3a73c47f6995,docs/research/R3_INSERT_ONLY_RESULTS.md
+Default HNSW,2.164,True,0.068,0.064,0.074,2031820800,227.408,7d25cd11774594561de7655549cf3a73c47f6995,docs/research/R3_INSERT_ONLY_RESULTS.md
+Small HNSW (m=4),10.474,False,0.331,0.286,0.392,2035122176,77.295,7d25cd11774594561de7655549cf3a73c47f6995,docs/research/R3_INSERT_ONLY_RESULTS.md

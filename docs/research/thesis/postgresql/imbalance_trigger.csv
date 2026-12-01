@@ -1,0 +1,4 @@
+arm,mean_mq_recall30_at_50k,final_recall30_at_50k,final_vectors_scored_at_recall_090,publications,fits,trainer_wall_seconds,maintenance_seconds,publication_p95_seconds,source_commit,source_path
+E1,0.8083,0.8477,76410,183,20,70.69,336.65,5.63,92e245204af18521ee14319edb914e76bca26845,docs/research/DLI_IMBALANCE_TRIGGER_RESULTS.md
+8× trigger,0.8203,0.8442,77502,183,21,82.13,416.00,5.86,92e245204af18521ee14319edb914e76bca26845,docs/research/DLI_IMBALANCE_TRIGGER_RESULTS.md
+E1R,0.8388,0.8353,101178,183,183,679.40,1500.40,31.19,92e245204af18521ee14319edb914e76bca26845,docs/research/DLI_IMBALANCE_TRIGGER_RESULTS.md

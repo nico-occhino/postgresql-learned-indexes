@@ -1,0 +1,5 @@
+selectivity,exact_vectors_scored,routed_work090,routed_recall30_at_50k,actual_routed_scores_at_50k,underfilled_queries_at_50k,source_commit,source_path
+0.001,60,50088.11,0.903125,50345.50,0,04863dfa39481ffb20603b5a06e582af843bd0c8,docs/research/FILTER_FIXTURE_PG_RESULTS.md
+0.01,600,26558.24,0.99375,50800.84,0,04863dfa39481ffb20603b5a06e582af843bd0c8,docs/research/FILTER_FIXTURE_PG_RESULTS.md
+0.1,6000,12700.75,0.998958,55270.44,0,04863dfa39481ffb20603b5a06e582af843bd0c8,docs/research/FILTER_FIXTURE_PG_RESULTS.md
+0.5,30000,11277.06,1,75279.94,0,04863dfa39481ffb20603b5a06e582af843bd0c8,docs/research/FILTER_FIXTURE_PG_RESULTS.md

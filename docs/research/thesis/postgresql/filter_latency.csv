@@ -1,0 +1,5 @@
+selectivity,exact_p50_ms,exact_p95_ms,dli_budget,dli_recall30,dli_p50_ms,dli_p95_ms,paired_median_difference_ms,difference_ci95_low_ms,difference_ci95_high_ms,source_commit,source_path
+0.1,23.57,32.82,14000,0.9406,90.78,118.46,+63.42,53.58,74.91,8bed7864a1a3b99f2fead4d2c083ebe8156830cf,docs/research/Q7_WARM_FILTER_LATENCY.md
+0.2,18.16,22.63,10000,0.9188,37.54,47.32,+19.41,17.61,20.09,8bed7864a1a3b99f2fead4d2c083ebe8156830cf,docs/research/Q7_WARM_FILTER_LATENCY.md
+0.3,21.37,27.03,10000,0.9354,38.03,46.38,+16.78,15.62,18.00,8bed7864a1a3b99f2fead4d2c083ebe8156830cf,docs/research/Q7_WARM_FILTER_LATENCY.md
+0.5,41.83,48.51,10000,0.9427,62.24,77.92,+20.93,17.43,23.13,8bed7864a1a3b99f2fead4d2c083ebe8156830cf,docs/research/Q7_WARM_FILTER_LATENCY.md

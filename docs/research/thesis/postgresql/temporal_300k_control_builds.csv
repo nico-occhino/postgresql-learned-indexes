@@ -1,0 +1,4 @@
+arm,initial_50k_index_build_seconds,final_50k_insert_seconds,final_insert_wal_delta_bytes,index_bytes_at_300k,source_commit,source_path
+IVFFlat,13.23,3.71,166704656,494288896,d4740c96ce2a845bd3809cc187811051922f132f,docs/research/DLI_FINAL_COMPARISON.md
+HNSW,39.29,340.50,1951242656,611057664,d4740c96ce2a845bd3809cc187811051922f132f,docs/research/DLI_FINAL_COMPARISON.md
+Frozen LMI,15.17,17.19,166643792,496926720,d4740c96ce2a845bd3809cc187811051922f132f,docs/research/DLI_FINAL_COMPARISON.md
