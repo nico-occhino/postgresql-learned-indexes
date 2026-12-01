@@ -279,3 +279,19 @@ submitted after the enforcement stop. No placement or scale results
 exist. [Membership and coordinator proposal](SCALE_SPEC_REVIEW.md)
 
 [PostgreSQL feasibility for Q10/Q11](SCALE_SPEC_PG_REVIEW.md)
+
+## CLI comparison under the frozen addendum
+
+On the matching seed-20261201 panels, CLI-I lowers actual work
+at G1 Recall@30 = 0.90 in Shift MQ and IDS in both engines.
+Constant-R differs. PostgreSQL's CLI and CLI-I have identical
+logged state and work, while Qdrant's CLI-I fires once and has
+a 1.044 work ratio with an inconclusive native decision. Shift
+OOD has incomplete work attainment in PostgreSQL and full
+attainment with a native equivalence label in Qdrant. At 50K
+scores, PostgreSQL OOD CLI-I loses 0.393 percentage points and
+Qdrant's interval spans zero. Exploratory C-CLI lowers observed
+scoring work in all five matched C-CLI panels. Same-plan PostgreSQL E1 is
+unavailable. The report retains the peer-only E1 comparisons,
+both engines' gold conventions and the maintenance evidence.
+[Descriptive CLI comparison](CLI_PG_CROSS_ENGINE_COMPARISON.md)
