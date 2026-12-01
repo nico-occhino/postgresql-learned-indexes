@@ -76,5 +76,10 @@ tar -xzf wheels.tar.gz -C wheels
 tar -xf source.tar -C source
 cp vector.so runtime/usr/lib/postgresql/18/lib/
 cp source/native/{cli,lmi}/extension/* runtime/usr/share/postgresql/18/extension/
-singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
+# Only forward the explicitly requested numerical dispatch to the clean container.
+faiss_env=()
+if [[ -v FAISS_OPT_LEVEL ]]; then
+    faiss_env=(--env "FAISS_OPT_LEVEL=$FAISS_OPT_LEVEL")
+fi
+singularity exec --cleanenv "${faiss_env[@]}" --bind "$work:/lab" ubuntu-26.04.sif \
     /bin/bash /lab/run_w3_calibration.pbs --inside

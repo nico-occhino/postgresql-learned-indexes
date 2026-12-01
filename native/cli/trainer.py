@@ -5,6 +5,7 @@ from dataclasses import asdict, dataclass
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import platform
 import struct
@@ -37,18 +38,33 @@ class Settings:
     threads: int = 1
 
 
+def faiss_dispatch() -> dict:
+    # FAISS can silently fall back to its generic extension. The loaded
+    # class identifies the actual extension, including AVX512-SPR builds.
+    module = faiss.Clustering.__module__
+    name = module.rsplit(".", 1)[-1]
+    loaded = "GENERIC" if name == "swigfaiss" else name.removeprefix("swigfaiss_").upper()
+    requested = os.environ.get("FAISS_OPT_LEVEL")
+    if requested is not None and requested.upper() != loaded:
+        raise RuntimeError(f"FAISS_OPT_LEVEL={requested!r} loaded {loaded}; refusing an unpinned run")
+    return {"faiss_opt_level": loaded, "faiss_kernel_module": module,
+            "faiss_compile_options": faiss.get_compile_options().strip(),
+            "faiss_requested_opt_level": requested}
+
+
 def configure_runtime(threads: int) -> dict:
     """Run once in a fresh trainer process, before creating torch work."""
     versions = {"numpy": np.__version__, "faiss": faiss.__version__, "torch": torch.__version__}
     if versions != VERSIONS or platform.python_version() != "3.12.14" or threads < 1:
         raise RuntimeError(f"unexpected trainer runtime: Python {platform.python_version()}, {versions}, {threads=}")
+    dispatch = faiss_dispatch()
     faiss.omp_set_num_threads(threads)
     torch.set_num_threads(threads)
     torch.set_num_interop_threads(1)
     torch.use_deterministic_algorithms(True)
     return {"versions": versions, "python": platform.python_version(), "architecture": platform.machine(),
             "torch_threads": torch.get_num_threads(), "torch_interop": torch.get_num_interop_threads(),
-            "faiss_threads": faiss.omp_get_max_threads()}
+            "faiss_threads": faiss.omp_get_max_threads(), **dispatch}
 
 
 def seed_for(seed: int, label: str) -> int:

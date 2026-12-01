@@ -165,6 +165,16 @@ fixture reported 2–14.9% busy fraction. Its concurrency and publication
 semantics preclude a paired comparison with this PostgreSQL workload.
 [Five-pair replication](https://github.com/nico-occhino/postgresql-learned-indexes/blob/578cf1654a576ba9380d33cd5849100b76de1404/docs/research/DLI_SUSTAINED_MAINTENANCE_RESULTS.md)
 
+**CLI reproducibility limit.** A PostgreSQL C-CLI replay can
+publish different centroid bytes and membership when the FAISS CPU
+kernel dispatch changes. The historical runs did not log the loaded
+kernel, so the exact historical mechanism remains unverified.
+Qdrant's own k-means path gave about 0.05% run-to-run variation in its
+C-CLI/E1 work ratio on the same-plan W1 pair. That agreement concerns
+matched-recall work, and does not quantify PostgreSQL's state variation.
+[PostgreSQL replay diagnosis](CLI_PG_CCLI_REPLAY_DIAGNOSIS.md)
+[Qdrant A8](https://github.com/nico-occhino/qdrant/blob/b16249a43c1afe59add421d33d4062a85d9e2799/research/dli/final_benchmark/RESULTS_A8_CLI.md)
+
 ## Q7. Filtering
 
 **Shared protocol.** The frozen 60K fixture uses 32 held-out corpus queries,

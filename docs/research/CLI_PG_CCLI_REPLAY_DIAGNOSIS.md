@@ -85,3 +85,22 @@ done
 [Derived replay and arithmetic evidence](CLI_PG_CCLI_DISPATCH_AUDIT.json),
 SHA-256 `c0b0848d1da7c31d108b95490f7e94a7baec6917f12f0e7a09d7071058cb8f38`.
 No dispatch policy or benchmark binary was changed.
+
+## Future manifests and explicit pin
+
+Post-benchmark runs record the loaded FAISS optimization level,
+kernel module, compile options and the requested level in the
+trainer runtime manifest. The same fields flow into primary
+`run.jsonl`, calibration manifests and trainer CLI artifacts.
+Auto-dispatch remains the default.
+
+For a new local run set `FAISS_OPT_LEVEL=generic` (portable) or
+select an installed kernel supported by the host, such as
+`FAISS_OPT_LEVEL=AVX2`. For a **newly staged** PBS job include
+`FAISS_OPT_LEVEL=generic` in the job's `-v` variable list. The
+launchers pass that value through the clean container environment.
+The trainer rejects a requested level if FAISS loaded a different
+extension, including a fallback to generic. The pin controls one
+source of variability and does not guarantee bitwise equality
+across CPUs or builds. Previously sealed job inputs and manifests
+retain their original format.

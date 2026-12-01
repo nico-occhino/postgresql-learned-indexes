@@ -113,5 +113,10 @@ mkdir "$work/runtime"
 tar --no-same-owner -xzf "$stage/inputs/runtime.tar.gz" -C "$work/runtime"
 { hostname; lscpu; free -b; df -PB1 "$SCRATCHDIR"; } >"$results/resources.txt"
 cp -- "$stage/run_replication.pbs" "$work/runner.pbs"
-singularity exec --cleanenv --bind "$work:/lab" "$stage/inputs/runtime.sif" /bin/bash /lab/runner.pbs --inside
+# Only forward the explicitly requested numerical dispatch to the clean container.
+faiss_env=()
+if [[ -v FAISS_OPT_LEVEL ]]; then
+    faiss_env=(--env "FAISS_OPT_LEVEL=$FAISS_OPT_LEVEL")
+fi
+singularity exec --cleanenv "${faiss_env[@]}" --bind "$work:/lab" "$stage/inputs/runtime.sif" /bin/bash /lab/runner.pbs --inside
 [[ -s $results/validation.json ]]
