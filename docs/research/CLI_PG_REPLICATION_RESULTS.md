@@ -128,6 +128,7 @@ has no MLP, so the data cannot isolate training variability as
 the sole explanation. The experiment did not isolate host effects.
 The paired bootstrap conditions on the observed replay trajectories
 and does not estimate uncertainty from re-running them.
+[Local C-CLI numerical-dispatch diagnostic](CLI_PG_CCLI_REPLAY_DIAGNOSIS.md)
 
 ## Maintenance and routing record
 
