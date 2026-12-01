@@ -90,9 +90,11 @@ from 1 December. Its script SHA-256 is
 `025c0b5d9455d54e3dc905e2cce10d0c285607fc9bdfaf11e47e52a8223231de`.
 It verifies plan/corpus hashes, compares original G1 and rounded-query
 tie sets, and schedules a fixed-seed Euclidean teacher diagnostic.
-At the status check it was running at 1h18m and had written the agnews
-W1/W2 and arxiv W1 JSONs plus audit.log. Its system BLAS is slow.
-It contributes no accepted evidence. Accepted evidence came from
+The final PBS check reports exit -29 after 2:01:20. The scheduler log
+confirms walltime exceeded 7,200 seconds. Its system reference BLAS
+was too slow. It wrote eight partial plan cells and audit.log, with
+no completed aggregate or teacher output. It contributes no accepted
+evidence. Accepted evidence came from
 26190886/26191093, recorded in the dated A9 independent review.
 The job and its output directory were left untouched.
 
@@ -102,3 +104,19 @@ with a generated suffix recorded in the earlier review's diagnostic
 stage. The exact suffix is recorded below after the current status check.
 
 Exact initial diagnostic stage: `postgresql-cli-replication-20261129/a9-plan-only-audit-20261201.X20D1tvU`.
+
+## Follow-up failure audit
+
+The author requested diagnosis and resubmission after observing a failed
+job. All outstanding diagnostic tasks already had successful replacement
+jobs. The accepted checksums were verified again during this audit.
+
+| Failed attempt | Cause confirmed from its own log | Successful replacement | Verification |
+|---|---|---|---|
+| 26190738 | System reference BLAS exceeded the two-hour walltime | 26191093, exit 0 | Final ADDENDUM.json checksum passed |
+| 26190886 | Auxiliary ordered-top-30 assertion on exact-score ties | 26191093, exit 0 | Exact equality proved independently for changed ranks; all original tie-set checks retained |
+| 26193882 | Cross-parent rename of a read-only staging directory denied | 26196000, exit 0 | Sibling publication succeeded; verification.json checksum passed |
+
+No further submission was needed. The completed sensitivity plans are
+already in use by the author's Qdrant campaign. This audit opened only
+the PostgreSQL diagnostics' own logs and receipts.
