@@ -43,7 +43,8 @@ IDS at Recall@30 = 0.90. Its work interval was below parity on
 both panels. OOD jointly attained the target in 11 of 20 batches
 and remains descriptive. On Constant-R, the two MLP arms returned
 equal estimated work and R50 on this plan. Neither drift trigger
-fired.
+fired. All 21 batches have matching logged model and bucket state.
+[Per-batch W2 audit](CLI_PG_W2_TRIGGER_AUDIT.md)
 
 Exploratory C-CLI used 39–61% of CLI's matched-recall work across
 the reported cells. Its OOD estimate covers only 12 of 20 batches.
