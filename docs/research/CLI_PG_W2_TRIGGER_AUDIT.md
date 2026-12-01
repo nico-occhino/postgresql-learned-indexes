@@ -7,9 +7,9 @@ and the archive checksum entry. The state comparison is independent
 of the frozen work and recall calculations.
 
 Neither drift policy fired in any of the 20 maintenance batches.
-Neither arm fired growth or ran DEDRIFT. Both followed the same
-ordinary maintenance paths (20 split). They can split overloaded buckets and change the model without
-requiring a drift or growth trigger. Both runs logged the same
+Neither arm fired growth or ran DEDRIFT. Each ran 20 ordinary
+splits. These splits can change the model without a drift or
+growth trigger. Both runs logged the same
 model SHA-256, preparation digest, live-ID SHA-256, generation,
 bucket ID list where logged, and bucket populations at every batch.
 The separate trigger-mode configuration remains different by design.
@@ -23,7 +23,15 @@ criterion to the pre-maintenance census. The exact pre-maintenance
 imbalance value is absent from these archives. The table shows
 its logged decision and gives the separately logged post-maintenance
 ratio for context. A post-maintenance ratio cannot substitute for
-the trigger input. Growth uses the pre-maintenance allocated count
+the trigger input. The exact value also cannot be reconstructed
+from the archived bucket populations alone. A prior published
+histogram lacks each new or deleted row's bucket, and the current
+histogram comes after redistribution. The trace provides aggregate
+reassignments and affected bucket IDs without the per-bucket flows
+needed to invert that split. The model SHA-256 cannot recover the
+model bytes. The logged false decision on every nonempty census
+establishes only that the pre-maintenance ratio was below 8×.
+Growth uses the pre-maintenance allocated count
 and exceeds 4,000 strictly for these runs (10 × 400). Each arm's
 full digests are retained in the derived JSON.
 
