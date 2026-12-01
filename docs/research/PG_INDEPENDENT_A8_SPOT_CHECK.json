@@ -1,0 +1,1130 @@
+{
+  "cells": [
+    {
+      "absolute_error": 2.55351295663786e-15,
+      "archives": [
+        {
+          "archive": "cli-20261128/results/cli-primary-W2-20261201-C-CLI-26159224.pbs-m1.metacentrum.cz",
+          "job": "26159224.pbs-m1.metacentrum.cz",
+          "plan_sha256": "1bacc292df252e583fb82a4290364c613b4cab4e64f9fa3a1661c939ca1d8be6",
+          "sha256sums": "2f0dd1298b3f5864bcdbe3e7c9078358f341e01ddb8ec5fdfc4c287901379e6f"
+        },
+        {
+          "archive": "cli-20261128/results/cli-primary-W2-20261201-CLI-26159198.pbs-m1.metacentrum.cz",
+          "job": "26159198.pbs-m1.metacentrum.cz",
+          "plan_sha256": "1bacc292df252e583fb82a4290364c613b4cab4e64f9fa3a1661c939ca1d8be6",
+          "sha256sums": "a87e6498ec73ce4fee2f19304e792aab355b2cd3a35a823a912c64329341bc17"
+        }
+      ],
+      "denominator": "CLI",
+      "joint": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "joint_mean_w90": [
+        3433.282160999895,
+        5682.179993498861
+      ],
+      "numerator": "C-CLI",
+      "panel": "test",
+      "published_ratio": 0.6042191843496675,
+      "ratio": 0.60421918434967,
+      "seed": 20261201,
+      "w90_by_batch": [
+        {
+          "1": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3545.311106586828
+          },
+          "2": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3474.3453443478274
+          },
+          "3": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3482.764605061801
+          },
+          "4": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3430.0510945017186
+          },
+          "5": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3400.518353076481
+          },
+          "6": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3454.6604804469284
+          },
+          "7": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3448.9380882669534
+          },
+          "8": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3410.3158169971675
+          },
+          "9": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3464.910109253732
+          },
+          "10": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3470.388553728714
+          },
+          "11": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3456.811676674365
+          },
+          "12": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3481.9223241338814
+          },
+          "13": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3475.813094873306
+          },
+          "14": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3421.95009545716
+          },
+          "15": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3353.6043367875645
+          },
+          "16": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3406.2999248422257
+          },
+          "17": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3392.978275545351
+          },
+          "18": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3342.884698486613
+          },
+          "19": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3361.694611906126
+          },
+          "20": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 3389.4806290231527
+          }
+        },
+        {
+          "1": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4505.871081712064
+          },
+          "2": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4600.364796747969
+          },
+          "3": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4917.838075289577
+          },
+          "4": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 5081.622976124883
+          },
+          "5": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5230.913994272622
+          },
+          "6": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5516.118894343651
+          },
+          "7": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5504.833375518673
+          },
+          "8": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5456.562733914942
+          },
+          "9": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5485.08054808687
+          },
+          "10": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5508.979202581925
+          },
+          "11": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5520.897008000003
+          },
+          "12": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5605.318525233643
+          },
+          "13": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5833.663634632821
+          },
+          "14": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5820.4140309278355
+          },
+          "15": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5943.122454465077
+          },
+          "16": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 6203.736499587798
+          },
+          "17": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 6392.447241949523
+          },
+          "18": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 6477.821666666667
+          },
+          "19": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 6881.864337434094
+          },
+          "20": {
+            "budgets": [
+              7000,
+              10000
+            ],
+            "kind": "interpolated",
+            "work": 7156.128792486581
+          }
+        }
+      ],
+      "workload": "W2"
+    },
+    {
+      "absolute_error": 2.1649348980190553e-15,
+      "archives": [
+        {
+          "archive": "cli-20261128/results/cli-primary-W3-20261205-CLI-ids-26159207.pbs-m1.metacentrum.cz",
+          "job": "26159207.pbs-m1.metacentrum.cz",
+          "plan_sha256": "aef348e19c436907df08b1b6fac7ab2d3825ee558691b93f3e581665ffe23350",
+          "sha256sums": "4d420f76a9f8efd8a1c58f7ac6f30ca9079f03149b0d3c44e284dc968bb75952"
+        },
+        {
+          "archive": "final-benchmark-20261126/results/fb-primary-W3-20261205-DLI-best-26079663.pbs-m1.metacentrum.cz",
+          "job": "26079663.pbs-m1.metacentrum.cz",
+          "plan_sha256": "aef348e19c436907df08b1b6fac7ab2d3825ee558691b93f3e581665ffe23350",
+          "sha256sums": "c812897bffed90afb59fd958f036530587bb47483208e2f69a98a3e8b6418aa2"
+        }
+      ],
+      "denominator": "DLI-best",
+      "joint": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "joint_mean_w90": [
+        12409.479598183758,
+        52290.73440749977
+      ],
+      "numerator": "CLI",
+      "panel": "ids",
+      "published_ratio": 0.2373169881584996,
+      "ratio": 0.23731698815849744,
+      "seed": 20261205,
+      "w90_by_batch": [
+        {
+          "0": {
+            "budgets": [
+              2000,
+              3500
+            ],
+            "kind": "interpolated",
+            "work": 2727.1207941735283
+          },
+          "1": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 3897.340357601713
+          },
+          "2": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4755.643684759918
+          },
+          "3": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4992.45596902655
+          },
+          "4": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5715.5278795180775
+          },
+          "5": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 6833.74001741294
+          },
+          "6": {
+            "budgets": [
+              7000,
+              10000
+            ],
+            "kind": "interpolated",
+            "work": 8835.124923166473
+          },
+          "7": {
+            "budgets": [
+              7000,
+              10000
+            ],
+            "kind": "interpolated",
+            "work": 9495.745945776856
+          },
+          "8": {
+            "budgets": [
+              10000,
+              14000
+            ],
+            "kind": "interpolated",
+            "work": 12592.999796930346
+          },
+          "9": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 15091.797679648245
+          },
+          "10": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 16364.833441025654
+          },
+          "11": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 15055.255956989251
+          },
+          "12": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 16170.14575000001
+          },
+          "13": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 16826.709846625767
+          },
+          "14": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 17187.95465613148
+          },
+          "15": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 17346.941066736184
+          },
+          "16": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 18001.740282258066
+          },
+          "17": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 18645.602474111678
+          },
+          "18": {
+            "budgets": [
+              20000,
+              28000
+            ],
+            "kind": "interpolated",
+            "work": 20568.897116279062
+          },
+          "19": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 17084.014325503365
+          }
+        },
+        {
+          "0": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 12075.186229357801
+          },
+          "1": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 11641.22140317919
+          },
+          "2": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 21277.600776904954
+          },
+          "3": {
+            "budgets": [
+              20000,
+              28000
+            ],
+            "kind": "interpolated",
+            "work": 33796.772177715095
+          },
+          "4": {
+            "budgets": [
+              28000,
+              40000
+            ],
+            "kind": "interpolated",
+            "work": 49270.28105405405
+          },
+          "5": {
+            "budgets": [
+              40000,
+              50000
+            ],
+            "kind": "interpolated",
+            "work": 65177.49240885687
+          },
+          "6": {
+            "budgets": [
+              56000,
+              80000
+            ],
+            "kind": "interpolated",
+            "work": 90912.14712859428
+          },
+          "7": {
+            "budgets": [
+              56000,
+              80000
+            ],
+            "kind": "interpolated",
+            "work": 104481.20517224881
+          },
+          "8": {
+            "budgets": [
+              80000,
+              113000
+            ],
+            "kind": "interpolated",
+            "work": 123598.74942647062
+          },
+          "9": {
+            "budgets": [
+              80000,
+              113000
+            ],
+            "kind": "interpolated",
+            "work": 145920.97127613943
+          },
+          "10": {
+            "budgets": [
+              113000,
+              160000
+            ],
+            "kind": "interpolated",
+            "work": 167434.18696891193
+          },
+          "11": {
+            "budgets": [
+              7000,
+              10000
+            ],
+            "kind": "interpolated",
+            "work": 15606.3469868709
+          },
+          "12": {
+            "budgets": [
+              10000,
+              14000
+            ],
+            "kind": "interpolated",
+            "work": 17177.55252785147
+          },
+          "13": {
+            "budgets": [
+              10000,
+              14000
+            ],
+            "kind": "interpolated",
+            "work": 22800.603198765435
+          },
+          "14": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 24031.113706806278
+          },
+          "15": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 23217.307728620304
+          },
+          "16": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 23365.54506229861
+          },
+          "17": {
+            "budgets": [
+              14000,
+              20000
+            ],
+            "kind": "interpolated",
+            "work": 23499.255862385333
+          },
+          "18": {
+            "budgets": [
+              20000,
+              28000
+            ],
+            "kind": "interpolated",
+            "work": 37860.77584769776
+          },
+          "19": {
+            "budgets": [
+              20000,
+              28000
+            ],
+            "kind": "interpolated",
+            "work": 32670.373206266315
+          }
+        }
+      ],
+      "workload": "W3"
+    },
+    {
+      "absolute_error": 1.0436096431476471e-14,
+      "archives": [
+        {
+          "archive": "cli-20261128/results/cli-primary-W4-20261201-C-CLI-26159226.pbs-m1.metacentrum.cz",
+          "job": "26159226.pbs-m1.metacentrum.cz",
+          "plan_sha256": "0bd3aec3251ca8de62c9ef83d40e8855cf09bf6cfc57ad1c7fef0c034b6438c7",
+          "sha256sums": "9ac661acbcb51a5b87ef871ed84d32f10c9529e114124feaac405080232954db"
+        },
+        {
+          "archive": "final-benchmark-20261126/results/fb-primary-W4-20261201-HNSW-16-26088941.pbs-m1.metacentrum.cz",
+          "job": "26088941.pbs-m1.metacentrum.cz",
+          "plan_sha256": "0bd3aec3251ca8de62c9ef83d40e8855cf09bf6cfc57ad1c7fef0c034b6438c7",
+          "sha256sums": "d593805825e6d8c116d75e249c2866cca2a95062e276630959562bdf8f32d3db"
+        }
+      ],
+      "denominator": "HNSW",
+      "joint": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "joint_mean_w90": [
+        4898.542487384047,
+        5593.856707296036
+      ],
+      "numerator": "C-CLI",
+      "panel": "test",
+      "published_ratio": 0.8757003877119275,
+      "ratio": 0.875700387711917,
+      "seed": 20261201,
+      "w90_by_batch": [
+        {
+          "1": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 3966.5430778032032
+          },
+          "2": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4292.36528
+          },
+          "3": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4353.82955900621
+          },
+          "4": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4624.779138801265
+          },
+          "5": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4697.570880829017
+          },
+          "6": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4707.048258317025
+          },
+          "7": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4776.825526159922
+          },
+          "8": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4876.650954285715
+          },
+          "9": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4926.595000914078
+          },
+          "10": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 4993.214313333336
+          },
+          "11": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 5016.224887016848
+          },
+          "12": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 5036.710766599598
+          },
+          "13": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 5067.2396784968705
+          },
+          "14": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 5077.573248234107
+          },
+          "15": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 5115.960814589668
+          },
+          "16": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5253.979144278606
+          },
+          "17": {
+            "budgets": [
+              3500,
+              5000
+            ],
+            "kind": "interpolated",
+            "work": 5165.294535748333
+          },
+          "18": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5322.347679245285
+          },
+          "19": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5273.143410738255
+          },
+          "20": {
+            "budgets": [
+              5000,
+              7000
+            ],
+            "kind": "interpolated",
+            "work": 5426.953593283581
+          }
+        },
+        {
+          "1": {
+            "budgets": [
+              30
+            ],
+            "kind": "upper_bound",
+            "work": 10227.275
+          },
+          "2": {
+            "budgets": [
+              30
+            ],
+            "kind": "upper_bound",
+            "work": 583.397
+          },
+          "3": {
+            "budgets": [
+              30
+            ],
+            "kind": "upper_bound",
+            "work": 10379.575
+          },
+          "4": {
+            "budgets": [
+              30
+            ],
+            "kind": "upper_bound",
+            "work": 597.125
+          },
+          "5": {
+            "budgets": [
+              30
+            ],
+            "kind": "upper_bound",
+            "work": 10435.347
+          },
+          "6": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 618.5030182166826
+          },
+          "7": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 10490.372767976989
+          },
+          "8": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 655.485876606684
+          },
+          "9": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 10567.834731128076
+          },
+          "10": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 686.0623388022971
+          },
+          "11": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 10573.291121827411
+          },
+          "12": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 685.694341968912
+          },
+          "13": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 10596.255940199337
+          },
+          "14": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 687.7610329067644
+          },
+          "15": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 10622.674685279188
+          },
+          "16": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 707.0246784282278
+          },
+          "17": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 10637.367599067598
+          },
+          "18": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 720.5905144508673
+          },
+          "19": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 10677.412973637962
+          },
+          "20": {
+            "budgets": [
+              30,
+              45
+            ],
+            "kind": "interpolated",
+            "work": 728.083525423729
+          }
+        }
+      ],
+      "workload": "W4"
+    }
+  ],
+  "peer_manifest_sha256": "5e9b4fbf985c340f93ca1411a418e59084a5ccb11f81d679bda4793e18536baf",
+  "peer_work_sha256": "5322018768b9094e8495689e114d622764dd1769d66d25231e209e3f97c0ba8b",
+  "tolerance": 1e-09
+}
