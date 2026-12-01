@@ -1,0 +1,1212 @@
+{
+  "boundaries": [
+    {
+      "arm": "C-CLI",
+      "batch": 8,
+      "earlier": {
+        "archive_manifest_sha256": "186c1a191f3e7d970f43373705347227c9c4fdcd4eb7eb344071d72068ce3f5a",
+        "job_id": "26131261.pbs-m1.metacentrum.cz",
+        "window": [
+          0,
+          8
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "identical",
+        "bucket_ids": "identical",
+        "bucket_sizes": "identical",
+        "live_sha256": "identical",
+        "model_sha256": "identical",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "identical",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "2fbf1473243c543b6bc07b1fc0e5c8c6371af278f70cff535e3983b454bc6cf0",
+        "job_id": "26159684.pbs-m1.metacentrum.cz",
+        "window": [
+          9,
+          13
+        ]
+      },
+      "logged_logical_state": "identical",
+      "trigger_history_differences": []
+    },
+    {
+      "arm": "C-CLI",
+      "batch": 13,
+      "earlier": {
+        "archive_manifest_sha256": "2fbf1473243c543b6bc07b1fc0e5c8c6371af278f70cff535e3983b454bc6cf0",
+        "job_id": "26159684.pbs-m1.metacentrum.cz",
+        "window": [
+          9,
+          13
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "identical",
+        "bucket_ids": "identical",
+        "bucket_sizes": "identical",
+        "live_sha256": "identical",
+        "model_sha256": "identical",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "identical",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "44e327d438cab06c8a8a82a8ab2f4e80115b59a60761c4b37441797a6f48b60f",
+        "job_id": "26159689.pbs-m1.metacentrum.cz",
+        "window": [
+          14,
+          18
+        ]
+      },
+      "logged_logical_state": "identical",
+      "trigger_history_differences": []
+    },
+    {
+      "arm": "C-CLI",
+      "batch": 18,
+      "earlier": {
+        "archive_manifest_sha256": "44e327d438cab06c8a8a82a8ab2f4e80115b59a60761c4b37441797a6f48b60f",
+        "job_id": "26159689.pbs-m1.metacentrum.cz",
+        "window": [
+          14,
+          18
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "differing",
+        "bucket_ids": "differing",
+        "bucket_sizes": "differing",
+        "live_sha256": "identical",
+        "model_sha256": "differing",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "differing",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "c05b2df132cf169b12f82346f48bcdb06ab6ffef771c270e82fc1ad7ca09a22b",
+        "job_id": "26175255.pbs-m1.metacentrum.cz",
+        "window": [
+          19,
+          19
+        ]
+      },
+      "logged_logical_state": "differing",
+      "trigger_history_differences": [
+        {
+          "batch": 4,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 5,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 6,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 7,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 8,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 9,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 10,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 11,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 12,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 13,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 14,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 15,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 16,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 17,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 18,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "CLI",
+      "batch": 8,
+      "earlier": {
+        "archive_manifest_sha256": "ab876b730044508492cd06141e62447b1d43f600f3bf7d76a82c7fbe8fcef333",
+        "job_id": "26131259.pbs-m1.metacentrum.cz",
+        "window": [
+          0,
+          8
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "differing",
+        "bucket_ids": "differing",
+        "bucket_sizes": "differing",
+        "live_sha256": "identical",
+        "model_sha256": "differing",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "differing",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "6f232b5098048d40a2467e9d90c7f71dd055e9c5415eca2aec1b712ba8305bc1",
+        "job_id": "26159685.pbs-m1.metacentrum.cz",
+        "window": [
+          9,
+          11
+        ]
+      },
+      "logged_logical_state": "differing",
+      "trigger_history_differences": [
+        {
+          "batch": 2,
+          "differing": [
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 3,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 4,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 5,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 6,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 7,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 8,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "CLI",
+      "batch": 11,
+      "earlier": {
+        "archive_manifest_sha256": "6f232b5098048d40a2467e9d90c7f71dd055e9c5415eca2aec1b712ba8305bc1",
+        "job_id": "26159685.pbs-m1.metacentrum.cz",
+        "window": [
+          9,
+          11
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "identical",
+        "bucket_ids": "identical",
+        "bucket_sizes": "identical",
+        "live_sha256": "identical",
+        "model_sha256": "identical",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "identical",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "be3cc1a04de59c9c8dd6e8946f9662beb4c609112ae15fc9276581308d237527",
+        "job_id": "26159687.pbs-m1.metacentrum.cz",
+        "window": [
+          12,
+          13
+        ]
+      },
+      "logged_logical_state": "identical",
+      "trigger_history_differences": []
+    },
+    {
+      "arm": "CLI",
+      "batch": 13,
+      "earlier": {
+        "archive_manifest_sha256": "be3cc1a04de59c9c8dd6e8946f9662beb4c609112ae15fc9276581308d237527",
+        "job_id": "26159687.pbs-m1.metacentrum.cz",
+        "window": [
+          12,
+          13
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "differing",
+        "bucket_ids": "differing",
+        "bucket_sizes": "differing",
+        "live_sha256": "identical",
+        "model_sha256": "differing",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "differing",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "36b27a4aca6b655a24582fd856bef41c02633095fd1e2ae712bf1b9e316ca10a",
+        "job_id": "26159690.pbs-m1.metacentrum.cz",
+        "window": [
+          14,
+          16
+        ]
+      },
+      "logged_logical_state": "differing",
+      "trigger_history_differences": [
+        {
+          "batch": 2,
+          "differing": [
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 3,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 4,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 5,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 6,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 7,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 8,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 9,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 10,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 11,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 12,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 13,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "CLI",
+      "batch": 16,
+      "earlier": {
+        "archive_manifest_sha256": "36b27a4aca6b655a24582fd856bef41c02633095fd1e2ae712bf1b9e316ca10a",
+        "job_id": "26159690.pbs-m1.metacentrum.cz",
+        "window": [
+          14,
+          16
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "differing",
+        "bucket_ids": "differing",
+        "bucket_sizes": "differing",
+        "live_sha256": "identical",
+        "model_sha256": "differing",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "differing",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "72f7decad8f753a0de06f849475e6d30fe2e6674fd860772ae99eea09602a64c",
+        "job_id": "26175253.pbs-m1.metacentrum.cz",
+        "window": [
+          17,
+          18
+        ]
+      },
+      "logged_logical_state": "differing",
+      "trigger_history_differences": [
+        {
+          "batch": 2,
+          "differing": [
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 3,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 4,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 5,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 6,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 7,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 8,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 9,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 10,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 11,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 12,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 13,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 14,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 15,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 16,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "CLI",
+      "batch": 18,
+      "earlier": {
+        "archive_manifest_sha256": "72f7decad8f753a0de06f849475e6d30fe2e6674fd860772ae99eea09602a64c",
+        "job_id": "26175253.pbs-m1.metacentrum.cz",
+        "window": [
+          17,
+          18
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "differing",
+        "bucket_ids": "differing",
+        "bucket_sizes": "differing",
+        "live_sha256": "identical",
+        "model_sha256": "differing",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "differing",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "c9b54f9061e54f6ce5b10b41d4643e5d968e7d22f4b8b6a9ac063a1233a38e66",
+        "job_id": "26175256.pbs-m1.metacentrum.cz",
+        "window": [
+          19,
+          19
+        ]
+      },
+      "logged_logical_state": "differing",
+      "trigger_history_differences": [
+        {
+          "batch": 2,
+          "differing": [
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 3,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 4,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 5,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 6,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 7,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 8,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 9,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 10,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 11,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 12,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 13,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 14,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 15,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 16,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 17,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 18,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "CLI-I",
+      "batch": 8,
+      "earlier": {
+        "archive_manifest_sha256": "39b02451295ca64d25a2b49b572b74b9f9d8d60bbfa9934bc6806294d19aa14c",
+        "job_id": "26131260.pbs-m1.metacentrum.cz",
+        "window": [
+          0,
+          8
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "differing",
+        "bucket_ids": "differing",
+        "bucket_sizes": "differing",
+        "live_sha256": "identical",
+        "model_sha256": "differing",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "differing",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "67c66c07a25929622133248f562428a3808077ec11e8090ba24e092aa6daa7ba",
+        "job_id": "26159686.pbs-m1.metacentrum.cz",
+        "window": [
+          9,
+          11
+        ]
+      },
+      "logged_logical_state": "differing",
+      "trigger_history_differences": [
+        {
+          "batch": 4,
+          "differing": [
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 5,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 6,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 7,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 8,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "CLI-I",
+      "batch": 11,
+      "earlier": {
+        "archive_manifest_sha256": "67c66c07a25929622133248f562428a3808077ec11e8090ba24e092aa6daa7ba",
+        "job_id": "26159686.pbs-m1.metacentrum.cz",
+        "window": [
+          9,
+          11
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "identical",
+        "bucket_ids": "identical",
+        "bucket_sizes": "identical",
+        "live_sha256": "identical",
+        "model_sha256": "identical",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "identical",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "0cb4c8324ab1a8d7378b095fc9c480d2ee51f6f8ee7e9e7d400cb88485f2b67b",
+        "job_id": "26159688.pbs-m1.metacentrum.cz",
+        "window": [
+          12,
+          13
+        ]
+      },
+      "logged_logical_state": "identical",
+      "trigger_history_differences": []
+    },
+    {
+      "arm": "CLI-I",
+      "batch": 13,
+      "earlier": {
+        "archive_manifest_sha256": "0cb4c8324ab1a8d7378b095fc9c480d2ee51f6f8ee7e9e7d400cb88485f2b67b",
+        "job_id": "26159688.pbs-m1.metacentrum.cz",
+        "window": [
+          12,
+          13
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "identical",
+        "bucket_ids": "identical",
+        "bucket_sizes": "identical",
+        "live_sha256": "identical",
+        "model_sha256": "identical",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "identical",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "7072b329b839faffffdf7a81b2c2899f3427c19c6a3a434dbe67769ce2dc1704",
+        "job_id": "26159691.pbs-m1.metacentrum.cz",
+        "window": [
+          14,
+          16
+        ]
+      },
+      "logged_logical_state": "identical",
+      "trigger_history_differences": []
+    },
+    {
+      "arm": "CLI-I",
+      "batch": 16,
+      "earlier": {
+        "archive_manifest_sha256": "7072b329b839faffffdf7a81b2c2899f3427c19c6a3a434dbe67769ce2dc1704",
+        "job_id": "26159691.pbs-m1.metacentrum.cz",
+        "window": [
+          14,
+          16
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "differing",
+        "bucket_ids": "differing",
+        "bucket_sizes": "differing",
+        "live_sha256": "identical",
+        "model_sha256": "differing",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "differing",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "bff5b06659f0abd3cc343a5ebd7a1e47844c1887685a8e7eaeef3e53f79da87c",
+        "job_id": "26175254.pbs-m1.metacentrum.cz",
+        "window": [
+          17,
+          18
+        ]
+      },
+      "logged_logical_state": "differing",
+      "trigger_history_differences": [
+        {
+          "batch": 2,
+          "differing": [
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 3,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 4,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 5,
+          "differing": [
+            "drift",
+            "recluster",
+            "path",
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 6,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 7,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 8,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 9,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 10,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 11,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 12,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 13,
+          "differing": [
+            "drift",
+            "recluster",
+            "path",
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 14,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 15,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 16,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "CLI-I",
+      "batch": 18,
+      "earlier": {
+        "archive_manifest_sha256": "bff5b06659f0abd3cc343a5ebd7a1e47844c1887685a8e7eaeef3e53f79da87c",
+        "job_id": "26175254.pbs-m1.metacentrum.cz",
+        "window": [
+          17,
+          18
+        ]
+      },
+      "fields": {
+        "allocated_buckets": "differing",
+        "bucket_ids": "differing",
+        "bucket_sizes": "differing",
+        "live_sha256": "identical",
+        "model_sha256": "differing",
+        "per_bucket_membership_sha256": "unavailable",
+        "preparation_digest": "differing",
+        "selected_generation": "identical"
+      },
+      "later": {
+        "archive_manifest_sha256": "e4b4359f4909ac0c1c329c0b5c4e1c933655fdfa4ec50ad1ede98c24e7df3910",
+        "job_id": "26175258.pbs-m1.metacentrum.cz",
+        "window": [
+          19,
+          19
+        ]
+      },
+      "logged_logical_state": "differing",
+      "trigger_history_differences": [
+        {
+          "batch": 2,
+          "differing": [
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 3,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 4,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 5,
+          "differing": [
+            "drift",
+            "recluster",
+            "path",
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 6,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 7,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 8,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 9,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 10,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 11,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 12,
+          "differing": [
+            "drift",
+            "recluster",
+            "path",
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 13,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 14,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 15,
+          "differing": [
+            "drift",
+            "recluster",
+            "path",
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 16,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        },
+        {
+          "batch": 17,
+          "differing": [
+            "affected",
+            "created_ids",
+            "removed_ids"
+          ]
+        },
+        {
+          "batch": 18,
+          "differing": [
+            "affected",
+            "created_ids"
+          ]
+        }
+      ]
+    }
+  ],
+  "execution_manifest_sha256": "0d5bcd491ab6e6477f8a0d3509680f25a40251a5817377ba7b52ed6a2e7ee7f9",
+  "status": "descriptive"
+}
