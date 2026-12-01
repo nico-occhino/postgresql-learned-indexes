@@ -100,3 +100,15 @@ PostgreSQL executed only seed 20261201 in Option A. The 20261205
 comparison concerns input identity and the interpretation of the
 Qdrant runs. It adds no PostgreSQL observations and changes no
 verdict threshold.
+
+## Peer completeness annotation, 1 December 2026
+
+Qdrant primary W3 IVF, seed 20261205, job
+`26079665.pbs-m1.metacentrum.cz` is **failed gate (walltime),
+descriptive only**. The author reports termination at 64 hours
+with 19 of 20 batches complete. Under Qdrant A7.5, report only
+verified batches 1–18, paired over those same batches, with no
+verdict. This IVF cell is outside the matched PostgreSQL CLI
+estimands. The peer A8 CLI jobs are reported gate-passing. This
+annotation was recorded before reading either engine's CLI
+verdicts and changes no admission rule, metric or threshold.
