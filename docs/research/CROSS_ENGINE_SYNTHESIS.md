@@ -77,6 +77,25 @@ gain was +0.54 pp at 50K and its consolidation ratio was 0.841
 Qdrant soft deletion and PG MVCC/index cleanup generate different
 physical posting histories. [Insert-only results](R3_INSERT_ONLY_RESULTS.md)
 
+**HNSW under deletes, descriptive decomposition.** In Qdrant's
+final workload series, the elevated system-level HNSW work came
+from exhaustively scoring the appendable plain segment below
+`indexing_threshold`. Subtracting that tail left roughly 530–650
+scores at matched recall across 10–100% deletes, close to the
+619-score Insert-only result. The preregistered system cost still
+includes the tail. The decomposition supersedes the earlier
+graph-degradation interpretation. [Qdrant primary results §3a](https://github.com/nico-occhino/qdrant/blob/55c09fe8000e5cbc3f0037e40d7d8788269074f4/research/dli/final_benchmark/RESULTS_PRIMARY.md#3a-hnsws-unindexed-tail-descriptive-found-2026-12-01-after-the-w3-replication)
+
+pgvector's HNSW insert callback places eligible inserts in the
+graph directly. There is no equivalent segment-indexing threshold
+in that path. PostgreSQL did run an early Constant-R pilot that
+included HNSW, but it did not measure a matched graph-only delete
+curve or decompose scoring work under deletes. The PostgreSQL
+primary HNSW control covers Insert-only. We therefore have no
+PostgreSQL measurement of HNSW graph degradation under deletes.
+[pgvector HNSW insertion](https://github.com/pgvector/pgvector/blob/f37c13f68b57d2c3472b2214fbcff699d6d34876/src/hnswinsert.c#L696)
+[PostgreSQL R3 pilot](R3_PILOT_RESULTS.md)
+
 ## Q4. Snapshot parity
 
 **Shared protocol.** Phase 3 Shift seed 20261121, batches 10–12 before
