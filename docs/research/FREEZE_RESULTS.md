@@ -181,7 +181,10 @@ awaiting analysis. The known absent items are listed below.
 - Failed attempts indexed for provenance only: 25888794 25888796 25888797 25889133 25889136 26000119 26074468 26074838 26131254 26131255 26131258.
 - All CLI W3 archives passed. The PostgreSQL W1–W3 paired analysis and
   descriptive boundary audit are indexed below.
-- Qdrant A8 completion gates any cross-engine CLI analysis. PostgreSQL A9 runs are outside scope.
+- The descriptive CLI join under the frozen addendum is complete at
+  `9c2e2eb2236c2377055ba19c12b16a55d63a0925`. PostgreSQL A9 runs
+  are outside scope. Qdrant W3 IVF seed 20261205 remains **failed
+  gate (walltime), descriptive only**.
 - Failed reclamation job 25828450 retains a driver checksum manifest only.
 - Local-only SQL and filtering fixtures have no MetaCentrum manifest.
   Retained, untracked analysis locations and unresolvable manifests remain provenance gaps.
@@ -203,9 +206,10 @@ awaiting analysis. The known absent items are listed below.
   and end states on completion.
 - The registered PostgreSQL analysis and descriptive boundary comparison
   are complete at `84f5f32b204effad372bc42a692cb0cbd61b88fd`. All 21 assigned windows passed.
-  Results and archive links are in the table above. Qdrant A8
-  completion and peer result admission govern the separate
-  descriptive cross-engine comparison.
+  Results and archive links are in the table above. The
+  separate [cross-engine CLI comparison](CLI_PG_CROSS_ENGINE_COMPARISON.md)
+  uses Qdrant A8 commit `b16249a43`, the shared seed-20261201 panels,
+  and the frozen descriptive rules.
 - [Temporal DLI metric scope](DLI_METRIC_SCOPE.md) places L2 and IP
   outside the proposed freeze and records the existing pgvector
   controls for both metrics.
@@ -222,3 +226,17 @@ pins the input audit, eligible arms and descriptive estimands.
 Temporal DLI is cosine-only in the 20 December results freeze.
 Qdrant's research-only Euclidean and inner-product LMI build is
 outside the PostgreSQL result scope. [Metric design note](DLI_METRIC_SCOPE.md)
+
+## Completed CLI comparison evidence
+
+[CLI_PG_CROSS_ENGINE_COMPARISON.md](CLI_PG_CROSS_ENGINE_COMPARISON.md)
+at `9c2e2eb2236c2377055ba19c12b16a55d63a0925` contains nine
+matched variant cells and 15 Qdrant E1 cells. PostgreSQL's E1
+cells are unavailable. The verified archive locations and manifest
+hashes for the 18 Qdrant jobs are retained in the fixed-work receipt.
+The peer analysis ran in place. Raw files remain on MetaCentrum.
+
+| Derived JSON | SHA-256 |
+|---|---|
+| `CLI_PG_CROSS_ENGINE_FIXED_WORK.json` | `33935fa3d314989cd13d7cd86c9fe0658b073f9ea2822652bcd6c06f9000a5bd` |
+| `CLI_PG_CROSS_ENGINE_WORK_JOIN.json` | `f909414b6a5b7601c1c4476b2d584a1cec1d53bcf49acac0352efc3325149a27` |
