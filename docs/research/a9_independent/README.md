@@ -318,3 +318,20 @@ Topology annotations are deferred until post-final normalization.
 The estimator receives a null plain-tail annotation during execution.
 It has no role in the numeric estimator or decision. Existing
 partially-unindexed labels are retained by the pinned estimator.
+
+### Pre-comparison normalization
+
+normalize_agreement.py and report_agreement.py were prepared before either
+production output was opened. They copy estimates and endpoints directly.
+Registered metrics are work for A9-A and A9-C and work plus latency
+for A9-B. Generic estimator A9-A latency diagnostics are outside the
+registered comparison inventory. Arm spelling S-LMI/4 maps to S-LMI4,
+and variant f16q maps to f16_query. Bounds use the X/Y order.
+Primary is variant metadata, while incomplete, partially unindexed,
+sensitivity and exploratory annotations remain reporting labels.
+
+The normalization preserves the peer's label strings. Exploratory=true
+in the independent result maps to exploratory (C-CLI). If label spellings
+or semantics disagree, the difference is reported. The report lists each
+unequal endpoint, decision, label, draw count or admission field, with
+both original values. No bootstrap, crossing or ratio is recomputed.
