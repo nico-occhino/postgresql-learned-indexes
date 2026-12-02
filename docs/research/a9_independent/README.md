@@ -209,3 +209,58 @@ fixture has ten comparison cells and 279 checksum-pinned synthetic
 files. The generator and manual expected JSON allow either engine's
 analyzer to consume the same bytes. This checkpoint is committed
 locally under the author's instruction to wait before pushing.
+
+## 2 December 2026 — A9.6d / A7.5 and archive admission
+
+The landmark W1 S-LMI/4 job 26183789 failed full completeness after
+walltime during batch 20. The synthetic a75 arm mirrors this case with
+batches 0–19. It declares gate=partial and a75=true. Its comparison uses
+only paired batches 1–19, produces R and both intervals, and omits the
+decision and unadjusted_decision fields for every metric. Its label is
+incomplete, descriptive (A7.5). These descriptive cells never contribute
+a confirmatory verdict. Family sizes remain 14, 56 and 70.
+
+This is separate from the earlier killed synthetic arm, which demonstrates
+a wholly failed admission. The fixture now has eleven cases. Eighteen tests pass, including the matched 19-batch A7.5 scope, absence
+of verdict fields, corruption detection and completion-commit mismatch.
+
+check_archives.py hashes every file listed in each admitted SHA256SUMS
+with sha256sum -c. It never interprets work rows or timed rows. Its only
+parsed research receipts are COMPLETE.json, gates.json, oracle.json and
+the CLI analysis.json runs.*.gates.pass booleans. Plan hashes are computed
+from plan inputs. Jobs 26183810 and 26183789 are skipped for ordinary
+archive checks as authorised.
+
+draft_inputs.py produces the separate reviewable agreement inventory,
+with $ROOT paths, job and study identifiers, plan digest, archive checksum
+manifest digest and admission scope. It independently compares the
+archived plan.json.sha256 receipt with the external immutable plan.
+For 26183789 it uses the killed-run.sha256 produced by gate job 26209089
+and checks that job's partial-gate and oracle booleans once available.
+It keeps the inventory in DRAFT for independent verification before
+either analyzer executes on A9 results.
+
+The four full-completeness decisions involving landmark W1 S-LMI/4
+are missing. Its retained-batch comparisons are descriptive. Neither
+family size is reduced. No A9 work, recall or latency value is consumed
+by this integrity task.
+
+### Independent check execution
+
+One read-only PBS job, 26209188, was submitted with 2 CPUs, 96 GB RAM
+and a two-hour limit. Its input inventory contains exactly 85 job
+attempts from the pinned manifests, with 83 ordinary checks and the
+two authorised skips. Source pins are embedded in the resulting JSON.
+
+The initial AGREEMENT_INPUTS_DRAFT.json lists 84 analysis arms, excluding
+the superseded A9.6a failed attempt. Its archived plan receipts match all
+83 completed external plans. The A7.5 checksum is filled only from
+26209089's killed-run.sha256 after that job's receipts become available.
+This draft is an archive inventory, not an executed analysis manifest.
+
+The separate A7.5 gate job 26209089 exited 0 in 1:03. Its root
+oracle.pass and gates_batches_0_19.pass receipts are true, and its
+receipt SHA256SUMS check passed. The killed-run.sha256 digest is
+4f639a64c32d4ce4dc376f0663a53c6ba949e3b645d04d9d3b642705db708487.
+These receipts support the retained-batch descriptive scope only.
+The full-completeness failure remains.

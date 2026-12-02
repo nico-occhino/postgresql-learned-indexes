@@ -47,7 +47,7 @@ def bound_adjust(decision, left, right, family):
 
 def read_arm(arm, base):
     """JSONL hit counts are integer G1 hits out of 30, for both native and CLI."""
-    if arm["gate"] != "pass":
+    if arm["gate"] not in ("pass", "partial"):
         return None
     by = {}
     for item in arm["files"]:
@@ -197,8 +197,13 @@ def analyze(manifest, base):
                 raise ValueError("arm plan identity mismatch")
         if c["left"]["query_ids"] != c["right"]["query_ids"]:
             raise ValueError("arm query identity mismatch")
-        batches = list(range(1, 21))
+        partial = any(arm["gate"] == "partial" for arm in (c["left"], c["right"]))
+        if partial and not c.get("a75"):
+            raise ValueError("partial archive requires explicit A7.5 admission")
+        batches = list(range(1, 20 if partial else 21))
         for arm in (c["left"], c["right"]):
+            if arm["gate"] == "partial" and arm["batches"] != list(range(20)):
+                raise ValueError("A7.5 archive must retain exactly batches 0-19")
             if arm["gate"] == "pass" and arm["batches"] != list(range(21)):
                 raise ValueError("incomplete batch inventory")
         a, b = read_arm(c["left"], base), read_arm(c["right"], base)
@@ -222,6 +227,13 @@ def analyze(manifest, base):
                 result["exploratory"] = c["left"]["name"] == "C-CLI"
             elif family == "A9-B" and result["metrics"]["latency"]["R"] is None:
                 result["metrics"]["work"]["decision"] = "not decidable (latency missing)"
+        if partial and a is not None and b is not None:
+            result["label"] = "incomplete, descriptive (A7.5)"
+            result["full_completeness_gate"] = False
+            result["analysis_batches"] = batches
+            for metric in result["metrics"].values():
+                metric.pop("decision", None)
+                metric.pop("unadjusted_decision", None)
         result.update({k: c[k] for k in ("dataset", "workload", "family", "gold_variant")})
         result["case_id"] = c.get("case_id")
         result["analysis_label"] = "primary" if c["gold_variant"] == "primary" else "sensitivity (A9.6c)"
@@ -231,7 +243,7 @@ def analyze(manifest, base):
     for variant in ("primary", "f16_query"):
         cells = [c for c in comparisons if c["family"] == "A9-A" and c["gold_variant"] == variant]
         summary[variant] = dict(cells_run=sum(c.get("label") != "missing arm" for c in cells), cells_planned=len(cells),
-            cells_gate_passing=sum(c.get("label") not in ("failed gate", "missing arm") for c in cells),
+            cells_gate_passing=sum(c.get("label") not in ("failed gate", "missing arm", "incomplete, descriptive (A7.5)") for c in cells),
             supported=sum(c["metrics"].get("work", {}).get("decision") == "supported" for c in cells))
     return dict(seed=SEED, resamples=RESAMPLES, family_sizes=sizes,
                 family_A9_A=summary, comparisons=comparisons)

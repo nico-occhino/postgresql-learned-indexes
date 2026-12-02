@@ -144,6 +144,11 @@ class KnownAnswers(unittest.TestCase):
                 result=analyze(manifest,root)
             for cell in result["comparisons"]:
                 known=expected[cell["case_id"]]
+                if cell["case_id"] == "a75":
+                    self.assertEqual(cell["joint_batches"],list(range(1,20)))
+                    self.assertFalse(cell["full_completeness_gate"])
+                    for metric in cell["metrics"].values():
+                        self.assertNotIn("decision",metric)
                 self.assertEqual(cell["label"],known["label"])
                 self.assertEqual(cell["attained_share"],known["attained_share"])
                 work=cell["metrics"].get("work",{})

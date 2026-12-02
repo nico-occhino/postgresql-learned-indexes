@@ -19,7 +19,7 @@ def digest(path):
 def make_arm(root, name, scale, shape="interpolated", layout="native", gate="pass"):
     folder=root/name.replace("/","_")
     files=[]
-    end=4 if gate=="failed" else 21
+    end=4 if gate=="failed" else 20 if gate=="partial" else 21
     grid=[1000,2000]
     hits=[18,30] if shape=="interpolated" else [29,30] if shape=="upper_bound" else [12,24]
     cli=[]
@@ -69,7 +69,8 @@ def build(root):
         ("never","DLI-best",1,"never","native","pass"),
         ("killed","DLI-best",1,"interpolated","native","failed"),
         ("hnsw","HNSW",1,"interpolated","native","pass"),
-        ("cli","C-CLI",.8,"interpolated","cli","pass")]:
+        ("cli","C-CLI",.8,"interpolated","cli","pass"),
+        ("a75","S-LMI/4",1,"interpolated","native","partial")]:
         arm=make_arm(root/key,name,scale,shape,layout,gate)
         for f in arm["files"]:
             f["path"]=str(Path(key)/f["path"])
@@ -89,6 +90,9 @@ def build(root):
     comparisons=[dict(case_id=key,dataset=dataset,workload=w,family=f,gold_variant=g,
                       plan_sha256="synthetic-plan",left=a,right=b)
                  for key,dataset,w,f,g,a,b in cases]
+    comparisons.append(dict(case_id="a75",dataset="landmark-nomic-768-normalized",
+        workload="W1",family="A9-B",gold_variant="primary",plan_sha256="synthetic-plan",
+        a75=True,left=arms["improved"],right=arms["a75"]))
     write(root/"manifest.json",dict(family_sizes=FAMILIES,comparisons=comparisons))
     pins={str(p.relative_to(root)):digest(p) for p in root.rglob("*") if p.is_file()}
     write(root/"FILES_SHA256.json",pins)

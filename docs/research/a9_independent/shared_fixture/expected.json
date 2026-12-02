@@ -58,5 +58,11 @@
     "work_decision": "equivalent",
     "label": "primary",
     "attained_share": 1.0
+  },
+  "a75": {
+    "R": 0.8,
+    "work_decision": null,
+    "label": "incomplete, descriptive (A7.5)",
+    "attained_share": 1.0
   }
 }
