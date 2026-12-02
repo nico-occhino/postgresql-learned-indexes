@@ -349,3 +349,35 @@ changed after the comparison. Post-run normalization only preserves
 failure records and maps the provided pre-bound decision field.
 Twenty-four local tests pass. Further estimator changes await the
 author's decision against the frozen text.
+
+## A9.6e author-authorised alignment — 2 December 2026
+
+This change follows sight of the unchanged Qdrant output from 26210329.
+It implements the author's A9.6e rulings before the single authorised
+rerun. Historical reports and failed-run artifacts remain preserved.
+
+The estimator no longer rejects per-query work drops. A3's static-LMI
+widening restarts are compatible with interpolation on batch means.
+Archive gates are a separate prior admission step. A synthetic arm
+contains a work drop for one query and rising batch-mean work and
+passes the row reader and crossing check.
+
+For work, a rejected batch immediately ends that resample's draws.
+Latency has a separate RNG restarted from seed 20261204, fixed observed
+grid points, and no rejected draws. The black-box reference trace check
+executes only the frozen reference ratio on synthetic arrays. Every RNG
+draw, ratio, interval and rejection count matches. The test harness
+loads the pinned reference from a read-only Git object in memory and
+does not copy its implementation into this repository.
+
+The reference fixture uses two batches and four queries. At 10,000
+resamples it makes 14,975 work-draw calls, rejects 5,025 work draws,
+and makes all 20,000 latency-draw calls with zero rejections. Its
+trace hashes and reference-source hash are recorded in
+[A9_6E_SYNTHETIC_REFERENCE_TRACE.json](A9_6E_SYNTHETIC_REFERENCE_TRACE.json).
+
+Normalization maps both descriptive decision spellings to descriptive.
+The A9-C HNSW warning is carried as a reporting label on both sides.
+No numeric value is altered in normalization. The frozen inventory,
+family sizes, resample count, seed, thresholds and peer output stay
+pinned. Remaining mismatches will be reported without a second rerun.

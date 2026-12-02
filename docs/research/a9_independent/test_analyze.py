@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
-from analyze import crossing, estimate, analyze, bound_adjust
+from analyze import crossing, estimate, analyze, bound_adjust, read_arm
 
 
 def arm(scale=1., recalls=(.6, 1.), timing=1.):
@@ -22,6 +22,23 @@ class KnownAnswers(unittest.TestCase):
         self.assertAlmostEqual(value, 25.)
         self.assertEqual((state, bracket), ("interpolated", [0, 1]))
         self.assertAlmostEqual(fraction, .75)
+
+
+    def test_static_widening_drop_is_accepted(self):
+        with tempfile.TemporaryDirectory() as name:
+            root=Path(name)
+            rows=[]
+            for budget,hits,values in ((1,18,[40,10]),(2,30,[20,80])):
+                for query,work in enumerate(values):
+                    rows.append(dict(batch=1,set="test",budget=budget,query=query,
+                                     recall30_g1=hits,scored_total=work))
+            data="".join(json.dumps(row)+"\n" for row in rows).encode()
+            (root/"rows.jsonl").write_bytes(data)
+            spec=dict(gate="pass",batches=[1],grid=[1,2],query_ids=[0,1],
+                      files=[dict(path="rows.jsonl",sha256=hashlib.sha256(data).hexdigest(),kind="work")])
+            loaded=read_arm(spec,root)
+            self.assertLess(loaded[1][1][1,0],loaded[1][1][0,0])
+            self.assertAlmostEqual(crossing(loaded[1][0].mean(axis=1),loaded[1][1].mean(axis=1))[0],43.75)
 
     def test_never_attained(self):
         r = estimate(arm(recalls=(.2, .8)), arm(), [1], "A9-A", 14)
@@ -127,9 +144,10 @@ class KnownAnswers(unittest.TestCase):
         rng=np.random.default_rng(20261204)
         rejected=sum(np.mean(recall[1,rng.integers(4,size=4)])<.9 for _ in range(total))
         result=estimate(a,b,[1],"A9-B",56)
-        for metric in ("work","latency"):
-            self.assertEqual(result["metrics"][metric]["resamples_not_reached"],rejected)
-            self.assertEqual(result["metrics"][metric]["valid_resamples"],total-rejected)
+        self.assertEqual(result["metrics"]["work"]["resamples_not_reached"],rejected)
+        self.assertEqual(result["metrics"]["work"]["valid_resamples"],total-rejected)
+        self.assertEqual(result["metrics"]["latency"]["resamples_not_reached"],0)
+        self.assertEqual(result["metrics"]["latency"]["valid_resamples"],total)
 
     def test_shared_fixture(self):
         from build_fixture import build

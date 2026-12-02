@@ -49,6 +49,27 @@ class Normalization(unittest.TestCase):
         self.assertFalse(r["pass"])
         self.assertEqual(r["counts"]["numeric_endpoints"]["mismatching"],1)
 
+
+    def test_a96e_descriptive_wording(self):
+        a,b=self.records()
+        for v in a["comparisons"][0]["metrics"].values():
+            v["decision"]="descriptive (attainment below 80%)"
+        for c in b["comparisons"]:
+            c["decision"]="descriptive"
+        self.assertTrue(compare(independent(a),peer(b))["pass"])
+
+    def test_a96e_cli_hnsw_reporting_label(self):
+        a,b=self.records()
+        c=a["comparisons"][0]
+        c["family"]="A9-C"
+        c["comparison"]=["CLI","HNSW"]
+        c["metrics"].pop("latency")
+        b["comparisons"]=b["comparisons"][:1]
+        q=b["comparisons"][0]
+        q.update(family="A9-C",X="CLI",Y="HNSW",
+            labels=["work only against HNSW: never reported on its own (section 5.2)"])
+        self.assertTrue(compare(independent(a),peer(b))["pass"])
+
     def test_primary(self):
         a,b=self.records()
         self.assertTrue(compare(independent(a),peer(b))["pass"])

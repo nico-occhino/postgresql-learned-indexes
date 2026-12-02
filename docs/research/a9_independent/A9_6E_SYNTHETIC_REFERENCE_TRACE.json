@@ -1,0 +1,15 @@
+{
+  "reference_commit": "82d5cff00ab463a064c98ded26a0df201d23e9c4",
+  "reference_sha256": "6aa5e8ba87cf1f3cac18f1892fa7017eb715d520044338e9962e5d13dea58b93",
+  "resamples": 10000,
+  "seed": 20261204,
+  "work_draw_calls": 14975,
+  "latency_draw_calls": 20000,
+  "work_rejected": 5025,
+  "latency_rejected": 0,
+  "work_draws_sha256": "3043a6bbac8ad017acd5c80a7f79bf0bf267c81b74414f11a85af00068cce4d0",
+  "latency_draws_sha256": "e8c5582ac20ac830aabe7974a1c9821fd1e129e20aebb39d6840640113ef592d",
+  "every_draw_matches": true,
+  "ratio_and_interval_check_pass": true,
+  "numpy": "2.2.6"
+}

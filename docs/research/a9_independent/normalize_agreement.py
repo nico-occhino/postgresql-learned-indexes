@@ -3,6 +3,13 @@ import argparse
 import json
 from pathlib import Path
 
+HNSW_CAUTION = "work only against HNSW: never reported on its own (section 5.2)"
+
+
+def decision_wording(value):
+    return "descriptive" if value == "descriptive (attainment below 80%)" else value
+
+
 INPUT_SHA = "78acc0832519d8cc5672d90495d71ae5a8f2dcfdc9c5c9cabbb523b64984ba8c"
 
 
@@ -34,6 +41,8 @@ def independent(raw):
                 labels.append("exploratory (C-CLI)")
             if c["gold_variant"]=="f16_query":
                 labels.append("sensitivity (A9.6c)")
+            if c["family"] == "A9-C" and y == "HNSW":
+                labels.append(HNSW_CAUTION)
             row=dict(dataset=c["dataset"],workload=c["workload"],family=c["family"],
                      gold_variant=c["gold_variant"],comparison=[x,y,metric],
                      label=sorted(labels),analysis_label=c.get("analysis_label",
@@ -43,6 +52,7 @@ def independent(raw):
                      metrics={metric:{k:v.get(k) for k in ("R","ci95","ci_bonferroni","decision","resamples_not_reached")}})
             row["metrics"][metric]["decision_before_bound_rule"] = (
                 v.get("unadjusted_decision") if v.get("decision") == "not decidable (upper bound)" else None)
+            row["metrics"][metric]["decision"] = decision_wording(row["metrics"][metric]["decision"])
             rows.append(row)
     return dict(manifest_sha256=INPUT_SHA,comparisons=rows)
 
@@ -59,6 +69,7 @@ def peer(raw):
                  attained_share=c["attained_share"],upper_bound_batches=bound_lists(c["upper_bound_batches"],x,y),
                  metrics={metric:{k:c.get(k) for k in ("R","ci95","ci_bonferroni","decision","resamples_not_reached")}})
         row["metrics"][metric]["decision_before_bound_rule"] = c.get("decision_before_bound_rule")
+        row["metrics"][metric]["decision"] = decision_wording(row["metrics"][metric]["decision"])
         rows.append(row)
     return dict(manifest_sha256=INPUT_SHA,comparisons=rows)
 

@@ -14,7 +14,6 @@ import numpy as np
 from analyze import analyze, FAMILY_SIZES
 
 INPUT_SHA = "78acc0832519d8cc5672d90495d71ae5a8f2dcfdc9c5c9cabbb523b64984ba8c"
-ANALYZER_COMMIT = "b09e652a34bb06604226f4dbd0dd1fc705e34b1b"
 
 
 def sha(path):
@@ -100,6 +99,7 @@ def main():
     p.add_argument("inventory",type=Path)
     p.add_argument("output",type=Path)
     p.add_argument("--workers",type=int,default=6)
+    p.add_argument("--analyzer-commit",required=True)
     a=p.parse_args()
     if sha(a.inventory)!=INPUT_SHA:
         raise ValueError("frozen inventory hash differs")
@@ -109,10 +109,10 @@ def main():
     d=json.loads(a.inventory.read_bytes())
     if d["issues"]:
         raise ValueError("unresolved inventory issues")
-    runtime=dict(analyzer_commit=ANALYZER_COMMIT,analyzer_sha256=sha(Path(__file__).with_name("analyze.py")),
+    runtime=dict(analyzer_commit=a.analyzer_commit,analyzer_sha256=sha(Path(__file__).with_name("analyze.py")),
                  driver_sha256=sha(Path(__file__)),input_sha256=INPUT_SHA,numpy=np.__version__,
                  python=platform.python_version(),seed=20261204,resamples=10000,workers=a.workers,
-                 command="python run_agreement.py $ROOT AGREEMENT_INPUTS_DRAFT.json $OUTPUT --workers 6",
+                 command="python run_agreement.py $ROOT AGREEMENT_INPUTS_DRAFT.json $OUTPUT --workers 6 --analyzer-commit $ANALYZER_COMMIT",
                  threads={k:os.environ.get(k) for k in ("OPENBLAS_NUM_THREADS","OMP_NUM_THREADS","MKL_NUM_THREADS")})
     (a.output/"runtime.json").write_text(json.dumps(runtime,indent=2)+"\n")
     cohort={}

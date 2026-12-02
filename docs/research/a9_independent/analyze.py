@@ -93,8 +93,8 @@ def read_arm(arm, base):
         values = np.asarray(entries, dtype=float)
         if not np.isfinite(values).all():
             raise ValueError("nonfinite work or recall")
-        if np.any(np.diff(values[:, :, 1], axis=0) < 0):
-            raise ValueError("nonmonotone scored work")
+        # A3 permits static-LMI widening restarts to reduce per-query work
+        # at a larger knob. Archive gates are checked separately.
         timing = None
         if "timed" in by:
             timing = np.asarray([[by["timed"][batch, knob, q] for q in queries] for knob in knobs])
@@ -133,26 +133,34 @@ def estimate(left, right, batches, family, family_size, resamples=RESAMPLES):
                                      np.mean([observed[b][1]["p50_ms"] for b in joint]))
         for _ in range(resamples):
             work_means = [[], []]
-            lat_means = [[], []]
             for b in joint:
                 n = left[b][0].shape[1]
                 if right[b][0].shape[1] != n:
                     raise ValueError("unpaired cohort")
-                pick = rng.integers(n, size=n)
+                pick = rng.integers(0, n, n)
                 pair = []
-                for i, rows in enumerate((left[b], right[b])):
-                    recall, work, timed = rows
+                for rows in (left[b], right[b]):
+                    recall, work, _ = rows
                     value, *_ = crossing(recall[:, pick].mean(axis=1), work[:, pick].mean(axis=1))
                     pair.append(value)
-                    if "latency" in point:
-                        # Keep the observed above-target grid point fixed.
-                        lat_means[i].append(float(np.median(timed[observed[b][i]["timed_index"], pick])))
-                if all(value is not None for value in pair):
-                    for i in (0, 1):
-                        work_means[i].append(pair[i])
+                if any(value is None for value in pair):
+                    # A9.6e fixes the stream: later batches consume no draws.
+                    break
+                for i in (0, 1):
+                    work_means[i].append(pair[i])
             if len(work_means[0]) == len(joint):
                 draws["work"].append(float(np.mean(work_means[0]) / np.mean(work_means[1])))
-            if "latency" in point and len(work_means[0]) == len(joint):
+        if "latency" in point:
+            # Fixed full-panel grid points have an independent, unrejected stream.
+            latency_rng = np.random.default_rng(SEED)
+            for _ in range(resamples):
+                lat_means = [[], []]
+                for b in joint:
+                    n = left[b][0].shape[1]
+                    pick = latency_rng.integers(0, n, n)
+                    for i, rows in enumerate((left[b], right[b])):
+                        timed = rows[2]
+                        lat_means[i].append(float(np.median(timed[observed[b][i]["timed_index"], pick])))
                 draws["latency"].append(float(np.mean(lat_means[0]) / np.mean(lat_means[1])))
     result = {"attained_share": share, "joint_batches": joint, "upper_bound_batches": bounds,
               "batches": observed, "metrics": {}}
