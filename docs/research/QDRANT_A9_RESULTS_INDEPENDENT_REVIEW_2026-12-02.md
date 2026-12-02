@@ -18,3 +18,7 @@ The documented ordinary 95% decision intervals, fixed Bonferroni family sizes 14
 ## Plain-tail independent topology addendum — 2 December
 
 Using the frozen input-list SHA-256 78acc0832519d8cc5672d90495d71ae5a8f2dcfdc9c5c9cabbb523b64984ba8c, the independent script read segment live counts and types from all 32 archived static-arm runs. S-LMI/4 uses batches.jsonl and treats null learned_buckets as plain; HNSW uses each topology.json and index=plain. It recomputed plain/live for 639 eligible batches (landmark W1 S-LMI/4 batch 20 excluded). All live and plain counts and all fractions agree with Qdrant's a9_plain_tail.json to 1e-6; **zero mismatches**. This verifies the source fractions for §5 and the Appendix PU annotations; the rounded display and means must still be checked separately. No benchmark was rerun and no raw run data were copied locally.
+
+## Display audit — 2 December
+
+At Qdrant commit e923db611, document SHA-256 6bbcecab4d38d8caa25db05a6992b17f456eba79ab1e2896a9e6d236133f578c, the independently recomputed topology fractions reproduce all eight §5 rows (160 rounded batch values and eight means) and all 24 Appendix PU mean/max annotations. **No mismatches.** The reference topology summary SHA-256 is 3797e9c5aa1d6e04177e385a66989d10b6008b3170bf0235874f4621b9e1266e; use the full pin in the audit output or recompute it before citing.
