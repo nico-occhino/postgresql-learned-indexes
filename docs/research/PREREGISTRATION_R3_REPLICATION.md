@@ -335,3 +335,16 @@ Each estimate includes 1,000 test and 32 validation queries, warm-ups and traces
 Each window replays the full required prefix and measures every scheduled batch exactly once. Shift uses final MQ costs for every batch and uses MQ as a proxy for IDS/OOD. The Insert-only projection scales measured batch-2 pgvector costs by live population relative to 190K, floors the ratio at one, and budgets twice the scaled server query cost for the full query path. For maintenance, it charges the measured initial build and insert and scales the maximum subsequent measured batch time by the same population ratio. It also budgets a separate forced exact check per control per query and charges a full-run E1 ingestion proxy to every window. Constant-R uses the late 17-budget E1 capture proxy even at 100K live rows, scales exact/full costs by live population, and budgets the maximum observed initial or VACUUM batch cost for every prefix batch. Fixed non-ingestion and non-capture overhead is 1,512.61 s per job, measured as the PBS residual in the late pilot. These extrapolations need review especially for heap growth under churn and HNSW maintenance beyond 190K. [Inputs and per-window projections](../../native/dli/experiments/r3_runtime_evidence.json)
 
 Before staging, verify the primary runner preserves panel identities, full-prefix replay, the tie exception, named scans, and archive validation. Stage a fresh release binary without debug hooks from the pushed freeze revision and record source, inputs, scripts and binary hashes. The 2026-11-24 standing authorization covers primary submissions within the limits above. The descriptive 10.12M addendum remains conditional on the 1M Insert-only gates and its own resource check.
+
+## Amendment: Constant-R audited cleanup retry — 2 December 2026
+
+**Author approved, before R3 Constant-R primary data.** After the scheduled
+ordinary VACUUM, audit non-tombstoned index postings against the live heap
+population. If postings exceed live rows, perform at most one additional
+ordinary index-cleanup VACUUM and repeat the audit. Record counts, retry
+and duration. A shortage or remaining discrepancy fails the gate before
+measurement. Preserve the existing exact, exhaustive, named-plan and
+recall gates; do not change the workload, estimands, arms or windows.
+No primary window may start until the pre-data correctness gate passes
+and the author separately authorizes submission. Cleanup costs are
+reported because the added operation can affect latency.
