@@ -1,0 +1,9 @@
+#!/bin/bash
+# Submit with select=1:ncpus=2:mem=96gb and walltime=02:00:00.
+# STAGE contains check_archives.py, inputs.json and inputs.sha256.
+set -euo pipefail
+: "${STAGE:?provide an immutable verification stage}"
+cd "$STAGE"
+sha256sum -c inputs.sha256
+python3 check_archives.py "$STAGE/../.." inputs.json ARCHIVE_CHECK.json > check.log 2>&1
+sha256sum ARCHIVE_CHECK.json > OUTPUT.sha256

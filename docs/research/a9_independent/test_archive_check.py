@@ -48,6 +48,28 @@ class ArchiveChecks(unittest.TestCase):
             self.assertFalse(result["gate_pass"])
             self.assertEqual(len(result["disagreements"]),2)
 
+
+    def test_a75_gate_plan_receipt_binding(self):
+        with tempfile.TemporaryDirectory() as name:
+            root=Path(name)
+            item,archive=self.fixture(root)
+            item["job"]="26183789.pbs-m1.metacentrum.cz"
+            changed=archive.parent/("synthetic-"+item["job"])
+            archive.rename(changed)
+            receipt=inspect(root,item)
+            gate=changed.parent/"gate-26209089.pbs-m1.metacentrum.cz"
+            gate.mkdir()
+            (gate/"killed-run.sha256").write_text("# synthetic checksum manifest")
+            for filename in ("oracle.json","gates_batches_0_19.json"):
+                (gate/filename).write_text('{"pass":true}')
+            (gate/"plan.json.sha256").write_text(receipt["plan_sha256"]+" plan.json")
+            check={"jobs":[receipt],"source_manifests":[]}
+            drafted=build(root,check)
+            self.assertEqual(drafted["issues"],[])
+            self.assertEqual(drafted["inputs"][0]["analysis_batches"],list(range(1,20)))
+            (gate/"plan.json.sha256").write_text("foreign plan.json")
+            self.assertEqual(build(root,check)["issues"][0]["problem"],"A7.5 plan receipt disagrees")
+
     def test_commit_mismatch(self):
         with tempfile.TemporaryDirectory() as name:
             root=Path(name)

@@ -79,7 +79,7 @@ as resamples_not_reached. |
 
 ## Independent checks
 
-Fifteen synthetic tests cover first crossing, no attained grid point, a
+Nineteen synthetic tests cover first crossing, no attained grid point, a
 first-point upper bound and its directional restrictions, exact R=1
 with identical arms, an equivalence ratio of 1.02, Family A support,
 and manifest parsing with a failed counterpart gate. The core statistical known answers run the full 10,000 draws. Two
@@ -221,7 +221,7 @@ incomplete, descriptive (A7.5). These descriptive cells never contribute
 a confirmatory verdict. Family sizes remain 14, 56 and 70.
 
 This is separate from the earlier killed synthetic arm, which demonstrates
-a wholly failed admission. The fixture now has eleven cases. Eighteen tests pass, including the matched 19-batch A7.5 scope, absence
+a wholly failed admission. The fixture now has eleven cases. Nineteen tests pass, including the matched 19-batch A7.5 scope, absence
 of verdict fields, corruption detection and completion-commit mismatch.
 
 check_archives.py hashes every file listed in each admitted SHA256SUMS
@@ -264,3 +264,35 @@ receipt SHA256SUMS check passed. The killed-run.sha256 digest is
 4f639a64c32d4ce4dc376f0663a53c6ba949e3b645d04d9d3b642705db708487.
 These receipts support the retained-batch descriptive scope only.
 The full-completeness failure remains.
+
+### Completed independent receipt check — 2 December 2026
+
+Job 26209188 exited 0 in 13:41, within its two-hour limit. All 83
+completed archives passed sha256sum -c and the selected completion,
+gate and oracle fields matched the pinned manifests. There were zero
+disagreements. The report retains both authorised skipped attempts,
+for 85 per-job rows in total. The failures remain documented.
+
+[A9_ARCHIVE_CHECK_2026-12-02.json](A9_ARCHIVE_CHECK_2026-12-02.json)
+SHA-256:
+`250d4a114fbe503d21bbe0f90cc28aef158c4a1c29238f0f25133e5cd41bc0e2`.
+
+[AGREEMENT_INPUTS_DRAFT.json](AGREEMENT_INPUTS_DRAFT.json)
+contains 84 analysis arms, including the incomplete A7.5 arm. It
+excludes the superseded failed 26183810 attempt. All 84 archived or
+gate-job plan receipts agree with the corresponding external plan.
+All archive checksum-manifest digests are present and there are no
+unresolved inventory issues.
+SHA-256:
+`78acc0832519d8cc5672d90495d71ae5a8f2dcfdc9c5c9cabbb523b64984ba8c`.
+
+Both source manifests are pinned in the JSON by exact commit and
+SHA-256. The verification stage relative to the project root is
+`postgresql-cli-replication-20261129/independent-a9-archive-check-20261202.KWCVmPGr`.
+The original report, job log and output checksum receipt remain there.
+
+The list remains DRAFT pending Claude's independent verification.
+No A9 estimand was evaluated, and no work, recall or latency field was
+parsed during this task. Archive files were consumed as bytes by
+sha256sum only. Nineteen synthetic tests and the added A7.5 full
+10,000-resample check pass.

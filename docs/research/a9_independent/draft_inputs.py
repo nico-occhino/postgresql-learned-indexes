@@ -33,6 +33,13 @@ def build(root, check):
                 checksum=candidates[0]
                 row["checksum_path"]="$ROOT/"+checksum.relative_to(root).as_posix()
                 row["checksum_manifest_sha256"]=sha(checksum)
+                plan_receipt=checksum.parent/"plan.json.sha256"
+                if plan_receipt.exists():
+                    row["archived_plan_sha256"]=plan_receipt.read_text().split()[0]
+                    if row["archived_plan_sha256"] != row["plan_sha256"]:
+                        issues.append({"job":row["job"],"problem":"A7.5 plan receipt disagrees"})
+                else:
+                    issues.append({"job":row["job"],"problem":"A7.5 plan receipt missing"})
                 gate=checksum.parent/"gates_batches_0_19.json"
                 oracle=checksum.parent/"oracle.json"
                 row["partial_gate_pass"]=json.loads(gate.read_bytes()).get("pass") is True if gate.exists() else None
