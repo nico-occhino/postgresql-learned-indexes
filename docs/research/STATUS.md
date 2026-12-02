@@ -1,6 +1,27 @@
 # PostgreSQL learned-index research status
 
-## Current agreement checkpoint — 2026-12-02
+## Current A9.6e checkpoint — 2026-12-02
+
+**Completed and passed.** The one authorised independent rerun,
+26211610, exited 0 after 00:26:28. Its 118 analysis tasks had zero
+errors. All 150 comparisons agree with the unchanged Qdrant output:
+750 numeric endpoints, 300 decision fields, 150 labels, 150 rejection
+counts, and 450 metadata fields match; there are no mismatches.
+Result and peer archive checksums pass.
+
+**Provenance.** The rerun used analyzer commit
+6af6c081874f542428ab9db8de4d1de4dfcc35ce and the unchanged frozen
+input list. NumPy was 1.26.4, Python 3.12.15, with 10,000 resamples
+and seed 20261204. The Qdrant analyzer and job 26210329 output remain
+unchanged.
+
+**Limitation.** As authorized in A9.6e, the fix and rerun followed
+sight of the peer output, so this is not a blind agreement check.
+No additional rerun is planned. See
+[a9_6e_agreement_rerun](a9_independent/A9_6E_AGREEMENT_RERUN_2026-12-02.md).
+
+
+## Historical first agreement checkpoint — 2026-12-02
 
 **Completed.** Independent A9 analysis 26210433 and Qdrant analysis
 26210329 are final, exit 0. Both use the verified frozen input-list

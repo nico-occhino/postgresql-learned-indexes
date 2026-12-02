@@ -1,0 +1,83 @@
+{
+  "study": "A9.6e independent agreement rerun",
+  "author_amendment": {
+    "repository": "Qdrant repository",
+    "branch": "research/final-benchmark-20261126",
+    "commit": "acb9e878b562923f3f929d8c19bcd0a3085b0186",
+    "path": "research/dli/final_benchmark/PREREGISTRATION.md",
+    "sha256": "a057add53534735015295640d58baba830d0c40f682efdcba0c42ee408522ac8"
+  },
+  "rerun": {
+    "job": "26211610.pbs-m1.metacentrum.cz",
+    "exit_status": 0,
+    "walltime": "00:26:28",
+    "analyzer_commit": "6af6c081874f542428ab9db8de4d1de4dfcc35ce",
+    "analyzer_sha256": "be2aa6e04bae18274d4014332f83329c02b93d06189078566a368d1cba0de3f0",
+    "driver_sha256": "188a35e590c9746e639fc73be2ec02ac59190facfce01ff6d172a2f7ee8627a7",
+    "analysis_sha256": "01a0c945a09e95c24cecc752365ac8e7df6c642be3a337d36c9520387865a93d",
+    "results_sha256_manifest": "881655f8fbb4f09a88358b4394754dfc312d4859262ae0f499ef46765becd1f3",
+    "numpy": "1.26.4",
+    "python": "3.12.15",
+    "workers": 6,
+    "threads": {
+      "OPENBLAS_NUM_THREADS": 1,
+      "OMP_NUM_THREADS": 1,
+      "MKL_NUM_THREADS": 1
+    },
+    "input_list_sha256": "78acc0832519d8cc5672d90495d71ae5a8f2dcfdc9c5c9cabbb523b64984ba8c",
+    "seed": 20261204,
+    "resamples": 10000,
+    "tasks_completed": 118,
+    "task_errors": 0,
+    "archive_checksums": "pass"
+  },
+  "peer": {
+    "job": "26210329.pbs-m1.metacentrum.cz",
+    "analyzer_commit": "82d5cff00ab463a064c98ded26a0df201d23e9c4",
+    "analysis_sha256": "4bea05cd9ecc7a251ef9e15bfce1169a8e00a175a9d4b4a04afbfee5fb0b685c",
+    "archive_checksums": "pass",
+    "unchanged": true
+  },
+  "agreement": {
+    "pass": true,
+    "relative_tolerance": 1e-9,
+    "comparison_count": 150,
+    "mismatch_count": 0,
+    "rerun_followed_sight_of_peer_output": true,
+    "counts": {
+      "numeric_endpoints": {
+        "matching": 750,
+        "mismatching": 0
+      },
+      "decisions_including_pre_bound_rule": {
+        "matching": 300,
+        "mismatching": 0,
+        "null_pairs": 129
+      },
+      "labels": {
+        "matching": 150,
+        "mismatching": 0
+      },
+      "resamples_not_reached": {
+        "matching": 150,
+        "mismatching": 0
+      },
+      "metadata_fields": {
+        "matching": 450,
+        "mismatching": 0
+      },
+      "family_a9_a_summary": {
+        "matching": true
+      }
+    },
+    "remote_agreement_report_sha256": "6613ceb9deed6e5374552c7a27b43ad217f8ca5e0b30bff46c12dd8a293f5ebe",
+    "remote_agreement_summary_sha256": "3b10739d41d614092a77980d432250743f32ce16f8afe117cb02670a25d90ea1"
+  },
+  "verification": {
+    "local_unittest_count": 27,
+    "local_unittest_result": "pass",
+    "synthetic_reference_trace_sha256": "e5015fe73e263599de285cdd4af49e8e68df5624cfd7dc7655abf87a02028c1f",
+    "synthetic_reference_trace": "all work and latency RNG draws and resulting intervals matched the pinned reference under local NumPy 2.2.6 and target NumPy 1.26.4",
+    "raw_run_outputs_copied_local": false
+  }
+}

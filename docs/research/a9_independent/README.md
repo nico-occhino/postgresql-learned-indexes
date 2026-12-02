@@ -311,8 +311,10 @@ Independent processes evaluate comparisons without sharing RNG state.
 The inventory adapter is pinned separately from the estimator. Loaded
 NumPy, Python, thread counts, source hashes and command are recorded.
 The peer analyzer output is opened only after both completion states
-are verified. The estimator's latency-draw rejection rule is preserved
-as an explicit candidate disagreement for the author to resolve.
+are verified. The first estimator attempt retained a latency-draw
+rejection rule that A9.6e later identified as inconsistent with the
+frozen estimator; that failed attempt and its diagnosis are preserved
+in the agreement history below.
 
 Topology annotations are deferred until post-final normalization.
 The estimator receives a null plain-tail annotation during execution.
@@ -381,3 +383,19 @@ The A9-C HNSW warning is carried as a reporting label on both sides.
 No numeric value is altered in normalization. The frozen inventory,
 family sizes, resample count, seed, thresholds and peer output stay
 pinned. Remaining mismatches will be reported without a second rerun.
+
+
+## A9.6e rerun outcome — 2 December 2026
+
+The single authorised rerun passed. Job 26211610 completed 118
+comparison tasks with no errors, using analyzer commit
+6af6c081874f542428ab9db8de4d1de4dfcc35ce and the unchanged frozen
+input list. The output checksums passed. Normalization-only comparison
+with the unchanged Qdrant job 26210329 output found zero mismatches
+across all 150 comparisons, within 1e-9 relative tolerance for every
+R and interval endpoint. Decisions and reporting labels match.
+
+The alignment and rerun followed sight of the peer output, as A9.6e
+allows. No A9 run data were copied locally. See
+[A9.6e agreement rerun](A9_6E_AGREEMENT_RERUN_2026-12-02.md) and its
+[compact derived JSON](a9_6e_agreement_summary.json).
