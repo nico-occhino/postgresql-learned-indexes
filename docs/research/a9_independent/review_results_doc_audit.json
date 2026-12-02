@@ -1,0 +1,83 @@
+{
+  "appendix_rows": 150,
+  "independent_rows": 150,
+  "missing_rows": 0,
+  "row_field_mismatches": [],
+  "a9a_families": {
+    "A9-A/f16_query": {
+      "rows": 2,
+      "supported": 0
+    },
+    "A9-A/primary": {
+      "rows": 14,
+      "supported": 6
+    }
+  },
+  "a9b_primary_counts": {
+    "worse": 27,
+    "better": 9,
+    "not decidable (UB)": 8,
+    "descriptive": 6,
+    "A7.5": 2,
+    "static arm unindexed": 4
+  },
+  "a9c_primary_counts": {
+    "C-CLI vs DLI-best": {
+      "better": 10
+    },
+    "C-CLI vs HNSW": {
+      "not decidable (UB)": 3,
+      "better": 1,
+      "worse": 4,
+      "descriptive": 2
+    },
+    "C-CLI vs S-LMI4": {
+      "better": 6,
+      "not decidable (UB)": 3,
+      "A7.5": 1
+    },
+    "CLI vs DLI-best": {
+      "better": 9,
+      "inconclusive": 1
+    },
+    "CLI vs HNSW": {
+      "worse": 6,
+      "not decidable (UB)": 2,
+      "descriptive": 2
+    },
+    "CLI vs S-LMI4": {
+      "better": 5,
+      "not decidable (UB)": 3,
+      "worse": 1,
+      "A7.5": 1
+    },
+    "C-CLI vs CLI": {
+      "better": 10
+    }
+  },
+  "plain_tail_rows_with_notes": 24,
+  "plain_tail_rows_with_independent_values": 0,
+  "independent_top_keys": [
+    "comparisons",
+    "manifest_sha256"
+  ],
+  "family_sizes": {
+    "A9-A": 14,
+    "A9-B": 56,
+    "A9-C": 70
+  },
+  "family_a9_a_summary": {
+    "primary": {
+      "cells_run": 14,
+      "cells_planned": 14,
+      "cells_gate_passing": 14,
+      "supported": 6
+    },
+    "f16_query": {
+      "cells_run": 2,
+      "cells_planned": 2,
+      "cells_gate_passing": 2,
+      "supported": 0
+    }
+  }
+}
