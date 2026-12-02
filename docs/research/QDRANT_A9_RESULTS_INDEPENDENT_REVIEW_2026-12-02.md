@@ -14,3 +14,7 @@ Reviewed Qdrant RESULTS_A9_CROSS_DATASET.md at 882bca038f2dd2917c88df7456c092fb2
 | §0 | Jobs, gates and retry history | Job provenance and gate receipts are not estimator fields. | Not established by this output. |
 
 The documented ordinary 95% decision intervals, fixed Bonferroni family sizes 14/56/70, A2 bounds, A7.5 descriptive-only treatment, and no-pooling limitations agree with the pinned preregistration. No other discrepancy was identified in the checked estimator fields. The compact audit JSON and script accompany this review; raw results remain on MetaCentrum.
+
+## Plain-tail independent topology addendum — 2 December
+
+Using the frozen input-list SHA-256 78acc0832519d8cc5672d90495d71ae5a8f2dcfdc9c5c9cabbb523b64984ba8c, the independent script read segment live counts and types from all 32 archived static-arm runs. S-LMI/4 uses batches.jsonl and treats null learned_buckets as plain; HNSW uses each topology.json and index=plain. It recomputed plain/live for 639 eligible batches (landmark W1 S-LMI/4 batch 20 excluded). All live and plain counts and all fractions agree with Qdrant's a9_plain_tail.json to 1e-6; **zero mismatches**. This verifies the source fractions for §5 and the Appendix PU annotations; the rounded display and means must still be checked separately. No benchmark was rerun and no raw run data were copied locally.
