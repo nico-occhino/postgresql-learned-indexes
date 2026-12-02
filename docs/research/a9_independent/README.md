@@ -335,3 +335,17 @@ in the independent result maps to exploratory (C-CLI). If label spellings
 or semantics disagree, the difference is reported. The report lists each
 unequal endpoint, decision, label, draw count or admission field, with
 both original values. No bootstrap, crossing or ratio is recomputed.
+
+### A9.6d agreement outcome — 2 December 2026
+
+The requested run and comparison are complete. The agreement gate failed.
+See [A9_AGREEMENT_2026-12-02.md](A9_AGREEMENT_2026-12-02.md) for all 544
+field mismatches, the 34 static-comparison guard failures, four computed
+CI discrepancies, runtime pins and every derived-file hash.
+
+Both jobs were final before the peer output was opened. Every available
+independent R agrees at the required tolerance. Neither estimator was
+changed after the comparison. Post-run normalization only preserves
+failure records and maps the provided pre-bound decision field.
+Twenty-four local tests pass. Further estimator changes await the
+author's decision against the frozen text.

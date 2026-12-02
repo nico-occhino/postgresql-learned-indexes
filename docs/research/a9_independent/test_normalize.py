@@ -20,6 +20,35 @@ class Normalization(unittest.TestCase):
             for name in ("work","latency")])
         return original,other
 
+
+    def test_failed_estimate_is_preserved(self):
+        a,_=self.records()
+        c=a["comparisons"][0]
+        c["label"]="analysis failed"
+        c["metrics"]={}
+        c["error"]="ValueError: nonmonotone scored work"
+        c.pop("analysis_label")
+        rows=independent(a)["comparisons"]
+        self.assertEqual(len(rows),2)
+        for row in rows:
+            self.assertEqual(row["label"],["analysis failed"])
+            self.assertEqual(row["execution_error"],c["error"])
+            metric=row["comparison"][-1]
+            self.assertIsNone(row["metrics"][metric]["R"])
+            self.assertIsNone(row["metrics"][metric]["ci95"])
+
+    def test_endpoint_report(self):
+        import copy
+        from report_agreement import report
+        a,b=self.records()
+        x,y=independent(a),peer(b)
+        self.assertEqual(report(x,y)["counts"]["numeric_endpoints"]["matching"],10)
+        changed=copy.deepcopy(y)
+        changed["comparisons"][0]["metrics"]["work"]["ci95"]=[.71,.9]
+        r=report(x,changed)
+        self.assertFalse(r["pass"])
+        self.assertEqual(r["counts"]["numeric_endpoints"]["mismatching"],1)
+
     def test_primary(self):
         a,b=self.records()
         self.assertTrue(compare(independent(a),peer(b))["pass"])

@@ -1,0 +1,695 @@
+{
+  "total_metric_rows": 150,
+  "blocked_comparison_tasks": 34,
+  "blocked_metric_rows": 48,
+  "matching_R": 102,
+  "unavailable_independent_R": 48,
+  "matching_numeric_endpoints": 494,
+  "mismatching_numeric_endpoints": 256,
+  "unavailable_numeric_endpoints": 240,
+  "unequal_computed_numeric_endpoints": 16,
+  "final_decisions_matching": 94,
+  "final_decisions_mismatching": 56,
+  "labels_matching": 82,
+  "labels_mismatching": 68,
+  "field_mismatch_counts": {
+    "R": 48,
+    "attained_share": 48,
+    "ci95.lower": 52,
+    "ci95.upper": 52,
+    "ci_bonferroni.lower": 52,
+    "ci_bonferroni.upper": 52,
+    "decision": 56,
+    "decision_before_bound_rule": 16,
+    "labels": 68,
+    "resamples_not_reached": 52,
+    "upper_bound_batches": 48
+  },
+  "wholly_matching_metric_rows": 74,
+  "computed_numeric_differences": [
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-B",
+        [
+          "DLI-best",
+          "HNSW",
+          "latency"
+        ]
+      ],
+      "field": "ci95.lower",
+      "independent": 8.805302231376766,
+      "qdrant": 8.787642300827946,
+      "absolute_difference": 0.017659930548820313,
+      "relative_difference": 0.0020056018617840296
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-B",
+        [
+          "DLI-best",
+          "HNSW",
+          "latency"
+        ]
+      ],
+      "field": "ci95.upper",
+      "independent": 9.039591896727256,
+      "qdrant": 9.037733445854945,
+      "absolute_difference": 0.001858450872310513,
+      "relative_difference": 0.00020559012990214271
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-B",
+        [
+          "DLI-best",
+          "HNSW",
+          "latency"
+        ]
+      ],
+      "field": "ci_bonferroni.lower",
+      "independent": 8.730070405304401,
+      "qdrant": 8.716629865548605,
+      "absolute_difference": 0.013440539755796621,
+      "relative_difference": 0.0015395683118007999
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-B",
+        [
+          "DLI-best",
+          "HNSW",
+          "latency"
+        ]
+      ],
+      "field": "ci_bonferroni.upper",
+      "independent": 9.143696086493108,
+      "qdrant": 9.141421309903151,
+      "absolute_difference": 0.002274776589956673,
+      "relative_difference": 0.0002487808615289532
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-B",
+        [
+          "DLI-best",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci95.lower",
+      "independent": 38.00471522441874,
+      "qdrant": 38.018223129689126,
+      "absolute_difference": 0.013507905270387255,
+      "relative_difference": 0.00035530080467749913
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-B",
+        [
+          "DLI-best",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci95.upper",
+      "independent": 41.47705731668581,
+      "qdrant": 41.45688890910988,
+      "absolute_difference": 0.020168407575930303,
+      "relative_difference": 0.0004862545436128795
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-B",
+        [
+          "DLI-best",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci_bonferroni.lower",
+      "independent": 37.233087668122806,
+      "qdrant": 37.09345130778632,
+      "absolute_difference": 0.13963636033648896,
+      "relative_difference": 0.0037503298566355257
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-B",
+        [
+          "DLI-best",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci_bonferroni.upper",
+      "independent": 42.932958309717364,
+      "qdrant": 42.68577519664456,
+      "absolute_difference": 0.2471831130728006,
+      "relative_difference": 0.005757420937304795
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-C",
+        [
+          "C-CLI",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci95.lower",
+      "independent": 4.384549904828592,
+      "qdrant": 4.38171550080545,
+      "absolute_difference": 0.0028344040231420564,
+      "relative_difference": 0.0006464526769373978
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-C",
+        [
+          "C-CLI",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci95.upper",
+      "independent": 4.734871930730964,
+      "qdrant": 4.727313243669831,
+      "absolute_difference": 0.007558687061133718,
+      "relative_difference": 0.0015963868023705587
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-C",
+        [
+          "C-CLI",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci_bonferroni.lower",
+      "independent": 4.2981755658636995,
+      "qdrant": 4.259589340733314,
+      "absolute_difference": 0.0385862251303859,
+      "relative_difference": 0.008977349700845029
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-C",
+        [
+          "C-CLI",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci_bonferroni.upper",
+      "independent": 4.874003789196446,
+      "qdrant": 4.86650810171796,
+      "absolute_difference": 0.007495687478486168,
+      "relative_difference": 0.0015378911881646171
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-C",
+        [
+          "CLI",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci95.lower",
+      "independent": 17.888996794452808,
+      "qdrant": 17.891604173757308,
+      "absolute_difference": 0.002607379304500057,
+      "relative_difference": 0.00014573200251794398
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-C",
+        [
+          "CLI",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci95.upper",
+      "independent": 19.43120730094908,
+      "qdrant": 19.416872038211416,
+      "absolute_difference": 0.014335262737663612,
+      "relative_difference": 0.0007377443159161518
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-C",
+        [
+          "CLI",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci_bonferroni.lower",
+      "independent": 17.517856395287097,
+      "qdrant": 17.48941695148205,
+      "absolute_difference": 0.02843944380504837,
+      "relative_difference": 0.001623454557642084
+    },
+    {
+      "comparison": [
+        "primary",
+        "imagenet-align-640-normalized",
+        "W2",
+        "A9-C",
+        [
+          "CLI",
+          "HNSW",
+          "work"
+        ]
+      ],
+      "field": "ci_bonferroni.upper",
+      "independent": 20.257058305701445,
+      "qdrant": 20.02586838848022,
+      "absolute_difference": 0.23118991722122573,
+      "relative_difference": 0.011412808006587819
+    }
+  ],
+  "blocked_comparisons": [
+    {
+      "gold_variant": "f16_query",
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W1",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W2",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "comparison": [
+        "C-CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "comparison": [
+        "CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "comparison": [
+        "C-CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "comparison": [
+        "CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "comparison": [
+        "C-CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "comparison": [
+        "CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "comparison": [
+        "C-CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "comparison": [
+        "CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-C",
+      "comparison": [
+        "C-CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-C",
+      "comparison": [
+        "CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-C",
+      "comparison": [
+        "C-CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-C",
+      "comparison": [
+        "CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "comparison": [
+        "C-CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "comparison": [
+        "CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "comparison": [
+        "C-CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "comparison": [
+        "CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "comparison": [
+        "C-CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "comparison": [
+        "CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "comparison": [
+        "C-CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "comparison": [
+        "CLI",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    },
+    {
+      "gold_variant": "primary",
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-B",
+      "comparison": [
+        "DLI-best",
+        "S-LMI/4"
+      ],
+      "error": "ValueError: nonmonotone scored work"
+    }
+  ]
+}

@@ -1,5 +1,26 @@
 # PostgreSQL learned-index research status
 
+## Current agreement checkpoint — 2026-12-02
+
+**Completed.** Independent A9 analysis 26210433 and Qdrant analysis
+26210329 are final, exit 0. Both use the verified frozen input-list
+hash. The independent result and comparison evidence are immutable.
+
+**Blocked.** The A9.6d agreement gate failed. All 102 computed ratios
+match, while the independent static-work guard blocks 48 metric rows.
+Four computed rows have unequal CI endpoints. Decision wording and
+reporting labels also differ.
+
+**Author action.** Resolve the static-work admission guard, latency
+resample policy, additional work-bootstrap rejection-count discrepancy
+and reporting vocabulary before further A9 result publication.
+Both estimators remain unchanged. No follow-up analysis was submitted.
+
+[Complete agreement evidence and mismatch index](a9_independent/A9_AGREEMENT_2026-12-02.md).
+
+## Historical checkpoint retained from 2026-11-28
+
+
 **Running:** six frozen PostgreSQL Shift jobs (IDS and OOD batches
 5–9, 10–14 and 15–19), and the DLI-best Constant-R post-fix pilot
 26077108 queued at the 11:33 CET check. All five sustained-maintenance

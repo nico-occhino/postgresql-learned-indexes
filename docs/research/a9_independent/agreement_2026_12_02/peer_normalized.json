@@ -1,0 +1,6568 @@
+{
+  "manifest_sha256": "78acc0832519d8cc5672d90495d71ae5a8f2dcfdc9c5c9cabbb523b64984ba8c",
+  "comparisons": [
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.0214862170579007,
+          "ci95": [
+            1.0023898352481915,
+            1.0410095339529137
+          ],
+          "ci_bonferroni": [
+            0.9927958190166819,
+            1.0502497050638262
+          ],
+          "decision": "not supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 0.65,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 52.25367359755447,
+          "ci95": [
+            49.73247943890131,
+            54.51251292110823
+          ],
+          "ci_bonferroni": [
+            48.244384233168354,
+            56.26039200829174
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 0.65,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 45.15776918524842,
+          "ci95": [
+            44.808730196341216,
+            45.58519094357904
+          ],
+          "ci_bonferroni": [
+            44.55305997492531,
+            45.86104333196849
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.4122479676678255,
+          "ci95": [
+            1.3859889318669498,
+            1.4394465055626637
+          ],
+          "ci_bonferroni": [
+            1.368262795758402,
+            1.4581545085438858
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 2.088214079968335,
+          "ci95": [
+            2.085505115646365,
+            2.091266201755967
+          ],
+          "ci_bonferroni": [
+            2.0838474852247977,
+            2.0934132241286445
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.18515439381801058,
+          "ci95": [
+            0.1794006594736456,
+            0.19098101876074502
+          ],
+          "ci_bonferroni": [
+            0.17510880260517042,
+            0.1952585311940086
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 0.65,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 4.729537684340961,
+          "ci95": [
+            4.5401731397805145,
+            4.891875658993018
+          ],
+          "ci_bonferroni": [
+            4.425175415546567,
+            5.0236460083422125
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.26148391637425367,
+          "ci95": [
+            0.25493656125372677,
+            0.2682533528761294
+          ],
+          "ci_bonferroni": [
+            0.25071337335508176,
+            0.2735958373632678
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 0.8,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.035563386118575,
+          "ci95": [
+            1.0132121834029015,
+            1.0556880752528468
+          ],
+          "ci_bonferroni": [
+            0.9996589684634815,
+            1.0704564566219295
+          ],
+          "decision": "inconclusive",
+          "resamples_not_reached": 194,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 0.45,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 53.21808911954892,
+          "ci95": [
+            50.36727677936308,
+            55.52971978853562
+          ],
+          "ci_bonferroni": [
+            48.62710541639876,
+            57.60376071201076
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 201,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 0.8,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.3727951001152512,
+          "ci95": [
+            1.3494361434268565,
+            1.3947282212890575
+          ],
+          "ci_bonferroni": [
+            1.3347195569561585,
+            1.409623304637595
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 194,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "CLI",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 0.8,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.22242738043380184,
+          "ci95": [
+            0.2165049023398035,
+            0.22867571312807147
+          ],
+          "ci_bonferroni": [
+            0.2120903261342678,
+            0.23413254045661105
+          ],
+          "decision": "better",
+          "resamples_not_reached": 194,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.0204916154830652,
+          "ci95": [
+            1.017746709861968,
+            1.022977206882502
+          ],
+          "ci_bonferroni": [
+            1.016391840906378,
+            1.0242475919963474
+          ],
+          "decision": "not supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 0.75,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 39.41114150116794,
+          "ci95": [
+            38.018223129689126,
+            41.45688890910988
+          ],
+          "ci_bonferroni": [
+            37.09345130778632,
+            42.68577519664456
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 870,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 0.75,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 8.934067955673259,
+          "ci95": [
+            8.787642300827946,
+            9.037733445854945
+          ],
+          "ci_bonferroni": [
+            8.716629865548605,
+            9.141421309903151
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.5501347754962733,
+          "ci95": [
+            1.5397613275303406,
+            1.558952896287493
+          ],
+          "ci_bonferroni": [
+            1.531486336026159,
+            1.5638710408679284
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 1.087615137775736,
+          "ci95": [
+            1.0867766679324482,
+            1.0885494976095715
+          ],
+          "ci_bonferroni": [
+            1.0860853973043856,
+            1.089197292429082
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.1833929854440534,
+          "ci95": [
+            0.17945801558409888,
+            0.18800202898825077
+          ],
+          "ci_bonferroni": [
+            0.176354315940799,
+            0.191002025789055
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 0.75,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 4.530194319637823,
+          "ci95": [
+            4.38171550080545,
+            4.727313243669831
+          ],
+          "ci_bonferroni": [
+            4.259589340733314,
+            4.86650810171796
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 870,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.2842838443189091,
+          "ci95": [
+            0.27846728419656347,
+            0.2908953924133341
+          ],
+          "ci_bonferroni": [
+            0.2740650184030055,
+            0.29545530214594995
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.5468231968690136,
+          "ci95": [
+            0.5394497631075694,
+            0.5540034471320587
+          ],
+          "ci_bonferroni": [
+            0.5329309339884412,
+            0.559656893760819
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 0.75,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 18.529637463855984,
+          "ci95": [
+            17.891604173757308,
+            19.416872038211416
+          ],
+          "ci_bonferroni": [
+            17.48941695148205,
+            20.02586838848022
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 870,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.8476496535147028,
+          "ci95": [
+            0.8370697181463076,
+            0.8571543467717568
+          ],
+          "ci_bonferroni": [
+            0.8298357765011525,
+            0.8638517107835032
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "imagenet-align-640-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "CLI",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.3353789423969582,
+          "ci95": [
+            0.3294229759950019,
+            0.34243287372270537
+          ],
+          "ci_bonferroni": [
+            0.32565869409729464,
+            0.3465108328418305
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.8646751853813066,
+          "ci95": [
+            0.8576433053518588,
+            0.8717216125759886
+          ],
+          "ci_bonferroni": [
+            0.8545181684659272,
+            0.875100914562055
+          ],
+          "decision": "supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 3.0361837390409367,
+          "ci95": [
+            2.9981737487437785,
+            3.077885813800431
+          ],
+          "ci_bonferroni": [
+            2.971722361185658,
+            3.1085499046351477
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 10.570816156206897,
+          "ci95": [
+            10.534475060698636,
+            10.61268783935224
+          ],
+          "ci_bonferroni": [
+            10.506900029463585,
+            10.644406996137679
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.2415711564964748,
+          "ci95": [
+            0.2386351871260556,
+            0.2448182034092951
+          ],
+          "ci_bonferroni": [
+            0.23670023948994592,
+            0.24729406920776834
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 1.3302891191635815,
+          "ci95": [
+            1.3256408519907112,
+            1.3350994129557203
+          ],
+          "ci_bonferroni": [
+            1.3226824753493434,
+            1.3384491526435425
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.3470053186244264,
+          "ci95": [
+            0.34243292724839125,
+            0.35235689807583837
+          ],
+          "ci_bonferroni": [
+            0.3393092606846134,
+            0.3565146051134568
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.0535719057682025,
+          "ci95": [
+            1.0357705244962032,
+            1.0753344991266947
+          ],
+          "ci_bonferroni": [
+            1.0217054418177813,
+            1.0898466106965081
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "inconclusive"
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.0838264761305304,
+          "ci95": [
+            0.08246679420145013,
+            0.08552413955036291
+          ],
+          "ci_bonferroni": [
+            0.0814003423497282,
+            0.08665437752381064
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.763718280225533,
+          "ci95": [
+            0.7536504628445033,
+            0.7724394026212252
+          ],
+          "ci_bonferroni": [
+            0.7463551381839352,
+            0.78105234463112
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 2.3187890236290727,
+          "ci95": [
+            2.2797770891174376,
+            2.355019619536383
+          ],
+          "ci_bonferroni": [
+            2.2543175761133796,
+            2.3811252458034238
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.1844923081915808,
+          "ci95": [
+            0.18147031748552164,
+            0.18732926095302846
+          ],
+          "ci_bonferroni": [
+            0.17950578373977052,
+            0.18929044136001552
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "CLI",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.4543629864692417,
+          "ci95": [
+            0.4487136462731151,
+            0.4617302593639683
+          ],
+          "ci_bonferroni": [
+            0.443820079546016,
+            0.4666032386522499
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.7498892787149504,
+          "ci95": [
+            0.7433320605821218,
+            0.7551059462011644
+          ],
+          "ci_bonferroni": [
+            0.7405940614448867,
+            0.7578717918595126
+          ],
+          "decision": "supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.1356306359207557,
+          "ci95": [
+            1.1210316811352679,
+            1.1484341578251085
+          ],
+          "ci_bonferroni": [
+            1.1098618589938685,
+            1.1578415108150375
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 3.8819187036631777,
+          "ci95": [
+            3.8726536885418255,
+            3.8912529596685097
+          ],
+          "ci_bonferroni": [
+            3.866055237800012,
+            3.897295225007753
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.1549069078554894,
+          "ci95": [
+            0.15293286551347107,
+            0.15665121893598555
+          ],
+          "ci_bonferroni": [
+            0.15139241274165732,
+            0.15790574678418456
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 0.2550003846675598,
+          "ci95": [
+            0.2544816308209319,
+            0.2555247397831666
+          ],
+          "ci_bonferroni": [
+            0.25411995252133485,
+            0.2558436840951125
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.5186825048716558,
+          "ci95": [
+            0.5140020704563512,
+            0.5237879364059397
+          ],
+          "ci_bonferroni": [
+            0.5107249438260527,
+            0.5275013972372735
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.589031742848369,
+          "ci95": [
+            0.5818654771990935,
+            0.5955990071163063
+          ],
+          "ci_bonferroni": [
+            0.5763825036393715,
+            0.6003680599259842
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.08034750298840804,
+          "ci95": [
+            0.0793786315661387,
+            0.08123583300516717
+          ],
+          "ci_bonferroni": [
+            0.07864834370124674,
+            0.08189368996991199
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.7764013037139766,
+          "ci95": [
+            0.7696420251781898,
+            0.7844987854728791
+          ],
+          "ci_bonferroni": [
+            0.7651732878190124,
+            0.7892500927940781
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.8817051062664072,
+          "ci95": [
+            0.8721315225200619,
+            0.8908313616842535
+          ],
+          "ci_bonferroni": [
+            0.8661503637125106,
+            0.8976853961815429
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.12026992521330283,
+          "ci95": [
+            0.11897072818868833,
+            0.12150452518458968
+          ],
+          "ci_bonferroni": [
+            0.11816194096274157,
+            0.12243533032168505
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "arxiv-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "CLI",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.6680598066882388,
+          "ci95": [
+            0.662282444890384,
+            0.6732961840697911
+          ],
+          "ci_bonferroni": [
+            0.658224040749019,
+            0.6764931671544755
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.9958212729115608,
+          "ci95": [
+            0.9878918872558671,
+            1.0053248514846216
+          ],
+          "ci_bonferroni": [
+            0.9838842352735532,
+            1.010150894917067
+          ],
+          "decision": "not supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 31.389716858327045,
+          "ci95": [
+            31.119970310326227,
+            31.68770375016573
+          ],
+          "ci_bonferroni": [
+            30.924173432690807,
+            31.88326683863645
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 11.941165747652677,
+          "ci95": [
+            11.893966886337004,
+            11.985167913960186
+          ],
+          "ci_bonferroni": [
+            11.865692266260625,
+            12.013563456638773
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "incomplete, descriptive (A7.5)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.26989567139883797,
+          "ci95": [
+            0.2674308161950597,
+            0.27258166992781857
+          ],
+          "ci_bonferroni": [
+            0.2656891276977247,
+            0.2741416678471349
+          ],
+          "decision": null,
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [
+        "incomplete, descriptive (A7.5)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 0.2535505288798151,
+          "ci95": [
+            0.2529331541258535,
+            0.25420096650280416
+          ],
+          "ci_bonferroni": [
+            0.25241520403729006,
+            0.25460558686028556
+          ],
+          "decision": null,
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.16810399675738608,
+          "ci95": [
+            0.16527009319636357,
+            0.17086485455796832
+          ],
+          "ci_bonferroni": [
+            0.16309397466678027,
+            0.1727915790275398
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 5.2767368609674765,
+          "ci95": [
+            5.180513781594387,
+            5.372185997246426
+          ],
+          "ci_bonferroni": [
+            5.116323059759439,
+            5.448997224519666
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "incomplete, descriptive (A7.5)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.04503123853003603,
+          "ci95": [
+            0.04414925227941076,
+            0.04592915948289367
+          ],
+          "ci_bonferroni": [
+            0.04358580101783427,
+            0.04659271749219386
+          ],
+          "decision": null,
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.3539909490496863,
+          "ci95": [
+            0.34854459919462133,
+            0.35934461211851365
+          ],
+          "ci_bonferroni": [
+            0.34512117499343237,
+            0.36346543120149066
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 11.111675661080127,
+          "ci95": [
+            10.913882036399038,
+            11.317961114480074
+          ],
+          "ci_bonferroni": [
+            10.785672558445741,
+            11.458131097485621
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "incomplete, descriptive (A7.5)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.09389908631727692,
+          "ci95": [
+            0.09206598299473434,
+            0.09575202613711485
+          ],
+          "ci_bonferroni": [
+            0.09096502976932064,
+            0.09693928888509755
+          ],
+          "decision": null,
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "CLI",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.47488218896181705,
+          "ci95": [
+            0.4675298953358742,
+            0.4822688695998176
+          ],
+          "ci_bonferroni": [
+            0.46308733489167175,
+            0.487299291278582
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.8063072630256172,
+          "ci95": [
+            0.8013683283494512,
+            0.8106792286290058
+          ],
+          "ci_bonferroni": [
+            0.7992649654266076,
+            0.813044326653984
+          ],
+          "decision": "supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 15.807554371426278,
+          "ci95": [
+            15.713547673866163,
+            15.900824992484157
+          ],
+          "ci_bonferroni": [
+            15.649974299225612,
+            15.96562039203354
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 9.306171920060123,
+          "ci95": [
+            9.268926888636273,
+            9.33725730728561
+          ],
+          "ci_bonferroni": [
+            9.248198195449772,
+            9.358917930895206
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.2277208972121201,
+          "ci95": [
+            0.22627512813427084,
+            0.22916562067367238
+          ],
+          "ci_bonferroni": [
+            0.22539117194665031,
+            0.2302578687907381
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 0.2661750339697126,
+          "ci95": [
+            0.2655654168378434,
+            0.2666984600166156
+          ],
+          "ci_bonferroni": [
+            0.2651541919434979,
+            0.2671240840772815
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.25742714116448373,
+          "ci95": [
+            0.2540702652235859,
+            0.26033738496024633
+          ],
+          "ci_bonferroni": [
+            0.25189028082855497,
+            0.262162217237352
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 4.069293530638404,
+          "ci95": [
+            4.009258510534429,
+            4.121835217736055
+          ],
+          "ci_bonferroni": [
+            3.97044919352604,
+            4.1610767316886
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.058621539552727336,
+          "ci95": [
+            0.057679389869475996,
+            0.05946331799886647
+          ],
+          "ci_bonferroni": [
+            0.05709900648762188,
+            0.06005325055433468
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.43254660487208935,
+          "ci95": [
+            0.42660737702821605,
+            0.43824134695351047
+          ],
+          "ci_bonferroni": [
+            0.421841304364546,
+            0.4417683064057795
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 6.837503974691391,
+          "ci95": [
+            6.729056928062858,
+            6.942261606465528
+          ],
+          "ci_bonferroni": [
+            6.645795380561406,
+            7.025328106028685
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.09849990094752858,
+          "ci95": [
+            0.09683272039943037,
+            0.10009284976272116
+          ],
+          "ci_bonferroni": [
+            0.0955292520038029,
+            0.1014029965977959
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "landmark-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "CLI",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.5951431320114254,
+          "ci95": [
+            0.5880332362218428,
+            0.6016248525702942
+          ],
+          "ci_bonferroni": [
+            0.5838079862793432,
+            0.6066478040444269
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.9421499413135292,
+          "ci95": [
+            0.933093266676894,
+            0.9496277508076051
+          ],
+          "ci_bonferroni": [
+            0.9292458162373858,
+            0.9531867938943344
+          ],
+          "decision": "not supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 2.653980416051497,
+          "ci95": [
+            2.594812510108331,
+            2.7089377472631053
+          ],
+          "ci_bonferroni": [
+            2.5644921592351166,
+            2.7490193340536244
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 5.375481392090069,
+          "ci95": [
+            5.364851787373448,
+            5.38949990132876
+          ],
+          "ci_bonferroni": [
+            5.356512027688734,
+            5.399995201713168
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.507676641795369,
+          "ci95": [
+            0.4971593433521138,
+            0.517528387234943
+          ],
+          "ci_bonferroni": [
+            0.4912605530867564,
+            0.5246003812885462
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 0.5777563930932623,
+          "ci95": [
+            0.5769195253742059,
+            0.5790700156925339
+          ],
+          "ci_bonferroni": [
+            0.5761966859090393,
+            0.5798371470773885
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.22109524522010224,
+          "ci95": [
+            0.21729412536871054,
+            0.22589049646778606
+          ],
+          "ci_bonferroni": [
+            0.21456006526196392,
+            0.2284753123960742
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "partially unindexed",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.5867824508962547,
+          "ci95": [
+            0.5748177236222146,
+            0.6009504026050833
+          ],
+          "ci_bonferroni": [
+            0.5664800398045295,
+            0.6113694368606047
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.11224489161026513,
+          "ci95": [
+            0.11007011469731963,
+            0.11483081536929149
+          ],
+          "ci_bonferroni": [
+            0.10832447513831771,
+            0.11656443747200981
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.8044950922035035,
+          "ci95": [
+            0.7902621129248856,
+            0.8209644734779554
+          ],
+          "ci_bonferroni": [
+            0.7786083418775712,
+            0.832990887902391
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "partially unindexed",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 2.1351142195176416,
+          "ci95": [
+            2.087120760174411,
+            2.184608587764421
+          ],
+          "ci_bonferroni": [
+            2.0498524188460383,
+            2.230058312823999
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.40842336675073043,
+          "ci95": [
+            0.4000389237619077,
+            0.4171774098537546
+          ],
+          "ci_bonferroni": [
+            0.393626704568481,
+            0.42378283836246355
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "CLI",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.27482485270920015,
+          "ci95": [
+            0.2692072326506686,
+            0.2807533959115021
+          ],
+          "ci_bonferroni": [
+            0.2652701869068476,
+            0.2847041672590945
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.0076001452643815,
+          "ci95": [
+            0.999148840311674,
+            1.0102293962531006
+          ],
+          "ci_bonferroni": [
+            0.9964189354869148,
+            1.012646793202883
+          ],
+          "decision": "not supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.9145254845706001,
+          "ci95": [
+            1.8809984267143782,
+            1.9422620530999652
+          ],
+          "ci_bonferroni": [
+            1.860838909351028,
+            1.959170595869605
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 4.775216648403456,
+          "ci95": [
+            4.754744026632087,
+            4.791461052593815
+          ],
+          "ci_bonferroni": [
+            4.742180921887148,
+            4.80447601955597
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          11,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.3814332803837104,
+          "ci95": [
+            0.37480973133570294,
+            0.3869861845464188
+          ],
+          "ci_bonferroni": [
+            0.3707897170080847,
+            0.3904845252206465
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          11,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 0.4457084804619264,
+          "ci95": [
+            0.44383510945593374,
+            0.4474634817612477
+          ],
+          "ci_bonferroni": [
+            0.44255467457825104,
+            0.4486769887451624
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.19442413841296594,
+          "ci95": [
+            0.19032424295900482,
+            0.1985382106140711
+          ],
+          "ci_bonferroni": [
+            0.18736992641908412,
+            0.20117262775729697
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "partially unindexed",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.37222996780730505,
+          "ci95": [
+            0.36417108211824845,
+            0.37909733683080576
+          ],
+          "ci_bonferroni": [
+            0.3586560934418004,
+            0.3843610710246269
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          11,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.07415983690063416,
+          "ci95": [
+            0.0725404403214186,
+            0.07554561840282721
+          ],
+          "ci_bonferroni": [
+            0.07149514040085934,
+            0.0765590172165039
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.4450541547313483,
+          "ci95": [
+            0.43782299403190483,
+            0.4543832299838423
+          ],
+          "ci_bonferroni": [
+            0.4330418850330528,
+            0.46007372359698256
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "partially unindexed",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.8520675212471934,
+          "ci95": [
+            0.8373061428022195,
+            0.8684940844381415
+          ],
+          "ci_bonferroni": [
+            0.8267963528807037,
+            0.88159738808172
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          11,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.1697584661875776,
+          "ci95": [
+            0.16679213283991665,
+            0.1730354988183492
+          ],
+          "ci_bonferroni": [
+            0.16461176101246547,
+            0.17560495755827174
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "coco-nomic-768-normalized",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "CLI",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.4368550126901473,
+          "ci95": [
+            0.42901763854366437,
+            0.443003384353439
+          ],
+          "ci_bonferroni": [
+            0.4238906886929056,
+            0.44813436621722613
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.9240436417016902,
+          "ci95": [
+            0.9153521469799639,
+            0.9312557594654802
+          ],
+          "ci_bonferroni": [
+            0.9117415392759103,
+            0.9346950480171015
+          ],
+          "decision": "not supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 44.29315098515523,
+          "ci95": [
+            43.5482580423291,
+            44.99177907963794
+          ],
+          "ci_bonferroni": [
+            43.072057918202205,
+            45.50686205014162
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 33.98659621247908,
+          "ci95": [
+            33.789489370717746,
+            34.176902782217205
+          ],
+          "ci_bonferroni": [
+            33.6765768633421,
+            34.29627244474281
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.5246043080052211,
+          "ci95": [
+            0.5151009312953836,
+            0.5335198363611551
+          ],
+          "ci_bonferroni": [
+            0.5090434692522742,
+            0.5402878159569273
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 2.510599595856303,
+          "ci95": [
+            2.504170970505567,
+            2.516521010543357
+          ],
+          "ci_bonferroni": [
+            2.500548617399252,
+            2.5208166541803636
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.11987043873608891,
+          "ci95": [
+            0.11721922764644463,
+            0.12293243726417799
+          ],
+          "ci_bonferroni": [
+            0.11508498264973396,
+            0.12525740490582574
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 5.309439441594385,
+          "ci95": [
+            5.1887988796183455,
+            5.441592981528677
+          ],
+          "ci_bonferroni": [
+            5.100607459968569,
+            5.537977662208452
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.06288454856342816,
+          "ci95": [
+            0.06133164168993865,
+            0.06460109672856491
+          ],
+          "ci_bonferroni": [
+            0.06021486813604479,
+            0.0657144312895593
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.33244397113125695,
+          "ci95": [
+            0.32530070538268996,
+            0.3398995724660744
+          ],
+          "ci_bonferroni": [
+            0.3186938810945661,
+            0.34491720081202293
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 14.724991007421352,
+          "ci95": [
+            14.35445545549694,
+            15.10223539775856
+          ],
+          "ci_bonferroni": [
+            14.05755582738845,
+            15.358227409880216
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.17440153942582076,
+          "ci95": [
+            0.16968476955438158,
+            0.17920961916929085
+          ],
+          "ci_bonferroni": [
+            0.1660028012222427,
+            0.18235167613835035
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W1",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "CLI",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.36057335715304983,
+          "ci95": [
+            0.35315469067251726,
+            0.369178497159723
+          ],
+          "ci_bonferroni": [
+            0.34775177302018756,
+            0.37543929220526107
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.6150928496485124,
+          "ci95": [
+            0.6098437659994047,
+            0.6214965508903308
+          ],
+          "ci_bonferroni": [
+            0.6070723079897243,
+            0.6242298356534527
+          ],
+          "decision": "supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 12.988552218987767,
+          "ci95": [
+            12.862887838542768,
+            13.137839747242207
+          ],
+          "ci_bonferroni": [
+            12.778548229683443,
+            13.239473039575358
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 8.661301662943243,
+          "ci95": [
+            8.625811517102855,
+            8.701426984897108
+          ],
+          "ci_bonferroni": [
+            8.602329250957885,
+            8.729355944001863
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          3,
+          7,
+          11,
+          15,
+          19
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.30561608897522236,
+          "ci95": [
+            0.3023021927231035,
+            0.309473170796327
+          ],
+          "ci_bonferroni": [
+            0.2998303104160103,
+            0.31226872998113103
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          3,
+          7,
+          11,
+          15,
+          19
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 0.40768603382897217,
+          "ci95": [
+            0.4066291680134313,
+            0.4087755738765473
+          ],
+          "ci_bonferroni": [
+            0.40593445559049524,
+            0.4096648509670506
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.4369412461085119,
+          "ci95": [
+            0.4269027851362593,
+            0.4442433936234328
+          ],
+          "ci_bonferroni": [
+            0.4201728055617258,
+            0.4510784314095282
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)",
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 5.675234191709992,
+          "ci95": [
+            5.529450287013806,
+            5.793262811783225
+          ],
+          "ci_bonferroni": [
+            5.438570829616483,
+            5.895781063258273
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          3,
+          7,
+          11,
+          15,
+          19
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.1335362747476435,
+          "ci95": [
+            0.12984530864834953,
+            0.13653281456679578
+          ],
+          "ci_bonferroni": [
+            0.12754278336701108,
+            0.13922144277575174
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "DLI-best",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.700839241998144,
+          "ci95": [
+            0.6907259767785661,
+            0.7096451420460924
+          ],
+          "ci_bonferroni": [
+            0.6837029910130981,
+            0.7167291880627563
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "work only against HNSW: never reported on its own (section 5.2)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 9.102887091808698,
+          "ci95": [
+            8.96301761281696,
+            9.232383753547879
+          ],
+          "ci_bonferroni": [
+            8.878466401244285,
+            9.329773769398587
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "CLI",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          3,
+          7,
+          11,
+          15,
+          19
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.21418774813983216,
+          "ci95": [
+            0.21055337990718098,
+            0.2175496865069546
+          ],
+          "ci_bonferroni": [
+            0.20838771694918862,
+            0.22006029520011405
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "dreams",
+      "workload": "W2",
+      "family": "A9-C",
+      "gold_variant": "primary",
+      "comparison": [
+        "C-CLI",
+        "CLI",
+        "work"
+      ],
+      "label": [
+        "exploratory (C-CLI)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.6234543100965072,
+          "ci95": [
+            0.6111223070512053,
+            0.6330254044090865
+          ],
+          "ci_bonferroni": [
+            0.6036470510265972,
+            0.6403605993861553
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W1",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.840913469535375,
+          "ci95": [
+            0.8333979706138995,
+            0.8502296494190822
+          ],
+          "ci_bonferroni": [
+            0.8287835110096956,
+            0.8542824587184827
+          ],
+          "decision": "supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 4.2500074803813215,
+          "ci95": [
+            4.193061780475283,
+            4.325981943864884
+          ],
+          "ci_bonferroni": [
+            4.152746964611435,
+            4.374291408648708
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 7.3245192172276115,
+          "ci95": [
+            7.303353687402234,
+            7.345358762840665
+          ],
+          "ci_bonferroni": [
+            7.287885753596185,
+            7.360684819169888
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.3620796014210445,
+          "ci95": [
+            0.35737643613253717,
+            0.36840695139775126
+          ],
+          "ci_bonferroni": [
+            0.3540805345725895,
+            0.3725327545712681
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 1.3485904141249265,
+          "ci95": [
+            1.34563778036752,
+            1.351373818002844
+          ],
+          "ci_bonferroni": [
+            1.3438005114670013,
+            1.3535008004955598
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W2",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.7561870238799119,
+          "ci95": [
+            0.7495859447139501,
+            0.7609118324442553
+          ],
+          "ci_bonferroni": [
+            0.7464147967483115,
+            0.7635736666550287
+          ],
+          "decision": "supported",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.3229077602515322,
+          "ci95": [
+            1.3079655610869343,
+            1.3364156204167885
+          ],
+          "ci_bonferroni": [
+            1.2986472074003148,
+            1.3468114445488077
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 2.7746379598689446,
+          "ci95": [
+            2.7688437128662726,
+            2.7799254603415338
+          ],
+          "ci_bonferroni": [
+            2.7651039116387115,
+            2.7836574993779077
+          ],
+          "decision": "worse",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.30121119235940563,
+          "ci95": [
+            0.29786313937479036,
+            0.30429278981539126
+          ],
+          "ci_bonferroni": [
+            0.2957252195900552,
+            0.3065063069629188
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "agnews-mxbai-1024-euclidean",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [],
+        []
+      ],
+      "metrics": {
+        "latency": {
+          "R": 0.28549730974927195,
+          "ci95": [
+            0.284924116517451,
+            0.2859996745487762
+          ],
+          "ci_bonferroni": [
+            0.28454658071573846,
+            0.28638665316428596
+          ],
+          "decision": "better",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          7,
+          12,
+          16
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.0556643839663897,
+          "ci95": [
+            1.055149364862801,
+            1.0562234886143784
+          ],
+          "ci_bonferroni": [
+            1.0549333877871894,
+            1.056552745579642
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "not supported"
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 0.2,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.9981767989449487,
+          "ci95": [
+            0.9981742986930918,
+            0.9981799861936642
+          ],
+          "ci_bonferroni": [
+            0.9981732683695244,
+            0.9981831550110358
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 0.2,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 1.6660219804207606,
+          "ci95": [
+            1.6654143324973842,
+            1.6667830625861153
+          ],
+          "ci_bonferroni": [
+            1.6649843781027498,
+            1.6672450038738935
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.4790353800525224,
+          "ci95": [
+            1.472766081010453,
+            1.4858317671811618
+          ],
+          "ci_bonferroni": [
+            1.4686240442198544,
+            1.4909709600658736
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "worse"
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [
+        "partially unindexed"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 0.8039923696615617,
+          "ci95": [
+            0.8023397507678759,
+            0.8056279294411984
+          ],
+          "ci_bonferroni": [
+            0.8013183136713169,
+            0.8066565320501085
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W2",
+      "family": "A9-A",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.1121082357467134,
+          "ci95": [
+            1.112003348061767,
+            1.1122149248958515
+          ],
+          "ci_bonferroni": [
+            1.111948063090899,
+            1.1122646556591673
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "not supported"
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "static arm unindexed (exact scan)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.9997632842908298,
+          "ci95": [
+            0.9997630974622451,
+            0.9997634847423323
+          ],
+          "ci_bonferroni": [
+            0.9997629792286995,
+            0.9997636404328196
+          ],
+          "decision": "descriptive (static arm unindexed)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [
+        "static arm unindexed (exact scan)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 1.694327306657912,
+          "ci95": [
+            1.694002013945637,
+            1.6947083738587676
+          ],
+          "ci_bonferroni": [
+            1.6937499576938175,
+            1.6949988158071818
+          ],
+          "decision": "descriptive (static arm unindexed)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "static arm unindexed (exact scan)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.9997632842908298,
+          "ci95": [
+            0.9997630974622451,
+            0.9997634847423323
+          ],
+          "ci_bonferroni": [
+            0.9997629792286995,
+            0.9997636404328196
+          ],
+          "decision": "descriptive (static arm unindexed)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "primary",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [
+        "static arm unindexed (exact scan)"
+      ],
+      "analysis_label": "primary",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 1.4165391625149246,
+          "ci95": [
+            1.4162266994994481,
+            1.416864497736119
+          ],
+          "ci_bonferroni": [
+            1.4160359982819881,
+            1.4170853952278053
+          ],
+          "decision": "descriptive (static arm unindexed)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-A",
+      "gold_variant": "f16_query",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [
+        "sensitivity (A9.6c)"
+      ],
+      "analysis_label": "sensitivity (A9.6c)",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          7,
+          12,
+          16
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.0556907270273435,
+          "ci95": [
+            1.0551727115786051,
+            1.056251447608108
+          ],
+          "ci_bonferroni": [
+            1.054954246313858,
+            1.0565850357934434
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "not supported"
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "f16_query",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "partially unindexed",
+        "sensitivity (A9.6c)"
+      ],
+      "analysis_label": "sensitivity (A9.6c)",
+      "attained_share": 0.2,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.9981767989449487,
+          "ci95": [
+            0.9981742986930918,
+            0.9981799861936642
+          ],
+          "ci_bonferroni": [
+            0.9981732683695244,
+            0.9981831550110358
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "f16_query",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [
+        "partially unindexed",
+        "sensitivity (A9.6c)"
+      ],
+      "analysis_label": "sensitivity (A9.6c)",
+      "attained_share": 0.2,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 1.7432847754129555,
+          "ci95": [
+            1.742146517793175,
+            1.7445015011981782
+          ],
+          "ci_bonferroni": [
+            1.7412407773001084,
+            1.7453104483832764
+          ],
+          "decision": "descriptive",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "f16_query",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "partially unindexed",
+        "sensitivity (A9.6c)"
+      ],
+      "analysis_label": "sensitivity (A9.6c)",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.479114174959971,
+          "ci95": [
+            1.4728659650640934,
+            1.4859203425190584
+          ],
+          "ci_bonferroni": [
+            1.4688236015667173,
+            1.4911126955455072
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "worse"
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W1",
+      "family": "A9-B",
+      "gold_variant": "f16_query",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [
+        "partially unindexed",
+        "sensitivity (A9.6c)"
+      ],
+      "analysis_label": "sensitivity (A9.6c)",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 0.649393618460419,
+          "ci95": [
+            0.6468969635593697,
+            0.6521696066671122
+          ],
+          "ci_bonferroni": [
+            0.6452687888200701,
+            0.6541494246858529
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "better"
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W2",
+      "family": "A9-A",
+      "gold_variant": "f16_query",
+      "comparison": [
+        "DLI-best",
+        "E1",
+        "work"
+      ],
+      "label": [
+        "sensitivity (A9.6c)"
+      ],
+      "analysis_label": "sensitivity (A9.6c)",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        []
+      ],
+      "metrics": {
+        "work": {
+          "R": 1.1121803971250046,
+          "ci95": [
+            1.1120774737227344,
+            1.1122845597607838
+          ],
+          "ci_bonferroni": [
+            1.1120276945700025,
+            1.1123293007870463
+          ],
+          "decision": "not decidable (upper bound)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": "not supported"
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "f16_query",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "work"
+      ],
+      "label": [
+        "sensitivity (A9.6c)",
+        "static arm unindexed (exact scan)"
+      ],
+      "analysis_label": "sensitivity (A9.6c)",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.9997632842908298,
+          "ci95": [
+            0.9997630974622451,
+            0.9997634847423323
+          ],
+          "ci_bonferroni": [
+            0.9997629792286995,
+            0.9997636404328196
+          ],
+          "decision": "descriptive (static arm unindexed)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "f16_query",
+      "comparison": [
+        "DLI-best",
+        "HNSW",
+        "latency"
+      ],
+      "label": [
+        "sensitivity (A9.6c)",
+        "static arm unindexed (exact scan)"
+      ],
+      "analysis_label": "sensitivity (A9.6c)",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 1.786496254323819,
+          "ci95": [
+            1.785805795710847,
+            1.787132844921566
+          ],
+          "ci_bonferroni": [
+            1.7853615507552236,
+            1.7876211786112686
+          ],
+          "decision": "descriptive (static arm unindexed)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "f16_query",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "work"
+      ],
+      "label": [
+        "sensitivity (A9.6c)",
+        "static arm unindexed (exact scan)"
+      ],
+      "analysis_label": "sensitivity (A9.6c)",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "work": {
+          "R": 0.9997632842908298,
+          "ci95": [
+            0.9997630974622451,
+            0.9997634847423323
+          ],
+          "ci_bonferroni": [
+            0.9997629792286995,
+            0.9997636404328196
+          ],
+          "decision": "descriptive (static arm unindexed)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    },
+    {
+      "dataset": "llama-128-ip",
+      "workload": "W2",
+      "family": "A9-B",
+      "gold_variant": "f16_query",
+      "comparison": [
+        "DLI-best",
+        "S-LMI4",
+        "latency"
+      ],
+      "label": [
+        "sensitivity (A9.6c)",
+        "static arm unindexed (exact scan)"
+      ],
+      "analysis_label": "sensitivity (A9.6c)",
+      "attained_share": 1.0,
+      "upper_bound_batches": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "metrics": {
+        "latency": {
+          "R": 1.6198219155601694,
+          "ci95": [
+            1.6192185744919207,
+            1.620374651011643
+          ],
+          "ci_bonferroni": [
+            1.6188129066813068,
+            1.620799998390171
+          ],
+          "decision": "descriptive (static arm unindexed)",
+          "resamples_not_reached": 0,
+          "decision_before_bound_rule": null
+        }
+      }
+    }
+  ]
+}

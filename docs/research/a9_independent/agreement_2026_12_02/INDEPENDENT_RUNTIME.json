@@ -1,0 +1,17 @@
+{
+  "analyzer_commit": "b09e652a34bb06604226f4dbd0dd1fc705e34b1b",
+  "analyzer_sha256": "49bf1c573ebcc522c0dc892f09b348677230b34774a066c8d2b67acb64c5806b",
+  "driver_sha256": "3fdf5b82a4a6edea4143ba875bd9e6a1c41e8af2255054f29bb34c132b4c5ebf",
+  "input_sha256": "78acc0832519d8cc5672d90495d71ae5a8f2dcfdc9c5c9cabbb523b64984ba8c",
+  "numpy": "1.26.4",
+  "python": "3.12.15",
+  "seed": 20261204,
+  "resamples": 10000,
+  "workers": 6,
+  "command": "python run_agreement.py $ROOT AGREEMENT_INPUTS_DRAFT.json $OUTPUT --workers 6",
+  "threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  }
+}

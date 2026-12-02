@@ -36,9 +36,13 @@ def independent(raw):
                 labels.append("sensitivity (A9.6c)")
             row=dict(dataset=c["dataset"],workload=c["workload"],family=c["family"],
                      gold_variant=c["gold_variant"],comparison=[x,y,metric],
-                     label=sorted(labels),analysis_label=c["analysis_label"],
+                     label=sorted(labels),analysis_label=c.get("analysis_label",
+                     "primary" if c["gold_variant"]=="primary" else "sensitivity (A9.6c)"),
+                     execution_error=c.get("error"),
                      attained_share=c.get("attained_share"),upper_bound_batches=c.get("upper_bound_batches"),
                      metrics={metric:{k:v.get(k) for k in ("R","ci95","ci_bonferroni","decision","resamples_not_reached")}})
+            row["metrics"][metric]["decision_before_bound_rule"] = (
+                v.get("unadjusted_decision") if v.get("decision") == "not decidable (upper bound)" else None)
             rows.append(row)
     return dict(manifest_sha256=INPUT_SHA,comparisons=rows)
 
@@ -54,6 +58,7 @@ def peer(raw):
                  label=sorted(c["labels"]),analysis_label="primary" if variant=="primary" else "sensitivity (A9.6c)",
                  attained_share=c["attained_share"],upper_bound_batches=bound_lists(c["upper_bound_batches"],x,y),
                  metrics={metric:{k:c.get(k) for k in ("R","ci95","ci_bonferroni","decision","resamples_not_reached")}})
+        row["metrics"][metric]["decision_before_bound_rule"] = c.get("decision_before_bound_rule")
         rows.append(row)
     return dict(manifest_sha256=INPUT_SHA,comparisons=rows)
 

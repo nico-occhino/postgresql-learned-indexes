@@ -51,7 +51,7 @@ def report(a,b):
                 w=r.get(field)
                 equal &= record(key,field+"."+side,None if v is None else v[i],
                                 None if w is None else w[i],"numeric_endpoints")
-        for field,kind in (("decision","decision"),("resamples_not_reached","resamples_not_reached")):
+        for field,kind in (("decision","decision"),("decision_before_bound_rule","decision"),("resamples_not_reached","resamples_not_reached")):
             equal &= record(key,field,l.get(field),r.get(field),kind)
         equal &= record(key,"labels",x["label"],y["label"],"label")
         for field in ("analysis_label","attained_share","upper_bound_batches"):

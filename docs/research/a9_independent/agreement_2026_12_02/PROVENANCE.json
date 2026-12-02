@@ -1,0 +1,11 @@
+{
+  "independent_job": "26210433.pbs-m1.metacentrum.cz",
+  "peer_job": "26210329.pbs-m1.metacentrum.cz",
+  "independent_path": "$ROOT/postgresql-cli-replication-20261129/independent-a9-agreement-20261202.cdezNmpS/result/independent_analysis.json",
+  "peer_path": "$ROOT/a9-20261130/analysis/a9-analysis-82d5cff00ab4-26210329.pbs-m1.metacentrum.cz/a9_analysis.json",
+  "independent_sha256": "c51641dd222539e9c4cef798ea027d7efbb158888ed0da9670a65f5f34902aa3",
+  "peer_sha256": "4bea05cd9ecc7a251ef9e15bfce1169a8e00a175a9d4b4a04afbfee5fb0b685c",
+  "compare_exit_code": 1,
+  "both_jobs_final_before_peer_open": true,
+  "input_sha256": "78acc0832519d8cc5672d90495d71ae5a8f2dcfdc9c5c9cabbb523b64984ba8c"
+}
