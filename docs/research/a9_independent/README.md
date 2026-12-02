@@ -296,3 +296,25 @@ No A9 estimand was evaluated, and no work, recall or latency field was
 parsed during this task. Archive files were consumed as bytes by
 sha256sum only. Nineteen synthetic tests and the added A7.5 full
 10,000-resample check pass.
+
+## Authorised agreement execution — 2 December 2026
+
+run_agreement.py adapts the author-verified 84-arm inventory into the
+existing estimator's manifest schema. It verifies the frozen inventory
+hash, each plan and checksum-manifest hash, and every consumed row file.
+It selects the served policy, excludes the CLI exhaustive gate point
+at budget 2,000,000, and derives the complete query/grid inventory from
+admitted inputs. The estimator remains analyze.py at b09e652.
+Each comparison has its own seed-20261204 stream and 10,000 resamples.
+Independent processes evaluate comparisons without sharing RNG state.
+
+The inventory adapter is pinned separately from the estimator. Loaded
+NumPy, Python, thread counts, source hashes and command are recorded.
+The peer analyzer output is opened only after both completion states
+are verified. The estimator's latency-draw rejection rule is preserved
+as an explicit candidate disagreement for the author to resolve.
+
+Topology annotations are deferred until post-final normalization.
+The estimator receives a null plain-tail annotation during execution.
+It has no role in the numeric estimator or decision. Existing
+partially-unindexed labels are retained by the pinned estimator.
