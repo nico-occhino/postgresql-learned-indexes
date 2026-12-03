@@ -30,3 +30,9 @@ The first full smoke-analysis attempt failed at final output because a loop vari
 - Eleven known-answer tests passed locally and on the target Python, including plan switch, widening, unexplained drops, HNSW restriction, interpolation, non-attainment, upper bounds, identical arms and deterministic rejected bootstrap draws.
 
 From this directory, `python -m unittest -v test_a10_independent_smoke`; then invoke `python a10_independent_smoke.py <authorized-smoke-directory> <new-output.json>`. This requires NumPy and the explicitly permitted smoke directory; raw runs remain on MetaCentrum.
+
+## Primary manifest adapter, 3 December 2026
+
+The author authorized the primary analysis after A10.1 completed. The separate manifest adapter accepts the frozen 14-run input list, binds each archive checksum manifest and workload plan by SHA-256, verifies completion and oracle receipts, checks distinct cells and enforces the registered 20-batch test estimand. Its independent gate rechecks A10.8 while reading the archived rows. The frozen input list has SHA-256 `3f4d50c463bb29175f644ef7dd1d1478bfdba6ed9d226ca5146099a44cce7300`; it excludes the walltime-limited E1 run and includes the two replacement runs. This authorization supersedes the earlier smoke-only scope above; the original smoke command remains restricted to validation data.
+
+Fourteen known-answer tests passed on MetaCentrum with Python 3 and NumPy 2.2.4. A local system-Python invocation could not import NumPy and did not run the tests. The analysis and its outputs remain on MetaCentrum; independent agreement with the other implementation is still required.
