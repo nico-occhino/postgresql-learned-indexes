@@ -159,6 +159,30 @@ def mutate(db, root, batch, corpus, arm, iteration, threads, out):
     return iteration, ids, publication
 
 
+def reconcile_constant_r_cleanup(db, expected, meta, stream):
+    """Audit physical postings after VACUUM and retry one ordinary cleanup.
+
+    A pinned heap page may postpone pruning; the AM must not remove tuples
+    unless VACUUM says they are removable. Never admit a count mismatch.
+    """
+    def count():
+        census = db.execute("SELECT dli_research.temporal_bucket_census('temporal_idx')").fetchone()[0]
+        return census["buffer_live"] + sum(bucket["live"] for level in census["levels"] for bucket in level["buckets"])
+
+    first = count()
+    retried = first > expected
+    started = time.perf_counter()
+    if retried:
+        db.execute("VACUUM (INDEX_CLEANUP ON) live")
+    elapsed = time.perf_counter() - started if retried else 0.0
+    final = count() if retried else first
+    write(stream, {**meta, "heap_live": expected, "postings_after_first_vacuum": first,
+                   "postings_after_cleanup": final, "vacuum_retried": retried,
+                   "retry_seconds": elapsed})
+    if final != expected:
+        raise ValueError(f"post-VACUUM posting/heap mismatch at {meta}: {final} != {expected}")
+
+
 def configure(db, exact=False):
     db.execute("SET LOCAL enable_seqscan=" + ("on" if exact else "off"))
     db.execute("SET LOCAL enable_indexscan=" + ("off" if exact else "on"))
@@ -387,6 +411,8 @@ def run(db, args, plan, out):
             wal = db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
             iteration, ids, events = mutate(db, args.plan, batch, corpus, arm, iteration,
                                            args.threads, out[f"publications-{arm}"])
+            if args.scenario == "constant_r" and batch["deletes"] and arm in ("e1", "e1r"):
+                reconcile_constant_r_cleanup(db, len(ids), {"arm": arm, "batch": batch["index"]}, out["cleanup"])
             occupied_training += sum(bool(e.get("retained_entries_copied", 0) == 0 and e["training"]
                                           and e["training"]["population"] > 5000 and e["target_level"] == 1)
                                      for e in events)
@@ -482,6 +508,7 @@ def main():
         streams = {name: stack.enter_context((args.out / f"{name}.jsonl").open("x"))
                    for name in ("plans", "known", "gates", "batches", "rows",
                                 *(f"publications-{arm}" for arm in args.arms),
+                                *(("cleanup",) if args.scenario == "constant_r" else ()),
                                 *(("timing",) if args.late_timing else ()),
                                 *(("bucket_census", "bucket_selections") if bucket_export else ()))}
         # Prepared plans can survive planner-GUC changes. A fresh EXPLAIN

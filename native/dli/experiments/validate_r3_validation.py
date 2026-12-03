@@ -60,6 +60,26 @@ def validate_bucket_artifacts(directory, measured, panels, curves, batches):
     return len(checked)
 
 
+def validate_cleanup_audits(directory, plan, arms, snapshots, expected):
+    required = {(arm, batch["index"]) for arm in arms if arm not in CONTROLS
+                for batch in plan["batches"][:snapshots] if batch["deletes"]}
+    audits = {}
+    for row in read(directory / "cleanup.jsonl"):
+        key = row["arm"], row["batch"]
+        if key in audits or key not in required:
+            raise ValueError("unexpected or duplicate cleanup audit")
+        live = expected[key]["live_count"]
+        first = row["postings_after_first_vacuum"]
+        if (row["heap_live"] != live or row["postings_after_cleanup"] != live
+                or row["vacuum_retried"] != (first > live)
+                or not isinstance(row["retry_seconds"], (int, float)) or row["retry_seconds"] < 0):
+            raise ValueError("cleanup audit failed parity or retry rule")
+        audits[key] = row
+    if set(audits) != required:
+        raise ValueError("missing cleanup audit")
+
+
+
 def validate(directory, plan, arms, snapshots, *, late_timing=False, primary_window=None, primary_panel=None, plan_dir=None):
     scenario = plan["scenario"]
     expected = {(arm, batch["index"]): batch for arm in arms for batch in plan["batches"][:snapshots]}
@@ -72,6 +92,9 @@ def validate(directory, plan, arms, snapshots, *, late_timing=False, primary_win
         batches[key] = row
     if batches.keys() != expected.keys() or not (directory / "COMPLETE").is_file():
         raise ValueError("incomplete run ledger")
+
+    if scenario == "constant_r":
+        validate_cleanup_audits(directory, plan, arms, snapshots, expected)
 
     publications = {}
     for arm in (arm for arm in arms if arm not in CONTROLS):
