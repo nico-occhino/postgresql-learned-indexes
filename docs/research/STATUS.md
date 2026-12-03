@@ -1,5 +1,19 @@
 # PostgreSQL learned-index research status
 
+## Current R3 checkpoint — 2026-12-03 13:12 CET
+
+**Running:** Constant-R 26249136 on turin44 (0–6), 26249139 on turin40
+(7–13), and 26249140 on zenon37 (14–20). PBS reported each running;
+none has a completion or an accepted result yet. If 26249136 fails a
+correctness or integrity gate, the author directed cancellation of the
+later two; do not resubmit without authorization.
+
+**Complete:** all eight Shift IDS/OOD independent validator replays match
+the archived validation reports; see [results](R3_SHIFT_IDS_OOD_RESULTS.md).
+The A10 independent smoke analyzer is in progress. No author action is
+currently required.
+
+
 ## R3 Constant-R submission — 2026-12-03 12:58 CET
 
 **Queued:** author-approved primary windows 26249136 (batches 0–6),
