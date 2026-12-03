@@ -1,5 +1,27 @@
 # PostgreSQL learned-index research status
 
+## R3 Constant-R submission — 2026-12-03 12:58 CET
+
+**Queued:** author-approved primary windows 26249136 (batches 0–6),
+26249139 (7–13), 26249140 (14–20). PBS reported q_1d, eight AMD CPUs,
+96 GiB RAM, 65 GiB SSD scratch and 24 hours for each. Qdrant A10 jobs
+are separate. These are submitted jobs, not accepted results.
+
+**Gate and action:** retain the frozen stop rules. Verify each archive,
+cleanup audit, named plans, known answers and independent validator before
+analysis; stop the workload on correctness, integrity or resource failure.
+No additional author action is currently required. A10 independent analysis
+and the full Shift archive-validator replay remain outstanding.
+
+Source commit `cee9ea368ede47bd7bf25c20fd57838f6863baf8`; immutable
+stage `stage-r3-constant-cee9ea3.WwUYSMeq`; deployment manifest SHA-256
+`838f876e47c65f92b73539c289c179c062b283e352dbca416857a783da9738ef`;
+stage vector binary SHA-256
+`d12671f7fe2226f318474f65d1bd2190285f963600619293c7cf9c1bf5e32164`.
+The local pre-data gate used a separate rebuild; see
+[R3 Constant-R pre-data gate](R3_CONSTANT_R_PREDATA_GATE.md).
+
+
 ## Current A9.6e checkpoint — 2026-12-02
 
 **Completed and passed.** The one authorised independent rerun,
