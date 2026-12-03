@@ -1,0 +1,1822 @@
+{
+  "scope": "pipeline check only; validation smoke",
+  "smoke": "a10-smoke-d3ba978b28ff-26226878.pbs-m1.metacentrum.cz",
+  "seed": 20261204,
+  "resamples": 10000,
+  "family_sizes": {
+    "F-A": 11,
+    "F-B": 44
+  },
+  "gates": {
+    "W1/E1": {
+      "pass": true,
+      "filtered_transition_points": [
+        {
+          "batch": 0,
+          "set": "val_cor_0.1",
+          "from": 1000,
+          "to": 2000,
+          "reasons": {
+            "plan_switch": 3,
+            "widening_restart": 3
+          }
+        }
+      ],
+      "widening_restart_points": [],
+      "non_monotone_points": []
+    },
+    "W1/DLI-best": {
+      "pass": true,
+      "filtered_transition_points": [
+        {
+          "batch": 0,
+          "set": "val_cor_0.1",
+          "from": 1000,
+          "to": 2000,
+          "reasons": {
+            "plan_switch": 3,
+            "widening_restart": 3
+          }
+        }
+      ],
+      "widening_restart_points": [],
+      "non_monotone_points": []
+    },
+    "W2/E1": {
+      "pass": true,
+      "filtered_transition_points": [],
+      "widening_restart_points": [],
+      "non_monotone_points": []
+    },
+    "W2/DLI-best": {
+      "pass": true,
+      "filtered_transition_points": [],
+      "widening_restart_points": [],
+      "non_monotone_points": []
+    }
+  },
+  "points": [
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val",
+      "batch": 0,
+      "W": 3393.8789062500005,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_cor_0.01",
+      "batch": 0,
+      "W": 192.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_cor_0.1",
+      "batch": 0,
+      "W": 1123.890625,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.003",
+      "batch": 0,
+      "W": 26.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.01",
+      "batch": 0,
+      "W": 100.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.03",
+      "batch": 0,
+      "W": 289.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.1",
+      "batch": 0,
+      "W": 974.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.3",
+      "batch": 0,
+      "W": 1759.2435897435896,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_1",
+      "batch": 0,
+      "W": 3393.8789062500005,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val",
+      "batch": 1,
+      "W": 7282.2920673076915,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_cor_0.01",
+      "batch": 1,
+      "W": 251.0727272727273,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_cor_0.1",
+      "batch": 1,
+      "W": 1421.6164596273293,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.003",
+      "batch": 1,
+      "W": 39.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.01",
+      "batch": 1,
+      "W": 131.70360110803324,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.03",
+      "batch": 1,
+      "W": 366.4398888116748,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.1",
+      "batch": 1,
+      "W": 1178.8301369863013,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.3",
+      "batch": 1,
+      "W": 2923.24055913349,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_1",
+      "batch": 1,
+      "W": 7282.2920673076915,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val",
+      "batch": 2,
+      "W": 5654.361019736842,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_cor_0.01",
+      "batch": 2,
+      "W": 353.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_cor_0.1",
+      "batch": 2,
+      "W": 1833.9643099767081,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.003",
+      "batch": 2,
+      "W": 49.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.01",
+      "batch": 2,
+      "W": 186.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.03",
+      "batch": 2,
+      "W": 527.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.1",
+      "batch": 2,
+      "W": 1505.6171548117156,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.3",
+      "batch": 2,
+      "W": 3309.0710974880376,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_1",
+      "batch": 2,
+      "W": 5654.361019736842,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val",
+      "batch": 3,
+      "W": 9429.99162371134,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_cor_0.01",
+      "batch": 3,
+      "W": 386.4805520702635,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_cor_0.1",
+      "batch": 3,
+      "W": 2246.2678571428573,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.003",
+      "batch": 3,
+      "W": 64.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.01",
+      "batch": 3,
+      "W": 208.84046692607004,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.03",
+      "batch": 3,
+      "W": 594.7801047120417,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.1",
+      "batch": 3,
+      "W": 1853.7822580645166,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.3",
+      "batch": 3,
+      "W": 4449.404646260997,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_1",
+      "batch": 3,
+      "W": 9429.99162371134,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val",
+      "batch": 4,
+      "W": 7903.0109953703695,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_cor_0.01",
+      "batch": 4,
+      "W": 512.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_cor_0.1",
+      "batch": 4,
+      "W": 2682.014150943396,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.003",
+      "batch": 4,
+      "W": 75.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.01",
+      "batch": 4,
+      "W": 272.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.03",
+      "batch": 4,
+      "W": 786.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.1",
+      "batch": 4,
+      "W": 2226.0884955752213,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_0.3",
+      "batch": 4,
+      "W": 4794.015625,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "E1",
+      "set": "val_ind_1",
+      "batch": 4,
+      "W": 7903.0109953703695,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val",
+      "batch": 0,
+      "W": 3393.8789062500005,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_cor_0.01",
+      "batch": 0,
+      "W": 192.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_cor_0.1",
+      "batch": 0,
+      "W": 1123.890625,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.003",
+      "batch": 0,
+      "W": 26.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.01",
+      "batch": 0,
+      "W": 100.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.03",
+      "batch": 0,
+      "W": 289.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.1",
+      "batch": 0,
+      "W": 974.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.3",
+      "batch": 0,
+      "W": 1759.2435897435896,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_1",
+      "batch": 0,
+      "W": 3393.8789062500005,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val",
+      "batch": 1,
+      "W": 7101.745945411391,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_cor_0.01",
+      "batch": 1,
+      "W": 279.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_cor_0.1",
+      "batch": 1,
+      "W": 1566.25,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.003",
+      "batch": 1,
+      "W": 39.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.01",
+      "batch": 1,
+      "W": 145.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.03",
+      "batch": 1,
+      "W": 405.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.1",
+      "batch": 1,
+      "W": 1424.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.3",
+      "batch": 1,
+      "W": 2604.8046874999995,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_1",
+      "batch": 1,
+      "W": 7101.745945411391,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val",
+      "batch": 2,
+      "W": 5654.361019736842,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_cor_0.01",
+      "batch": 2,
+      "W": 353.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_cor_0.1",
+      "batch": 2,
+      "W": 1833.9643099767081,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.003",
+      "batch": 2,
+      "W": 49.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.01",
+      "batch": 2,
+      "W": 186.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.03",
+      "batch": 2,
+      "W": 527.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.1",
+      "batch": 2,
+      "W": 1505.6171548117156,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.3",
+      "batch": 2,
+      "W": 3309.0710974880376,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_1",
+      "batch": 2,
+      "W": 5654.361019736842,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val",
+      "batch": 3,
+      "W": 9386.786057692305,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_cor_0.01",
+      "batch": 3,
+      "W": 429.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_cor_0.1",
+      "batch": 3,
+      "W": 2272.56451303681,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.003",
+      "batch": 3,
+      "W": 64.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.01",
+      "batch": 3,
+      "W": 232.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.03",
+      "batch": 3,
+      "W": 661.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.1",
+      "batch": 3,
+      "W": 1853.7822580645166,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.3",
+      "batch": 3,
+      "W": 4222.761239035088,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_1",
+      "batch": 3,
+      "W": 9386.786057692305,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val",
+      "batch": 4,
+      "W": 7903.0109953703695,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_cor_0.01",
+      "batch": 4,
+      "W": 512.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_cor_0.1",
+      "batch": 4,
+      "W": 2682.014150943396,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.003",
+      "batch": 4,
+      "W": 75.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.01",
+      "batch": 4,
+      "W": 272.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.03",
+      "batch": 4,
+      "W": 786.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.1",
+      "batch": 4,
+      "W": 2226.0884955752213,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_0.3",
+      "batch": 4,
+      "W": 4794.015625,
+      "upper_bound": false
+    },
+    {
+      "workload": "W1",
+      "arm": "DLI-best",
+      "set": "val_ind_1",
+      "batch": 4,
+      "W": 7903.0109953703695,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val",
+      "batch": 0,
+      "W": 3393.8789062500005,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.003",
+      "batch": 0,
+      "W": 26.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.01",
+      "batch": 0,
+      "W": 100.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.03",
+      "batch": 0,
+      "W": 289.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.1",
+      "batch": 0,
+      "W": 974.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.3",
+      "batch": 0,
+      "W": 1759.2435897435896,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_1",
+      "batch": 0,
+      "W": 3393.8789062500005,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val",
+      "batch": 1,
+      "W": 5097.413454341317,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.003",
+      "batch": 1,
+      "W": 28.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.01",
+      "batch": 1,
+      "W": 85.83539094650206,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.03",
+      "batch": 1,
+      "W": 250.87116564417178,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.1",
+      "batch": 1,
+      "W": 826.0922625101708,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.3",
+      "batch": 1,
+      "W": 2225.7823033707864,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_1",
+      "batch": 1,
+      "W": 5097.413454341317,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val",
+      "batch": 2,
+      "W": 3239.209316037735,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.003",
+      "batch": 2,
+      "W": 27.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.01",
+      "batch": 2,
+      "W": 95.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.03",
+      "batch": 2,
+      "W": 282.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.1",
+      "batch": 2,
+      "W": 970.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.3",
+      "batch": 2,
+      "W": 2029.8370370370371,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_1",
+      "batch": 2,
+      "W": 3239.209316037735,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val",
+      "batch": 3,
+      "W": 4899.845898437499,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.003",
+      "batch": 3,
+      "W": 32.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.01",
+      "batch": 3,
+      "W": 88.90278884462153,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.03",
+      "batch": 3,
+      "W": 252.31888544891643,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.1",
+      "batch": 3,
+      "W": 886.0466200466201,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.3",
+      "batch": 3,
+      "W": 2436.651939655172,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_1",
+      "batch": 3,
+      "W": 4899.845898437499,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val",
+      "batch": 4,
+      "W": 3279.655997983871,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.003",
+      "batch": 4,
+      "W": 28.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.01",
+      "batch": 4,
+      "W": 90.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.03",
+      "batch": 4,
+      "W": 275.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.1",
+      "batch": 4,
+      "W": 970.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_0.3",
+      "batch": 4,
+      "W": 2026.9885583524026,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "E1",
+      "set": "val_ind_1",
+      "batch": 4,
+      "W": 3279.655997983871,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val",
+      "batch": 0,
+      "W": 3393.8789062500005,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.003",
+      "batch": 0,
+      "W": 26.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.01",
+      "batch": 0,
+      "W": 100.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.03",
+      "batch": 0,
+      "W": 289.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.1",
+      "batch": 0,
+      "W": 974.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.3",
+      "batch": 0,
+      "W": 1759.2435897435896,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_1",
+      "batch": 0,
+      "W": 3393.8789062500005,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val",
+      "batch": 1,
+      "W": 5048.931341240876,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.003",
+      "batch": 1,
+      "W": 28.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.01",
+      "batch": 1,
+      "W": 94.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.03",
+      "batch": 1,
+      "W": 276.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.1",
+      "batch": 1,
+      "W": 948.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.3",
+      "batch": 1,
+      "W": 2038.9402573529414,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_1",
+      "batch": 1,
+      "W": 5048.931341240876,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val",
+      "batch": 2,
+      "W": 3263.597848360656,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.003",
+      "batch": 2,
+      "W": 27.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.01",
+      "batch": 2,
+      "W": 95.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.03",
+      "batch": 2,
+      "W": 282.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.1",
+      "batch": 2,
+      "W": 970.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.3",
+      "batch": 2,
+      "W": 1735.712389380531,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_1",
+      "batch": 2,
+      "W": 3263.597848360656,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val",
+      "batch": 3,
+      "W": 4921.941735692771,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.003",
+      "batch": 3,
+      "W": 32.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.01",
+      "batch": 3,
+      "W": 99.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.03",
+      "batch": 3,
+      "W": 281.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.1",
+      "batch": 3,
+      "W": 986.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.3",
+      "batch": 3,
+      "W": 2035.14013671875,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_1",
+      "batch": 3,
+      "W": 4921.941735692771,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val",
+      "batch": 4,
+      "W": 3243.5641129032256,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.003",
+      "batch": 4,
+      "W": 28.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.01",
+      "batch": 4,
+      "W": 90.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.03",
+      "batch": 4,
+      "W": 275.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.1",
+      "batch": 4,
+      "W": 970.0,
+      "upper_bound": true
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_0.3",
+      "batch": 4,
+      "W": 1790.8029556650247,
+      "upper_bound": false
+    },
+    {
+      "workload": "W2",
+      "arm": "DLI-best",
+      "set": "val_ind_1",
+      "batch": 4,
+      "W": 3243.5641129032256,
+      "upper_bound": false
+    }
+  ],
+  "comparisons": [
+    {
+      "workload": "W1",
+      "set": "val_cor_0.01",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": true,
+      "R": 1.0468846739916022,
+      "ci95": [
+        1.0461733597323932,
+        1.04762225588361
+      ],
+      "ci_bonferroni": [
+        1.045878532767133,
+        1.047959705586486
+      ],
+      "decision": null,
+      "decision_before_bound_rule": null,
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "upper_bound_y": [
+        2,
+        4
+      ],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0,
+      "label": "descriptive (correlated filter)"
+    },
+    {
+      "workload": "W1",
+      "set": "val_cor_0.1",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": true,
+      "R": 1.0208862490623118,
+      "ci95": [
+        1.0116627826192661,
+        1.0296573089955994
+      ],
+      "ci_bonferroni": [
+        1.0073480492034432,
+        1.0335492270885622
+      ],
+      "decision": null,
+      "decision_before_bound_rule": null,
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [
+        1
+      ],
+      "upper_bound_y": [],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0,
+      "label": "descriptive (correlated filter)"
+    },
+    {
+      "workload": "W1",
+      "set": "val_ind_0.003",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": false,
+      "R": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "ci_bonferroni": [
+        1.0,
+        1.0
+      ],
+      "decision": "not decidable (upper bound)",
+      "decision_before_bound_rule": "not supported",
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "upper_bound_y": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0
+    },
+    {
+      "workload": "W1",
+      "set": "val_ind_0.01",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": false,
+      "R": 1.0456529995340718,
+      "ci95": [
+        1.0451051629918884,
+        1.0462129674840286
+      ],
+      "ci_bonferroni": [
+        1.0448628121159196,
+        1.0464574054273652
+      ],
+      "decision": "not decidable (upper bound)",
+      "decision_before_bound_rule": "not supported",
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "upper_bound_y": [
+        2,
+        4
+      ],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0
+    },
+    {
+      "workload": "W1",
+      "set": "val_ind_0.03",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": false,
+      "R": 1.046072942272368,
+      "ci95": [
+        1.0453979197993268,
+        1.046790990789148
+      ],
+      "ci_bonferroni": [
+        1.0450683335292856,
+        1.0470502235225325
+      ],
+      "decision": "not decidable (upper bound)",
+      "decision_before_bound_rule": "not supported",
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "upper_bound_y": [
+        2,
+        4
+      ],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0
+    },
+    {
+      "workload": "W1",
+      "set": "val_ind_0.1",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": false,
+      "R": 1.0362445794782011,
+      "ci95": [
+        1.0316719580853295,
+        1.0428003613717143
+      ],
+      "ci_bonferroni": [
+        1.0300372787019212,
+        1.0466606931089946
+      ],
+      "decision": "not decidable (upper bound)",
+      "decision_before_bound_rule": "not supported",
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [
+        1
+      ],
+      "upper_bound_y": [],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0
+    },
+    {
+      "workload": "W1",
+      "set": "val_ind_0.3",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": false,
+      "R": 0.9647784491615977,
+      "ci95": [
+        0.9308548741552009,
+        0.9947566899707133
+      ],
+      "ci_bonferroni": [
+        0.9141705074100688,
+        1.0096330103906341
+      ],
+      "decision": "not supported",
+      "decision_before_bound_rule": "not supported",
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [],
+      "upper_bound_y": [],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0
+    },
+    {
+      "workload": "W1",
+      "set": "val_ind_1",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": false,
+      "R": 0.9926080530915966,
+      "ci95": [
+        0.9769239456921724,
+        1.012782467100639
+      ],
+      "ci_bonferroni": [
+        0.9698906963831634,
+        1.0211497796749671
+      ],
+      "decision": "not supported",
+      "decision_before_bound_rule": "not supported",
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [],
+      "upper_bound_y": [],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0
+    },
+    {
+      "workload": "W2",
+      "set": "val_ind_0.01",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": false,
+      "R": 1.0507641980606002,
+      "ci95": [
+        1.0499370789248172,
+        1.0516056234411553
+      ],
+      "ci_bonferroni": [
+        1.049578153566209,
+        1.0519622642759343
+      ],
+      "decision": "not decidable (upper bound)",
+      "decision_before_bound_rule": "not supported",
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "upper_bound_y": [
+        2,
+        4
+      ],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0
+    },
+    {
+      "workload": "W2",
+      "set": "val_ind_0.03",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": false,
+      "R": 1.0507550027011026,
+      "ci95": [
+        1.0499565461346607,
+        1.051597089615094
+      ],
+      "ci_bonferroni": [
+        1.0496511389541305,
+        1.0520394055381534
+      ],
+      "decision": "not decidable (upper bound)",
+      "decision_before_bound_rule": "not supported",
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "upper_bound_y": [
+        2,
+        4
+      ],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0
+    },
+    {
+      "workload": "W2",
+      "set": "val_ind_0.1",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": false,
+      "R": 1.0607482695969899,
+      "ci95": [
+        1.0554382976654517,
+        1.067639799393248
+      ],
+      "ci_bonferroni": [
+        1.0536344069767585,
+        1.0713512917341022
+      ],
+      "decision": "not decidable (upper bound)",
+      "decision_before_bound_rule": "not supported",
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "upper_bound_y": [
+        2,
+        4
+      ],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0
+    },
+    {
+      "workload": "W2",
+      "set": "val_ind_0.3",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": false,
+      "R": 0.8717019425927037,
+      "ci95": [
+        0.8111381456203022,
+        0.9314047665145244
+      ],
+      "ci_bonferroni": [
+        0.7863384038771383,
+        0.954633980504266
+      ],
+      "decision": "supported",
+      "decision_before_bound_rule": "supported",
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [],
+      "upper_bound_y": [],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0
+    },
+    {
+      "workload": "W2",
+      "set": "val_ind_1",
+      "family": "F-A",
+      "baseline": "E1",
+      "metric": "work",
+      "exploratory": false,
+      "R": 0.997693791408619,
+      "ci95": [
+        0.978572916043843,
+        1.0159238943497597
+      ],
+      "ci_bonferroni": [
+        0.9722936303010982,
+        1.0255340159080932
+      ],
+      "decision": "not supported",
+      "decision_before_bound_rule": "not supported",
+      "attained": 4,
+      "attained_share": 1.0,
+      "batches": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "resamples_not_reached": 0,
+      "upper_bound_x": [],
+      "upper_bound_y": [],
+      "transition_bracket_x": 0,
+      "transition_bracket_y": 0
+    }
+  ]
+}

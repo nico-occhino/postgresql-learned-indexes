@@ -1,0 +1,51 @@
+{
+  "scope": "validation smoke only",
+  "gates": {
+    "W1/E1": {
+      "pass": true,
+      "filtered_transition_points": [
+        {
+          "batch": 0,
+          "set": "val_cor_0.1",
+          "from": 1000,
+          "to": 2000,
+          "reasons": {
+            "plan_switch": 3,
+            "widening_restart": 3
+          }
+        }
+      ],
+      "widening_restart_points": [],
+      "non_monotone_points": []
+    },
+    "W1/DLI-best": {
+      "pass": true,
+      "filtered_transition_points": [
+        {
+          "batch": 0,
+          "set": "val_cor_0.1",
+          "from": 1000,
+          "to": 2000,
+          "reasons": {
+            "plan_switch": 3,
+            "widening_restart": 3
+          }
+        }
+      ],
+      "widening_restart_points": [],
+      "non_monotone_points": []
+    },
+    "W2/E1": {
+      "pass": true,
+      "filtered_transition_points": [],
+      "widening_restart_points": [],
+      "non_monotone_points": []
+    },
+    "W2/DLI-best": {
+      "pass": true,
+      "filtered_transition_points": [],
+      "widening_restart_points": [],
+      "non_monotone_points": []
+    }
+  }
+}
