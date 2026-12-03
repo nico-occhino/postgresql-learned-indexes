@@ -1,5 +1,20 @@
 # PostgreSQL learned-index research status
 
+## Current R3 checkpoint — 2026-12-03 20:28 CET
+
+**Accepted:** Constant-R windows 26249136, 26249139 and 26249140 exited
+0, passed archive checksum verification and reproduced their independent
+validator reports byte for byte. Cleanup audits, named plans, known
+answers and brackets passed; the last prefix required one successful
+cleanup retry. See [gate evidence](R3_CONSTANT_R_GATE_RESULTS.md).
+No Constant-R performance analysis has been conducted in this checkpoint.
+
+**In progress:** the independently implemented A10 analyzer is being
+prepared for the author-authorized primary agreement input. The first
+local pre-data binary and cluster release binary differ in SHA-256, as
+recorded in the gate note. No author action is currently required.
+
+
 ## Current R3 checkpoint — 2026-12-03 13:12 CET
 
 **Running:** Constant-R 26249136 on turin44 (0–6), 26249139 on turin40
