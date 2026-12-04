@@ -1,6 +1,6 @@
 # PostgreSQL Task 4.3 — proposed protocol
 
-**READY FOR AUTHOR FREEZE; no primary data collected under this protocol.** Author approved the study scope on 4 December 2026. Job durations below are planning ceilings, not measured estimates; the feasibility gates must price and, if needed, split windows before submission. Freeze is a separate author decision. Qdrant A10 is the shared scientific reference, not a claim that the engines have the same physical execution model.
+**DRAFT — freeze package incomplete; no primary data collected under this protocol.** Author approved the study scope on 4 December 2026. Job durations below are planning ceilings, not measured estimates; the feasibility gates must price and, if needed, split windows before submission. Freeze is a separate author decision. Qdrant A10 is the shared scientific reference, not a claim that the engines have the same physical execution model.
 
 ## Shared inputs and estimators
 
@@ -45,4 +45,4 @@ All jobs use at most 24 h; no extension. The initial budget for each unknown-rat
 | Distribution | 2 arms × 3 node counts = 6, plus splits | ≤24 h; whole same-model nodes, only when per-job limits permit |
 | Feasibility | 100K filter rehearsal, memory-base/enforcement, 2-node distributed gate | Small jobs authorized within 8 CPUs, 96 GiB and 24 h per job |
 
-This document is ready for author review and freeze **of these rules**; it is not permission to run main jobs. The exact grids and staged configuration must be fixed from validation and appended before freeze, and the per-arm counting, two-node gate and resource projections remain mandatory pre-submission gates. If grids are not yet fixed when reviewed, the author must freeze the completed package rather than this incomplete configuration.
+This document is ready for author review, but is **not yet ready for freeze**: the exact validation-selected grids and staged configuration are not specified. The per-arm counting, two-node gate and resource projections are mandatory pre-submission gates. After the grids are fixed without test-panel tuning, the completed package can be submitted for the author to freeze; freeze itself does not authorize main jobs.

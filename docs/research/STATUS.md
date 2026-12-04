@@ -1,5 +1,15 @@
 # PostgreSQL learned-index research status
 
+## Current checkpoint — 4 December 2026
+
+**Completed:** The author accepted the Constant-R pre-data build deviation with disclosure. The three gated primary windows were analyzed; an independent raw-row check verified all 21 snapshot 50K means and the paired bootstraps. Results are in [R3_CONSTANT_R_RESULTS.md](R3_CONSTANT_R_RESULTS.md). The accepted limitation on linker, flags and libraries remains documented.
+
+**In progress:** Task 4.3 protocol and engineering. The draft specifies fixed-budget DLI filtering, memory caps and a research coordinator; it is not ready to freeze until validation-selected grids and immutable stage configuration are specified. The shared-plan reader, named-plan gate, deterministic merge and PBS allocation checks have local unit tests. These components do not yet constitute a runnable primary or 100K rehearsal.
+
+**Blocked:** Reliable per-request scored-vector counters for pgvector HNSW/IVFFlat have not been established. The network/SQL shard transport, local multi-instance gate, PBS 2-node feasibility script, memory-base measurement and cgroup enforcement gate remain to be implemented or validated. Whole-node allocation must fit the authorized per-job resource limits. No small or primary jobs have been submitted in this checkpoint.
+
+**Author action:** No action is needed to continue authorized engineering. Author freeze and separate authorization are required before main jobs.
+
 ## Current R3 checkpoint — 2026-12-03 20:28 CET
 
 **Accepted:** Constant-R windows 26249136, 26249139 and 26249140 exited
