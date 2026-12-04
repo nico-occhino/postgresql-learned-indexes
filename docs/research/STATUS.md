@@ -6,7 +6,7 @@
 
 **Running:** W3 named-panel coverage supplement 26281570 (one CPU, 32 GiB, four-hour limit). The earlier immutable stages miss mq/ids/ood; see [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
 
-**Running:** A8 primary path-coverage supplement 26281419 (one CPU, 32 GiB, two-hour limit). The immutable first census has a documented direct-run path defect for those entries; see [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
+**Failed:** A8 primary path-coverage supplement 26281419 reached 60/60 entries but exited 1 on the same JSON serialization defect; its partial output is unusable. See [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
 
 **Blocked:** exact-0.90 census 26281211 exited 1 during JSON serialization after scanning its inputs; its truncated output is unusable. The fix passed four tests, but no full retry is authorized under the stop rule. A8 and W3 supplements remain running and use the earlier serializer. No aggregate counts are available. See [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
 
