@@ -6,6 +6,8 @@
 
 **Completed:** Constant-R frozen analysis and independent check remain documented below. The A12 independent comparison and threshold rounding discrepancy are in [the review](A12_INDEPENDENT_REVIEW_2026-12-04.md).
 
+**Engineering:** The PBS worker-bootstrap primitives now select one nodefile rank per host, produce separated argument vectors and retain per-host worker logs; nine local tests pass. See [bootstrap evidence](TASK43_PBSDSH_BOOTSTRAP.md). Coordinator integration and the two-node PostgreSQL gate remain open.
+
 **Blocked:** Task 4.3 remains a draft pending the validation-selected grids, immutable stage and the engineering gates below. No main runs are authorized. The canonical 0.90 estimator is an author decision; no estimator was changed.
 
 **Author action:** No action needed for the running census; the canonical boundary rule and Task 4.3 freeze remain separate future decisions.

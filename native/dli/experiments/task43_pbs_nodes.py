@@ -60,3 +60,19 @@ def leader_slots(nodefile, expected_nodes, max_slots=8):
             leaders.append((host, rank))
             seen.add(host)
     return leaders
+
+
+def worker_commands(nodefile, expected_nodes, worker_script, log_dir, command):
+    """Build argument vectors; the caller owns launch, lifetime and cleanup.
+
+    Absolute staged paths avoid reliance on a pbsdsh task's sparse PATH.
+    Passing an argv, never a shell string, preserves argument boundaries.
+    """
+    from pathlib import PurePosixPath
+    if (not PurePosixPath(worker_script).is_absolute()
+            or not PurePosixPath(log_dir).is_absolute()
+            or not command or not PurePosixPath(command[0]).is_absolute()):
+        raise ValueError("worker, log directory and command must be absolute")
+    return [["pbsdsh", "-n", str(rank), "--", "/bin/bash", worker_script,
+             log_dir, host, *command]
+            for host, rank in leader_slots(nodefile, expected_nodes)]
