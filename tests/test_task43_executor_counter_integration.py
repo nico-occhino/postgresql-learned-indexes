@@ -76,6 +76,16 @@ class ExecutorCounterTest(unittest.TestCase):
             # Counter state belongs to this backend, not to the database.
             with psycopg.connect(DSN, autocommit=True) as peer:
                 self.assertEqual(peer.execute("SELECT task43_read()").fetchone()[0], 0)
+            # Reject an incompatible procedure rather than dispatching it
+            # with an unsafe binary calling convention.
+            with self.assertRaises(psycopg.errors.InvalidParameterValue):
+                db.execute(f"SELECT task43_distance({q},{q},'l2_norm(halfvec)'::regprocedure)")
+            db.execute("CREATE ROLE task43_guest")
+            db.execute("REVOKE EXECUTE ON FUNCTION cosine_distance(halfvec,halfvec) FROM PUBLIC")
+            db.execute("SET ROLE task43_guest")
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                db.execute(f"SELECT task43_distance({q},{q},{func})")
+            db.execute("RESET ROLE")
             db.remove_notice_handler(capture)
 
 
