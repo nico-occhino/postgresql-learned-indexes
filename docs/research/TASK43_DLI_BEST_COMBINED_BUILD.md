@@ -14,3 +14,9 @@ Built with GCC -O2 -ffp-contract=off -fPIC -shared against the isolated PostgreS
 - The source-profile unit tests reject unrecognized and mixed profiles before writing files. All test-owned servers were stopped.
 
 The combined build has not passed the full crash/WAL, concurrent publication and recycle suites; its multi-level DLI-best and counter interaction, 100K behavior, query plans, filtered gold, runtime and full request accounting remain to be independently validated. The default strict HNSW/IVFFlat filtered top-30 failure remains open. This build cannot yet be used as evidence for the 100K gate, and no new PBS benchmark was submitted.
+
+## Additional controlled recovery checks
+
+A separate combined **fault-injection test build**, SHA-256 e6ca375f976ad94c3ead81a6418eecbc4912030ec0a810bd86e3ed050b9763fb, passed the existing DLI-best interrupted-consolidation and committed-WAL recovery fixture; the threshold-VACUUM fixture covering MVCC-approved deletion, preserved buffer and interrupted/committed recovery; and the proportional-allocation fixture comparing E1-off output byte for byte with the E1 reference and validating work before VACUUM and after Generic WAL recovery. The metadata-recycle fixture passed its protected-root, older-snapshot, VACUUM, REINDEX, reservation crash and rollback/split checks. The DLI-best cleanup fixture passed its five-pinned-deletion retry and exact top-30 check.
+
+These are isolated local fixtures run with the fault hooks enabled, not the hash-identical release prototype and not exhaustive proof of correctness under all workloads. The separate release prototype above has no fault-hook string. No 100K rehearsal or PBS benchmark was run as part of these tests; all test-owned servers were stopped.
