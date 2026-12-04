@@ -47,6 +47,7 @@ class ShardQueryTest(unittest.TestCase):
             # Exercise each shared-payload predicate with a separately forced
             # sequential oracle. Index results are not inferred from its plan.
             filter_budget = {"hnsw": 1000, "ivfflat": 1, "dli": 1000}[method]
+            rerank = int(os.environ["TASK43_TEST_RERANK_LIMIT"]) if "TASK43_TEST_RERANK_LIMIT" in os.environ else None
             for field, column, threshold in (("r", "payload_r", 10000),
                                               ("r", "payload_r", 5000),
                                               ("r", "payload_r", 1000),
@@ -60,8 +61,8 @@ class ShardQueryTest(unittest.TestCase):
                         + column + " < %s ORDER BY distance, id LIMIT 30", (q, threshold)
                     ).fetchall()
                 self.assertEqual(audit_plan(db, method, filter_budget, "t_idx", q,
-                                            (field, threshold))["mode"], "ann")
-                actual = request(db, 0, method, filter_budget, q, (field, threshold))
+                                            (field, threshold), rerank)["mode"], "ann")
+                actual = request(db, 0, method, filter_budget, q, (field, threshold), rerank)
                 if actual.reply.rows != tuple(gold):
                     with db.transaction():
                         db.execute("SET LOCAL enable_seqscan=off")
@@ -80,7 +81,11 @@ class ShardQueryTest(unittest.TestCase):
                               halfvec_negative_inner_product(l2_normalize(embedding), l2_normalize(%s::halfvec))
                               FROM live WHERE id = ANY(%s) ORDER BY id""", (q, q, ids)).fetchall())
                 self.assertEqual(actual.reply.rows, tuple(gold), f"method={method} field={field} threshold={threshold}")
-                self.assertEqual(actual.executor_scored, len(gold))
+                if rerank is None:
+                    self.assertEqual(actual.executor_scored, len(gold))
+                else:
+                    self.assertGreaterEqual(actual.executor_scored, len(gold))
+                    self.assertLessEqual(actual.executor_scored, rerank)
             with self.assertRaises(ValueError):
                 request(db, 0, method, filter_budget, q, ("unsafe", 10))
         with psycopg.connect(DSN) as not_autocommit:
