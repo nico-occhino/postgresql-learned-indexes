@@ -2,6 +2,8 @@
 
 ## Current checkpoint — 4 December 2026: boundary census
 
+**Running:** PBS worker-launch preflight 26281341 (two nodes, two CPUs total, 8 GiB total, ten-minute limit); this is not the PostgreSQL 100K gate. See [feasibility manifest](TASK43_FEASIBILITY_MANIFEST.md).
+
 **Running:** read-only exact-0.90 census job 26281211, one CPU, 32 GiB, four-hour limit. It spans pinned primary/A12, A8, A9 and A10 manifests; no aggregate counts are available until the job finishes and its input coverage and errors are validated. See [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
 
 **Completed:** Constant-R frozen analysis and independent check remain documented below. The A12 independent comparison and threshold rounding discrepancy are in [the review](A12_INDEPENDENT_REVIEW_2026-12-04.md).
