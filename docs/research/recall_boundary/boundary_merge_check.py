@@ -52,7 +52,7 @@ def verify(manifests, original, supplement):
             cells.append({'identity':r['identity'],**x})
     return {'status':'incomplete' if incomplete else 'manifest group coverage passed',
             'expected_entries':len(expected),'scanned_entries':len(actual),
-            'resolved_original_errors':resolved,'incomplete':incomplete,
+            'original_errors':original['errors'], 'resolved_original_errors':resolved,'incomplete':incomplete,
             'exact_boundary_counts_by_study':dict(counts), 'selection_flip_counts_by_study':dict(flips),
             'boundary_cells':cells,'counting':'Manifest-entry counts; overlap across studies is not deduplicated.'}
 
