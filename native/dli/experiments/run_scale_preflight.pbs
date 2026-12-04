@@ -46,7 +46,7 @@ case "$PG_SCALE_PROBE" in
         # command runs here and pbsdsh starts the peer inside the PBS job.
         # Write on the peer itself: some PBS installations route pbsdsh stdout
         # through the job's spool rather than the launcher's redirection.
-        pbsdsh -n 1 bash -c 'python3 "$1" network "$2" "$3" 25432 > "$4"' \
+        pbsdsh -n 1 -- bash -c 'python3 "$1" network "$2" "$3" 25432 > "$4"' \
             _ "$probe" "${nodes[1]}" "${nodes[0]}" "$output/network-peer.jsonl" &
         peer=$!
         local_rc=0
