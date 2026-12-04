@@ -455,3 +455,9 @@ Both GitHub branch tips matched their local SHAs after a normal fast-forward pus
   Both archives were verified on storage and in WSL. Later windows remain
   pending the next-step discussion. See
   [the first-window results](R3_FIRST_WINDOW_RESULTS.md).
+
+## Task 4.3 input and plan-gate evidence — 4 December
+
+The checked shared-plan reader verified both payload arrays and all 168 W1 / 105 W2 registered test filtered-gold artifacts in place, including the correlated W1 sets, against plan file hashes and the plan hashes recorded by the A10 source jobs. W1 plan SHA-256 `11e06ea47b2d8cefc30118d4bf5ba8b83c8448b1113f9643b8729082dbc1a907`; W2 `712b93569570169bffeaa1de0bb8c056b1e5f66522c3cfeafbffa7d0a277b05e`. This checks input integrity and structure, not cross-engine gold equivalence or recall.
+
+The named-plan gate passed a real isolated PostgreSQL 18 test with a temporary table: forced sequential and B-tree index plans were recognized. This is a gate-parser integration check, not a DLI or HNSW search correctness test. Thirteen pure-function tests and four existing cgroup-preflight tests passed; the opt-in PostgreSQL test passed separately. The local disposable PostgreSQL server was stopped. No PBS job was submitted.
