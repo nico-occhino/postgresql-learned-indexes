@@ -26,3 +26,7 @@ After the first run's incomplete peer telemetry and the failed retry, the author
 ### First launcher preflight failed: scheduler placement
 
 Job 26281341 exited 1 after two seconds. Its staged inputs passed SHA-256 checks, but no worker was launched: the nodefile allocation guard rejected the request because PBS placed both chunks on the same host, as confirmed by exec_host elmo2-3/10+elmo2-3/13. The job requested two chunks without place=scatter, which does not guarantee distinct hosts. No PostgreSQL or research data was touched. This is a placement failure, not a passing multi-node test. One corrected infrastructure retry will explicitly request place=scatter and retain the same guard, source and resource limits; the retry outcome will be recorded separately.
+
+### Scatter-placement retry
+
+Submitted job 26281356.pbs-m1.metacentrum.cz from unchanged source commit 8df2882, stage task43-bootstrap-scatter-8df2882-jqfB0C. It requests place=scatter, two one-CPU/four-GiB chunks and ten minutes. Outcome and log/hash checks are pending. It is the one documented infrastructure retry; a further failure stops this preflight for review.

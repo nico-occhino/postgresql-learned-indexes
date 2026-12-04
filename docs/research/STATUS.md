@@ -2,7 +2,7 @@
 
 ## Current checkpoint — 4 December 2026: boundary census
 
-**Failed:** PBS worker-launch preflight 26281341 exited 1 because both requested chunks landed on one host. The allocation guard rejected the run before worker launch. One infrastructure retry with explicit scatter placement is being prepared; see [feasibility manifest](TASK43_FEASIBILITY_MANIFEST.md). This is not the PostgreSQL 100K gate.
+**Failed:** PBS worker-launch preflight 26281341 exited 1 because both requested chunks landed on one host. The allocation guard rejected the run before worker launch. One infrastructure retry with explicit scatter placement is running as job 26281356; see [feasibility manifest](TASK43_FEASIBILITY_MANIFEST.md). This is not the PostgreSQL 100K gate.
 
 **Running:** read-only exact-0.90 census job 26281211, one CPU, 32 GiB, four-hour limit. It spans pinned primary/A12, A8, A9 and A10 manifests; no aggregate counts are available until the job finishes and its input coverage and errors are validated. See [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
 
