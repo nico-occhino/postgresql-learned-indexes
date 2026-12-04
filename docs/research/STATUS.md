@@ -4,6 +4,8 @@
 
 **Completed:** PBS worker-launch preflight 26281356 passed on two distinct nodes, with both logs and all input/output hashes verified. The first job 26281341 failed because both chunks landed on one host; the successful infrastructure retry used scatter placement. See [feasibility manifest](TASK43_FEASIBILITY_MANIFEST.md). This is not the PostgreSQL 100K gate.
 
+**Running:** A8 primary path-coverage supplement 26281419 (one CPU, 32 GiB, two-hour limit). The immutable first census has a documented direct-run path defect for those entries; see [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
+
 **Running:** read-only exact-0.90 census job 26281211, one CPU, 32 GiB, four-hour limit. It spans pinned primary/A12, A8, A9 and A10 manifests; no aggregate counts are available until the job finishes and its input coverage and errors are validated. See [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
 
 **Completed:** Constant-R frozen analysis and independent check remain documented below. The A12 independent comparison and threshold rounding discrepancy are in [the review](A12_INDEPENDENT_REVIEW_2026-12-04.md).
