@@ -17,6 +17,21 @@ class BoundaryTests(unittest.TestCase):
                 self.assertEqual({x['panel'] for x in hits},{'mq','ids','ood'})
             finally: boundary_scan.ROOT=old
 
+    def test_float_rounding_can_flip_exact_boundary_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old=boundary_scan.ROOT; boundary_scan.ROOT=Path(tmp)
+            try:
+                d=Path(tmp)/'run'/'batch_01'; d.mkdir(parents=True)
+                rows=[{'query':q,'set':'test','budget':budget,'policy':'hnsw_ef','recall30_g1':hits}
+                      for budget,hits in ((10,27),(20,30)) for q in range(1000)]
+                (d/'rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
+                hits,_=boundary_scan.scan('A12',{'dir':str(d.parent),'arm':'HNSW','workload':'W1'})
+                self.assertEqual(hits[0]['hits'],27000)
+                self.assertEqual(hits[0]['first_exact'],10)
+                self.assertEqual(hits[0]['first_float'],20)
+                self.assertTrue(hits[0]['selection_flips'])
+            finally: boundary_scan.ROOT=old
+
     def test_a8_manifest_can_point_directly_at_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             old=boundary_scan.ROOT; boundary_scan.ROOT=Path(tmp)
