@@ -42,7 +42,7 @@ def scan(study,run):
                 if allowed and panel not in allowed: continue
                 if run.get('panel') and panel != run['panel']: continue
                 if batch_allow and b not in batch_allow: continue
-                if study in ('A12','A10') and b == 0 and run.get('workload') != 'W3': continue
+                if study in ('A12','A8','A10') and b == 0 and run.get('workload') != 'W3': continue
                 pol=row.get('policy')
                 if arm in POLICY and pol is not None and pol != POLICY[arm]: continue
                 k=int(row.get('k_eff',30)); q=int(row['query']); budget=int(row['budget'])
