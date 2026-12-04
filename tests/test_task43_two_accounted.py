@@ -2,7 +2,8 @@
 import os
 import unittest
 
-from native.dli.experiments.distributed_coordinator import fanout, shard_for
+from native.dli.experiments.distributed_coordinator import shard_for
+from native.dli.experiments.task43_coordinator import coordinate
 from native.dli.experiments.task43_plan_gate import require_plan
 from native.dli.experiments.task43_shard_query import audit_plan, prepare, request
 
@@ -37,12 +38,13 @@ class TwoAccountedTest(unittest.TestCase):
                 require_plan(plan, relation="live")
                 exact.extend(db.execute(EXACT, (Q, Q)).fetchall())
         expected = sorted(exact, key=lambda x: (x[1], x[0]))[:30]
-        result = fanout([lambda: request(connections[0], 0, "hnsw", 1000, Q).reply,
-                         lambda: request(connections[1], 1, "hnsw", 1000, Q).reply])
+        result = coordinate(connections, "hnsw", 1000, Q)
         self.assertEqual(result["rows"], expected)
         self.assertEqual(result["scored_total"], sum(result["shard_scored"]))
         self.assertTrue(all(x > 30 for x in result["shard_scored"]))
         self.assertTrue(all(x > 0 for x in result["shard_server_ns"]))
+        self.assertEqual(result["executor_scored"], [30, 30])
+        self.assertEqual(result["scored_total"], sum(result["index_scored"]) + 60)
         for db in connections:
             self.assertEqual(db.execute("SHOW hnsw.trace_scored").fetchone()[0], "off")
             self.assertEqual(db.execute("SHOW enable_seqscan").fetchone()[0], "on")
