@@ -42,3 +42,21 @@ def probe_hosts(hosts, runner=subprocess.run):
         results[host] = model_from_lscpu(completed.stdout)
     validate_models(results)
     return results
+
+
+def leader_slots(nodefile, expected_nodes, max_slots=8):
+    """Return the first PBS rank per host, in nodefile order.
+
+    pbsdsh rank indices refer to slots, not unique hosts. Launching every
+    slot would start duplicate servers; allocation validation also rejects
+    uneven or oversized requests before returning any launch commands.
+    """
+    allocation(nodefile, expected_nodes, max_slots)
+    hosts = [line.strip() for line in nodefile.splitlines() if line.strip()]
+    seen = set()
+    leaders = []
+    for rank, host in enumerate(hosts):
+        if host not in seen:
+            leaders.append((host, rank))
+            seen.add(host)
+    return leaders
