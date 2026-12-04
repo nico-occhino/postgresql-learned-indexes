@@ -6,7 +6,7 @@ from native.dli.experiments.distributed_coordinator import merge_replies
 from native.dli.experiments.task43_shard_query import request
 
 
-def coordinate(connections, method, budget, query, predicate=None, *, request_fn=request):
+def coordinate(connections, method, budget, query, predicate=None, *, rerank_limit=None, request_fn=request):
     """Issue one request per connection and retain each work component.
 
     This measures client wall time including fan-out and merge. It does not
@@ -18,7 +18,9 @@ def coordinate(connections, method, budget, query, predicate=None, *, request_fn
 
     def invoke(item):
         shard, connection = item
-        return request_fn(connection, shard, method, budget, query, predicate)
+        if rerank_limit is None:
+            return request_fn(connection, shard, method, budget, query, predicate)
+        return request_fn(connection, shard, method, budget, query, predicate, rerank_limit)
 
     with ThreadPoolExecutor(max_workers=len(connections)) as pool:
         responses = list(pool.map(invoke, enumerate(connections)))

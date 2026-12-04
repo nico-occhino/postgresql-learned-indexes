@@ -16,6 +16,16 @@ class AccountedCoordinatorTests(unittest.TestCase):
         self.assertEqual(result["executor_scored"], [1, 1])
         self.assertEqual(result["rows"], sorted([(points[0], 0.1), (points[1], 0.1)]))
 
+    def test_explicit_rerank_is_forwarded_and_counted(self):
+        def fake(_connection, shard, _method, _budget, _query, predicate, rerank):
+            self.assertEqual(predicate, ("r", 100))
+            self.assertEqual(rerank, 1000)
+            return AccountedReply(ShardReply(shard, ((1, 0.1),), 1030, 2), 30, 1000, 5)
+        result = coordinate([object()], "hnsw", 50, "[1,0]", ("r", 100),
+                            rerank_limit=1000, request_fn=fake)
+        self.assertEqual(result["scored_total"], 1030)
+        self.assertEqual(result["executor_scored"], [1000])
+
     def test_reject_shared_connection_and_bad_work(self):
         connection = object()
         with self.assertRaises(ValueError):

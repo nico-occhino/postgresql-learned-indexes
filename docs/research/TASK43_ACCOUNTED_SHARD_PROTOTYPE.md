@@ -19,3 +19,7 @@ Tests `tests.test_task43_shard_query_integration` (set `TASK43_TEST_METHOD` to h
 ## Accounted coordinator entry point
 
 The experimental `task43_coordinator.coordinate` entry point now accepts one distinct dedicated connection per shard, runs requests concurrently, merges by cosine distance and ID, and retains per-shard index counts, explicit executor counts, shard server times, shard client times and end-to-end client time. It fails on reused connections, missing shards or inconsistent work sums. Two pure known-answer tests passed. A repeated two-instance HNSW fixture used this entry point and matched the independent sequential top-30, with 30 explicit result-projection evaluations per shard and positive per-shard times. This does not resolve the filtered HNSW/IVFFlat rank-30 inversion documented in [the filtered fixture finding](TASK43_FILTERED_FIXTURE_FINDING.md).
+
+## Explicit coordinator rerank diagnostic
+
+The coordinator now forwards an explicitly requested rerank limit to every shard and includes the extra executor scoring in the reported totals; the default request remains unchanged. Three coordinator unit tests passed. A fresh two-instance local HNSW fixture compared a filtered, 1,000-candidate rerank with the forced sequential shard oracle and matched its merged top 30; the index-plus-executor counts summed correctly. This is diagnostic evidence on 400 synthetic rows, not a 100K distributed gate or evidence that the default ANN top-30 is exact.
