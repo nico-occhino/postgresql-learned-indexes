@@ -23,3 +23,23 @@ def recall_g1(returned_ids, tie_ids, k_eff):
         raise ValueError("tie set cannot contain fewer IDs than effective k")
     hits = len(set(returned).intersection(ties))
     return {"hits": hits, "k_eff": k_eff, "recall": hits / k_eff, "excluded": False}
+
+
+def require_eligible(returned_ids, live_ids, payload, threshold):
+    """Reject IDs that cannot satisfy the shared A10 integer predicate.
+
+    IDs are one-based; payload row zero belongs to ID one. The caller must
+    independently verify that both the live set and payload match the pinned
+    plan. Do not repair invalid results or hide underfill here.
+    """
+    if type(threshold) is not int or not 0 <= threshold <= 10000:
+        raise ValueError("invalid payload threshold")
+    seen = set()
+    for point_id in returned_ids:
+        if (type(point_id) is not int or point_id <= 0 or point_id > len(payload)
+                or point_id in seen or point_id not in live_ids):
+            raise ValueError("returned ID is invalid, duplicate, or not live")
+        value = payload[point_id - 1]
+        if type(value) is not int or not 0 <= value < 10000 or value >= threshold:
+            raise ValueError("returned ID fails the payload predicate")
+        seen.add(point_id)

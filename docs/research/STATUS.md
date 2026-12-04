@@ -10,6 +10,8 @@
 
 **Completed:** Constant-R frozen analysis and independent check remain documented below. The A12 independent comparison and threshold rounding discrepancy are in [the review](A12_INDEPENDENT_REVIEW_2026-12-04.md).
 
+**Engineering:** Shared-plan filtered result eligibility now rejects dead, duplicate, out-of-range and predicate-failing IDs; six G1/eligibility unit tests pass. It still needs integration with the 100K rehearsal driver. See [eligibility fixture](TASK43_FILTER_ELIGIBILITY.md).
+
 **Engineering:** A fail-closed process I/O snapshot and delta helper now separates PostgreSQL read bytes from major fault events; eight local memory/accounting tests pass. See [process I/O evidence](TASK43_PROCESS_IO.md). Complete process-set discovery, cgroup enforcement and measured B remain open.
 
 **Engineering:** The PBS worker-bootstrap primitives now select one nodefile rank per host, produce separated argument vectors and retain per-host worker logs; nine local tests pass. See [bootstrap evidence](TASK43_PBSDSH_BOOTSTRAP.md). Coordinator integration and the two-node PostgreSQL gate remain open.
