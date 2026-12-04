@@ -1,0 +1,7 @@
+# Task 4.3 two-instance temporal DLI smoke
+
+4 December 2026. A local disposable fixture started two independent PostgreSQL 18 servers, installed vector, LMI and DLI, and split 400 synthetic halfvec rows by splitmix64(id) modulo 2. Each server used a named temporal DLI index. A client fanned out concurrent requests, obtained each scan's positive DLI trace with zero fallback, and merged the returned rows. The merged top 30 matched the union of each shard's forced sequential top-30 on this fixture; summed index scores equaled the per-shard sum. Both servers were stopped.
+
+This is **buffer-only**, because the fixture does not train or publish learned levels. It is not a DLI-best test, a real network or multi-node test, or evidence that executor distance calls and server timing are fully accounted for. The coordinator's server-time field is zero only as an explicit fixture placeholder and must not be used in experiments. The test uses the local combined counter-prototype vector library and existing DLI trace, not the frozen benchmark release. The test does not establish WAL, crash, concurrent writes, VACUUM or production-scale behavior.
+
+Opt-in command: `python -m unittest -v tests.test_task43_two_dli`, with `TASK43_TEST_DSN_1` and `TASK43_TEST_DSN_2` set to two fresh disposable instances containing the research extensions. It creates extensions, tables and indexes. No PBS job was submitted.
