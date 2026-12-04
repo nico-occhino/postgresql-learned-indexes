@@ -4,7 +4,7 @@
 
 **Completed:** The author accepted the Constant-R pre-data build deviation with disclosure. The three gated primary windows were analyzed; an independent raw-row check verified all 21 snapshot 50K means and the paired bootstraps. Results are in [R3_CONSTANT_R_RESULTS.md](R3_CONSTANT_R_RESULTS.md). The accepted limitation on linker, flags and libraries remains documented.
 
-**Running or queued:** two-node network-only preflight 26276878, ten-minute request; see [manifest](TASK43_FEASIBILITY_MANIFEST.md). This is not the 100K PostgreSQL gate.
+**Running or queued:** two-node network-only preflight retry 26276939, ten-minute request; the first job exited 0 but left peer telemetry empty; see [manifest](TASK43_FEASIBILITY_MANIFEST.md). This is not the 100K PostgreSQL gate.
 
 **In progress:** Task 4.3 protocol and engineering. The draft specifies fixed-budget DLI filtering, memory caps and a research coordinator; it is not ready to freeze until validation-selected grids and immutable stage configuration are specified. The shared-plan reader, named-plan gate, deterministic merge, PBS allocation checks and research HNSW scan-counter prototype have local tests. These components do not yet constitute a runnable primary or 100K rehearsal.
 
