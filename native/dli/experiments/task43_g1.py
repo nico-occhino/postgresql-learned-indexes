@@ -43,3 +43,10 @@ def require_eligible(returned_ids, live_ids, payload, threshold):
         if type(value) is not int or not 0 <= value < 10000 or value >= threshold:
             raise ValueError("returned ID fails the payload predicate")
         seen.add(point_id)
+
+
+def verified_filtered_recall(returned_ids, tie_ids, k_eff, live_ids, payload, threshold):
+    """Check eligibility before any returned IDs contribute to G1 recall."""
+    returned = list(returned_ids)
+    require_eligible(returned, live_ids, payload, threshold)
+    return recall_g1(returned, tie_ids, k_eff)
