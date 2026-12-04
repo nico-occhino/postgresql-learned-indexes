@@ -64,7 +64,9 @@ def scan(study,run):
         fm=arr.mean(axis=0)
         totals=[sum(grid[b][q][0] for q in ids) for b in budgets]
         exact=[10*t >= 9*k*len(ids) for t in totals]
-        float_yes=[x >= .9 for x in fm]
+        # NumPy scalar booleans are not JSON serializable, even though their
+        # printed representation looks like an ordinary Python bool.
+        float_yes=[bool(x >= .9) for x in fm]
         first_exact=next((b for b,v in zip(budgets,exact) if v),None)
         first_float=next((b for b,v in zip(budgets,float_yes) if v),None)
         for i,b in enumerate(budgets):

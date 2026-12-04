@@ -30,6 +30,7 @@ class BoundaryTests(unittest.TestCase):
                 self.assertEqual(hits[0]['first_exact'],10)
                 self.assertEqual(hits[0]['first_float'],20)
                 self.assertTrue(hits[0]['selection_flips'])
+                json.dumps(hits, allow_nan=False)
             finally: boundary_scan.ROOT=old
 
     def test_a8_manifest_can_point_directly_at_run(self):

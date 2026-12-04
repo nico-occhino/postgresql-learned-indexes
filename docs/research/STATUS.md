@@ -8,7 +8,7 @@
 
 **Running:** A8 primary path-coverage supplement 26281419 (one CPU, 32 GiB, two-hour limit). The immutable first census has a documented direct-run path defect for those entries; see [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
 
-**Running:** read-only exact-0.90 census job 26281211, one CPU, 32 GiB, four-hour limit. It spans pinned primary/A12, A8, A9 and A10 manifests; no aggregate counts are available until the job finishes and its input coverage and errors are validated. See [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
+**Blocked:** exact-0.90 census 26281211 exited 1 during JSON serialization after scanning its inputs; its truncated output is unusable. The fix passed four tests, but no full retry is authorized under the stop rule. A8 and W3 supplements remain running and use the earlier serializer. No aggregate counts are available. See [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
 
 **Completed:** Constant-R frozen analysis and independent check remain documented below. The A12 independent comparison and threshold rounding discrepancy are in [the review](A12_INDEPENDENT_REVIEW_2026-12-04.md).
 
@@ -20,7 +20,7 @@
 
 **Blocked:** Task 4.3 remains a draft pending the validation-selected grids, immutable stage and the engineering gates below. No main runs are authorized. The canonical 0.90 estimator is an author decision; no estimator was changed.
 
-**Author action:** No action needed for the running census; the canonical boundary rule and Task 4.3 freeze remain separate future decisions.
+**Author action:** Decide whether to authorize a corrected full census after the serialization failure. The canonical boundary rule and Task 4.3 freeze remain separate decisions.
 
 ## Current checkpoint — 4 December 2026
 
