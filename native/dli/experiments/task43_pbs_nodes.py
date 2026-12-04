@@ -1,0 +1,44 @@
+"""Validate a PBS nodefile and same-model hosts before a distributed rehearsal."""
+from collections import Counter
+import re
+import subprocess
+
+HOST = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]*$")
+
+
+def allocation(nodefile, expected_nodes, max_slots=8):
+    lines = [line.strip() for line in nodefile.splitlines() if line.strip()]
+    if any(not HOST.fullmatch(host) for host in lines):
+        raise ValueError("invalid hostname in PBS nodefile")
+    counts = Counter(lines)
+    if len(counts) != expected_nodes or len(lines) > max_slots:
+        raise ValueError("node or CPU allocation outside authorized limits")
+    if len(set(counts.values())) != 1:
+        raise ValueError("uneven per-node CPU allocation")
+    return dict(sorted(counts.items()))
+
+
+def model_from_lscpu(output):
+    models = [line.split(":", 1)[1].strip() for line in output.splitlines()
+              if line.startswith("Model name:")]
+    if len(models) != 1 or not models[0]:
+        raise ValueError("CPU model missing or ambiguous")
+    return models[0]
+
+
+def validate_models(models):
+    if not models or len(set(models.values())) != 1:
+        raise ValueError("mixed or missing CPU models")
+    return next(iter(models.values()))
+
+
+def probe_hosts(hosts, runner=subprocess.run):
+    results = {}
+    for host in hosts:
+        if not HOST.fullmatch(host):
+            raise ValueError("invalid host")
+        completed = runner(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+                            host, "lscpu"], check=True, capture_output=True, text=True)
+        results[host] = model_from_lscpu(completed.stdout)
+    validate_models(results)
+    return results
