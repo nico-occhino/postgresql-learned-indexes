@@ -18,7 +18,7 @@ def expected_groups(study, run):
     if study == 'A10': return 20*len(run['sets'])
     raise ValueError('unknown study')
 
-def verify(manifests, original, supplement):
+def verify(manifests, original, supplement, w3_supplement=None):
     expected={}
     for study, entries in manifests.items():
         for r in entries:
@@ -35,6 +35,16 @@ def verify(manifests, original, supplement):
         if k not in original_errors: raise ValueError('supplement does not replace an original error')
         if k in actual: raise ValueError('supplement would overwrite accepted data')
         actual[k]=r;resolved.append(original_errors[k])
+    w3_supplement = w3_supplement or {'runs':[], 'errors':[]}
+    replaced_zero_groups=[]
+    for r in w3_supplement['runs']:
+        k=key(r['identity'])
+        if k not in expected or r['identity'].get('workload') != 'W3':
+            raise ValueError('unexpected W3 supplement identity')
+        if k in actual and actual[k]['groups'] != 0:
+            raise ValueError('W3 supplement would overwrite nonempty data')
+        if k in actual: replaced_zero_groups.append(actual[k]['identity'])
+        actual[k]=r
     incomplete=[]
     for k,(ident,groups) in expected.items():
         if k not in actual:
@@ -44,6 +54,7 @@ def verify(manifests, original, supplement):
                                'expected':groups,'observed':actual[k]['groups']})
     for k in actual.keys()-expected.keys(): incomplete.append({'identity':actual[k]['identity'],'reason':'unexpected scan'})
     for e in supplement['errors']: incomplete.append({'identity':e['identity'],'reason':e['error']})
+    for e in w3_supplement['errors']: incomplete.append({'identity':e['identity'],'reason':e['error']})
     counts=collections.Counter(); flips=collections.Counter(); cells=[]
     for r in actual.values():
         for x in r['exact_boundary_cells']:
@@ -52,7 +63,8 @@ def verify(manifests, original, supplement):
             cells.append({'identity':r['identity'],**x})
     return {'status':'incomplete' if incomplete else 'manifest group coverage passed',
             'expected_entries':len(expected),'scanned_entries':len(actual),
-            'original_errors':original['errors'], 'resolved_original_errors':resolved,'incomplete':incomplete,
+            'original_errors':original['errors'], 'resolved_original_errors':resolved,
+            'replaced_zero_group_entries':replaced_zero_groups,'incomplete':incomplete,
             'exact_boundary_counts_by_study':dict(counts), 'selection_flip_counts_by_study':dict(flips),
             'boundary_cells':cells,'counting':'Manifest-entry counts; overlap across studies is not deduplicated.'}
 
@@ -60,4 +72,5 @@ if __name__ == '__main__':
     with open(sys.argv[1]) as f: manifests=json.load(f)
     with open(sys.argv[2]) as f: original=json.load(f)
     with open(sys.argv[3]) as f: supplement=json.load(f)
-    with open(sys.argv[4],'x') as f:json.dump(verify(manifests,original,supplement),f,indent=2,allow_nan=False);f.write('\n')
+    with open(sys.argv[4]) as f: w3_supplement=json.load(f)
+    with open(sys.argv[5],'x') as f:json.dump(verify(manifests,original,supplement,w3_supplement),f,indent=2,allow_nan=False);f.write('\n')

@@ -21,4 +21,16 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(result['status'],'incomplete')
         self.assertEqual(result['incomplete'][0]['observed'],19)
 
+    def test_w3_supplement_replaces_only_zero_group_entry(self):
+        run={'dir':'$ROOT/x/run','workload':'W3','arm':'E1','seed':1}
+        ident=identity('A12',run)
+        old={'runs':[{'identity':ident,'groups':0,'exact_boundary_cells':[]}],'errors':[]}
+        empty={'runs':[],'errors':[]}
+        new={'runs':[{'identity':ident,'groups':60,'exact_boundary_cells':[]}],'errors':[]}
+        result=verify({'A12':[run]},old,empty,new)
+        self.assertEqual(result['status'],'manifest group coverage passed')
+        self.assertEqual(result['replaced_zero_group_entries'],[ident])
+        old['runs'][0]['groups']=1
+        with self.assertRaises(ValueError): verify({'A12':[run]},old,empty,new)
+
 if __name__ == '__main__':unittest.main()
