@@ -40,7 +40,9 @@ def scan(study,run):
         with file.open() as f:
             for line in f:
                 row=json.loads(line); b=int(row.get('batch',batch)); panel=row.get('set','')
-                if not panel.startswith('test'): continue
+                if not (panel.startswith('test') or
+                        (run.get('workload') == 'W3' and panel in ('mq','ids','ood'))):
+                    continue
                 if allowed and panel not in allowed: continue
                 if run.get('panel') and panel != run['panel']: continue
                 if batch_allow and b not in batch_allow: continue

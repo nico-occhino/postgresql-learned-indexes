@@ -4,6 +4,19 @@ os.environ.setdefault('A12_ROOT', tempfile.gettempdir())
 import boundary_scan
 
 class BoundaryTests(unittest.TestCase):
+    def test_w3_named_panels_are_included(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old=boundary_scan.ROOT; boundary_scan.ROOT=Path(tmp)
+            try:
+                d=Path(tmp)/'run'/'batch_00'; d.mkdir(parents=True)
+                rows=[{'query':q,'set':panel,'budget':10,'policy':'hnsw_ef','recall30_g1':27}
+                      for panel in ('mq','ids','ood') for q in range(10)]
+                (d/'rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
+                hits,groups=boundary_scan.scan('A12',{'dir':str(d.parent),'arm':'HNSW','workload':'W3'})
+                self.assertEqual(groups,3)
+                self.assertEqual({x['panel'] for x in hits},{'mq','ids','ood'})
+            finally: boundary_scan.ROOT=old
+
     def test_a8_manifest_can_point_directly_at_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             old=boundary_scan.ROOT; boundary_scan.ROOT=Path(tmp)
