@@ -1,0 +1,23 @@
+{
+  "batches": 21,
+  "queries_per_batch": 1000,
+  "per_batch_mean_checks": 84,
+  "bootstrap_checks": {
+    "pg_minus_qdrant_recall": {
+      "mean": -0.0007650793650793651,
+      "ci95": [
+        -0.0013047619047619047,
+        -0.00022380952380952394
+      ]
+    },
+    "pg_minus_qdrant_scored": {
+      "mean": 7.429333333333333,
+      "ci95": [
+        -6.241173809523806,
+        21.089376190476187
+      ]
+    }
+  },
+  "mismatches": [],
+  "pass": true
+}
