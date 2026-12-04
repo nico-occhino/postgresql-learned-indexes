@@ -30,7 +30,13 @@ class ShardQueryTest(unittest.TestCase):
                 "dli": """CREATE INDEX t_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops)
                           WITH (temporal=true)""",
             }
+            if method == "dli" and os.environ.get("TASK43_TEST_DLI_BEST") == "1":
+                create[method] = create[method].replace(
+                    "WITH (temporal=true)", "WITH (temporal=true,track_live=true)")
             db.execute(create[method])
+            if method == "dli" and os.environ.get("TASK43_TEST_DLI_BEST") == "1":
+                db.execute("SET dli.temporal_consolidate=on")
+                db.execute("SET dli.temporal_allocation=proportional")
             db.execute("ANALYZE live")
             prepare(db)
             q = "[1,0.2,0.1]"
