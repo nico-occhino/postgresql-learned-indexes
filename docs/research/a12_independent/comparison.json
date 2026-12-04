@@ -1,0 +1,145 @@
+{
+  "cells_independent": 57,
+  "cells_reference": 57,
+  "break_even_independent": 45,
+  "break_even_reference": 45,
+  "checks": 1061,
+  "max_relative_difference": 0.0032327449979670294,
+  "mismatch_count": 11,
+  "mismatches": [
+    {
+      "key": [
+        "W1",
+        20261201,
+        "HNSW",
+        "test"
+      ],
+      "field": "g1",
+      "independent": 0.9239933333333333,
+      "reference": 0.9258166666666667,
+      "relative_difference": 0.0019694323930224476
+    },
+    {
+      "key": [
+        "W1",
+        20261201,
+        "HNSW",
+        "test"
+      ],
+      "field": "source",
+      "independent": 0.920335,
+      "reference": 0.9221550000000003,
+      "relative_difference": 0.0019736378374571144
+    },
+    {
+      "key": [
+        "W1",
+        20261201,
+        "HNSW",
+        "test"
+      ],
+      "field": "SC",
+      "independent": 0.000314430925,
+      "reference": 0.0003134144500000001,
+      "relative_difference": 0.0032327449979670294
+    },
+    {
+      "key": [
+        "W1",
+        20261201,
+        "HNSW",
+        "test"
+      ],
+      "field": "AC.0.001",
+      "independent": 0.4512195407605556,
+      "reference": 0.4512185242855556,
+      "relative_difference": 2.2527282357736533e-06
+    },
+    {
+      "key": [
+        "W1",
+        20261201,
+        "HNSW",
+        "test"
+      ],
+      "field": "AC.0.01",
+      "independent": 0.04540494190855556,
+      "reference": 0.045403925433555564,
+      "relative_difference": 2.2386880310172873e-05
+    },
+    {
+      "key": [
+        "W1",
+        20261201,
+        "HNSW",
+        "test"
+      ],
+      "field": "AC.0.1",
+      "independent": 0.004823482023355557,
+      "reference": 0.004822465548355557,
+      "relative_difference": 0.0002107346922986261
+    },
+    {
+      "key": [
+        "W1",
+        20261201,
+        "HNSW",
+        "test"
+      ],
+      "field": "AC.1",
+      "independent": 0.0007653360348355556,
+      "reference": 0.0007643195598355557,
+      "relative_difference": 0.001328142088877733
+    },
+    {
+      "key": [
+        "W1",
+        20261201,
+        "HNSW",
+        "test"
+      ],
+      "field": "AC.10",
+      "independent": 0.00035952143598355553,
+      "reference": 0.00035850496098355564,
+      "relative_difference": 0.002827300122506157
+    },
+    {
+      "key": [
+        "W1",
+        20261201,
+        "HNSW",
+        "test"
+      ],
+      "field": "AC.100",
+      "independent": 0.00031893997609835553,
+      "reference": 0.00031792350109835564,
+      "relative_difference": 0.0031870416886418556
+    },
+    {
+      "key": [
+        "W1",
+        20261201,
+        "HNSW",
+        "test"
+      ],
+      "field": "AC.1000",
+      "independent": 0.0003148818301098355,
+      "reference": 0.0003138653551098356,
+      "relative_difference": 0.003228115765350241
+    },
+    {
+      "key": [
+        [
+          "W1",
+          20261201,
+          "test"
+        ],
+        "HNSW"
+      ],
+      "field": "QF_star",
+      "independent": 0.030674811769681388,
+      "reference": 0.03066717770864493,
+      "relative_difference": 0.0002488706725823162
+    }
+  ]
+}
