@@ -3,6 +3,8 @@ import os
 import re
 import unittest
 
+from native.dli.experiments.task43_plan_gate import require_plan
+
 DSN = os.environ.get("TASK43_TEST_DSN")
 TRACE = re.compile(r"^IVFFlat candidate distance calls=(\d+)$")
 
@@ -47,7 +49,7 @@ class IvfCounterTest(unittest.TestCase):
                     plan = db.execute("""EXPLAIN (ANALYZE, FORMAT JSON)
                                       SELECT id FROM counter_rows
                                       ORDER BY v <=> '[1,0.2,0.1]'::halfvec LIMIT 30""").fetchone()[0]
-                    self.assertIn("counter_idx", str(plan))
+                    self.assertEqual(require_plan(plan, index_name="counter_idx")["mode"], "ann")
                     db.execute("SELECT setval('call_counter',1,false)")
                     notices.clear()
                     rows = db.execute("""SELECT id FROM counter_rows
