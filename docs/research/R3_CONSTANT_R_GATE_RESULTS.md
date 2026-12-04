@@ -17,3 +17,9 @@ The independent outputs and scheduler receipts are stored under the MetaCentrum 
 ## Deviation requiring author decision — 4 December 2026
 
 The pre-data correctness gate tested a local rebuild, SHA-256 `b90481e296672121dd6304bda640be252863cc7112cf604d562ac4390298eaff`, rather than the byte-identical staged job binary, SHA-256 `d12671f7fe2226f318474f65d1bd2190285f963600619293c7cf9c1bf5e32164`. This is a deviation in the pre-data evidence. The reported archive-gate acceptance rests on checks made by the staged runs and the independently replayed archive validator; it does not retroactively test the staged binary in the local pre-data gate. The author must accept or reject the deviation. Constant-R performance analysis remains on hold until that decision.
+
+### Provenance check, 4 December 2026 — condition not established
+
+The staged release directory's `revision.txt` identifies `888adc8db5fa9349bb08656228be0c2fd80f395f`; the pre-data gate report identifies the same E1 release source. Comparing the two preserved pgvector build trees found all 98 C, header, SQL, control and Makefile inputs byte-identical. The preserved pre-data binary hashes to `b90481e296672121dd6304bda640be252863cc7112cf604d562ac4390298eaff`, and the staged release binary hashes to `d12671f7fe2226f318474f65d1bd2190285f963600619293c7cf9c1bf5e32164`. Both ELF compiler comments identify GCC Ubuntu 15.2.0-16ubuntu1.
+
+This establishes matching inspected source files and compiler identification, not identical complete toolchains or build configurations. No attributable complete build logs or records of linker, PostgreSQL build flags and libraries for both binaries have been located. An ELF compiler comment alone cannot establish those details. Therefore the author's condition that source and toolchain match has not been verified. The conditional acceptance is not recorded as effective; Constant-R analysis remains stopped. No performance results were read.
