@@ -1,5 +1,15 @@
 # PostgreSQL learned-index research status
 
+## Current checkpoint — 4 December 2026: boundary census
+
+**Running:** read-only exact-0.90 census job 26281211, one CPU, 32 GiB, four-hour limit. It spans pinned primary/A12, A8, A9 and A10 manifests; no aggregate counts are available until the job finishes and its input coverage and errors are validated. See [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
+
+**Completed:** Constant-R frozen analysis and independent check remain documented below. The A12 independent comparison and threshold rounding discrepancy are in [the review](A12_INDEPENDENT_REVIEW_2026-12-04.md).
+
+**Blocked:** Task 4.3 remains a draft pending the validation-selected grids, immutable stage and the engineering gates below. No main runs are authorized. The canonical 0.90 estimator is an author decision; no estimator was changed.
+
+**Author action:** No action needed for the running census; the canonical boundary rule and Task 4.3 freeze remain separate future decisions.
+
 ## Current checkpoint — 4 December 2026
 
 **Completed:** The author accepted the Constant-R pre-data build deviation with disclosure. The three gated primary windows were analyzed; an independent raw-row check verified all 21 snapshot 50K means and the paired bootstraps. Results are in [R3_CONSTANT_R_RESULTS.md](R3_CONSTANT_R_RESULTS.md). The accepted limitation on linker, flags and libraries remains documented.
