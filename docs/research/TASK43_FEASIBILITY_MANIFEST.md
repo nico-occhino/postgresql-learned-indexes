@@ -30,3 +30,5 @@ Job 26281341 exited 1 after two seconds. Its staged inputs passed SHA-256 checks
 ### Scatter-placement retry
 
 Submitted job 26281356.pbs-m1.metacentrum.cz from unchanged source commit 8df2882, stage task43-bootstrap-scatter-8df2882-jqfB0C. It requests place=scatter, two one-CPU/four-GiB chunks and ten minutes. Outcome and log/hash checks are pending. It is the one documented infrastructure retry; a further failure stops this preflight for review.
+
+**Retry outcome: PASS for worker-launch infrastructure only.** Job 26281356 exited 0 after 00:00:12; PBS placed it on distinct hosts elmo2-3 and elmo4-1. The gate reports successful ranks 0 and 1, each with a fresh worker log and exit 0. Independent sha256sum verification passed for every staged source and both logs plus the gate JSON. The input-manifest SHA-256 is bc8c55898b549b89ddbd3ac66aeb1df51238c22d074805bbf1014f4a5875a575; the output-manifest SHA-256 is 96584f0e68aac038332ce4da8ae35c941a5b43313d2f833280ac639acf916e92. This does not establish PostgreSQL startup, cross-node query correctness or the 100K gate.
