@@ -17,3 +17,5 @@ The combined manifests contain 233 distinct entry identities. A pre-result check
 ## W3 panel-name defect discovered before accepting results
 
 Both running scanners accept only panel names beginning with test, but W3 panels are named mq, ids and ood. Thus those staged jobs cannot provide W3 coverage; they remain untouched, and their zero-group or failed entries must not count as a complete scan. A corrected scanner accepts those W3 panel names, passed three unit tests and a real archived W3 smoke covering all 60 batch/panel groups. A separately staged W3 supplement will use that version. This is a scanner coverage correction, not a change to any estimator or benchmark.
+
+**W3 supplement submitted:** job 26281570.pbs-m1.metacentrum.cz, one CPU, 32 GiB and four-hour limit; source 83a7c60; stage boundary-w3-supplement-83a7c60-G2Jvt6. Its pinned input is the W3 subset of the A12 and A8 manifests. It supersedes only missing or zero-group W3 entries from the earlier immutable stages; their errors and zero coverage remain recorded. Outcome is pending, and no W3 count is accepted before its output hashes and complete panel/batch coverage are verified.
