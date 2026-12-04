@@ -25,6 +25,8 @@ def candidates(study, run):
     d=path(run.get('path',run.get('dir')))
     if (d/'rows.jsonl').is_file(): return [(d/'rows.jsonl',None)]
     if (d/'run/rows.jsonl').is_file(): return [(d/'run/rows.jsonl',None)]
+    if d.name == 'run':
+        return [(p,int(p.parent.name[-2:])) for p in sorted(d.glob('batch_*/rows.jsonl'))]
     return [(p,int(p.parent.name[-2:])) for p in sorted((d/'run').glob('batch_*/rows.jsonl'))]
 
 def scan(study,run):

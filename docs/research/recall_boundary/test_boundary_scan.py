@@ -4,6 +4,16 @@ os.environ.setdefault('A12_ROOT', tempfile.gettempdir())
 import boundary_scan
 
 class BoundaryTests(unittest.TestCase):
+    def test_a8_manifest_can_point_directly_at_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old=boundary_scan.ROOT; boundary_scan.ROOT=Path(tmp)
+            try:
+                d=Path(tmp)/'archive'/'run'/'batch_01'; d.mkdir(parents=True)
+                (d/'rows.jsonl').write_text('')
+                found=boundary_scan.candidates('A8',{'dir':str(d.parent)})
+                self.assertEqual(found, [(d/'rows.jsonl',1)])
+            finally: boundary_scan.ROOT=old
+
     def test_exact_tie_and_first_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             old=boundary_scan.ROOT; boundary_scan.ROOT=Path(tmp)
