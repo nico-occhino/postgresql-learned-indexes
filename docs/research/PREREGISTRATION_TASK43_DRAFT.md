@@ -34,6 +34,10 @@ Before the 100K rehearsal, run a small **local fixture count** for every arm at 
 | --- | --- | --- | --- | --- |
 | HNSW, iterative off/on and ef_search | pending local fixture | pending local fixture | pending local fixture | named scan and raw-count log required |
 | IVFFlat and probes | pending local fixture | pending local fixture | pending local fixture | named scan and raw-count log required |
+| E1 and temporal budget | pending local fixture | pending local fixture | pending local fixture | named scan and raw-count log required |
+| DLI-best and temporal budget | pending local fixture | pending local fixture | pending local fixture | named scan and raw-count log required |
+
+The read-only fixture counter is `native/dli/experiments/task43_candidate_count_fixture.py`; invoke it against a fresh disposable research database with `TASK43_TEST_DSN` and the explicit `--method`, `--index`, `--budget` and (for HNSW) `--iterative` arguments. It refuses tables above 2,000 rows, requires the named `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` index scan and records the actual raw count at all three selectivities. Use a 2,000-row fixture so `L=1,200` at `s=0.1` is distinguishable from the `L=1,000` cases. The count remains **unmeasured** on this checkout: no disposable native PostgreSQL runtime is present. The table must be filled with observed output and pinned fixture settings before the 100K rehearsal.
 
 Run E1, DLI-best and pgvector HNSW for W1 and W2. IVFFlat is a separate comparator; it is not S-LMI/4 and has its own F-PG-IVF family. E1 and DLI-best use the **declared fixed candidate-budget policy** for this study: SQL applies the payload predicate and may underfill; no implicit expansion, hidden fallback or claim of adaptive filtering. Record every distance evaluation, repeated scoring, underfill, actual SQL plan and fixed knob. A planned exact path is separately labelled and counted; a plan change may make work non-monotone. HNSW and IVFFlat iterative scans and their configured work limits are recorded. An exact fallback is a distinct plan, not an ANN measurement.
 
