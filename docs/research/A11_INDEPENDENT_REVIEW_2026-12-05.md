@@ -1,10 +1,10 @@
 # A11 independent estimator audit, 5 December 2026
 
-Status: **comparison pending**. This rule mapping was written before accepting the output of independent job 26296303. The Qdrant run rows and repository are read-only.
+Status: **AGREE**. The rule mapping below was committed as `b352752` before accepting the output of independent job 26296303. The Qdrant run rows and repository were read-only.
 
 ## Frozen source and inputs
 
-The rule source is `research/dli/final_benchmark/PREREGISTRATION.md` at Qdrant commit `0c625c7aeb3607e38ff9495960f8ddfef3551b49`, file SHA-256 `16e829b1ffb0b8db3416f380129844a22271cbb26b098236f008ce3210061058`. The frozen 22-part input manifest is `research/dli/final_benchmark/a10/a11_inputs.json` at the same commit, SHA-256 `b1155861a4a53031f4963466706d2db5d3f6be4f0d7c72cb853d9673f55d07f8`. The registered A11 output is job 26295335, admitted 22/22, with `A11.json` and `gates/admission.json` passing its `SHA256SUMS` check. Its values are a comparison target, not a source for estimator changes.
+The rule source is `research/dli/final_benchmark/PREREGISTRATION.md` at Qdrant commit `0c625c7aeb3607e38ff9495960f8ddfef3551b49`, file SHA-256 `16e829b1ffb0b8db3416f380129844a22271cbb26b098236f008ce3210061058`. The frozen 22-part input manifest is `research/dli/final_benchmark/a10/a11_inputs.json` at the same commit, SHA-256 `b1155861a4a53031f4963466706d2db5d3f6be4f0d7c72cb853d9673f55d07f8`. The registered A11 output is job 26295335, admitted 22/22, with `A11.json` and `gates/admission.json` passing its `SHA256SUMS` check. `A11.json` SHA-256 is `30f48a39ed4b0514f540c4a52f2909af8fd658303a6950d99e4e8b249c50fe63`. Its values were a comparison target, never a source for estimator changes.
 
 ## Rule-to-code audit
 
@@ -22,3 +22,24 @@ No estimator decision in this audit is justified by reading `A11.json` or an ana
 ## Acceptance check to finish
 
 For all ten workload/pair comparisons: compare R, ordinary and Bonferroni CI endpoints to relative tolerance `1e-9`; compare attained and not-attained batches, attained share, and each per-batch X/Y timed median exactly. Compare all eight descriptive per-arm mean W and mean latency values at the same tolerance. Record every mismatch; do not adjust the estimator without another frozen clause.
+
+## Independent result and acceptance
+
+The corrected numerical job **26296303** exited 0 in 2:18. Its immutable stage is `a10-20261202/analysis/a11-independent-48c45d0/` under the research storage root; stage `SHA256SUMS` SHA-256 is `cbaa7860cc23e269dae96510b1e1f22939ae7da1921f8ebb62e470aab1bc8fa0`. Its derived JSON SHA-256 is `601051d1e8be36acd3b6b2ddb111828277795dbe41739665f0d68acafad6c483`. Stage inputs and derived JSON passed their checksum checks. The independent computation used `tools/a11_independent.py` at PostgreSQL commit `48c45d0`, 10,000 resamples and seed 20261204. **All 66 numerical fields agree** to `1e-9` relative; the maximum observed relative difference is `2.1067029491275268e-14`. This includes R, both endpoints of both CIs for ten comparisons, and eight arms' descriptive mean W and mean latency. The PBS job did not log its NumPy version; the login node reports 2.2.4, which does not establish the compute-node version.
+
+The separate acceptance job **26296437** exited 0 in 1:56. Its immutable stage is `a10-20261202/analysis/a11-acceptance-23528c8/`; stage `SHA256SUMS` SHA-256 is `654b124c5bd41ae3f6d825ec27ca24323c8c3a2a0724fa4bf33a95746ec78218`. The acceptance JSON SHA-256 is `39d9a02ba7cde2b58445e02ec9113139ce4d856ccd6d1b02429a7effa3c1f202`. It checked **400 per-batch X/Y median values**, exact equality. All ten comparisons attain batches 1–20; none has a non-attained eligible batch. The attained sets, counts, shares and per-arm coverage agree. `tools/a11_acceptance.py` is at PostgreSQL commit `23528c8`; six local known-answer tests for selection and acceptance passed before its submission.
+
+| Workload | Pair X/Y | R | 95% CI | Attained | Agreement |
+|---|---|---:|---|---:|---|
+| W1 | CLI / DLI-best | 1.154438 | [1.144853, 1.164531] | 20/20 | AGREE |
+| W1 | CLI / HNSW | 46.391963 | [46.218836, 46.514390] | 20/20 | AGREE |
+| W1 | C-CLI / DLI-best | 0.382031 | [0.379031, 0.386907] | 20/20 | AGREE |
+| W1 | C-CLI / HNSW | 15.352195 | [15.306019, 15.466899] | 20/20 | AGREE |
+| W1 | C-CLI / CLI | 0.330924 | [0.329796, 0.333710] | 20/20 | AGREE |
+| W2 | CLI / DLI-best | 1.631258 | [1.619958, 1.649810] | 20/20 | AGREE |
+| W2 | CLI / HNSW | 21.711027 | [21.544233, 21.962842] | 20/20 | AGREE |
+| W2 | C-CLI / DLI-best | 0.902106 | [0.899995, 0.904188] | 20/20 | AGREE |
+| W2 | C-CLI / HNSW | 12.006476 | [11.957161, 12.049568] | 20/20 | AGREE |
+| W2 | C-CLI / CLI | 0.553013 | [0.546801, 0.556786] | 20/20 | AGREE |
+
+Bonferroni intervals also agree, and are preserved at full precision in the reference and independent JSON files. All ten registered labels are `descriptive (A11)` with `status=ok`; A11 has no decision family. The HNSW work counter is zero in these A11 runs, so its descriptive mean W of zero is a missing-counter artifact, not zero search work. The jobs used different AMD EPYC models across parts and arms (7543, 9454, 9474F, 9554 and 9555); A11 does not normalize host speed. The comparisons are descriptive production-path latency on this host mix, not controlled same-node latency or throughput.
