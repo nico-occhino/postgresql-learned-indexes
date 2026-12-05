@@ -1,9 +1,13 @@
 """Synthetic known answers for independent Family D; no A10.3 result opened."""
 import unittest
+import hashlib
+import json
+from pathlib import Path
+import tempfile
 
 import numpy as np
 
-from analyze import FAMILY_SIZE, compare, first_crossing, schedule, classify
+from analyze import FAMILY_SIZE, compare, first_crossing, schedule, classify, load_arm
 
 
 def arm(first_hits=18, second_hits=30, scale=1.0):
@@ -15,6 +19,42 @@ def arm(first_hits=18, second_hits=30, scale=1.0):
 
 
 class FamilyDKnownAnswers(unittest.TestCase):
+    def test_query_parts_merge_before_full_panel_knob(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            entries = []
+            for part, (lo, hi) in enumerate(((0, 500), (500, 1000))):
+                archive = root / f"part{part}"
+                run = archive / "run"
+                run.mkdir(parents=True)
+                hashes = []
+                gate = archive / "gates.json"
+                gate.write_text('{"pass": true}\n')
+                hashes.append((hashlib.sha256(gate.read_bytes()).hexdigest(), "gates.json"))
+                for batch in range(1, 21):
+                    folder = run / f"batch_{batch:02d}"
+                    folder.mkdir()
+                    work_rows, timed_rows = [], []
+                    for budget, hits, scored, elapsed in ((30, 18, 100, 1000), (45, 30, 200, 2000)):
+                        for query in range(lo, hi):
+                            key = dict(set="test", policy="server_hnsw", query=query, budget=budget)
+                            work_rows.append({**key, "recall30_g1": hits, "scored_total": scored})
+                            timed_rows.append({**key, "elapsed_ns": elapsed})
+                    for filename, rows in (("rows.jsonl", work_rows), ("timed_rows.jsonl", timed_rows)):
+                        path = folder / filename
+                        path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+                        hashes.append((hashlib.sha256(path.read_bytes()).hexdigest(),
+                                       str(path.relative_to(archive))))
+                (archive / "SHA256SUMS").write_text("".join(f"{h}  {p}\n" for h, p in hashes))
+                entries.append(dict(arm="HNSW", S=2, path=str(run), queries=f"{lo}:{hi}",
+                                    admission="A10.3 gates passed"))
+            merged = load_arm(entries, root)
+            self.assertEqual(len(merged), 20)
+            self.assertEqual(first_crossing(merged[1]["hits"], merged[1]["work"]),
+                             (175.0, "interpolated", 1))
+            with self.assertRaisesRegex(ValueError, "cover"):
+                load_arm(entries[:1], root)
+
     def test_schedule_has_frozen_18_rows(self):
         rows = schedule()
         self.assertEqual(len(rows), FAMILY_SIZE)

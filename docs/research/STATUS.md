@@ -1,5 +1,17 @@
 # PostgreSQL learned-index research status
 
+## Current checkpoint — 5 December 2026: Task 4.3 mirrored in full
+
+**A10.3 independent analysis:** Family D analyzer committed locally, with seven synthetic known answers and an admitted HNSW S=1/S=2 pipeline smoke passing. The smoke used 128 resamples, produced the two HNSW scale rows and marked the other 16 fixed-family cells `not run`; it is not a primary result. Full 10,000-resample analysis waits for the admitted `a10_3_inputs.json` and peer agreement. See [independent analyzer](a10_3_independent/README.md).
+
+**F-PG filtering:** the author approved the fixed cross-arm candidate cap, PostgreSQL `<=>` rerank, all-score work accounting and fail-closed 100K coverage gate on 5 December, before F-PG primary data. Four pure policy tests pass. The 100K PostgreSQL runner and verified runtime stage are still missing; its draft PBS script must not be submitted. See [protocol](PREREGISTRATION_TASK43_DRAFT.md) and [job plan](TASK43_JOB_PLAN_2026-12-05.md).
+
+**M-PG memory:** measured base B, charged-page-cache and cgroup enforcement job, and immutable cap table are outstanding. No memory evaluation has been submitted; exact cap computation has local unit evidence only.
+
+**D-PG distribution:** the per-node 8-CPU/96-GiB, scatter AMD request and local scratch/port/stop helpers are drafted. A trained native DLI-best shard runner, network transport, server lifecycle, summed per-request work gate and 100K two-node rehearsal remain. The proposed two-node gate deadline is 20 December; the full study protocol still needs author freeze. No D-PG job was submitted.
+
+**Author action:** none for new jobs yet. The filtering policy approval is recorded; later 100K rehearsal, memory-base and two-node submissions each need separate authorisation once their stages and gates are reviewable. The Qdrant repository remains read-only.
+
 ## Current checkpoint — 5 December 2026: C1 retry and Task 4.3 feasibility review
 
 **Completed:** Primary-only C1 interval retry `26301624` (4 CPUs, 96 GiB, 4 h) exited 0 and matched the corrected primary HNSW point and intervals within `2.55e-16` relative difference. First job `26296594` agreed on A12/A9 but disagreed on primary CI endpoints because the independent checker restarted a bootstrap stream. All three groups now agree; both attempts remain documented in [C1/A12 evidence](C1_A12_INDEPENDENT_2026-12-05.md).
