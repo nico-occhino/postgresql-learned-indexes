@@ -1,5 +1,13 @@
 # PostgreSQL learned-index research status
 
+## Current checkpoint — 5 December 2026: C1 retry and Task 4.3 feasibility review
+
+**Running:** Primary-only C1 interval retry `26301624` (4 CPUs, 96 GiB, 4 h), after first job `26296594` agreed on A12/A9 but disagreed on primary HNSW CI endpoints. The cause was a reset bootstrap stream; the clause-backed correction and first failure are documented in [C1/A12 evidence](C1_A12_INDEPENDENT_2026-12-05.md). The retry's outcome is pending independent archive review.
+
+**Completed:** Independent A11–A8 recount retry `26301355` exited 0 and matched all four integer groups; first job `26296632` failed before reading rows because its wrapper used the submission directory. See [recount evidence](A11_A8_RECOUNT_2026-12-05.md). PBS stage-out reported a stdout/stderr warning; the stage-local derived JSON and checksum are present.
+
+**Blocked from submission:** PostgreSQL Task 4.3 has three resource-correct PBS script drafts and pinned Qdrant 100K smoke plans, but the end-to-end PostgreSQL 100K filtered runner, measured-base memory runner, and two-node server/query/stop driver are not yet stage-sealed or gate-tested. No Task 4.3 job was submitted. See [job plan](TASK43_JOB_PLAN_2026-12-05.md). Author action: none until the scripts become executable and their input stage is independently checked; then feasibility submissions require authorisation.
+
 ## Current checkpoint — 4 December 2026: boundary census
 
 **Completed:** PBS worker-launch preflight 26281356 passed on two distinct nodes, with both logs and all input/output hashes verified. The first job 26281341 failed because both chunks landed on one host; the successful infrastructure retry used scatter placement. See [feasibility manifest](TASK43_FEASIBILITY_MANIFEST.md). This is not the PostgreSQL 100K gate.

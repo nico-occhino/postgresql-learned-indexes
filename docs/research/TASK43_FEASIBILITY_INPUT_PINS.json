@@ -1,0 +1,25 @@
+{
+  "status": "draft; source manifests pinned, PostgreSQL runtime stage not sealed",
+  "reference_commit": "4c4db9a5e2b244dbca0bd5c998aad8c55060f772",
+  "root": "$ROOT",
+  "corpus": {
+    "path": "$ROOT/results/sisap23-matched-final-20261028-01/corpus.f16le",
+    "sha256": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5"
+  },
+  "plans": {
+    "W1_100K": {
+      "path": "$ROOT/a10-20261202/smoke/a10-smoke-4c4db9a5e2b2-26219235.pbs-m1.metacentrum.cz/plan-W1/plan.json",
+      "sha256": "99bba940031e67d58d18855c63d80a53dd42b5d9a1620464188b78460631ba8d",
+      "rows": 100000,
+      "batches": 21,
+      "payload_r_sha256": "7bc3c09b071942f80221d203130a1482ff74036d558d49dec73a500c5f0e7da6",
+      "payload_rc_sha256": "b4a25bcd6a62e2a6a796c9b639bc242b5327e48114e84713f73ab63bcd9fbeb6"
+    },
+    "W2_100K": {
+      "path": "$ROOT/a10-20261202/smoke/a10-smoke-4c4db9a5e2b2-26219235.pbs-m1.metacentrum.cz/plan-W2/plan.json",
+      "sha256": "b8598ed9eeb274fab2a0cdf1f5db3810d619643aa79771b73a33a272f332e94f",
+      "rows": 100000,
+      "batches": 21
+    }
+  }
+}

@@ -1,0 +1,23 @@
+#!/bin/bash
+#PBS -N pg-f-filter-100k
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd
+#PBS -l walltime=04:00:00
+# DRAFT: this is not submitted or stage-sealed. The runner must pass local
+# PostgreSQL search, exact filtered gold, plan and work-counter gates first.
+set -eo pipefail
+: "${IN:?immutable input stage required}" "${OUT_ROOT:?output root required}"
+: "${LMI_ROOT:?research storage root required}" "${PBS_JOBID:?PBS required}"
+cd "$IN"
+sha256sum -c inputs.sha256
+test -x ./run_filter_100k.py || { echo 'filter rehearsal driver missing'; exit 78; }
+out="$OUT_ROOT/pg-f-filter-100k-$PBS_JOBID"
+mkdir "$out"
+"$LMI_ROOT/envs/py312-torch251/bin/python" -I ./run_filter_100k.py \
+  --plan-W1 "$IN/plan-W1/plan.json" --plan-W2 "$IN/plan-W2/plan.json" \
+  --corpus "$LMI_ROOT/results/sisap23-matched-final-20261028-01/corpus.f16le" \
+  --output "$out"
+# Runner contract: stops PostgreSQL before returning, validates exact G1,
+# named index plans, predicate eligibility and all scored-work components.
+test -s "$out/gates.json"
+"$LMI_ROOT/envs/py312-torch251/bin/python" -I ./require_task43_gate.py "$out/gates.json"
+( cd "$out" && find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )

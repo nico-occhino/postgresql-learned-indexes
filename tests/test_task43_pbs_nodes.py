@@ -4,8 +4,8 @@ from native.dli.experiments.task43_pbs_nodes import allocation, model_from_lscpu
 
 class AllocationTests(unittest.TestCase):
     def test_equal_slots(self):
-        self.assertEqual(allocation("node-a\nnode-b\nnode-a\nnode-b\n", 2),
-                         {"node-a": 2, "node-b": 2})
+        self.assertEqual(allocation(("node-a\n" * 8) + ("node-b\n" * 8), 2),
+                         {"node-a": 8, "node-b": 8})
 
     def test_reject_resource_or_hostname_errors(self):
         for text, n in [("a\na\nb\n", 2), ("a\n" * 9, 1),
@@ -15,9 +15,10 @@ class AllocationTests(unittest.TestCase):
 
     def test_models(self):
         self.assertEqual(model_from_lscpu("Architecture: x86\nModel name: CPU X\n"), "CPU X")
-        self.assertEqual(validate_models({"a": "CPU X", "b": "CPU X"}), "CPU X")
+        self.assertEqual(validate_models({"a": "CPU X", "b": "CPU Y"}),
+                         {"a": "CPU X", "b": "CPU Y"})
         with self.assertRaises(ValueError):
-            validate_models({"a": "CPU X", "b": "CPU Y"})
+            validate_models({"a": "CPU X", "b": ""})
         with self.assertRaises(ValueError):
             model_from_lscpu("Architecture: x86")
 

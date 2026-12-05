@@ -1,4 +1,4 @@
-"""Validate a PBS nodefile and same-model hosts before a distributed rehearsal."""
+"""Validate per-node PBS slots and record host models for distributed runs."""
 from collections import Counter
 import re
 import subprocess
@@ -6,15 +6,15 @@ import subprocess
 HOST = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]*$")
 
 
-def allocation(nodefile, expected_nodes, max_slots=8):
+def allocation(nodefile, expected_nodes, cpus_per_node=8):
     lines = [line.strip() for line in nodefile.splitlines() if line.strip()]
     if any(not HOST.fullmatch(host) for host in lines):
         raise ValueError("invalid hostname in PBS nodefile")
     counts = Counter(lines)
-    if len(counts) != expected_nodes or len(lines) > max_slots:
-        raise ValueError("node or CPU allocation outside authorized limits")
-    if len(set(counts.values())) != 1:
-        raise ValueError("uneven per-node CPU allocation")
+    if len(counts) != expected_nodes or len(lines) != expected_nodes * cpus_per_node:
+        raise ValueError("node or per-node CPU allocation differs from request")
+    if any(slots != cpus_per_node for slots in counts.values()):
+        raise ValueError("each node must have its own requested CPU allocation")
     return dict(sorted(counts.items()))
 
 
@@ -27,9 +27,10 @@ def model_from_lscpu(output):
 
 
 def validate_models(models):
-    if not models or len(set(models.values())) != 1:
-        raise ValueError("mixed or missing CPU models")
-    return next(iter(models.values()))
+    """Keep every observed CPU model; mixed hosts are a latency covariate."""
+    if not models or any(not model for model in models.values()):
+        raise ValueError("missing CPU model")
+    return dict(models)
 
 
 def probe_hosts(hosts, runner=subprocess.run):
@@ -44,14 +45,14 @@ def probe_hosts(hosts, runner=subprocess.run):
     return results
 
 
-def leader_slots(nodefile, expected_nodes, max_slots=8):
+def leader_slots(nodefile, expected_nodes, cpus_per_node=8):
     """Return the first PBS rank per host, in nodefile order.
 
     pbsdsh rank indices refer to slots, not unique hosts. Launching every
-    slot would start duplicate servers; allocation validation also rejects
-    uneven or oversized requests before returning any launch commands.
+    slot would start duplicate servers; allocation validation requires each
+    node's own requested CPU count, while total slots scale with node count.
     """
-    allocation(nodefile, expected_nodes, max_slots)
+    allocation(nodefile, expected_nodes, cpus_per_node)
     hosts = [line.strip() for line in nodefile.splitlines() if line.strip()]
     seen = set()
     leaders = []
@@ -62,7 +63,8 @@ def leader_slots(nodefile, expected_nodes, max_slots=8):
     return leaders
 
 
-def worker_commands(nodefile, expected_nodes, worker_script, log_dir, command):
+def worker_commands(nodefile, expected_nodes, worker_script, log_dir, command,
+                    cpus_per_node=8):
     """Build argument vectors; the caller owns launch, lifetime and cleanup.
 
     Absolute staged paths avoid reliance on a pbsdsh task's sparse PATH.
@@ -75,4 +77,4 @@ def worker_commands(nodefile, expected_nodes, worker_script, log_dir, command):
         raise ValueError("worker, log directory and command must be absolute")
     return [["pbsdsh", "-n", str(rank), "--", "/bin/bash", worker_script,
              log_dir, host, *command]
-            for host, rank in leader_slots(nodefile, expected_nodes)]
+            for host, rank in leader_slots(nodefile, expected_nodes, cpus_per_node)]

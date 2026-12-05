@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -N pg-d-2n-100k
+#PBS -l select=2:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd
+#PBS -l place=scatter
+#PBS -l walltime=04:00:00
+# DRAFT: per-node 8 CPU/96 GiB, one AMD cluster, no excl/same-model gate.
+set -eo pipefail
+: "${IN:?immutable input stage required}" "${OUT_ROOT:?output root required}"
+: "${LMI_ROOT:?research storage root required}" "${PBS_JOBID:?PBS required}"
+cd "$IN"
+sha256sum -c inputs.sha256
+test -x ./run_distributed_2n.py || { echo 'two-node PostgreSQL gate driver missing'; exit 78; }
+test -x ./stop_distributed_2n.py || { echo 'separate stop driver missing'; exit 78; }
+out="$OUT_ROOT/pg-d-2n-100k-$PBS_JOBID"
+mkdir "$out"
+rc=0
+"$LMI_ROOT/envs/py312-torch251/bin/python" -I ./run_distributed_2n.py \
+  --nodefile "$PBS_NODEFILE" --job-id "$PBS_JOBID" \
+  --plan "$IN/plan-W1/plan.json" \
+  --corpus "$LMI_ROOT/results/sisap23-matched-final-20261028-01/corpus.f16le" \
+  --output "$out" || rc=$?
+# Stop is a separate executable: no pkill/pgrep pattern can match its caller.
+# It must run on *every* allocated node and wait for every server to exit.
+"$LMI_ROOT/envs/py312-torch251/bin/python" -I ./stop_distributed_2n.py \
+  --nodefile "$PBS_NODEFILE" --job-id "$PBS_JOBID" --output "$out" || rc=1
+if [ "$rc" -ne 0 ]; then exit "$rc"; fi
+test -s "$out/gates.json"
+"$LMI_ROOT/envs/py312-torch251/bin/python" -I ./require_task43_gate.py "$out/gates.json"
+# Stable logs and binaries can be hashed only after all nodes confirm stop.
+( cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS )
