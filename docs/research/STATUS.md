@@ -2,7 +2,7 @@
 
 ## Current checkpoint — 5 December 2026: Task 4.3 mirrored in full
 
-**A10.3 independent analysis:** Family D analyzer committed locally, with seven synthetic known answers and an admitted HNSW S=1/S=2 pipeline smoke passing. The smoke used 128 resamples, produced the two HNSW scale rows and marked the other 16 fixed-family cells `not run`; it is not a primary result. Full 10,000-resample analysis waits for the admitted `a10_3_inputs.json` and peer agreement. See [independent analyzer](a10_3_independent/README.md).
+**A10.3 independent analysis:** Family D analyzer committed locally, with seven synthetic known answers (including disjoint query-part merge) and an admitted HNSW S=1/S=2 pipeline smoke passing. The smoke used 128 resamples, produced the two HNSW scale rows and marked the other 16 fixed-family cells `not run`; it is not a primary result. Full 10,000-resample analysis waits for the admitted `a10_3_inputs.json` and peer agreement. See [independent analyzer](a10_3_independent/README.md).
 
 **F-PG filtering:** the author approved the fixed cross-arm candidate cap, PostgreSQL `<=>` rerank, all-score work accounting and fail-closed 100K coverage gate on 5 December, before F-PG primary data. Four pure policy tests pass. The 100K PostgreSQL runner and verified runtime stage are still missing; its draft PBS script must not be submitted. See [protocol](PREREGISTRATION_TASK43_DRAFT.md) and [job plan](TASK43_JOB_PLAN_2026-12-05.md).
 
