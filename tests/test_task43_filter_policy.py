@@ -1,6 +1,6 @@
 import unittest
 
-from native.dli.experiments.task43_filter_policy import candidate_cap, checked_work
+from native.dli.experiments.task43_filter_policy import candidate_cap, checked_work, candidate_coverage
 
 
 class FrozenFilterPolicy(unittest.TestCase):
@@ -25,6 +25,14 @@ class FrozenFilterPolicy(unittest.TestCase):
                        (240.0, 33, 273)):
             with self.assertRaises(ValueError):
                 checked_work(*counts)
+
+    def test_candidate_coverage_is_a_fail_closed_gate(self):
+        self.assertEqual(candidate_coverage([1, 2, 4], [2, 4], 3)["pass"], True)
+        self.assertEqual(candidate_coverage([1, 2, 4], [2, 3], 3)["missing_gold_ids"], [3])
+        with self.assertRaises(ValueError):
+            candidate_coverage([1, 1], [1], 3)
+        with self.assertRaises(ValueError):
+            candidate_coverage([1, 2, 3], [1], 2)
 
 
 if __name__ == "__main__":

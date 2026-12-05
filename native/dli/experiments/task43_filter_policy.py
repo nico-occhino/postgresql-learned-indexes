@@ -29,3 +29,22 @@ def checked_work(index_scored, reranked, reported_total):
     if index_scored <= 0 or index_scored + reranked != reported_total:
         raise ValueError("per-request scored-vector accounting mismatch")
     return reported_total
+
+
+def candidate_coverage(raw_ids, gold_ids, cap):
+    """Report validation-only raw candidate membership before exact reranking.
+
+    A missing gold ID at the registered high-work check is a stop-rule result,
+    not permission to increase the cap or invoke an exact fallback.
+    """
+    raw, gold = list(raw_ids), list(gold_ids)
+    if type(cap) is not int or cap < 0 or len(raw) > cap:
+        raise ValueError("raw candidate count exceeds fixed cap")
+    for label, ids in (("raw", raw), ("gold", gold)):
+        if any(type(point_id) is not int or point_id <= 0 for point_id in ids):
+            raise ValueError(f"{label} IDs must be positive integers")
+        if len(set(ids)) != len(ids):
+            raise ValueError(f"duplicate {label} ID")
+    missing = sorted(set(gold) - set(raw))
+    return {"raw_count": len(raw), "gold_count": len(gold),
+            "missing_gold_ids": missing, "pass": not missing}

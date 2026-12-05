@@ -3,7 +3,8 @@ import os
 import unittest
 
 from native.dli.experiments.task43_filtered_request import (
-    CAP_CTE, FUNCTION, _predicate, audit_cap_plan, prepare_cap, request_cap,
+    CAP_CTE, FUNCTION, _predicate, audit_cap_plan, audit_raw_coverage,
+    prepare_cap, request_cap,
 )
 
 
@@ -54,6 +55,10 @@ class NativeCandidatePath(unittest.TestCase):
             self.assertEqual(observed.raw_candidates, 1000)
             self.assertEqual(observed.rerank_scored, observed.qualifying_candidates)
             self.assertEqual(observed.reply.scored, observed.index_scored + observed.rerank_scored)
+            coverage = audit_raw_coverage(db, "hnsw", 1000, "t_idx", q, "r", 5000,
+                                          1000, [point_id for point_id, _ in gold])
+            self.assertTrue(coverage["pass"])
+            self.assertEqual(coverage["raw_count"], 1000)
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ from native.dli.experiments.task43_plan_gate import require_plan
 from native.dli.experiments.task43_shard_query import (
     INDEX_TRACE, SETTINGS, _require_idle_autocommit, _settings, prepare,
 )
-from native.dli.experiments.task43_filter_policy import checked_work
+from native.dli.experiments.task43_filter_policy import checked_work, candidate_coverage
 
 # The first CTE contains no payload predicate. A post-candidate predicate is
 # identical for DLI, HNSW and IVFFlat. The final ordering uses the heap's
@@ -90,6 +90,23 @@ def audit_cap_plan(db, method, budget, index_name, query, field, threshold, cap)
         plan = db.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + CAP_CTE,
                           (query, cap, field, threshold, field, threshold, query)).fetchone()[0]
         return require_plan(plan, index_name=index_name)
+
+
+def audit_raw_coverage(db, method, budget, index_name, query, field, threshold,
+                       cap, gold_ids):
+    """Validation-only membership check at the registered high-work knob.
+
+    This performs an extra scan and must never enter a timed or work row. It
+    checks the same unfiltered raw candidate cap used by the search function.
+    """
+    plan = audit_cap_plan(db, method, budget, index_name, query, field, threshold, cap)
+    with db.transaction():
+        _settings(db, method, budget)
+        raw_ids = [r[0] for r in db.execute(
+            "SELECT id FROM live ORDER BY embedding <=> %s::halfvec LIMIT %s",
+            (query, cap)).fetchall()]
+    result = candidate_coverage(raw_ids, gold_ids, cap)
+    return {**result, "plan": plan}
 
 
 @dataclass(frozen=True)
