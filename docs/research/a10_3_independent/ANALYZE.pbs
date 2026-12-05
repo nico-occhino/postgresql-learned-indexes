@@ -1,0 +1,23 @@
+#!/bin/bash
+#PBS -N pg-a10-3-independent
+#PBS -l select=1:ncpus=8:mem=96gb
+#PBS -l walltime=24:00:00
+# Authorisation required before submission. Stage from the committed analyzer
+# after the Qdrant side freezes and admits a10_3_inputs.json.
+set -eo pipefail
+: "${IN:?immutable input stage required}"
+: "${OUT_ROOT:?derived output root required}"
+: "${LMI_ROOT:?research storage root required}"
+: "${PBS_JOBID:?PBS job id required}"
+cd "$IN"
+sha256sum -c inputs.sha256
+out="$OUT_ROOT/a10-3-independent-$PBS_JOBID"
+mkdir "$out"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+py="$LMI_ROOT/envs/py312-torch251/bin/python"
+"$py" -V > "$out/runtime.txt" 2>&1
+"$py" -c 'import numpy; print(numpy.__version__)' >> "$out/runtime.txt"
+"$py" -I analyze.py --inputs a10_3_inputs.json --root "$LMI_ROOT" \
+  --out "$out/independent_analysis.json" --resamples 10000 > "$out/analysis.log" 2>&1
+( cd "$out" && sha256sum independent_analysis.json runtime.txt > SHA256SUMS )
+chmod 444 "$out/independent_analysis.json" "$out/runtime.txt" "$out/SHA256SUMS"
