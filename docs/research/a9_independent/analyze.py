@@ -11,12 +11,20 @@ SEED = 20261204
 FAMILY_SIZES = {"A9-A": 14, "A9-B": 56, "A9-C": 70}
 
 
-def crossing(recall, work):
-    if recall[0] >= .9:
+def crossing(hit_sums, work, query_count):
+    """Apply C1 to integer G1 hits, then interpolate on the same mean curve.
+
+    Per-query G1 hits have denominator k=30.  Comparing summed integer hits
+    avoids a float average moving a true 0.90 boundary to the next knob.
+    """
+    target = 9 * 30 * query_count
+    if 10 * int(hit_sums[0]) >= target:
         return float(work[0]), "upper_bound", [0], 0.
-    for j in range(1, len(recall)):
-        if recall[j] >= .9:
-            fraction = (.9 - recall[j-1]) / (recall[j] - recall[j-1])
+    for j in range(1, len(hit_sums)):
+        if 10 * int(hit_sums[j]) >= target:
+            goal = .9 * 30 * query_count
+            fraction = (goal - hit_sums[j-1]) / (hit_sums[j] - hit_sums[j-1])
+            fraction = min(1., max(0., float(fraction)))
             return float(work[j-1] + fraction * (work[j] - work[j-1])), "interpolated", [j-1, j], float(fraction)
     return None, "not_attained", [], None
 
@@ -74,7 +82,7 @@ def read_arm(arm, base):
                 scored = row[arm.get("work_field", "scored_total")]
                 if not 0 <= hits <= 30 or int(hits) != hits or scored <= 0:
                     raise ValueError("invalid hit count or work")
-                table[key] = (hits / 30., scored)
+                table[key] = (int(hits), scored)
             elif item["kind"] == "timed":
                 if row["elapsed_ns"] < 0:
                     raise ValueError("negative latency")
@@ -111,7 +119,7 @@ def estimate(left, right, batches, family, family_size, resamples=RESAMPLES):
         arms = []
         for rows in (left[batch], right[batch]):
             recall, work, timed = rows
-            value, status, bracket, fraction = crossing(recall.mean(axis=1), work.mean(axis=1))
+            value, status, bracket, fraction = crossing(recall.astype(np.int64).sum(axis=1), work.mean(axis=1), recall.shape[1])
             j = bracket[-1] if bracket else None
             arms.append(dict(work=value, status=status, bracket=bracket, fraction=fraction,
                 timed_index=j,
@@ -141,7 +149,7 @@ def estimate(left, right, batches, family, family_size, resamples=RESAMPLES):
                 pair = []
                 for rows in (left[b], right[b]):
                     recall, work, _ = rows
-                    value, *_ = crossing(recall[:, pick].mean(axis=1), work[:, pick].mean(axis=1))
+                    value, *_ = crossing(recall[:, pick].astype(np.int64).sum(axis=1), work[:, pick].mean(axis=1), len(pick))
                     pair.append(value)
                 if any(value is None for value in pair):
                     # A9.6e fixes the stream: later batches consume no draws.

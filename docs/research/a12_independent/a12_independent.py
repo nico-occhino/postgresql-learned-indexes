@@ -42,6 +42,11 @@ def checked_jsonl(root, filename, hashes):
     if h.hexdigest() != hashes[name]: raise ValueError("checksum mismatch: " + name)
 
 
+def reaches_c1(hits, k, queries):
+    """Frozen C1 threshold on the summed integer G1 hits."""
+    return 10 * hits >= 9 * k * queries
+
+
 def at_50k(points):
     """First upward work crossing in knob order; include censored endpoints."""
     target = 50000.0
@@ -95,12 +100,13 @@ def process(run, root):
                 ids=group["queries"]; times=timed.get(key,[])
                 if ids != set(range(1000)) or len(times)!=1000 or {x[0] for x in times}!=ids:
                     raise ValueError("incomplete or unpaired rows: "+str((run["arm"],batch,key)))
-                points.append({"budget":key[1], "g1":group["g1"]/30000.0,
+                points.append({"budget":key[1], "g1_hits":group["g1"],
+                               "g1":group["g1"]/30000.0,
                                "source":group["source"]/30000.0,
                                "work":group["work"]/1000.0,
                                "median_ns":statistics.median(v for _,v in times)})
             if not points: raise ValueError("missing panel")
-            above = next((p for p in points if p["g1"] >= .9), None)
+            above = next((p for p in points if reaches_c1(p["g1_hits"], 30, 1000)), None)
             f = at_50k(points)
             perpanel[panel].append({"batch":batch,"at50":f,"crossing":above})
     cells=[]

@@ -11,14 +11,15 @@ from analyze import crossing, estimate, analyze, bound_adjust, read_arm
 
 
 def arm(scale=1., recalls=(.6, 1.), timing=1.):
-    return {1: (np.tile(np.array(recalls)[:, None], (1, 4)),
+    hits=np.rint(np.array(recalls)*30).astype(np.int64)
+    return {1: (np.tile(hits[:, None], (1, 4)),
                 np.tile(np.array([10., 30.])[:, None], (1, 4)) * scale,
                 np.full((2, 4), timing))}
 
 
 class KnownAnswers(unittest.TestCase):
     def test_interpolation(self):
-        value, state, bracket, fraction = crossing(np.array([.6, 1.]), np.array([10., 30.]))
+        value, state, bracket, fraction = crossing(np.array([18, 30]), np.array([10., 30.]), 1)
         self.assertAlmostEqual(value, 25.)
         self.assertEqual((state, bracket), ("interpolated", [0, 1]))
         self.assertAlmostEqual(fraction, .75)
@@ -38,7 +39,13 @@ class KnownAnswers(unittest.TestCase):
                       files=[dict(path="rows.jsonl",sha256=hashlib.sha256(data).hexdigest(),kind="work")])
             loaded=read_arm(spec,root)
             self.assertLess(loaded[1][1][1,0],loaded[1][1][0,0])
-            self.assertAlmostEqual(crossing(loaded[1][0].mean(axis=1),loaded[1][1].mean(axis=1))[0],43.75)
+            self.assertAlmostEqual(crossing(loaded[1][0].astype(int).sum(axis=1),loaded[1][1].mean(axis=1),2)[0],43.75)
+
+    def test_c1_exact_boundary(self):
+        # 27,000 hits of 30,000 reach 0.90 even if a float axis mean falls below it.
+        hits=np.array([27000, 28000],dtype=np.int64)
+        value,state,bracket,_=crossing(hits,np.array([100.,200.]),1000)
+        self.assertEqual((value,state,bracket),(100.,"upper_bound",[0]))
 
     def test_never_attained(self):
         r = estimate(arm(recalls=(.2, .8)), arm(), [1], "A9-A", 14)
@@ -74,7 +81,7 @@ class KnownAnswers(unittest.TestCase):
         self.assertEqual(r["metrics"]["work"]["decision"], "supported")
 
     def test_paired_stochastic_queries(self):
-        recall=np.array([[.4,.6,.7,.5],[1.,.95,.98,1.]])
+        recall=np.array([[12,18,21,15],[30,28,29,30]])
         work=np.array([[8.,9.,10.,11.],[30.,40.,35.,31.]])
         a={1:(recall,work,None)}
         r=estimate(a,a,[1],"A9-C",70,resamples=250)
@@ -135,14 +142,14 @@ class KnownAnswers(unittest.TestCase):
         self.assertEqual(result["decision"],"supported")
 
     def test_whole_resample_rejection(self):
-        recall=np.array([[.4,.4,.4,.4],[.8,.8,1.,1.]])
+        recall=np.array([[12,12,12,12],[24,24,30,30]])
         work=arm()[1][1]
         timed=np.ones((2,4))
         a={1:(recall,work,timed)}
         b=arm()
         total=10_000
         rng=np.random.default_rng(20261204)
-        rejected=sum(np.mean(recall[1,rng.integers(4,size=4)])<.9 for _ in range(total))
+        rejected=sum(10*sum(recall[1,rng.integers(4,size=4)])<9*30*4 for _ in range(total))
         result=estimate(a,b,[1],"A9-B",56)
         self.assertEqual(result["metrics"]["work"]["resamples_not_reached"],rejected)
         self.assertEqual(result["metrics"]["work"]["valid_resamples"],total-rejected)
