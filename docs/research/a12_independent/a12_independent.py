@@ -10,6 +10,7 @@ from pathlib import Path
 POLICY = {"DLI-best": "proportional_native", "E1": "mdn_code", "HNSW": "hnsw_ef",
           "IVF": "static_nprobe", "S-LMI": "static_nprobe"}
 QF = (.001, .01, .1, 1, 10, 100, 1000)
+DELETES_PER_BATCH = {"W1": 0, "W2": 45000, "W3": 0, "W4": 4500, "W5": 22500}
 MANIFEST_HASH = "8a2e0b9766dd9ae190b8d9b0f3afc32e61943f6d939430205c435d3cc1e3aba9"
 
 
@@ -45,6 +46,17 @@ def checked_jsonl(root, filename, hashes):
 def reaches_c1(hits, k, queries):
     """Frozen C1 threshold on the summed integer G1 hits."""
     return 10 * hits >= 9 * k * queries
+
+
+def translate(sc, mc, workload):
+    """A12.3 throughput units from measured search and batch-upkeep seconds."""
+    deleted = DELETES_PER_BATCH[workload]
+    return {
+        "QPS_single_thread": 1/sc if sc else None,
+        "IPS": 45000/mc,
+        "DPS": deleted/mc if deleted else None,
+        "deletes_per_batch": deleted,
+    }
 
 
 def at_50k(points):
@@ -137,6 +149,7 @@ def main():
         print("checked",i,"of",len(runs),run["workload"],run["seed"],run["arm"],flush=True)
     for c in cells:
         c["AC"] = {str(q):c["SC"]+c["MC"]/(q*45000) for q in QF} if c["SC"] is not None else None
+        c["translation"] = translate(c["SC"], c["MC"], c["workload"])
     comparisons=[]
     table={(c["workload"],c["seed"],c["panel"],c["arm"]):c for c in cells}
     for key in sorted({(x["workload"],x["seed"],x["panel"]) for x in cells}):

@@ -28,6 +28,9 @@ for k in sorted(a.keys() & b.keys()):
     for q in sorted(x['AC'],key=float):
         yy={float(z):v for z,v in y['AC_seconds'].items()}
         check(k,'AC.'+q,x['AC'][q],yy.get(float(q)),True)
+    for field in ('QPS_single_thread','IPS','DPS'):
+        check(k,'translation.'+field,x['translation'][field],y['translation'][field],True)
+    check(k,'translation.deletes_per_batch',x['translation']['deletes_per_batch'],y['translation']['deletes_per_batch'])
 
 aa={(tuple(z['key']),z['other']):z for z in ours['comparisons'] if z['kind'] != 'unavailable'}
 bb={((z['workload'],z['seed'],z['panel']),z['Y']):z for z in peer['break_even']}
