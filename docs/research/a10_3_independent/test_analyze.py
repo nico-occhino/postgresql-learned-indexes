@@ -54,6 +54,7 @@ class FamilyDKnownAnswers(unittest.TestCase):
                          "not decidable (upper bound)")
         self.assertEqual(classify(1.2, [1.1, 1.3], 1., False, True)[0], "worse")
         self.assertEqual(classify(.8, [.7, .8], .75, True, False)[0], "descriptive")
+        self.assertEqual(classify(.8, [.7, .8], .75, True, True)[0], "descriptive")
 
 
 if __name__ == "__main__":

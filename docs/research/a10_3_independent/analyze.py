@@ -154,6 +154,8 @@ def classify(point, ci, attained_share, x_upper, y_upper):
     else:
         decision = "inconclusive"
     before = decision
+    if decision == "descriptive":
+        return decision, before
     if x_upper and y_upper:
         decision = "not decidable (upper bound)"
     elif x_upper and decision not in ("better", "descriptive"):
