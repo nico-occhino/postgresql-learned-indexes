@@ -13,6 +13,9 @@ rc=0
 "$PY" a12_independent.py --root "$LMI_ROOT" --inputs a12_inputs.json --output a12_independent.json > a12.log 2>&1 || rc=1
 if test -f a12_independent.json; then
   "$PY" a12_compare.py a12_independent.json A12.json a12_check.json > a12_compare.log 2>&1 || rc=1
+  if test -f a12_check.json; then
+    "$PY" -c 'import json,sys; sys.exit(bool(json.load(open("a12_check.json"))["mismatch_count"]))' || rc=1
+  fi
 fi
 "$PY" c1_primary_check.py a12_inputs.json "$LMI_ROOT" primary_W1W2.json primary_check.json > primary.log 2>&1 || rc=1
 "$PY" c1_a9_check.py a9_execution_manifest.json a9_analysis.json a9_check.json > a9.log 2>&1 || rc=1
