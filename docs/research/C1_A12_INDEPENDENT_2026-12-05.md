@@ -1,6 +1,6 @@
 # C1 and A12 independent recomputation, 5 December 2026
 
-Status: **rule change committed before recomputation; comparison pending author approval for one PBS job**.
+Status: **first job completed with a primary interval disagreement; cause identified, narrowly scoped retry prepared**.
 
 ## Frozen rule and implementation
 
@@ -12,12 +12,18 @@ The C1 rule change and this evidence note were committed as PostgreSQL `b37c53f`
 
 The read-only Qdrant `C1_CENSUS_CHECK.md` is pinned at commit `2b27acb8e`, SHA-256 `7d9baa2434d12a442adde5e64ce1481b48a47c4c304a859edace35c58d3c2aa5`. It reports one boundary cell: W1/20261201 HNSW, batch 3, ef 30. The present pass still recomputes from the admitted rows; the census is not substituted for that work.
 
-## Prepared, unsubmitted pass
+## First pass, 26296594
 
 The immutable input stage to submit is `postgresql-cli-replication-20261129/c1-a12-independent-f2cbdf4/` under the research storage root. Its pushed source commit is `f2cbdf43bdd53bb9298ccf7115332f1a4c008c93`; `SHA256SUMS` SHA-256 is `d69092e23ef74b5259048a67fbd34bc40ce5d5c609b04dbfcb4bb1a80d1bae14`, and every staged input passed `sha256sum -c`. Its frozen A12 input manifest SHA-256 is `8a2e0b9766dd9ae190b8d9b0f3afc32e61943f6d939430205c435d3cc1e3aba9`; the prior independently admitted A9 execution manifest SHA-256 is `72cfd89b3749a6ba2b25fe9f0c528f610298c7d238d1f1f56bad940c6e48f216`. The comparison targets are corrected `A12.json` (`27cc1ff106bac2d5ae6cddc4f231d62f1da14fb33ddf09ddd1e3e013513a6caa`), `primary_W1W2.json` (`62fc1ce8099b6d19c1f64e3950db6429a8847a91adccafc4463d068be60b6657`) and `a9_analysis.json` (`d59ad457ce43f5af9749d602c30b4f019d534f6a782a6e1ff54f8058da19789a`). The earlier stage `c1-a12-independent-3da0d7e` was not submitted; it is superseded because its wrapper did not turn an A12 JSON mismatch into a nonzero job exit. The corrected wrapper does.
 
-`C1_PASS.pbs` is syntax-checked but **not submitted**. It requests one node, 4 CPUs, 32 GiB and 4 h, using the previously validated Python 3.12/NumPy 1.26.4 environment. It will recompute all 39 A12 runs, the affected primary W1 DLI-best/HNSW comparison, and the admitted A9 imagenet comparisons. Only derived JSON and logs are written; raw run files stay untouched. All three checks run even if one comparison disagrees, and the job exits nonzero after recording such a disagreement. No PostgreSQL Task 4.3 job is included.
+`C1_PASS.pbs` ran as job 26296594 with one node, 4 CPUs, 32 GiB and 4 h; it exited 1. Its 32-GiB request is a **resource deviation** from the author's subsequently clarified 96-GiB-per-job rule; observed memory was below the request, and the deviation does not change the retained-row estimators. A12 agreed on 57/57 cells, 45/45 break-even readings and 1,289 checks (maximum relative difference 3.3e-15, zero mismatches). A9 imagenet agreed on 24 metric rows from 20 comparisons (zero mismatches). The primary W1 HNSW latency R and all 20 batch values agreed, but four CI endpoints differed (maximum relative difference 3.1e-4). The exit 1 is retained as a failed comparison attempt; A12 and A9 are accepted only for their own checks.
+
+## Diagnosed bootstrap order
+
+The first primary check restarted the seed for the HNSW comparison. The frozen primary estimator, implementing preregistration §5's seeded batch-stratified paired query bootstrap, instead creates one NumPy RNG per plan seed and consumes it in registered family order: DLI-best/E1 work, DLI-best/S-LMI work and latency, DLI-best/IVF work and latency, then DLI-best/HNSW work and latency. It does **not** restart at each family-B comparison. A9.6d names that frozen estimator for cross-checks; C1 changes only the integer 0.90 boundary. Thus restarting the stream leaves the observed R unchanged but changes the CI resamples. The independent estimator gained an optional shared stream for this primary check; its standalone A9 behavior still restarts per comparison. The new synthetic test proves caller-stream advancement and isolation of the standalone call. No threshold, cohort, input row or peer value was used to choose the change.
+
+The targeted 18 A9 synthetic tests passed after this correction. The retry requests 96 GiB and recomputes only the affected primary comparison from the same admitted rows. The A12 and A9 passes above are not silently rerun. Its stage and outcome will be recorded here.
 
 ## Attempts and comparison
 
-Pending. Acceptance requires every affected value to agree within `1e-9` relative and every decision and label to agree. The comparison will cover primary W1/20261201 HNSW latency R and CIs, A9 imagenet CIs and `resamples_not_reached`, and the complete A12.4 cross-check including A12.1a/b, SC, MC, AC, QF* and the translation table.
+The primary retry is pending. Acceptance requires every affected value to agree within `1e-9` relative and every decision and label to agree. Together, the first-pass A12/A9 checks and the primary retry cover primary W1/20261201 HNSW latency R and CIs, A9 imagenet CIs and `resamples_not_reached`, and the complete A12.4 cross-check including A12.1a/b, SC, MC, AC, QF* and the translation table.

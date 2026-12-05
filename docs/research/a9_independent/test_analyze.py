@@ -18,6 +18,22 @@ def arm(scale=1., recalls=(.6, 1.), timing=1.):
 
 
 class KnownAnswers(unittest.TestCase):
+    def test_primary_shared_rng_advances_after_prior_comparison(self):
+        rng = np.random.default_rng(20261204)
+        left = arm(recalls=(.6, 1.))
+        right = arm(scale=1.03, recalls=(.6, 1.))
+        initial = rng.bit_generator.state
+        estimate(left, right, [1], 'A9-B', 30, resamples=13, rng=rng)
+        self.assertNotEqual(rng.bit_generator.state, initial)
+        continued = estimate(left, right, [1], 'A9-B', 30, resamples=13, rng=rng)
+        reset = estimate(left, right, [1], 'A9-B', 30, resamples=13)
+        self.assertEqual(continued['metrics']['work']['R'], reset['metrics']['work']['R'])
+        # The independent A9 call uses its own seed and leaves the caller's
+        # stream untouched; the primary comparison continues consuming it.
+        after = rng.bit_generator.state
+        estimate(left, right, [1], 'A9-B', 30, resamples=13)
+        self.assertEqual(rng.bit_generator.state, after)
+
     def test_interpolation(self):
         value, state, bracket, fraction = crossing(np.array([18, 30]), np.array([10., 30.]), 1)
         self.assertAlmostEqual(value, 25.)

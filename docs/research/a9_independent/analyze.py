@@ -112,7 +112,7 @@ def read_arm(arm, base):
     return result
 
 
-def estimate(left, right, batches, family, family_size, resamples=RESAMPLES):
+def estimate(left, right, batches, family, family_size, resamples=RESAMPLES, rng=None):
     """Resample queries separately within each fixed batch, paired across arms."""
     observed = {}
     for batch in batches:
@@ -130,7 +130,11 @@ def estimate(left, right, batches, family, family_size, resamples=RESAMPLES):
     share = len(joint) / len(batches)
     bounds = [[b for b in joint if observed[b][i]["status"] == "upper_bound"] for i in (0, 1)]
     # Independent deterministic stream per comparison, with the frozen seed.
-    rng = np.random.default_rng(SEED)
+    # The A9 standalone estimator restarts the stream for each comparison.
+    # The primary estimator passes one stream through comparisons in family
+    # order; callers can supply that stream without changing A9 behavior.
+    shared_rng = rng is not None
+    rng = np.random.default_rng(SEED) if rng is None else rng
     draws = {"work": [], "latency": []}
     point = {}
     if joint:
@@ -160,7 +164,7 @@ def estimate(left, right, batches, family, family_size, resamples=RESAMPLES):
                 draws["work"].append(float(np.mean(work_means[0]) / np.mean(work_means[1])))
         if "latency" in point:
             # Fixed full-panel grid points have an independent, unrejected stream.
-            latency_rng = np.random.default_rng(SEED)
+            latency_rng = rng if shared_rng else np.random.default_rng(SEED)
             for _ in range(resamples):
                 lat_means = [[], []]
                 for b in joint:

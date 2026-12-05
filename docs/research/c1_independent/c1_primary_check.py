@@ -3,6 +3,7 @@ import argparse
 import json
 import math
 from pathlib import Path
+import numpy as np
 
 from a12_independent import POLICY, checked_jsonl, read_manifest
 from analyze import read_arm, estimate
@@ -39,9 +40,21 @@ def arm_spec(run, root):
 
 def run(inputs, root, reference):
     selected = {(r['workload'], r['seed'], r['arm']): r for r in inputs['runs']}
-    x = read_arm(arm_spec(selected['W1', 20261201, 'DLI-best'], root), Path('.'))
-    y = read_arm(arm_spec(selected['W1', 20261201, 'HNSW'], root), Path('.'))
-    estimated = estimate(x, y, list(range(1, 21)), 'A9-B', 30)
+    arms = {name: read_arm(arm_spec(selected['W1', 20261201, name], root), Path('.'))
+            for name in ('DLI-best', 'E1', 'S-LMI', 'IVF', 'HNSW')}
+    x, y = arms['DLI-best'], arms['HNSW']
+    batches = list(range(1, 21))
+    # Primary §5 fixes a seeded, paired query bootstrap. The frozen primary
+    # estimator starts one stream per seed and consumes it in family order:
+    # A (E1 work), then B S-LMI and IVF (work, latency), then HNSW work and
+    # latency. A9's independent per-comparison reset would give correct point
+    # estimates but different percentile endpoints for this primary cell.
+    rng = np.random.default_rng(20261204)
+    work_only = lambda arm: {b: (r[0], r[1], None) for b, r in arm.items()}
+    estimate(work_only(x), work_only(arms['E1']), batches, 'A9-A', 5, rng=rng)
+    for name in ('S-LMI', 'IVF'):
+        estimate(x, arms[name], batches, 'A9-B', 30, rng=rng)
+    estimated = estimate(x, y, batches, 'A9-B', 30, rng=rng)
     ours = estimated['metrics']['latency']
     peer = reference['family_B']['W1/20261201/test/HNSW']['latency']
     problems = []
