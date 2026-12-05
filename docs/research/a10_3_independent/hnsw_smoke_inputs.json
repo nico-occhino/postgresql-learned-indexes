@@ -1,0 +1,19 @@
+{
+  "status": "descriptive pipeline smoke; not A10.3 primary analysis",
+  "runs": [
+    {
+      "arm": "HNSW",
+      "S": 1,
+      "path": "$ROOT/a10-20261202/a10_3/a10-3-HNSW-S1-26295517.pbs-m1.metacentrum.cz/run",
+      "queries": "all",
+      "admission": "A10.3 gates passed"
+    },
+    {
+      "arm": "HNSW",
+      "S": 2,
+      "path": "$ROOT/a10-20261202/a10_3/a10-3-HNSW-S2-26296298.pbs-m1.metacentrum.cz/run",
+      "queries": "all",
+      "admission": "A10.3 gates passed"
+    }
+  ]
+}
