@@ -14,6 +14,27 @@ def read_rows(path, expected):
     with path.open() as f:
         for line in f: yield json.loads(line)
 
+def select_and_interpolate(curve):
+    """Use the first positive search knob reaching 0.90, then interpolate work.
+
+    Budget zero is the exact-search audit, not a selectable ANN setting.  The
+    latency uses the attained grid point; W@0.90 uses the two batch-mean
+    recall/work points bracketing the threshold.  A first-point crossing is
+    an upper bound and uses that point's work directly.
+    """
+    points = sorted((b, hits, work) for b, hits, work in curve if b > 0)
+    target_hits = 9 * 30 * 1000 // 10
+    for i, (budget, hits, work) in enumerate(points):
+        if hits * 10 >= 9 * 30 * 1000:
+            if i == 0:
+                return budget, work
+            _, previous_hits, previous_work = points[i - 1]
+            if previous_hits * 10 >= 9 * 30 * 1000 or hits == previous_hits:
+                return budget, work
+            fraction = (target_hits - previous_hits) / (hits - previous_hits)
+            return budget, previous_work + fraction * (work - previous_work)
+    raise ValueError('0.90 not attained')
+
 def load(manifest, root):
     groups=collections.defaultdict(list)
     for r in manifest['runs']:
@@ -46,11 +67,14 @@ def load(manifest, root):
                         target[b][q]=row
             budgets=sorted(work)
             if not budgets or any(sorted(work[b])!=list(range(1000)) or sorted(timed[b])!=list(range(1000)) for b in budgets):raise ValueError(f'incomplete grid {key} {t}')
-            chosen=next((b for b in budgets if 10*sum(int(work[b][q]['recall30_g1']) for q in range(1000))>=9*30*1000),None)
-            if chosen is None:raise ValueError(f'not attained {key} {t}')
-            w=np.array([work[chosen][q]['scored_total'] for q in range(1000)],dtype=np.float64)
+            curve=[]
+            for b in budgets:
+                total=sum(int(work[b][q]['recall30_g1']) for q in range(1000))
+                mean_work=np.mean([work[b][q]['scored_total'] for q in range(1000)])
+                curve.append((b,total,float(mean_work)))
+            chosen,estimated_work=select_and_interpolate(curve)
             lat=np.array([timed[chosen][q]['elapsed_ns'] for q in range(1000)],dtype=np.float64)
-            out[key][t]={'knob':chosen,'work':float(w.mean()),'latency':float(np.median(lat)),'latencies':lat}
+            out[key][t]={'knob':chosen,'work':estimated_work,'latency':float(np.median(lat)),'latencies':lat}
         print('loaded',key,flush=True)
     return out,cpu
 
