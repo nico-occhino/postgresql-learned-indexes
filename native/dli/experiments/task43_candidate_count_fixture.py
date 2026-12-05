@@ -45,7 +45,7 @@ def count_fixture(db, method, index_name, budget, query, iterative):
             raise ValueError("duplicate or over-cap raw candidates")
         observations.append({"s": selectivity, "cap": cap,
                              "raw_candidates": len(ids), "short_of_cap": len(ids) < cap,
-                             "plan": named})
+                             "plan": named, "explain": explain})
     return {"fixture_live": live, "method": method, "index": index_name,
             "budget": budget, "hnsw_iterative_scan": iterative,
             "observations": observations}
