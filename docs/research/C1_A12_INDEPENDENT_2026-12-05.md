@@ -1,6 +1,6 @@
 # C1 and A12 independent recomputation, 5 December 2026
 
-Status: **first job completed with a primary interval disagreement; cause identified, narrowly scoped retry prepared**.
+Status: **AGREE across A12, A9 imagenet and the corrected primary W1 HNSW latency check; the failed first job remains disclosed**.
 
 ## Frozen rule and implementation
 
@@ -22,8 +22,8 @@ The immutable input stage to submit is `postgresql-cli-replication-20261129/c1-a
 
 The first primary check restarted the seed for the HNSW comparison. The frozen primary estimator, implementing preregistration §5's seeded batch-stratified paired query bootstrap, instead creates one NumPy RNG per plan seed and consumes it in registered family order: DLI-best/E1 work, DLI-best/S-LMI work and latency, DLI-best/IVF work and latency, then DLI-best/HNSW work and latency. It does **not** restart at each family-B comparison. A9.6d names that frozen estimator for cross-checks; C1 changes only the integer 0.90 boundary. Thus restarting the stream leaves the observed R unchanged but changes the CI resamples. The independent estimator gained an optional shared stream for this primary check; its standalone A9 behavior still restarts per comparison. The new synthetic test proves caller-stream advancement and isolation of the standalone call. No threshold, cohort, input row or peer value was used to choose the change.
 
-The targeted 18 A9 synthetic tests passed after this correction. The retry requests 96 GiB and recomputes only the affected primary comparison from the same admitted rows. The A12 and A9 passes above are not silently rerun. Its stage and outcome will be recorded here.
+The targeted 18 A9 synthetic tests passed after this correction. The primary-only retry stage was `postgresql-cli-replication-20261129/c1-primary-retry-3c4c215/`, from source commit `3c4c2156f866fb05486cf3c2d4cd73685044197a`; its input `SHA256SUMS` hash is `7ca86ea0ba5d77f9f457151f791f5acf6f9ac16ff78a62ea9bc35ca7f108357a`. It reused the same admitted rows and corrected peer output. The A12 and A9 passes above were not silently rerun.
 
 ## Attempts and comparison
 
-The primary retry is pending. Acceptance requires every affected value to agree within `1e-9` relative and every decision and label to agree. Together, the first-pass A12/A9 checks and the primary retry cover primary W1/20261201 HNSW latency R and CIs, A9 imagenet CIs and `resamples_not_reached`, and the complete A12.4 cross-check including A12.1a/b, SC, MC, AC, QF* and the translation table.
+Retry job `26301624` requested 4 CPUs, 96 GiB and 4 h; it exited 0 after 00:04:06. The stage-local `primary_check.json` was independently hashed to `0feb9f76a0f56713f511064d70c1926bee79f7cf436fd3f1ddc7fa1eed46bc09`, matching `OUTPUT_SHA256SUMS`. PBS reported a stdout/stderr stage-out warning, but the stage-local result and hash are intact. The check reports **AGREE**, maximum relative difference `2.549729680484436e-16`, `R = 13.986425555946823`, 20/20 attained batches, CI95 `[13.933687582620536, 14.03601842986859]`, Bonferroni CI `[13.904852956592727, 14.06243654170566]`, and no mismatched values, decisions or labels. Acceptance required every affected value within `1e-9` relative and identical decisions/labels. The accepted first-pass A12 and A9 checks plus this retry satisfy that criterion for all three requested groups.
