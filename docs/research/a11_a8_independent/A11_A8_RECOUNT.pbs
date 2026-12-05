@@ -1,0 +1,10 @@
+#!/bin/bash
+#PBS -N pg-a11-a8-recount
+#PBS -l select=1:ncpus=2:mem=16gb
+#PBS -l walltime=02:00:00
+set -eo pipefail
+cd "$PBS_O_WORKDIR"
+sha256sum -c SHA256SUMS
+python3 -I a11_a8_recount.py a11_inputs.json "$LMI_ROOT" A11_A8.json "A11_A8-independent-$PBS_JOBID.json"
+sha256sum "A11_A8-independent-$PBS_JOBID.json" > "A11_A8-independent-$PBS_JOBID.sha256"
+chmod 444 "A11_A8-independent-$PBS_JOBID.json" "A11_A8-independent-$PBS_JOBID.sha256"
