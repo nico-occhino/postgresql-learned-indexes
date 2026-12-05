@@ -5,7 +5,7 @@
 set -eo pipefail
 cd "$PBS_O_WORKDIR"
 sha256sum -c SHA256SUMS
-PY="$LMI_ROOT/postgresql-cli-replication-20261129/envs/py312-torch251/bin/python"
+PY="$LMI_ROOT/envs/py312-torch251/bin/python"
 "$PY" -V > runtime.txt 2>&1
 "$PY" -c 'import numpy; print(numpy.__version__)' >> runtime.txt
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
