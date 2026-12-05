@@ -28,7 +28,8 @@ def load(manifest, root):
     for key,parts in groups.items():
         coverage=[];cpu[key]=[]
         for r,_,_ in parts:
-            a,b=(int(x) for x in r['queries'].split(':')) if r['queries']!='all' else (0,1000)
+            span=r.get('queries','all')
+            a,b=(int(x) for x in span.split(':')) if span!='all' else (0,1000)
             coverage.extend(range(a,b));cpu[key].append(r['cpu'])
         if sorted(coverage)!=list(range(1000)):raise ValueError(f'query coverage {key}')
         out[key]={}
