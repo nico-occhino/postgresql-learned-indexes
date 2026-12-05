@@ -1,0 +1,21 @@
+#!/bin/bash
+#PBS -N pg-c1-a12-independent
+#PBS -l select=1:ncpus=4:mem=32gb
+#PBS -l walltime=04:00:00
+set -eo pipefail
+cd "$PBS_O_WORKDIR"
+sha256sum -c SHA256SUMS
+PY="$LMI_ROOT/postgresql-cli-replication-20261129/envs/py312-torch251/bin/python"
+"$PY" -V > runtime.txt 2>&1
+"$PY" -c 'import numpy; print(numpy.__version__)' >> runtime.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+rc=0
+"$PY" a12_independent.py --root "$LMI_ROOT" --inputs a12_inputs.json --output a12_independent.json > a12.log 2>&1 || rc=1
+if test -f a12_independent.json; then
+  "$PY" a12_compare.py a12_independent.json A12.json a12_check.json > a12_compare.log 2>&1 || rc=1
+fi
+"$PY" c1_primary_check.py a12_inputs.json "$LMI_ROOT" primary_W1W2.json primary_check.json > primary.log 2>&1 || rc=1
+"$PY" c1_a9_check.py a9_execution_manifest.json a9_analysis.json a9_check.json > a9.log 2>&1 || rc=1
+find . -maxdepth 1 -type f \( -name '*_check.json' -o -name 'a12_independent.json' -o -name 'runtime.txt' \) -print0 | sort -z | xargs -0 sha256sum > OUTPUT_SHA256SUMS
+chmod 444 *_check.json a12_independent.json runtime.txt OUTPUT_SHA256SUMS 2>/dev/null || true
+exit "$rc"
