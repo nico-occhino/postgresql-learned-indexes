@@ -1,5 +1,12 @@
 # PostgreSQL learned-index research status
 
+## Latest submission — F-PG timing job 26327337
+
+**Queued:** `26327337.pbs-m1.metacentrum.cz` (`pg-fpg-timing`, q_4h), one authorised timing job, 8 CPUs / 96 GB / 100 GB scratch / 4 h. Stage `$ROOT/a10-20261202/pg-fpg-timing-60c6545/` passed every input checksum immediately before submission; the job was submitted from that directory. Stage source `60c6545441c53f201b38157f89ad7b48c33f4a2f` is included in verified GitHub branch head `486e27bfeeb4f22444da1ce95319a7aff4ca8cce`. Input-manifest SHA-256: `46d95d271499136547eba8c5d70d565472be74bf0d6889d2ba0324d516c82894`.
+
+Purpose: both shared 100K validation plans, batches 0–1, first validation query per registered selectivity, four arms, two explicit timing knobs. **Outcome pending**; no complete rehearsal or primary verdict is claimed. No other job was submitted. Next: verify the output archive and gates, measure per-arm/batch rates and prepare the complete rehearsal projection for author review. The complete rehearsal still needs separate submission authorisation. No author action is needed while this timing job queues/runs.
+
+
 ## Current checkpoint — 7 December 2026: native F-PG path passed locally
 
 **Running:** no new PostgreSQL job submitted. **A10.3 closed** with accepted agreement. **F-PG:** the small native validation fixture passed both W1/W2, three batches, four arms, two selectivities, W2 deletes and trained temporal publication. All 96 requests passed eligibility/accounting; 48 high-work coverage checks passed. Attempt 1 failed on unsupported fixture HNSW ef_search=2048; the corrected attempt used 1000 in a new database. Both attempts remain recorded in `FPG_NATIVE_E2E_2026-12-07.md`. The original runtime is unchanged and the temporary cluster is removed.
