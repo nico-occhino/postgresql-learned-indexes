@@ -99,3 +99,10 @@ M-PG mirrors Qdrant's A10.2/A14.2 design, step by step, each behind its own gate
    server under the PBS memory limit = budget, three passes at the knob (1 cold, 3 warm), recall, p50/p95, major
    faults, read bytes; consistency gate = every query's recall equals the build's.
 **Step 2 implemented** (same day): `MODE=mpg-build` of `task43_dpg.pbs` (S = 1) runs one arm (E1, DLI-best, IVFFlat with lists 316, HNSW, CLI, C-CLI) on the 1M W1 plan with the registered memory settings (`server.conf`, only those four keys accepted), evaluates the test panel at batch 20, and after the clean stop records F (file bytes without `pg_wal`, per-file list kept) and archives the stopped data directory with its SHA-256. The unfiltered 1M plan has no payloads; the unused payload columns hold zeros (same table schema as F-PG). Local checks: E1 and IVFFlat over two TCP shards pass every gate; the sandboxed launch path in build mode applied the four settings, passed the gates, stopped cleanly and wrote F and the archive. Steps 3–4 (B and capped evaluation) are not implemented; the probe's outcome decides how B is read.
+
+**Cgroup probe 26348582: PASS** (eluo1-2, AMD EPYC 9474F; job SHA256SUMS verified). Cgroup **v1**, job cgroup
+`memory:/pbs_jobs.service/jobid/<job>`: memory limit = memory+swap limit = 2,147,483,648 bytes = the request. Reading a
+3 GiB file raised file cache to 2,112,098,304 bytes while charged memory peaked at 2,147,442,688 (at the limit):
+page cache is charged and reclaimed inside the cap. An anonymous allocation past the cap was killed (SIGKILL) at
+2,080,374,784 bytes; only the offending process died, the job continued. M-PG caps are therefore enforceable as PBS
+memory limits; B is read from the v1 counters.
