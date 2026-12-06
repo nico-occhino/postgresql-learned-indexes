@@ -1,0 +1,25 @@
+# F-PG 100K rehearsal: stage review status — 6 December 2026
+
+**No 100K filtered rows read; no stage sealed; no PBS submission.** The combined 2K native gate passed, but the end-to-end 100K driver is still absent. The draft PBS wrapper intentionally exits if `run_filter_100k.py` is missing. Submission is not ready and requires separate authorisation.
+
+## Reviewable pins
+
+| Item | Path or source | SHA-256 |
+| --- | --- | --- |
+| Combined native build manifest | `docs/research/TASK43_COMBINED_BUILD_2026-12-06.json` | `6ddbe959812f4fc3544665f4275656c798559f5a35b84b966040a6f6a9f6d07d` |
+| Five-row local census | `docs/research/TASK43_CANDIDATE_CENSUS_2026-12-06.json` | `ea618c9dd8054a9672359dd17e39fdc01e60212763712075057603d9e0a0fe75` |
+| Four-arm exact SQL check | `docs/research/TASK43_FILTERED_REQUEST_2K_2026-12-06.json` | `185fe72acf899493ae944ccdd093f43876f57304fb03ea8a7e2e8f0798495f08` |
+| PBS wrapper **draft, not executable stage** | `native/dli/experiments/task43_filter_100k_draft.pbs` | `f317275876bb252beec5fcb67b554b5c3619187ac4ef619543802b8f20788abd` |
+| Shared input-pin list | `docs/research/TASK43_FEASIBILITY_INPUT_PINS.json` | `86ba579b057d8567ed52ff80209f5385ac3472585fe80c44fdb6cf466f309718` |
+
+The input-pin list names the shared corpus (`f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5`), W1 100K plan (`99bba940031e67d58d18855c63d80a53dd42b5d9a1620464188b78460631ba8d`) and W2 100K plan (`b8598ed9eeb274fab2a0cdf1f5db3810d619643aa79771b73a33a272f332e94f`). It is a source inventory, not evidence that a staged copy has been checked.
+
+## Work before review of a sealed stage
+
+1. Complete one runner that replays each shared plan batch into all four native arms, invokes verified E1 and DLI-best temporal maintenance, and proves plan live-ID hashes before queries.
+2. Verify each consumed payload, query and stored-halfvec gold file against its plan manifest; require a separate exact PostgreSQL filtered oracle and the frozen tie rule.
+3. Use the fixed scan settings and `L` in `PREREGISTRATION_TASK43_DRAFT.md`, verify named ANN plans and per-request index/rerank counters, and stop on high-work candidate-coverage failure. Preserve every failed gate.
+4. Build an immutable stage from a **pushed** code revision and the pinned combined native source; verify `inputs.sha256`, binary hashes, release flags and the driver in that stage. Run the independent archive validator on its output.
+5. Measure rehearsal runtime and resource use, project the primary windows with the registered margin and split any projected window above 24 h. Send the exact stage, script and hashes to the author before requesting PBS submission.
+
+The existing wrapper requests 8 CPUs, 96 GiB and 4 h, but that is a request ceiling, not a measured runtime projection. The local 2K fixture does not establish 100K candidate coverage, maintenance correctness or resource feasibility. The author-approved 6 December iterative-scan amendment is already committed before any 100K filtered rows are read.
