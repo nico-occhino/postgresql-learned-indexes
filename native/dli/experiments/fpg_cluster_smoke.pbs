@@ -36,22 +36,35 @@ persist() {
   exit "$result"
 }
 trap persist EXIT
-"$bin/initdb" -D "$work_dir/data" -L "$work_dir/runtime/share" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
+"$bin/initdb" -D "$work_dir/data" -L "$("$bin/pg_config" --sharedir)" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
 "$bin/pg_ctl" -D "$work_dir/data" -l "$work_dir/server.log" -o "-h '' -k $PGHOST -p $PGPORT -c autovacuum=off" -w start
 "$bin/psql" -X -v ON_ERROR_STOP=1 > "$out_dir/extension-gucs.log" <<'SQL'
 CREATE EXTENSION vector;
 CREATE EXTENSION lmi;
 CREATE EXTENSION dli;
+CREATE EXTENSION cli;
 SELECT extname, extversion FROM pg_extension ORDER BY extname;
 SHOW hnsw.trace_scored;
 SHOW ivfflat.trace_scored;
+SHOW cli.trace_search;
 SHOW dli.temporal_allocation;
 SHOW hnsw.iterative_scan;
 SHOW ivfflat.iterative_scan;
 SQL
-py="$LMI_ROOT/envs/py312-torch251/bin/python"
+# Same admitted CLI trainer packages for every arm; no host Python fallback.
+tar -xzf trainer.tar.gz -C "$work_dir"
+"$work_dir/python/bin/python3.12" -m venv "$work_dir/venv"
+"$work_dir/venv/bin/python" -m pip install --disable-pip-version-check --no-index --no-deps "$work_dir/wheels/"*.whl > "$out_dir/python-install.log" 2>&1
+py="$work_dir/venv/bin/python"
+"$py" -m pip check > "$out_dir/python-check.log"
+"$py" -m pip freeze > "$out_dir/python-versions.txt"
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 cd "$work_dir/source"
+"$py" -m native.dli.experiments.task43_four_arm_native_gate --output "$out_dir/four-arm-2k.json" > "$out_dir/four-arm-2k.log" 2>&1
+"$bin/createdb" cli_dedrift
+"$bin/createdb" centroid_publication
+"$py" -m native.cli.tests.dedrift_publication --socket "$PGHOST" --out "$out_dir/cli-dedrift.json" > "$out_dir/cli-dedrift.log" 2>&1
+"$py" -m native.cli.tests.centroid_publication --socket "$PGHOST" > "$out_dir/ccli-publication.log" 2>&1
 "$py" -m native.dli.experiments.make_fpg_e2e_fixture "$work_dir/fixture"
 "$py" -m native.dli.experiments.run_filter_100k --config "$work_dir/fixture/config.json" --output "$out_dir/run" > "$out_dir/driver.log" 2>&1
 "$py" -m native.dli.experiments.summarize_fpg_e2e "$out_dir/run" "$out_dir/audit.json"

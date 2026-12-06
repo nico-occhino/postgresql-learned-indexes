@@ -44,10 +44,16 @@ persist() {
   exit "$result"
 }
 trap persist EXIT
-"$bin/initdb" -D "$work_dir/data" -L "$work_dir/runtime/share" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
+"$bin/initdb" -D "$work_dir/data" -L "$("$bin/pg_config" --sharedir)" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
 "$bin/pg_ctl" -D "$work_dir/data" -l "$work_dir/server.log" -o "-h '' -k $PGHOST -p $PGPORT -c autovacuum=off" -w start
 "$bin/psql" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION vector' -c 'CREATE EXTENSION lmi' -c 'CREATE EXTENSION dli'
-py="$LMI_ROOT/envs/py312-torch251/bin/python"
+# Same admitted CLI trainer packages for every arm; no host Python fallback.
+tar -xzf trainer.tar.gz -C "$work_dir"
+"$work_dir/python/bin/python3.12" -m venv "$work_dir/venv"
+"$work_dir/venv/bin/python" -m pip install --disable-pip-version-check --no-index --no-deps "$work_dir/wheels/"*.whl > "$out_dir/python-install.log" 2>&1
+py="$work_dir/venv/bin/python"
+"$py" -m pip check > "$out_dir/python-check.log"
+"$py" -m pip freeze > "$out_dir/python-versions.txt"
 "$py" "$IN/make_config.py" "$LMI_ROOT" "$out_dir/config.json"
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 cd "$work_dir/source"

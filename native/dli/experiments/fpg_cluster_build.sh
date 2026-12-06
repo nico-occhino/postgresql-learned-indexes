@@ -40,21 +40,38 @@ test -n "$pgvector"
 cd "$BUILD_WORK/source"
 "$BUILD_PYTHON" -m native.dli.experiments.hnsw_query_counter_overlay "$pgvector"
 "$BUILD_PYTHON" -m native.dli.experiments.ivfflat_query_counter_overlay "$pgvector"
-headers="$BUILD_WORK/runtime/include/server"
-internal="$BUILD_WORK/runtime/include/internal"
-lib="$BUILD_WORK/runtime/lib"
-share="$BUILD_WORK/runtime/share/extension"
-$CC -O2 -ffp-contract=off -fPIC -shared -I"$headers" -I"$internal" "$pgvector"/src/*.c -o "$lib/vector.so"
+mkdir "$BUILD_WORK/current"
+tar -xf "$BUILD_INPUT/cli-source.tar" -C "$BUILD_WORK/current"
+"$BUILD_PYTHON" "$BUILD_WORK/current/native/dli/experiments/cli_combined_overlay.py" "$pgvector" "$BUILD_WORK/current"
+# PGXS expands the object prerequisites when included. Add native objects
+# to the original OBJS assignment before that include, not at file end.
+"$BUILD_PYTHON" - "$pgvector" <<'PY'
+from pathlib import Path
+import sys
+tree=Path(sys.argv[1])
+p=tree/'Makefile'
+lines=p.read_text().splitlines()
+assert sum(line.startswith('OBJS = ') for line in lines)==1
+extra=' '.join('src/'+f.stem+'.o' for pattern in ('dli_*.c','cli_*.c') for f in sorted((tree/'src').glob(pattern)))
+lines=[line+' '+extra if line.startswith('OBJS = ') else line for line in lines]
+p.write_text('\n'.join(lines)+'\n')
+PY
+pg_config="$BUILD_WORK/runtime/bin/pg_config"
+headers=$("$pg_config" --includedir-server)
+internal=$("$pg_config" --includedir)/internal
+lib=$("$pg_config" --pkglibdir)
+share=$("$pg_config" --sharedir)/extension
+test -f "$headers/postgres.h"
+make -C "$pgvector" PG_CONFIG="$pg_config" CC="$CC" OPTFLAGS= PG_CFLAGS=-ffp-contract=off -j8 > "$BUILD_OUTPUT/extensions-build.log" 2>&1
+make -C "$pgvector" PG_CONFIG="$pg_config" CC="$CC" OPTFLAGS= PG_CFLAGS=-ffp-contract=off install > "$BUILD_OUTPUT/extensions-install.log" 2>&1
 $CC -O2 -fPIC -shared -I"$headers" -I"$internal" native/lmi/lmi.c -o "$lib/lmi.so"
 $CC -O2 -fPIC -shared -I"$headers" -I"$internal" native/dli/task43_counter/task43_counter.c -o "$lib/task43_counter.so"
-cp "$pgvector/vector.control" "$share/"
-cp "$pgvector/sql/vector.sql" "$share/vector--0.8.7.sql"
-cp native/lmi/extension/* native/dli/extension/* "$share/"
+cp native/lmi/extension/* native/dli/extension/* "$BUILD_WORK/current/native/cli/extension/"* "$share/"
 "$BUILD_WORK/runtime/bin/postgres" --version >> "$BUILD_OUTPUT/build-environment.txt"
-(cd "$BUILD_WORK" && sha256sum runtime/bin/* runtime/lib/*.so > "$BUILD_OUTPUT/binaries.sha256")
-for file in "$BUILD_WORK/runtime"/bin/* "$BUILD_WORK/runtime"/lib/*.so; do
+(cd "$BUILD_WORK" && find runtime/bin runtime/lib -type f \( -name '*.so*' -o -executable \) -print0 | sort -z | xargs -0 sha256sum > "$BUILD_OUTPUT/binaries.sha256")
+while IFS= read -r -d '' file; do
   printf '%s\n' "${file#"$BUILD_WORK/"}" >> "$BUILD_OUTPUT/glibc-requirements.txt"
   objdump -T "$file" 2>/dev/null | grep 'GLIBC_' >> "$BUILD_OUTPUT/glibc-requirements.txt" || true
-done
+done < <(find "$BUILD_WORK/runtime/bin" "$BUILD_WORK/runtime/lib" -type f \( -name '*.so*' -o -executable \) -print0)
 tar -czf "$BUILD_OUTPUT/runtime.tar.gz" -C "$BUILD_WORK" runtime
 (cd "$BUILD_OUTPUT" && sha256sum runtime.tar.gz binaries.sha256 glibc-requirements.txt build-environment.txt *.log > SHA256SUMS)
