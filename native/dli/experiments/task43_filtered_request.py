@@ -12,7 +12,9 @@ from native.dli.experiments.task43_plan_gate import require_plan
 from native.dli.experiments.task43_shard_query import (
     INDEX_TRACE, SETTINGS, _require_idle_autocommit, _settings, prepare,
 )
-from native.dli.experiments.task43_filter_policy import checked_work, candidate_coverage
+from native.dli.experiments.task43_filter_policy import (
+    apply_fpg_scan_settings, checked_work, candidate_coverage,
+)
 
 # The first CTE contains no payload predicate. A post-candidate predicate is
 # identical for DLI, HNSW and IVFFlat. The final ordering uses the heap's
@@ -87,6 +89,7 @@ def audit_cap_plan(db, method, budget, index_name, query, field, threshold, cap)
         raise ValueError("missing query vector")
     with db.transaction():
         _settings(db, method, budget)
+        apply_fpg_scan_settings(db, method)
         plan = db.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + CAP_CTE,
                           (query, cap, field, threshold, field, threshold, query)).fetchone()[0]
         return require_plan(plan, index_name=index_name)
@@ -102,6 +105,7 @@ def audit_raw_coverage(db, method, budget, index_name, query, field, threshold,
     plan = audit_cap_plan(db, method, budget, index_name, query, field, threshold, cap)
     with db.transaction():
         _settings(db, method, budget)
+        apply_fpg_scan_settings(db, method)
         raw_ids = [r[0] for r in db.execute(
             "SELECT id FROM live ORDER BY embedding <=> %s::halfvec LIMIT %s",
             (query, cap)).fetchall()]
@@ -138,6 +142,7 @@ def request_cap(db, shard, method, budget, query, field, threshold, cap):
     try:
         with db.transaction():
             _settings(db, method, budget)
+            apply_fpg_scan_settings(db, method)
             db.execute("SELECT set_config(%s,'on',true)", (SETTINGS[method][1],))
             db.execute("SELECT pg_temp.task43_reset()")
             ids, distances, server_ns, raw, eligible = db.execute(

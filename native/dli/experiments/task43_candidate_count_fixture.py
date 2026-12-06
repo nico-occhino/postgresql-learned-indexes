@@ -8,7 +8,9 @@ import argparse
 import json
 import os
 
-from native.dli.experiments.task43_filter_policy import candidate_cap
+from native.dli.experiments.task43_filter_policy import (
+    FPG_SCAN_SETTINGS, apply_fpg_scan_settings, candidate_cap,
+)
 from native.dli.experiments.task43_plan_gate import require_plan
 from native.dli.experiments.task43_shard_query import SETTINGS
 
@@ -20,10 +22,13 @@ SCAN_SQL = "SELECT id FROM live ORDER BY embedding <=> %s::halfvec LIMIT %s"
 def count_fixture(db, method, index_name, budget, query, iterative):
     if method not in SETTINGS or not index_name or budget < 1:
         raise ValueError("invalid named scan setting")
-    if iterative not in ("off", "strict_order"):
-        raise ValueError("invalid HNSW iterative mode")
-    if method != "hnsw" and iterative != "off":
-        raise ValueError("iterative mode belongs only to HNSW")
+    if iterative not in ("off", "strict_order", "relaxed_order"):
+        raise ValueError("invalid iterative scan mode")
+    if (method == "hnsw" and iterative == "relaxed_order") or (
+        method == "ivfflat" and iterative == "strict_order") or (
+        method == "dli" and iterative != "off"
+    ):
+        raise ValueError("iterative mode does not match the arm")
     live = db.execute("SELECT count(*) FROM live").fetchone()[0]
     if not 30 <= live <= 2000:
         raise ValueError("only a disposable 30–2,000-row fixture is permitted")
@@ -34,9 +39,10 @@ def count_fixture(db, method, index_name, budget, query, iterative):
             db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
             db.execute("SET LOCAL enable_seqscan=off")
             db.execute("SELECT set_config(%s,%s,true)", (SETTINGS[method][0], str(budget)))
-            if method == "hnsw":
-                db.execute("SELECT set_config('hnsw.iterative_scan',%s,true)",
-                           (iterative,))
+            apply_fpg_scan_settings(db, method)
+            if method in ("hnsw", "ivfflat"):
+                db.execute("SELECT set_config(%s,%s,true)",
+                           (method + ".iterative_scan", iterative))
             explain = db.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + SCAN_SQL,
                                  (query, cap)).fetchone()[0]
             named = require_plan(explain, index_name=index_name)
@@ -47,7 +53,8 @@ def count_fixture(db, method, index_name, budget, query, iterative):
                              "raw_candidates": len(ids), "short_of_cap": len(ids) < cap,
                              "plan": named, "explain": explain})
     return {"fixture_live": live, "method": method, "index": index_name,
-            "budget": budget, "hnsw_iterative_scan": iterative,
+            "budget": budget, "iterative_scan": iterative,
+            "frozen_scan_settings": list(FPG_SCAN_SETTINGS[method]),
             "observations": observations}
 
 
@@ -57,7 +64,8 @@ def main():
     parser.add_argument("--index", required=True)
     parser.add_argument("--budget", type=int, required=True)
     parser.add_argument("--query", default="[1,0.2,0.1]")
-    parser.add_argument("--iterative", choices=("off", "strict_order"), default="off")
+    parser.add_argument("--iterative", choices=("off", "strict_order", "relaxed_order"),
+                        required=True)
     args = parser.parse_args()
     dsn = os.environ.get("TASK43_TEST_DSN")
     if not dsn:

@@ -1,9 +1,35 @@
 import unittest
 
-from native.dli.experiments.task43_filter_policy import candidate_cap, checked_work, candidate_coverage
+from native.dli.experiments.task43_filter_policy import (
+    FPG_SCAN_SETTINGS, apply_fpg_scan_settings, candidate_cap,
+    checked_work, candidate_coverage,
+)
 
 
 class FrozenFilterPolicy(unittest.TestCase):
+    def test_frozen_scan_settings_are_applied_each_request(self):
+        class DB:
+            def __init__(self):
+                self.calls = []
+
+            def execute(self, query, values):
+                self.calls.append((query, values))
+
+        db = DB()
+        apply_fpg_scan_settings(db, "hnsw")
+        self.assertEqual([values for _, values in db.calls],
+                         list(FPG_SCAN_SETTINGS["hnsw"]))
+        self.assertIn(("hnsw.iterative_scan", "strict_order"),
+                      FPG_SCAN_SETTINGS["hnsw"])
+        self.assertIn(("hnsw.max_scan_tuples", "100000"),
+                      FPG_SCAN_SETTINGS["hnsw"])
+        self.assertIn(("ivfflat.iterative_scan", "relaxed_order"),
+                      FPG_SCAN_SETTINGS["ivfflat"])
+        self.assertIn(("ivfflat.max_probes", "32768"),
+                      FPG_SCAN_SETTINGS["ivfflat"])
+        with self.assertRaises(ValueError):
+            apply_fpg_scan_settings(db, "unknown")
+
     def test_exact_caps_for_every_independent_selectivity(self):
         expected = {"1": 1000, "0.3": 1000, "0.1": 1200,
                     "0.03": 4000, "0.01": 12000, "0.003": 40000}

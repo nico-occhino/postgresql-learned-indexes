@@ -8,6 +8,26 @@ from fractions import Fraction
 
 SELECTIVITIES = frozenset(("1", "0.3", "0.1", "0.03", "0.01", "0.003"))
 
+# Frozen 6 December 2026 amendment. These settings are transaction-local and
+# apply to every F-PG query, including the unfiltered s=1 panel. IVFFlat's
+# relaxed emission order is followed by the mandatory exact SQL rerank.
+FPG_SCAN_SETTINGS = {
+    "hnsw": (("work_mem", "4MB"), ("hnsw.iterative_scan", "strict_order"),
+             ("hnsw.max_scan_tuples", "100000"),
+             ("hnsw.scan_mem_multiplier", "64")),
+    "ivfflat": (("ivfflat.iterative_scan", "relaxed_order"),
+                ("ivfflat.max_probes", "32768")),
+    "dli": (),
+}
+
+
+def apply_fpg_scan_settings(db, method):
+    """Set fixed session-local ANN continuation limits; reject unknown arms."""
+    if method not in FPG_SCAN_SETTINGS:
+        raise ValueError("unsupported F-PG arm")
+    for name, value in FPG_SCAN_SETTINGS[method]:
+        db.execute("SELECT set_config(%s,%s,true)", (name, value))
+
 
 def candidate_cap(live_count, selectivity):
     """min(live, max(1000, ceil(4*30/s))) using exact rational arithmetic."""
