@@ -72,3 +72,7 @@ Exit 2, 00:00:25, elmu1-1. Configure and Bison succeeded; relocated Perl could n
 ### Author approval to reopen build for Perl relocation correction
 
 After the failed extra build 26333986, the author explicitly approved **one more runtime build** with the Perl-path correction. The private File::Compare and FindBin files exist. A targeted in-container preflight with PERL5LIB pointing to the private core/architecture module directories passed imports of File::Compare, FindBin, File::Find, Getopt::Long, IPC::Open3, Time::HiRes and List::Util (including XS modules). The build recipe now sets those paths and executes these imports plus a Bison-data readability check before configure. This is a tool preflight, not a full build pass. No retry allowance is reset; the approved additional attempt will be recorded separately and any failure stops again.
+
+### Perl-path corrected build submitted under separate author approval
+
+`26334147.pbs-m1.metacentrum.cz`, verified queued, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Source `1f70a0d886498bedea032315d1d43cc3f7099c34`; stage `$ROOT/a10-20261202/fpg-cluster-build-author-perl-1f70a0d/`; input-manifest SHA-256 `601ed0c822d13c2b0fe4522b370660c1f7a6bd2e89b8213e994c6e4568c9b96d`. All ten hashes passed. This is the single additional build explicitly approved after 26333986; prior failures are not reset or removed. Outcome pending. A failure stops further build submissions again.

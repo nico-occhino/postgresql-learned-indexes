@@ -1,5 +1,12 @@
 # PostgreSQL learned-index research status
 
+## Latest authorised build — Perl-path corrected 26334147
+
+**Queued:** `26334147.pbs-m1.metacentrum.cz`, 8 CPUs / 96 GB / 40 GB scratch / 1 h. The author approved one further build after the Perl-module failure; this exception is for one attempt and does not reset retries. Stage `$ROOT/a10-20261202/fpg-cluster-build-author-perl-1f70a0d/`; source `1f70a0d886498bedea032315d1d43cc3f7099c34` is pushed; input-manifest SHA-256 `601ed0c822d13c2b0fe4522b370660c1f7a6bd2e89b8213e994c6e4568c9b96d`. All ten checksums passed before submission from that stage. Private Perl core and XS imports passed in the pinned container and now run before configure in the build recipe.
+
+**Next:** validate completed runtime hashes/GLIBC requirements, then smoke and timing. Any new failure of this one-off attempt stops again for the author. No primary rows, new smoke or timing retry yet. Parallel memory/distributed engineering includes CLI/C-CLI, with its native runtime integration still open; see the engineering note. Existing Qdrant jobs remain untouched.
+
+
 ## Latest checkpoint — memory/distribution engineering started, CLI/C-CLI included
 
 **Author action needed for the shared build:** additional attempt 26333986 failed after successful configure/Bison generation: relocated Perl cannot find File::Compare and FindBin. The one-job exception is exhausted; build stage stopped, no additional runtime job submitted. The runtime cannot yet admit smoke/timing or the new CLI arms.
