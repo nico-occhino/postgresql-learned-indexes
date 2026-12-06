@@ -25,7 +25,29 @@ from native.dli.experiments.task43_plan_replay import PlanReplay
 from native.dli.experiments.task43_temporal_batch import TemporalBatch
 from native.dli.experiments.temporal_quality import literal, sha256, write
 
-ARMS = ("e1", "dli_best", "hnsw", "ivfflat")
+ARMS = ("e1", "dli_best", "hnsw", "ivfflat", "cli", "ccli")
+FOUR = ("e1", "dli_best", "hnsw", "ivfflat")
+INDEX = {"e1": "temporal_idx", "dli_best": "temporal_idx", "hnsw": "control_idx", "ivfflat": "control_idx",
+         "cli": "cli_idx", "ccli": "cli_idx"}
+
+_CLI_RUNTIME = None
+
+
+class CliSingle:
+    """F-PG CLI / C-CLI controller: the D-PG per-shard controller on one shard (built at batch 0, then maintained)."""
+
+    def __init__(self, replay, db, vectors, payload_r, payload_rc, arm):
+        from native.cli.trainer import Settings, configure_runtime
+        from native.dli.experiments.task43_dpg import CliShard, ShardView
+        global _CLI_RUNTIME
+        if _CLI_RUNTIME is None:  # torch threads can be configured once per process
+            _CLI_RUNTIME = configure_runtime(1)
+        self.replay, self.view = replay, ShardView(0, 1)
+        self.cli = CliShard(self.view, db, vectors, payload_r, payload_rc, arm, Settings())
+
+    def advance(self):
+        self.view.feed(self.replay.advance())
+        return self.cli.advance()
 
 
 def coverage_gated(arm, set_name):
@@ -40,12 +62,13 @@ def coverage_gated(arm, set_name):
 
 
 def validate_config(config):
-    if set(config["grids"]) != set(ARMS):
-        raise ValueError("four explicit rehearsal grids required")
+    arms = config.get("arms", FOUR)
+    if not set(config["grids"]) <= set(ARMS) or not set(arms) <= set(config["grids"]):
+        raise ValueError("an explicit grid is required for every arm run, and only for known arms")
     for arm, grid in config["grids"].items():
         if not grid or any(type(x) is not int or x <= 0 for x in grid) or grid != sorted(set(grid)):
             raise ValueError("grid must be strictly increasing positive integers")
-    if config["grids"]["hnsw"][-1] > 1000:
+    if config["grids"].get("hnsw", [0])[-1] > 1000:
         raise ValueError("pgvector HNSW ef_search exceeds 1000")
     if config.get("projection_only") is True:
         if config.get("timing_batches") != 2 or config.get("timing_queries") != 1:
@@ -53,8 +76,8 @@ def validate_config(config):
     if type(config["ivfflat_lists"]) is not int or not 1 <= config["ivfflat_lists"] <= 32768:
         raise ValueError("explicit IVFFlat build configuration required")
     # A rehearsal split into jobs (24 h rule) runs a subset of arms and workloads; each job replays the full stream.
-    if not set(config.get("arms", ARMS)) <= set(ARMS) or not config.get("arms", ARMS):
-        raise ValueError("arms must be a non-empty subset of the four F-PG arms")
+    if not set(arms) <= set(ARMS) or not arms:
+        raise ValueError("arms must be a non-empty subset of the F-PG arms")
     if not set(config.get("workloads", ("W1", "W2"))) <= {"W1", "W2"} or not config.get("workloads", ("W1", "W2")):
         raise ValueError("workloads must be a non-empty subset of W1, W2")
 
@@ -87,7 +110,7 @@ def run_plan(path, digest, workload, corpus, config, output):
         logs = {name: stack.enter_context((output / (name + ".jsonl")).open("x"))
                 for name in ("batches", "rows", "plans", "coverage", "oracle", "runtime")}
         controllers, databases = {}, {}
-        for arm in [a for a in ARMS if a in config.get("arms", ARMS)]:
+        for arm in [a for a in ARMS if a in config.get("arms", FOUR)]:
             db = stack.enter_context(psycopg.connect(autocommit=True, prepare_threshold=None))
             databases[arm] = db
             schema = "fpg_" + workload.lower() + "_" + arm
@@ -104,6 +127,8 @@ def run_plan(path, digest, workload, corpus, config, output):
                 db.execute("CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops) WITH (temporal=true,recycle_postings=true" + flags + ")")
                 db.execute("SET dli.temporal_consolidate=" + ("on" if arm == "dli_best" else "off"))
                 controllers[arm] = TemporalBatch(replay, db, vectors, r, rc, arm, threads=4)
+            elif arm in ("cli", "ccli"):
+                controllers[arm] = CliSingle(replay, db, vectors, r, rc, arm)
             else:
                 controllers[arm] = BatchApply(replay, [db], vectors, r, rc, arm)
             prepare_cap(db)
@@ -125,7 +150,7 @@ def run_plan(path, digest, workload, corpus, config, output):
                     raise ValueError("arm heap differs from shared snapshot")
                 db.execute("SET dli.temporal_allocation=" + ("proportional" if arm == "dli_best" else "mdn_code"))
                 method = "dli" if arm in ("e1", "dli_best") else arm
-                index = "temporal_idx" if method == "dli" else "control_idx"
+                index = INDEX[arm]
                 for name in sorted(panels):
                     cohort = load_cohort(checked, batch, name, live)
                     queries = cohort["queries"][:1] if config.get("projection_only") else cohort["queries"]

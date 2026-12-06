@@ -6,7 +6,7 @@
 # F-PG 100K rehearsal, validation panels only: one (workload, arm) per job (24 h rule), the author-approved grids of
 # 6 December 2026 (make_fpg_rehearsal_config.py). Submit: qsub -l walltime=<projected> -v IN=..,OUT_ROOT=..,LMI_ROOT=..,WL=W1,ARM=hnsw[,SETS=a+b]
 set -eo pipefail
-: "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage}" "${WL:?W1|W2}" "${ARM:?e1|dli_best|hnsw|ivfflat}"
+: "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage}" "${WL:?W1|W2}" "${ARM:?e1|dli_best|hnsw|ivfflat|cli|ccli}"
 # SETS is "+"-separated: qsub -v and singularity --env both split values on commas.
 if [[ ${SETS:-} == *,* ]]; then echo "SETS must be +-separated (commas are split by qsub/singularity)" >&2; exit 2; fi
 cd "$IN"
@@ -50,7 +50,7 @@ persist() {
 trap persist EXIT
 "$bin/initdb" -D "$work_dir/data" -L "$("$bin/pg_config" --sharedir)" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
 "$bin/pg_ctl" -D "$work_dir/data" -l "$work_dir/server.log" -o "-h '' -k $PGHOST -p $PGPORT -c autovacuum=off" -w start
-"$bin/psql" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION vector' -c 'CREATE EXTENSION lmi' -c 'CREATE EXTENSION dli'
+"$bin/psql" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION vector' -c 'CREATE EXTENSION lmi' -c 'CREATE EXTENSION dli' -c 'CREATE EXTENSION cli'
 # Same admitted CLI trainer packages for every arm; no host Python fallback.
 tar -xzf trainer.tar.gz -C "$work_dir"
 "$work_dir/python/bin/python3.12" -m venv "$work_dir/venv"

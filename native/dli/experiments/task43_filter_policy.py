@@ -19,6 +19,12 @@ FPG_SCAN_SETTINGS = {
     "ivfflat": (("ivfflat.iterative_scan", "relaxed_order"),
                 ("ivfflat.max_probes", "32768")),
     "dli": (),
+    # CLI and C-CLI (author decision of 6 December 2026: own F-PG comparisons): no continuation settings exist.
+    # cli.search_budget is the arm's knob; the ordered scan stops at its budget (bucket granularity), so the raw
+    # candidates can be fewer than the cap (seen locally: 1,100 and 1,012 of 1,200 at budget 1,000). That underfill
+    # is measured, as for the DLI arms, and never repaired by a fallback.
+    "cli": (),
+    "ccli": (),
 }
 
 

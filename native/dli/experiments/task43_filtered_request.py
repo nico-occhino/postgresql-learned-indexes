@@ -10,7 +10,7 @@ from time import perf_counter_ns
 from native.dli.experiments.distributed_coordinator import ShardReply
 from native.dli.experiments.task43_plan_gate import require_plan
 from native.dli.experiments.task43_shard_query import (
-    INDEX_TRACE, SETTINGS, _require_idle_autocommit, _settings, prepare,
+    INDEX_TRACE, SETTINGS, _require_idle_autocommit, _settings, index_work, prepare,
 )
 from native.dli.experiments.task43_filter_policy import (
     apply_fpg_scan_settings, checked_work, candidate_coverage,
@@ -153,12 +153,7 @@ def request_cap(db, shard, method, budget, query, field, threshold, cap):
         db.remove_notice_handler(capture)
     if len(notices) != 1:
         raise ValueError("expected exactly one named ANN scan trace")
-    if method == "dli":
-        _, index_scored, fallbacks = notices[0]
-        if fallbacks:
-            raise ValueError("DLI fallback invalidates indexed request")
-    else:
-        index_scored = notices[0][0]
+    index_scored = index_work(method, notices[0])  # rejects a DLI fallback and malformed CLI traces
     ids, distances = ids or [], distances or []
     if len(ids) != len(distances) or raw < eligible or raw > cap or eligible < len(ids):
         raise ValueError("candidate or returned-row mismatch")

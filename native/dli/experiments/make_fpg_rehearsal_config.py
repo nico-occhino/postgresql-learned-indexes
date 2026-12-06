@@ -28,8 +28,8 @@ def probes(lists):
     return out + [lists]
 
 
-if workload not in ("W1", "W2") or arm not in ("e1", "dli_best", "hnsw", "ivfflat"):
-    raise SystemExit("workload must be W1|W2 and arm e1|dli_best|hnsw|ivfflat")
+if workload not in ("W1", "W2") or arm not in ("e1", "dli_best", "hnsw", "ivfflat", "cli", "ccli"):
+    raise SystemExit("workload must be W1|W2 and arm e1|dli_best|hnsw|ivfflat|cli|ccli")
 # The pinned paths and hashes are the timing config's; it is loaded by file (it sits next to this script, in the
 # source tree and in the stage), so no package import is needed when the job runs this file directly.
 sys.argv = [sys.argv[0], str(root), str(output)]
@@ -38,7 +38,10 @@ config = json.loads(output.read_text())
 for key in ("projection_only", "timing_batches", "timing_queries"):
     config.pop(key, None)
 config.update(rehearsal=True, workloads=[workload], arms=[arm], ivfflat_lists=LISTS,
-              grids={"e1": DLI, "dli_best": DLI, "hnsw": HNSW, "ivfflat": probes(LISTS)})
+              grids={"e1": DLI, "dli_best": DLI, "hnsw": HNSW, "ivfflat": probes(LISTS),
+                     # CLI / C-CLI (author decision of 6 December 2026): proposed, the DLI candidate grid (same work
+                     # unit: visible candidates); confirmed at the F-PG freeze.
+                     "cli": DLI, "ccli": DLI})
 if sets:
     config["sets"] = sets
 output.write_text(json.dumps(config, indent=2) + "\n")

@@ -44,6 +44,12 @@ class RehearsalConfig(unittest.TestCase):
         self.assertEqual(c["grids"]["e1"][0], 1000)
         self.assertEqual(c["grids"]["e1"], c["grids"]["dli_best"])
 
+    def test_cli_arms(self):
+        c = run("W2", "ccli", "val_ind_0.01")[1]
+        self.assertEqual(c["arms"], ["ccli"])
+        self.assertEqual(c["grids"]["ccli"], c["grids"]["dli_best"])
+        self.assertEqual(c["grids"]["cli"][-1], 2000000)
+
     def test_invalid_arm(self):
         self.assertNotEqual(run("W1", "flat")[0].returncode, 0)
 

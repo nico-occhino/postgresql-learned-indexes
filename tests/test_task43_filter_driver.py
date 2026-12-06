@@ -15,6 +15,19 @@ class CoverageGateTests(unittest.TestCase):
         self.assertFalse(coverage_gated("hnsw", "val_cor_0.1"))
 
 
+class CliConfigTests(unittest.TestCase):
+    def test_cli_arms_need_their_grids(self):
+        config = {"grids": {"cli": [1000, 2000000], "ccli": [1000, 2000000]}, "ivfflat_lists": 100,
+                  "arms": ["cli", "ccli"]}
+        validate_config(config)
+        config["arms"] = ["cli", "hnsw"]
+        with self.assertRaises(ValueError):
+            validate_config(config)
+        config["arms"], config["grids"]["flat"] = ["cli"], [1]
+        with self.assertRaises(ValueError):
+            validate_config(config)
+
+
 class DriverConfigTests(unittest.TestCase):
     def test_explicit_four_arm_grid_required(self):
         config = {"grids": {arm: [1, 2] for arm in ("e1", "dli_best", "hnsw", "ivfflat")},
