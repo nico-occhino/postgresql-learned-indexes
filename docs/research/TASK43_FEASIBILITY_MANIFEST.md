@@ -60,3 +60,7 @@ Final PBS exit 255, walltime 00:00:03, elmu1-12. All ten stage checksums passed,
 ### Build retry 2 FAILED — stop rule applied
 
 26333980 exited 2 after 00:00:27. Input/container/extraction/configure passed; compilation failed at Bison's relocated data path. Evidence/hashes and targeted diagnostic are in `FPG_BUILD_STOP_26333980.md`. BISON_PKGDATADIR/M4 correction passes one tiny grammar generation inside the pinned container, not a full build. The build stage is STOPPED after retry 2 of 2; no further build, smoke or timing job submitted. Author approval is required for an additional build attempt.
+
+### Author-authorised additional build after stop rule
+
+After reviewing the second failed retry and targeted Bison diagnostic, the author explicitly approved **one additional build attempt**. Submitted `26333986.pbs-m1.metacentrum.cz`, verified queued, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Pushed fix `b9da471f24974c9bb96e89010fa5051eaec0368d`; stage `$ROOT/a10-20261202/fpg-cluster-build-author-extra-b9da471/`; input-manifest SHA-256 `2ca6dceece925f1683832115fcd783dac182296890398ea452bb1f8151cac53b`. All ten hashes passed before submission from the stage directory. Outcome pending. This is a one-job author exception, not a reset of retries; another failure stops again. Prior build/timing failures remain part of the record.

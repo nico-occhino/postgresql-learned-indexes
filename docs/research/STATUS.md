@@ -1,5 +1,14 @@
 # PostgreSQL learned-index research status
 
+## Author-authorised additional build — 26333986
+
+**Queued:** `26333986.pbs-m1.metacentrum.cz`, 8 CPUs / 96 GB / 40 GB scratch / 1 h. The author explicitly authorised **one additional build** after the exhausted two-retry stage; this does not reset the retry allowance. If this attempt fails, stop and report rather than submitting again.
+
+Pushed fix `b9da471f24974c9bb96e89010fa5051eaec0368d`; stage `$ROOT/a10-20261202/fpg-cluster-build-author-extra-b9da471/`; input-manifest SHA-256 `2ca6dceece925f1683832115fcd783dac182296890398ea452bb1f8151cac53b`. All ten input checksums passed before submission from that stage. The correction pins private Bison support-data and M4 paths; its tiny in-container diagnostic passed. Full PostgreSQL build outcome remains pending.
+
+Prior failures and stop-rule evidence remain preserved. Smoke/timing remain gated on a verified cluster runtime; no primary data exist and no Qdrant job was touched. No author action is needed while this one additional build queues/runs.
+
+
 ## STOP RULE — F-PG build retry 2 failed; author action required
 
 **Needed:** author approval to reopen the build stage for one additional build with the diagnosed Bison data-path correction. No further build, smoke or timing submission is authorised by the exhausted retry allowance. See `FPG_BUILD_STOP_26333980.md`.
