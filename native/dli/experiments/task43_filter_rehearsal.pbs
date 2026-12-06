@@ -17,12 +17,12 @@ if [[ ${FPG_IN_CONTAINER:-0} != 1 ]]; then
   test -f "$IN/ubuntu-26.04.sif"
   exec singularity exec --cleanenv \
     --bind "$IN:/inputs:ro" --bind "$LMI_ROOT:/research:ro" --bind "$SCRATCHDIR:/job" --bind "$OUT_ROOT:/outputs" \
-    --env "FPG_IN_CONTAINER=1,IN=/inputs,OUT_ROOT=/outputs,LMI_ROOT=/research,SCRATCHDIR=/job,PBS_JOBID=$PBS_JOBID,PBS_O_WORKDIR=/inputs,WL=$WL,ARM=$ARM" \
+    --env "FPG_IN_CONTAINER=1,IN=/inputs,OUT_ROOT=/outputs,LMI_ROOT=/research,SCRATCHDIR=/job,PBS_JOBID=$PBS_JOBID,PBS_O_WORKDIR=/inputs,WL=$WL,ARM=$ARM,SETS=${SETS:-}" \
     "$IN/ubuntu-26.04.sif" /bin/bash /inputs/task43_filter_rehearsal.pbs
 fi
 : "${SCRATCHDIR:?node-local scratch}"
 work_dir=$(mktemp -d "$SCRATCHDIR/fpg-rehearsal.XXXXXXXX")
-out_dir="$OUT_ROOT/fpg-rehearsal-$WL-$ARM-$PBS_JOBID"
+out_dir="$OUT_ROOT/fpg-rehearsal-$WL-$ARM${SETS:+-${SETS//,/+}}-$PBS_JOBID"
 mkdir "$out_dir"
 tar -xzf runtime.tar.gz -C "$work_dir"
 (cd "$work_dir" && sha256sum -c "$IN/binaries.sha256")
@@ -56,7 +56,7 @@ tar -xzf trainer.tar.gz -C "$work_dir"
 py="$work_dir/venv/bin/python"
 "$py" -m pip check > "$out_dir/python-check.log"
 "$py" -m pip freeze > "$out_dir/python-versions.txt"
-"$py" "$IN/make_fpg_rehearsal_config.py" "$LMI_ROOT" "$out_dir/config.json" "$WL" "$ARM"
+"$py" "$IN/make_fpg_rehearsal_config.py" "$LMI_ROOT" "$out_dir/config.json" "$WL" "$ARM" "${SETS:-}"
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 cd "$work_dir/source"
 "$py" -m native.dli.experiments.run_filter_100k --config "$out_dir/config.json" --output "$out_dir/run" > "$out_dir/driver.log" 2>&1

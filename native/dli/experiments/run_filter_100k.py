@@ -63,6 +63,11 @@ def run_plan(path, digest, workload, corpus, config, output):
         panels.update(("val_ind_0.003", "val_cor_0.1", "val_cor_0.01"))
     if fixture:
         panels = {"val_ind_0.3", "val_ind_0.01"}
+    if config.get("sets"):
+        # A rehearsal job may evaluate a subset of its workload's sets (24 h rule); every job replays the full stream.
+        if not set(config["sets"]) <= panels:
+            raise ValueError("requested sets are not registered for this workload")
+        panels = set(config["sets"])
     if any(not panels.issubset(batch["sets"]) for batch in checked.plan["batches"]):
         raise ValueError("required validation panels missing")
     vectors = corpus[:checked.plan["rows"]]
