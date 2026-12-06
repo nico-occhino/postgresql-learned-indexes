@@ -59,7 +59,7 @@ tar -xzf trainer.tar.gz -C "$work_dir"
 py="$work_dir/venv/bin/python"
 "$py" -m pip check > "$out_dir/python-check.log"
 "$py" -m pip freeze > "$out_dir/python-versions.txt"
-"$py" "$IN/make_config.py" "$LMI_ROOT" "$out_dir/config.json"
+PYTHONPATH="$work_dir/source" "$py" "$IN/make_config.py" "$LMI_ROOT" "$out_dir/config.json"
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 cd "$work_dir/source"
 "$py" -m native.dli.experiments.task43_four_arm_native_gate --output "$out_dir/four-arm-native-gate.json" > "$out_dir/four-arm-native-gate.log" 2>&1
