@@ -1,0 +1,80 @@
+{
+  "archive_manifest_sha256": "7a42012f9ea668d6e748f6db42ea82815278a01772eaab93217c0dd33ee99149",
+  "checksums_pass": true,
+  "complete_timing_projection_available": false,
+  "completed_arm_batches": [
+    {
+      "arm": "e1",
+      "batch": 0,
+      "wall_seconds": 4.89969354798086
+    },
+    {
+      "arm": "dli_best",
+      "batch": 0,
+      "wall_seconds": 3.1668254770338535
+    }
+  ],
+  "coverage_checked": 17,
+  "coverage_passed": 16,
+  "failures": [
+    {
+      "arm": "hnsw",
+      "batch": 0,
+      "gold_count": 30,
+      "high_work_knob": 1000,
+      "live_count": 10000,
+      "missing_gold_ids": [
+        5238,
+        8178,
+        9686
+      ],
+      "oracle_count": 30,
+      "pass": false,
+      "plan": {
+        "index": "control_idx",
+        "mode": "ann",
+        "node_type": "Index Scan"
+      },
+      "query": 0,
+      "raw_count": 9939,
+      "set": "val_cor_0.01",
+      "workload": "W1"
+    }
+  ],
+  "files_checked": 14,
+  "hnswscan_sha256": "fd1dd993f51b05eed167c7ce12eb11ad3ad9a951af70ad7d99b321e18bc6180d",
+  "measured_rows_before_stop": 32,
+  "pgvector_archive_sha256": "83d673c3b287cddbf3879f86215f043f2c2b56c69d37b2a77504910db1ed6e56",
+  "shutdown_recorded": true,
+  "source_excerpts": [
+    {
+      "first_line": 137,
+      "source": "{\n\tIndexScanDesc scan;\n\tHnswScanOpaque so;\n\tdouble\t\tmaxMemory;\n\n\tscan = RelationGetIndexScan(index, nkeys, norderbys);\n\n\tso = palloc_object(HnswScanOpaqueData);"
+    },
+    {
+      "first_line": 157,
+      "source": "\n\t/* Calculate max memory */\n\t/* Add 256 extra bytes to fill last block when close */\n\tmaxMemory = (double) work_mem * hnsw_scan_mem_multiplier * 1024.0 + 256;\n\tso->maxMemory = Min(maxMemory, (double) (SIZE_MAX / 2));\n\n\tscan->opaque = so;\n"
+    },
+    {
+      "first_line": 158,
+      "source": "\t/* Calculate max memory */\n\t/* Add 256 extra bytes to fill last block when close */\n\tmaxMemory = (double) work_mem * hnsw_scan_mem_multiplier * 1024.0 + 256;\n\tso->maxMemory = Min(maxMemory, (double) (SIZE_MAX / 2));\n\n\tscan->opaque = so;\n\n\treturn scan;"
+    },
+    {
+      "first_line": 178,
+      "source": "\tso->v.tids = NULL;\n\tso->discarded = NULL;\n\tso->tuples = 0;\n\tso->previousDistance = -get_float8_infinity();\n\tMemoryContextReset(so->tmpCtx);\n\n\tif (keys && scan->numberOfKeys > 0)\n\t\tmemmove(scan->keyData, keys, scan->numberOfKeys * sizeof(ScanKeyData));"
+    },
+    {
+      "first_line": 261,
+      "source": "\t\t\t\tbreak;\n\n\t\t\t/* Reached max number of tuples or memory limit */\n\t\t\tif (so->tuples >= hnsw_max_scan_tuples || MemoryContextMemAllocated(so->tmpCtx, false) > so->maxMemory)\n\t\t\t{\n\t\t\t\tif (pairingheap_is_empty(so->discarded))\n\t\t\t\t\tbreak;\n"
+    },
+    {
+      "first_line": 317,
+      "source": "\n\t\tif (hnsw_iterative_scan == HNSW_ITERATIVE_SCAN_STRICT)\n\t\t{\n\t\t\tif (sc->distance < so->previousDistance)\n\t\t\t\tcontinue;\n\n\t\t\tso->previousDistance = sc->distance;\n\t\t}"
+    },
+    {
+      "first_line": 320,
+      "source": "\t\t\tif (sc->distance < so->previousDistance)\n\t\t\t\tcontinue;\n\n\t\t\tso->previousDistance = sc->distance;\n\t\t}\n\n\t\tMemoryContextSwitchTo(oldCtx);\n"
+    }
+  ],
+  "verdict": "STOP: high-work candidate coverage failed; no rehearsal or primary acceptance"
+}
