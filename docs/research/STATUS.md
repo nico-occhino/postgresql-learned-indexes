@@ -1,5 +1,14 @@
 # PostgreSQL learned-index research status
 
+## Current checkpoint — 7 December 2026: native F-PG path passed locally
+
+**Running:** no new PostgreSQL job submitted. **A10.3 closed** with accepted agreement. **F-PG:** the small native validation fixture passed both W1/W2, three batches, four arms, two selectivities, W2 deletes and trained temporal publication. All 96 requests passed eligibility/accounting; 48 high-work coverage checks passed. Attempt 1 failed on unsupported fixture HNSW ef_search=2048; the corrected attempt used 1000 in a new database. Both attempts remain recorded in `FPG_NATIVE_E2E_2026-12-07.md`. The original runtime is unchanged and the temporary cluster is removed.
+
+**Author action:** review and authorise pushing source `60c6545` plus the new evidence commits, then one short 100K timing job (8 CPUs, 96 GB, 100 GB scratch, 4 h). Stage `$ROOT/a10-20261202/pg-fpg-timing-60c6545/` is checksummed, read-only and unsubmitted; it cannot be submitted until its source revision is pushed. This is projection-only, not the complete 100K rehearsal. No primary submission is ready.
+
+**Still pending:** independent full archive validation, full ANN plan retention and measured 100K whole-panel runtime/coverage. The complete rehearsal requires a separate authorisation; primary windows require the F-PG freeze and passing rehearsal. M-PG, D-PG and A13 remain deferred under the accepted order and deadlines.
+
+
 ## Current checkpoint — 7 December 2026: F-PG driver integration
 
 **Running:** no new PostgreSQL job submitted in this checkpoint. **A10.3 CLOSED:** the author accepted the independent agreement from job 26326767, 19/19 admissions and 552 numeric checks with maximum relative difference 3.15e-14. See `A10_3_INDEPENDENT_READINESS_2026-12-06.md`; the schema-only comparator correction remains disclosed. No further A10.3 work is pending.
