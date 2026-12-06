@@ -1,5 +1,12 @@
 # PostgreSQL learned-index research status
 
+## Latest gate — F-PG timing 26327337 FAILED before PostgreSQL startup
+
+**Blocked:** the timing job exited 1 after two seconds because the WSL-packaged PostgreSQL runtime requires GLIBC_2.43, unavailable on the compute node. All stage and native binary checksums passed; no database, filtered query or training ran, so no projection is available. See `FPG_TIMING_FAILURE_26327337.md`. The failure archive and original stage are preserved.
+
+**Prepared:** a matching Ubuntu-container launcher correction, following the accepted R3 pattern. Shell syntax passed; cluster runtime/trainer preflight and a newly pinned stage are still required before a retry. **Author action after preparation:** authorise the corrected push and one retry. No automatic retry was submitted. No PostgreSQL study job remains running from this submission. M-PG, D-PG and A13 stay deferred; the 11 December driver checkpoint is still in force.
+
+
 ## Latest submission — F-PG timing job 26327337
 
 **Queued:** `26327337.pbs-m1.metacentrum.cz` (`pg-fpg-timing`, q_4h), one authorised timing job, 8 CPUs / 96 GB / 100 GB scratch / 4 h. Stage `$ROOT/a10-20261202/pg-fpg-timing-60c6545/` passed every input checksum immediately before submission; the job was submitted from that directory. Stage source `60c6545441c53f201b38157f89ad7b48c33f4a2f` is included in verified GitHub branch head `486e27bfeeb4f22444da1ce95319a7aff4ca8cce`. Input-manifest SHA-256: `46d95d271499136547eba8c5d70d565472be74bf0d6889d2ba0324d516c82894`.

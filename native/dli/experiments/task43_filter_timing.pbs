@@ -8,6 +8,16 @@ set -eo pipefail
 cd "$IN"
 test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
 sha256sum -c inputs.sha256
+# Ubuntu 26.04 PostgreSQL needs its matching glibc. Host LD_LIBRARY_PATH
+# alone cannot supply that ABI; use the same userspace boundary as R3.
+if [[ ${FPG_IN_CONTAINER:-0} != 1 ]]; then
+  : "${SCRATCHDIR:?node-local scratch}"
+  test -f "$IN/ubuntu-26.04.sif"
+  exec singularity exec --cleanenv \
+    --bind "$LMI_ROOT:$LMI_ROOT" --bind "$SCRATCHDIR:$SCRATCHDIR" \
+    --env "FPG_IN_CONTAINER=1,IN=$IN,OUT_ROOT=$OUT_ROOT,LMI_ROOT=$LMI_ROOT,SCRATCHDIR=$SCRATCHDIR,PBS_JOBID=$PBS_JOBID,PBS_O_WORKDIR=$PBS_O_WORKDIR" \
+    "$IN/ubuntu-26.04.sif" /bin/bash "$IN/task43_filter_timing.pbs"
+fi
 : "${SCRATCHDIR:?node-local scratch}"
 work_dir=$(mktemp -d "$SCRATCHDIR/fpg-timing.XXXXXXXX")
 out_dir="$OUT_ROOT/fpg-timing-$PBS_JOBID"
