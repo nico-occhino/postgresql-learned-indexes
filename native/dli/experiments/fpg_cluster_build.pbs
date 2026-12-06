@@ -10,7 +10,9 @@ test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
 sha256sum -c inputs.sha256
 work_dir=$(mktemp -d "$SCRATCHDIR/fpg-build.XXXXXXXX")
 out_dir="$OUT_ROOT/fpg-build-$PBS_JOBID"
-export BUILD_INPUT="$IN" BUILD_WORK="$work_dir" BUILD_OUTPUT="$out_dir"
-singularity exec --cleanenv --bind "$LMI_ROOT:$LMI_ROOT" --bind "$SCRATCHDIR:$SCRATCHDIR" \
-  --env "BUILD_INPUT=$IN,BUILD_WORK=$work_dir,BUILD_OUTPUT=$out_dir,BUILD_PYTHON=$LMI_ROOT/envs/py312-torch251/bin/python" \
-  "$IN/ubuntu-26.04.sif" /bin/bash "$IN/fpg_cluster_build.sh"
+# Shared-storage aliases can resolve through symlinks that Singularity
+# rejects as bind destinations. Use only flat container-owned mount points.
+singularity exec --cleanenv --bind "$IN:/inputs:ro" --bind "$work_dir:/work" \
+  --bind "$OUT_ROOT:/outputs" --bind "$LMI_ROOT:/research:ro" \
+  --env "BUILD_INPUT=/inputs,BUILD_WORK=/work,BUILD_OUTPUT=/outputs/fpg-build-$PBS_JOBID,BUILD_PYTHON=/research/envs/py312-torch251/bin/python" \
+  "$IN/ubuntu-26.04.sif" /bin/bash /inputs/fpg_cluster_build.sh
