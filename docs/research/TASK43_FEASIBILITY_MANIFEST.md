@@ -48,3 +48,7 @@ Final PBS exit 255, walltime 00:00:03, elmu1-12. All ten stage checksums passed,
 ### Build retry 1 submitted
 
 `26333975.pbs-m1.metacentrum.cz`, queued in q_2h, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Pushed fix `b8f2a5211030b463333062f6967997239e189bdc`; stage `$ROOT/a10-20261202/fpg-cluster-build-retry1-b8f2a52/`; input-manifest SHA-256 `7c58c1dec3558237ddf89c861fea43bdd7965eacbe1caac35de7486f4d0b63b6`. All ten checksums passed before submission from that stage. This is the first recorded retry of build 26333966; original inputs/evidence remain unchanged. Outcome pending.
+
+### Build retry 1 failed before compilation; final retry preparation
+
+26333975 exited 2 after 00:00:07. Flat mounts succeeded and both host/inside-stage checksums passed, but the minimal image's tar attempted unavailable `lbzip2` on the PostgreSQL .tar.bz2. No compilation or data ran. Corrected source extraction uses the pinned Python tarfile/bz2 module and safe data filter, preserving the original official source bytes. A configure-only frontend preflight successfully reached Python extraction but failed writing its private temporary tree with `Disk quota exceeded`; it did **not** pass configure. This is retained as a distinct failed preflight, not hidden. The full build uses allocated node-local scratch, not frontend /tmp. One final build retry (retry 2 of 2) is permitted under the standing rule; any failure of that retry stops the build stage for the author. Timing and smoke have not been retried/submitted.

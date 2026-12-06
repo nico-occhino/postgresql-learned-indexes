@@ -7,7 +7,13 @@ set -euo pipefail
 cd "$BUILD_INPUT"
 sha256sum -c inputs.sha256
 mkdir "$BUILD_WORK/source" "$BUILD_WORK/runtime" "$BUILD_OUTPUT"
-tar -xf postgresql-18.6.tar.bz2 -C "$BUILD_WORK/source"
+# The minimal R3 image has no lbzip2/bzip2 executable. Use the already
+# pinned cluster Python's bz2 module instead of tar's external helper.
+"$BUILD_PYTHON" - "$BUILD_INPUT/postgresql-18.6.tar.bz2" "$BUILD_WORK/source" <<'PY'
+import sys, tarfile
+with tarfile.open(sys.argv[1], 'r:bz2') as source:
+    source.extractall(sys.argv[2], filter='data')
+PY
 tar -xzf pgvector.tar.gz -C "$BUILD_WORK/source"
 tar -xf native-overlay.tar -C "$BUILD_WORK/source"
 tar -xzf toolchain.tar.gz -C "$BUILD_WORK"
@@ -18,6 +24,9 @@ getconf GNU_LIBC_VERSION > "$BUILD_OUTPUT/build-environment.txt"
 gcc --version >> "$BUILD_OUTPUT/build-environment.txt"
 cd "$BUILD_WORK/source/postgresql-18.6"
 ./configure --prefix="$BUILD_WORK/runtime" --without-readline --without-zlib --without-icu > "$BUILD_OUTPUT/configure.log" 2>&1
+if [[ ${FPG_CONFIGURE_ONLY:-0} == 1 ]]; then
+  exit 0
+fi
 make -j8 > "$BUILD_OUTPUT/postgresql-build.log" 2>&1
 make install > "$BUILD_OUTPUT/postgresql-install.log" 2>&1
 pgvector=$(find "$BUILD_WORK/source" -maxdepth 1 -type d -name 'pgvector-*' -print)
