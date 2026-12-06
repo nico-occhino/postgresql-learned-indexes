@@ -21,7 +21,7 @@ from task43_node_resources import job_ports  # noqa: E402
 from task43_pbs_nodes import leader_slots, worker_commands  # noqa: E402
 
 READY_TIMEOUT = 1200
-STOP_TIMEOUT = 600
+STOP_TIMEOUT = 1800  # an M-PG snapshot archive is written after the stop
 
 
 def plan_shards(nodefile_text, nodes, job_id, resolve=socket.gethostbyname):

@@ -23,6 +23,16 @@ while read -r h addr; do
   echo "host all task43 $addr/32 scram-sha-256" >> "$w/hba"
 done < /outputs/hosts.txt
 mv "$w/hba" "$w/data/pg_hba.conf"
+# Optional fixed settings (M-PG): only the registered memory keys are accepted.
+if [ -f /outputs/server.conf ]; then
+  while IFS= read -r line; do
+    case "$line" in
+      "shared_buffers = "*|"work_mem = "*|"maintenance_work_mem = "*|"effective_cache_size = "*) ;;
+      *) fail "server.conf line not allowed: $line";;
+    esac
+    echo "$line" >> "$w/data/postgresql.conf"
+  done < /outputs/server.conf
+fi
 mkdir -m 700 "$w/sock"
 "$bin/pg_ctl" -D "$w/data" -l "$w/server.log" -w -t 120 \
   -o "-c listen_addresses='*' -p $PORT -c unix_socket_directories=$w/sock -c autovacuum=off" start \
@@ -32,4 +42,14 @@ while [ ! -e /outputs/STOP ]; do sleep 5; done
 rc=0
 bash /inputs/task43_stop_postgres.sh "$bin/pg_ctl" "$w/data" "$nodes/$NODE.stop.log" || rc=1
 cp "$w/server.log" "$nodes/$NODE.server.log"
-if [ "$rc" -eq 0 ]; then touch "$nodes/$NODE.stopped"; else fail "server did not stop"; fi
+if [ "$rc" -ne 0 ]; then fail "server did not stop"; fi
+# M-PG snapshot: F = file bytes of the stopped data directory without pg_wal; the archive keeps everything
+# (a cluster cannot start without its WAL), so the evaluation restores exactly the measured snapshot.
+if [ -e /outputs/SNAPSHOT ]; then
+  (cd "$w/data" && find . -type f ! -path './pg_wal/*' -printf '%s %p\n' | sort -k2) > "$nodes/$NODE.snapshot-files.txt"
+  total=0; while read -r size _; do total=$((total + size)); done < "$nodes/$NODE.snapshot-files.txt"
+  echo "$total" > "$nodes/$NODE.F-bytes.txt"
+  tar -cf "/outputs/snapshot-$NODE.tar" -C "$w" data
+  sha256sum "/outputs/snapshot-$NODE.tar" > "$nodes/$NODE.snapshot.sha256"
+fi
+touch "$nodes/$NODE.stopped"

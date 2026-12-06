@@ -33,9 +33,10 @@ from native.dli.experiments.task43_shard_query import audit_plan, prepare
 from native.dli.experiments.task43_temporal_batch import TemporalBatch
 from native.dli.experiments.temporal_quality import literal, write
 
-ARMS = ("dli_best", "hnsw", "cli", "ccli")
-METHOD = {"dli_best": "dli", "hnsw": "hnsw", "cli": "cli", "ccli": "ccli"}
-INDEX = {"dli_best": "temporal_idx", "hnsw": "control_idx", "cli": "cli_idx", "ccli": "cli_idx"}
+ARMS = ("dli_best", "hnsw", "cli", "ccli", "e1", "ivfflat")  # e1 and ivfflat: M-PG builds (S = 1)
+METHOD = {"dli_best": "dli", "e1": "dli", "hnsw": "hnsw", "ivfflat": "ivfflat", "cli": "cli", "ccli": "ccli"}
+INDEX = {"dli_best": "temporal_idx", "e1": "temporal_idx", "hnsw": "control_idx", "ivfflat": "control_idx",
+         "cli": "cli_idx", "ccli": "cli_idx"}
 B_MAX = 500
 K = 30
 
@@ -187,15 +188,28 @@ def global_oracle(connections, query):
     return {"gold": gold, "ties": ties, "d30": merged[-1][1], "shards": shards}
 
 
+class NumpyOracle:
+    """Independent float64 cosine distance on the raw float16 rows and the float16-cast query.
+
+    The normalised float64 matrix of one live set is built once and reused for that snapshot's queries.
+    """
+
+    def __init__(self, vectors, live):
+        self.ids = np.array(sorted(live), dtype=np.int64)
+        rows = np.asarray(vectors[self.ids - 1], dtype=np.float64)
+        rows /= np.linalg.norm(rows, axis=1)[:, None]
+        self.rows = rows
+
+    def __call__(self, query):
+        q = np.asarray(query, dtype=np.float32).astype(np.float16).astype(np.float64)
+        d = 1.0 - self.rows @ (q / np.linalg.norm(q))
+        order = np.lexsort((self.ids, d))[:K]
+        bound = d[order[-1]] + EPS
+        return [int(i) for i in self.ids[order]], sorted(int(i) for i in self.ids[d <= bound])
+
+
 def numpy_oracle(vectors, live, query):
-    """Independent float64 cosine distance on the raw float16 rows and the float16-cast query."""
-    ids = np.array(sorted(live), dtype=np.int64)
-    rows = np.asarray(vectors[ids - 1], dtype=np.float64)
-    q = np.asarray(query, dtype=np.float32).astype(np.float16).astype(np.float64)
-    d = 1.0 - rows @ q / (np.linalg.norm(rows, axis=1) * np.linalg.norm(q))
-    order = np.lexsort((ids, d))[:K]
-    bound = d[order[-1]] + EPS
-    return [int(i) for i in ids[order]], sorted(int(i) for i in ids[d <= bound])
+    return NumpyOracle(vectors, live)(query)
 
 
 def oracles_agree(pg, independent):
@@ -218,16 +232,17 @@ def setup_arm(admin, shards, arm, dbname, password, connect):
     for db in admin:
         db.execute("CREATE DATABASE " + dbname)
     conns = connect_all(shards, dbname, password, connect)
-    extensions = ("vector", "lmi", "dli") if arm in ("dli_best", "hnsw") else ("vector", "lmi VERSION '0.4'", "cli")
+    extensions = ("vector", "lmi VERSION '0.4'", "cli") if arm in ("cli", "ccli") else ("vector", "lmi", "dli")
     for db in conns:
         for ext in extensions:
             db.execute("CREATE EXTENSION " + ext)
         db.execute("CREATE TABLE live(id int PRIMARY KEY, embedding halfvec(768) NOT NULL, payload_r int NOT NULL,"
                    " payload_rc int NOT NULL) WITH (autovacuum_enabled=off)")
-        if arm == "dli_best":
+        if arm in ("dli_best", "e1"):
+            flags = ",track_live=true" if arm == "dli_best" else ""
             db.execute("CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops)"
-                       " WITH (temporal=true,recycle_postings=true,track_live=true)")
-            db.execute("SET dli.temporal_consolidate=on")
+                       " WITH (temporal=true,recycle_postings=true" + flags + ")")
+            db.execute("SET dli.temporal_consolidate=" + ("on" if arm == "dli_best" else "off"))
         prepare(db)
     return conns
 
@@ -241,7 +256,10 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
     if not grid or grid != sorted(set(grid)) or any(type(x) is not int or x <= 0 for x in grid):
         raise ValueError("grid must be strictly increasing positive integers")
     exhaustive = grid[-1] if arm != "hnsw" else None  # HNSW is never exhaustive (amendment of 6 December 2026)
-    if exhaustive is not None and exhaustive < checked.plan["rows"]:
+    if arm == "ivfflat":  # exhaustive at probes = lists
+        if exhaustive != config.get("ivfflat_lists"):
+            raise ValueError("IVFFlat's highest knob must equal its lists")
+    elif exhaustive is not None and exhaustive < checked.plan["rows"]:
         raise ValueError("highest knob of an exhaustive arm must cover every row")
     method, index = METHOD[arm], INDEX[arm]
     admin = connect_all(shards, "postgres", password, connect)
@@ -249,11 +267,11 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
     conns = setup_arm(admin, shards, arm, dbname, password, connect)
     replay = PlanReplay(checked, S)
     views = [ShardView(i, S) for i in range(S)]
-    if arm == "dli_best":
-        ctrl = [TemporalBatch(v, db, vectors, payload_r, payload_rc, "dli_best", threads=config.get("threads", 4))
+    if arm in ("dli_best", "e1"):
+        ctrl = [TemporalBatch(v, db, vectors, payload_r, payload_rc, arm, threads=config.get("threads", 4))
                 for v, db in zip(views, conns)]
-    elif arm == "hnsw":
-        ctrl = BatchApply(replay, conns, vectors, payload_r, payload_rc, "hnsw")
+    elif arm in ("hnsw", "ivfflat"):
+        ctrl = BatchApply(replay, conns, vectors, payload_r, payload_rc, arm)
     else:
         from native.cli.trainer import Settings, configure_runtime
         configure_runtime(1)
@@ -271,11 +289,13 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
         last = config.get("last_batch", len(checked.plan["batches"]) - 1)  # local tests only; jobs replay all
         for b in range(last + 1):
             started = perf_counter()
-            if arm == "hnsw":
+            if arm in ("hnsw", "ivfflat"):
                 batch = ctrl.advance()
                 if b == 0:
+                    opts = " WITH (lists=" + str(int(config["ivfflat_lists"])) + ")" if arm == "ivfflat" else ""
                     for db in conns:
-                        db.execute("CREATE INDEX control_idx ON live USING hnsw(embedding halfvec_cosine_ops)")
+                        db.execute("CREATE INDEX control_idx ON live USING " + arm + "(embedding halfvec_cosine_ops)"
+                                   + opts)
                 ledgers = [{"shard": i, **batch["shards"][i]} for i in range(S)]
             else:
                 batch = replay.advance()
@@ -283,7 +303,7 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                     v.feed(batch)
                 ledgers = []
                 for i, (c, db) in enumerate(zip(ctrl, conns)):
-                    if arm == "dli_best":
+                    if arm in ("dli_best", "e1"):
                         db.execute("SET dli.temporal_allocation=mdn_code")
                     ledgers.append({"shard": i, **c.advance()})
             live = set(replay.live)
@@ -302,11 +322,12 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                                     "live_sha256_u32le": checked.plan["batches"][b]["live_sha256"],
                                     "shards": ledgers, "maintenance_seconds": perf_counter() - started})
             if b in evaluate:
+                independent = NumpyOracle(vectors, live)
                 for qi, vector in enumerate(queries):
                     q = literal(vector)
                     base = {"arm": arm, "S": S, "batch": b, "set": set_name, "query": qi}
                     oracle = global_oracle(conns, q)
-                    agree = oracles_agree(oracle, numpy_oracle(vectors, live, vector))
+                    agree = oracles_agree(oracle, independent(vector))
                     write(logs["oracle"], {**base, "gold": oracle["gold"], "ties": oracle["ties"],
                                            "d30": oracle["d30"], "independent_agrees": agree,
                                            "shards": oracle["shards"]})
@@ -340,6 +361,7 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                                 if len(got) != len(local["gold"]) or not set(got) <= set(local["ties"]):
                                     raise ValueError(f"exhaustive shard {i} result differs from its local exact top")
                                 gates["exhaustive_shard"] += 1
+                del independent
             write(logs["runtime"], {"arm": arm, "batch": b, "wall_seconds": perf_counter() - started})
             log(json.dumps({"arm": arm, "batch": b, "live": len(live), "seconds": round(perf_counter() - started, 1)}),
                 flush=True)

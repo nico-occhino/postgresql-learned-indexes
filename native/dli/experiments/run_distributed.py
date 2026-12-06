@@ -36,14 +36,20 @@ def main():
         if config.get("synthetic_fixture"):
             if not checked.plan.get("synthetic_fixture"):
                 raise ValueError("fixture config needs a synthetic plan")
-        elif checked.plan["rows"] != 100000 and not config.get("primary"):
+        elif checked.plan["rows"] != 100000 and config.get("mode") != "mpg-build":
             raise ValueError("feasibility runs use the 100K validation plan")
-        if not config["set"].startswith("val") and not config.get("primary"):
+        if not config["set"].startswith("val") and config.get("mode") != "mpg-build":
             raise ValueError("feasibility runs read validation queries only")
         corpus = np.memmap(config["corpus"], dtype="<f2", mode="r").reshape(-1, 768)
         vectors = corpus[:checked.plan["rows"]]
-        gates = run_arm(config, checked, vectors, checked.payload("r"), checked.payload("rc"), shards, password,
-                        psycopg.connect, a.output)
+        if checked.plan.get("payload_fields"):
+            r, rc = checked.payload("r"), checked.payload("rc")
+        elif config.get("mode") == "mpg-build":
+            # The unfiltered 1M W1 plan has no payloads; the columns are unused there and hold zeros (same schema).
+            r = rc = np.zeros(checked.plan["rows"], dtype=np.int32)
+        else:
+            raise ValueError("plan has no filter payloads")
+        gates = run_arm(config, checked, vectors, r, rc, shards, password, psycopg.connect, a.output)
         # HNSW has no exhaustive knob (amendment of 6 December 2026): its exhaustive gates are not applicable.
         required = [g for g in gates if not (config["arm"] == "hnsw" and g.startswith("exhaustive"))]
         if any(gates[g] <= 0 for g in required):

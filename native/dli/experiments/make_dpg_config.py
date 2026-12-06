@@ -1,6 +1,6 @@
 """D-PG run config: pinned inputs and grids.
 
-    make_dpg_config.py ROOT OUTPUT ARM MODE      (MODE: gate)
+    make_dpg_config.py ROOT OUTPUT ARM MODE      (MODE: gate | mpg-build)
 
 gate: the two-node feasibility job on the shared 100K W1 validation plan; all 21 batches replayed, the 64 validation
 queries evaluated at snapshots 0, 10 and 20. Grids are the author-approved F-PG grids of 6 December 2026 (DLI-best;
@@ -15,8 +15,13 @@ root, output, arm, mode = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys
 CANDIDATES = [1000, 2000, 3500, 5000, 7000, 10000, 14000, 20000, 28000, 40000, 50000, 56000, 80000, 113000, 160000,
               226000, 320000, 2000000]
 HNSW = [30, 45, 64, 90, 128, 181, 256, 362, 512, 724, 1000]
-if arm not in ("dli_best", "hnsw", "cli", "ccli") or mode != "gate":
-    raise SystemExit("arm must be dli_best|hnsw|cli|ccli and MODE gate")
+if mode == "gate" and arm not in ("dli_best", "hnsw", "cli", "ccli"):
+    raise SystemExit("gate arms: dli_best|hnsw|cli|ccli")
+if mode == "mpg-build" and arm not in ("e1", "dli_best", "ivfflat", "hnsw", "cli", "ccli"):
+    raise SystemExit("mpg-build arms: e1|dli_best|ivfflat|hnsw|cli|ccli")
+if mode not in ("gate", "mpg-build"):
+    raise SystemExit("MODE must be gate or mpg-build")
+LISTS_1M = 316  # round(sqrt(100,000 rows at the first build of the 1M W1 plan))
 smoke = root / "a10-20261202/smoke/a10-smoke-4c4db9a5e2b2-26219235.pbs-m1.metacentrum.cz"
 config = {
     "mode": mode,
@@ -27,4 +32,13 @@ config = {
     "arm": arm, "grid": HNSW if arm == "hnsw" else CANDIDATES,
     "set": "val", "eval_batches": [0, 10, 20], "threads": 4,
 }
+if mode == "mpg-build":
+    # M-PG build (A10.2 design): the 1M W1 primary plan (seed 20261201) to batch 20, unlimited memory, the test panel
+    # evaluated at batch 20 only; the knob is chosen afterwards from these rows (smallest grid point with mean G1
+    # recall >= 0.90) and the stopped data directory is the snapshot.
+    probes = [1, 2, 4, 8, 16, 32, 64, 128, 256, LISTS_1M]
+    config.update(plan={"path": str(root / "final-benchmark-20261126/plans/W1-20261201/plan.json"),
+                        "sha256": "b152106545873b531529d951847a6a6b85cda5afa8148c2f8e2fdfbe0a5d34a6"},
+                  grid={"hnsw": HNSW, "ivfflat": probes}.get(arm, CANDIDATES), set="test", eval_batches=[20],
+                  ivfflat_lists=LISTS_1M)
 output.write_text(json.dumps(config, indent=2) + "\n")

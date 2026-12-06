@@ -130,9 +130,18 @@ class ConfigTests(unittest.TestCase):
         self.assertNotIn("last_batch", c)
         self.assertEqual(self.run_config("hnsw", "gate")[1]["grid"][-1], 1000)
 
+    def test_mpg_build_config(self):
+        p, c = self.run_config("ivfflat", "mpg-build")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual((c["set"], c["eval_batches"], c["ivfflat_lists"]), ("test", [20], 316))
+        self.assertEqual(c["grid"][-1], 316)
+        self.assertTrue(c["plan"]["path"].endswith("plans/W1-20261201/plan.json"))
+        self.assertEqual(self.run_config("e1", "mpg-build")[1]["grid"][-1], 2000000)
+
     def test_rejects(self):
         self.assertNotEqual(self.run_config("e1", "gate")[0].returncode, 0)
         self.assertNotEqual(self.run_config("cli", "primary")[0].returncode, 0)
+        self.assertNotEqual(self.run_config("flat", "mpg-build")[0].returncode, 0)
 
 
 class CgroupProbeTests(unittest.TestCase):
