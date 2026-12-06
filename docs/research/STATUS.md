@@ -1,5 +1,14 @@
 # PostgreSQL learned-index research status
 
+## Latest authorised job — cluster runtime build 26333966
+
+**Queued:** `26333966.pbs-m1.metacentrum.cz`, q_2h, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Stage `$ROOT/a10-20261202/fpg-cluster-build-fefa47f/` passed all ten checksums before submission; `inputs.sha256` SHA-256 `5e61ff2696209a967a8f9c7885f85431a2d52b63363b4757c847d88d5bc50778`. Source recipe `fefa47f0937dac0269f99855470de6080d6c9975` is pushed. This is the first source-build attempt, not a timing retry. Standing Task 4.3 authorisation is recorded. No primary rows are involved.
+
+**Unblocked:** a private GCC 15.2.0 toolchain was provisioned inside the pinned R3 image without system installation; its tiny compiler/sysroot check passed after restoring private merged-/usr links. PostgreSQL and pgvector source hashes match their pins. No WSL executable/library is included. Full build and new .so hashes are pending.
+
+**Next:** validate the build output and GLIBC requirements; seal and run the 15-minute synthetic smoke; only after smoke passes seal the timing rerun of 26327337. Both follow-on submissions are covered by standing authorisation and need no repeated permission request. Full F-PG rehearsal follows timing and measured projection. Primary windows still require the author's freeze. M-PG, D-PG and A13 remain deferred.
+
+
 ## Latest preparation — cluster-native F-PG runtime
 
 **Blocked before smoke/timing sealing:** the exact R3 Ubuntu image is pinned and runs on the frontend, but contains no PostgreSQL or compiler. Fakeroot provisioning failed because the site disallows user namespaces. A source-only build recipe and 15-minute smoke script are drafted; a pinned unprivileged toolchain/sysroot and source packages are still required. No runtime was built and no new binary hashes are claimed. See `FPG_CLUSTER_RUNTIME_READINESS.md`.

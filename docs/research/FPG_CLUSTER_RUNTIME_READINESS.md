@@ -1,6 +1,6 @@
 # F-PG cluster runtime preparation
 
-Status: **build inputs incomplete; no cluster runtime built; smoke/timing stages not sealed**. No new job or push was made in this checkpoint. The failed WSL-runtime stage must not be resubmitted.
+Status: **cluster source-build job 26333966 queued; smoke/timing stages await its runtime artifacts**. See the chronological follow-up below for the resolved provisioning constraint and authorised submission. The failed WSL-runtime stage must not be resubmitted.
 
 ## Container pin and observed constraints
 
@@ -20,3 +20,11 @@ The native pins remain pgvector `f37c13f68b57d2c3472b2214fbcff699d6d34876`, DLI-
 2. **Timing rerun — not sealed:** retains the exact 26327337 timing design and resources (8 CPUs, 96 GB, 100 GB scratch, 4 h). It must follow a passing smoke, name that smoke's runtime/image hashes, and be recorded as the rerun of 26327337. The existing timing wrapper still uses the old Debian-extracted layout; it must be adapted to the newly built prefix layout before review. No retry is ready or authorised by this note.
 
 Shell syntax passed for both new draft scripts and `git diff --check` passed. The next concrete prerequisite is a pinned toolchain/sysroot provisioned without fakeroot, or an author-approved compiler-equipped derivative of the pinned image. Then perform the source build on a short allocation, obtain hashes, and present sealed smoke and timing stages for separate submission approval. No filtered rows or primary data were read.
+
+## Standing authorisation and private provisioning follow-up
+
+The author subsequently authorised Task 4.3 staging pushes and build/smoke/timing/rehearsal jobs under the recorded limits; see `TASK43_STANDING_AUTHORIZATION_2026-12-07.md`. The fakeroot constraint was resolved without privileged installation: apt downloaded 62 packages (79.2 MB) using private state/cache directories, and dpkg-deb extracted them into a task-owned sysroot. The apt image's cleanup hook printed a permission warning against its system cache; no system package installation was attempted. The private sysroot required the merged-/usr loader links normally supplied by the base image. A tiny C executable then compiled and ran **inside the pinned image**, using GCC 15.2.0-16ubuntu1 and the private sysroot. This is a toolchain check, not a PostgreSQL build or smoke pass. The first tiny link attempt's missing loader is disclosed here; it was corrected only inside the private sysroot.
+
+Official PostgreSQL 18.6 tarball SHA-256: `555610c24d53e4316da5b7d3fc25c279d96856d5e0e23ee308c328c5fa881d9f`, verified against the official checksum sidecar. The clean pgvector archive matches `83d673c3b287cddbf3879f86215f043f2c2b56c69d37b2a77504910db1ed6e56`. The combined source-overlay archive is `0b7560ebcfd6146b925671188bc255696c39645165d96808cc87c54a3761dd24`. Source/build scripts are pushed at `fefa47f0937dac0269f99855470de6080d6c9975`. No WSL executable/library is included in the cluster build inputs. The timing wrapper has been adapted to the source-built prefix layout; its scientific timing design is unchanged.
+
+The rebuilt private toolchain archive and all source inputs were sealed in `$ROOT/a10-20261202/fpg-cluster-build-fefa47f/`; input-manifest SHA-256 `5e61ff2696209a967a8f9c7885f85431a2d52b63363b4757c847d88d5bc50778`. Build job `26333966.pbs-m1.metacentrum.cz` was submitted under standing authorisation with 8 CPUs, 96 GB, 40 GB scratch and 1 h, and verified queued. No full build success or library digest is yet claimed. Smoke and timing will be sealed from its verified runtime outputs, with the timing recorded as the rerun of 26327337.
