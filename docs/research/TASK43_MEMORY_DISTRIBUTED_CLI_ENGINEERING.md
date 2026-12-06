@@ -35,3 +35,7 @@ The current pinned combined DLI-best overlay predates the native CLI AM and does
 ## Shared runtime stop
 
 The separately authorised additional build 26333986 exited 2 after 25 seconds. Configuration passed and Bison generation now succeeds, but PostgreSQL's Perl generators cannot locate File::Compare and FindBin in the relocated toolchain. This is another toolchain data-path issue. The one-job author exception is exhausted; no further build is submitted. The failure and affected log are preserved. Reopening that build stage requires an author decision. Independent memory/distribution preparation proceeds as requested, but compute gates remain blocked on a verified runtime with the required AMs.
+
+## Distributed scratch regression
+
+The recent PBS jobs expose `job_<number>.pbs-m1` scratch directories, while the older node helper accepted only `job_<number>`. The helper now accepts exact numeric, short-server and full-server forms derived from the supplied PBS job ID, checks that the resolved directory remains within that node's user scratch root, and fails if multiple different directories match. It never uses another node's SCRATCHDIR or a prefix glob. The new regression exercises the observed short-server form and ambiguity rejection. Fifteen bootstrap/node/worker tests passed, including the existing bare-environment and log-freshness checks. Together with the 19 memory/accounting tests above, 34 focused tests passed across the two suites. No native multi-node run was performed.

@@ -24,6 +24,16 @@ class NodeResourcesTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 local_scratch('124.pbs', user='researcher', roots=roots)
 
+    def test_real_pbs_server_suffix_and_ambiguity(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name) / 'local.ssd'
+            target = root / 'researcher' / 'job_123.pbs-m1'
+            target.mkdir(parents=True)
+            self.assertEqual(local_scratch('123.pbs-m1.metacentrum.cz', user='researcher', roots=[root]), target)
+            (root / 'researcher' / 'job_123').mkdir()
+            with self.assertRaises(FileNotFoundError):
+                local_scratch('123.pbs-m1.metacentrum.cz', user='researcher', roots=[root])
+
     def test_port_collision_is_a_gate(self):
         with socket.socket() as occupied:
             occupied.bind(('0.0.0.0', 0))

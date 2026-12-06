@@ -26,14 +26,30 @@ def job_ports(job_id):
 
 def local_scratch(job_id, *, user=None, roots=None):
     """Resolve scratch on this node, never from another node's SCRATCHDIR."""
-    name = f"job_{numeric_job_id(job_id)}"
+    number = numeric_job_id(job_id)
     user = user or pwd.getpwuid(os.getuid()).pw_name
     roots = roots or (Path('/scratch.ssd'), Path('/scratch/local.ssd'))
+    # MetaCentrum can retain the server's short name in job scratch, e.g.
+    # job_123.pbs-m1. Use exact names derived from this job, never a prefix
+    # glob that could select another allocation or a stale directory.
+    suffix = job_id.split('.', 1)[1] if '.' in job_id else None
+    names = {f'job_{number}'}
+    if suffix:
+        names.add(f'job_{number}.{suffix}')
+        names.add(f'job_{number}.{suffix.split(".", 1)[0]}')
+    matches = set()
     for root in roots:
-        path = (Path(root) / user / name).resolve()
-        if path.is_dir() and os.access(path, os.W_OK | os.X_OK):
-            return path
-    raise FileNotFoundError(f"no writable local scratch {name} on this node")
+        owner_root = (Path(root) / user).resolve()
+        for name in names:
+            path = (owner_root / name).resolve()
+            if path.parent != owner_root:
+                continue
+            if path.is_dir() and os.access(path, os.W_OK | os.X_OK):
+                matches.add(path)
+    if len(matches) != 1:
+        raise FileNotFoundError(f'expected one writable local scratch for job {number}; found {len(matches)}')
+    return matches.pop()
+
 
 
 def require_free_ports(ports):
