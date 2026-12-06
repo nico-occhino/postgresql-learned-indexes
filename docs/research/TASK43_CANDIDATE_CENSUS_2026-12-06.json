@@ -1,0 +1,1403 @@
+{
+  "manifest_sha256": "6ddbe959812f4fc3544665f4275656c798559f5a35b84b966040a6f6a9f6d07d",
+  "observations": {
+    "dli_best-off": {
+      "budget": 1000,
+      "fixture_live": 2000,
+      "frozen_scan_settings": [],
+      "index": "t_idx",
+      "iterative_scan": "off",
+      "method": "dli",
+      "observations": [
+        {
+          "cap": 1000,
+          "explain": [
+            {
+              "Execution Time": 1.754,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1000.0,
+                "Actual Startup Time": 0.989,
+                "Actual Total Time": 1.572,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1000,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1000.0,
+                    "Actual Startup Time": 0.985,
+                    "Actual Total Time": 1.459,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 848,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 148.66,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 230.66
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 848,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 148.66,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 189.66
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 71,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.596,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1000,
+          "s": "1",
+          "short_of_cap": false
+        },
+        {
+          "cap": 1000,
+          "explain": [
+            {
+              "Execution Time": 1.508,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1000.0,
+                "Actual Startup Time": 0.666,
+                "Actual Total Time": 1.377,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1000,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1000.0,
+                    "Actual Startup Time": 0.665,
+                    "Actual Total Time": 1.195,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 839,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 148.66,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 230.66
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 839,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 148.66,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 189.66
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 5,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.088,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1000,
+          "s": "0.3",
+          "short_of_cap": false
+        },
+        {
+          "cap": 1200,
+          "explain": [
+            {
+              "Execution Time": 1.305,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1200.0,
+                "Actual Startup Time": 0.507,
+                "Actual Total Time": 1.179,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1200,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1200.0,
+                    "Actual Startup Time": 0.506,
+                    "Actual Total Time": 1.059,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 1012,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 148.66,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 230.66
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 1012,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 148.66,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 197.86
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 5,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.066,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1200,
+          "s": "0.1",
+          "short_of_cap": false
+        }
+      ]
+    },
+    "e1-off": {
+      "budget": 1000,
+      "fixture_live": 2000,
+      "frozen_scan_settings": [],
+      "index": "t_idx",
+      "iterative_scan": "off",
+      "method": "dli",
+      "observations": [
+        {
+          "cap": 1000,
+          "explain": [
+            {
+              "Execution Time": 1.818,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1000.0,
+                "Actual Startup Time": 0.971,
+                "Actual Total Time": 1.642,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1000,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1000.0,
+                    "Actual Startup Time": 0.966,
+                    "Actual Total Time": 1.509,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 848,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 148.66,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 230.66
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 848,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 148.66,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 189.66
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 71,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.499,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1000,
+          "s": "1",
+          "short_of_cap": false
+        },
+        {
+          "cap": 1000,
+          "explain": [
+            {
+              "Execution Time": 1.797,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1000.0,
+                "Actual Startup Time": 0.827,
+                "Actual Total Time": 1.645,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1000,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1000.0,
+                    "Actual Startup Time": 0.825,
+                    "Actual Total Time": 1.51,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 839,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 148.66,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 230.66
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 839,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 148.66,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 189.66
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 5,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.182,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1000,
+          "s": "0.3",
+          "short_of_cap": false
+        },
+        {
+          "cap": 1200,
+          "explain": [
+            {
+              "Execution Time": 1.703,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1200.0,
+                "Actual Startup Time": 0.697,
+                "Actual Total Time": 1.555,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1200,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1200.0,
+                    "Actual Startup Time": 0.696,
+                    "Actual Total Time": 1.4,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 1012,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 148.66,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 230.66
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 1012,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 148.66,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 197.86
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 5,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.078,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1200,
+          "s": "0.1",
+          "short_of_cap": false
+        }
+      ]
+    },
+    "hnsw-off": {
+      "budget": 80,
+      "fixture_live": 2000,
+      "frozen_scan_settings": [
+        [
+          "work_mem",
+          "4MB"
+        ],
+        [
+          "hnsw.iterative_scan",
+          "strict_order"
+        ],
+        [
+          "hnsw.max_scan_tuples",
+          "100000"
+        ],
+        [
+          "hnsw.scan_mem_multiplier",
+          "64"
+        ]
+      ],
+      "index": "t_idx",
+      "iterative_scan": "off",
+      "method": "hnsw",
+      "observations": [
+        {
+          "cap": 1000,
+          "explain": [
+            {
+              "Execution Time": 0.516,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 80.0,
+                "Actual Startup Time": 0.419,
+                "Actual Total Time": 0.46,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1000,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 80.0,
+                    "Actual Startup Time": 0.416,
+                    "Actual Total Time": 0.449,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 351,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 18.62,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 400.0
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 351,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 18.62,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 209.31
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 34,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.212,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 80,
+          "s": "1",
+          "short_of_cap": true
+        },
+        {
+          "cap": 1000,
+          "explain": [
+            {
+              "Execution Time": 0.344,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 80.0,
+                "Actual Startup Time": 0.258,
+                "Actual Total Time": 0.319,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1000,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 80.0,
+                    "Actual Startup Time": 0.257,
+                    "Actual Total Time": 0.306,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 342,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 18.62,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 400.0
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 342,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 18.62,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 209.31
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 1,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.07,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 80,
+          "s": "0.3",
+          "short_of_cap": true
+        },
+        {
+          "cap": 1200,
+          "explain": [
+            {
+              "Execution Time": 0.29,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 80.0,
+                "Actual Startup Time": 0.214,
+                "Actual Total Time": 0.27,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1200,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 80.0,
+                    "Actual Startup Time": 0.213,
+                    "Actual Total Time": 0.257,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 342,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 18.62,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 400.0
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 342,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 18.62,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 247.45
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 1,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.053,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 80,
+          "s": "0.1",
+          "short_of_cap": true
+        }
+      ]
+    },
+    "hnsw-strict_order": {
+      "budget": 80,
+      "fixture_live": 2000,
+      "frozen_scan_settings": [
+        [
+          "work_mem",
+          "4MB"
+        ],
+        [
+          "hnsw.iterative_scan",
+          "strict_order"
+        ],
+        [
+          "hnsw.max_scan_tuples",
+          "100000"
+        ],
+        [
+          "hnsw.scan_mem_multiplier",
+          "64"
+        ]
+      ],
+      "index": "t_idx",
+      "iterative_scan": "strict_order",
+      "method": "hnsw",
+      "observations": [
+        {
+          "cap": 1000,
+          "explain": [
+            {
+              "Execution Time": 4.62,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1000.0,
+                "Actual Startup Time": 0.684,
+                "Actual Total Time": 4.196,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1000,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1000.0,
+                    "Actual Startup Time": 0.679,
+                    "Actual Total Time": 4.054,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 3170,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 18.62,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 400.0
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 3170,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 18.62,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 209.31
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 32,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.436,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1000,
+          "s": "1",
+          "short_of_cap": false
+        },
+        {
+          "cap": 1000,
+          "explain": [
+            {
+              "Execution Time": 2.56,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1000.0,
+                "Actual Startup Time": 0.187,
+                "Actual Total Time": 2.482,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1000,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1000.0,
+                    "Actual Startup Time": 0.186,
+                    "Actual Total Time": 2.375,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 3161,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 18.62,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 400.0
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 3161,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 18.62,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 209.31
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 1,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.055,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1000,
+          "s": "0.3",
+          "short_of_cap": false
+        },
+        {
+          "cap": 1200,
+          "explain": [
+            {
+              "Execution Time": 2.311,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1200.0,
+                "Actual Startup Time": 0.138,
+                "Actual Total Time": 2.244,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1200,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1200.0,
+                    "Actual Startup Time": 0.138,
+                    "Actual Total Time": 2.147,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 3673,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 18.62,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 400.0
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 3673,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 18.62,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 247.45
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 1,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.043,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1200,
+          "s": "0.1",
+          "short_of_cap": false
+        }
+      ]
+    },
+    "ivfflat-relaxed_order": {
+      "budget": 1,
+      "fixture_live": 2000,
+      "frozen_scan_settings": [
+        [
+          "ivfflat.iterative_scan",
+          "relaxed_order"
+        ],
+        [
+          "ivfflat.max_probes",
+          "32768"
+        ]
+      ],
+      "index": "t_idx",
+      "iterative_scan": "relaxed_order",
+      "method": "ivfflat",
+      "observations": [
+        {
+          "cap": 1000,
+          "explain": [
+            {
+              "Execution Time": 1.204,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1000.0,
+                "Actual Startup Time": 0.701,
+                "Actual Total Time": 1.095,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1000,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1000.0,
+                    "Actual Startup Time": 0.698,
+                    "Actual Total Time": 1.019,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 852,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 37.5,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 114.5
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 852,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 37.5,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 76.0
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 34,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.167,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1000,
+          "s": "1",
+          "short_of_cap": false
+        },
+        {
+          "cap": 1000,
+          "explain": [
+            {
+              "Execution Time": 0.883,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1000.0,
+                "Actual Startup Time": 0.49,
+                "Actual Total Time": 0.815,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1000,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1000.0,
+                    "Actual Startup Time": 0.489,
+                    "Actual Total Time": 0.751,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 840,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 37.5,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 114.5
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 840,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 37.5,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 76.0
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 1,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.022,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1000,
+          "s": "0.3",
+          "short_of_cap": false
+        },
+        {
+          "cap": 1200,
+          "explain": [
+            {
+              "Execution Time": 1.043,
+              "Plan": {
+                "Actual Loops": 1,
+                "Actual Rows": 1200.0,
+                "Actual Startup Time": 0.541,
+                "Actual Total Time": 0.959,
+                "Async Capable": false,
+                "Disabled": false,
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Plan Rows": 1200,
+                "Plan Width": 12,
+                "Plans": [
+                  {
+                    "Actual Loops": 1,
+                    "Actual Rows": 1200.0,
+                    "Actual Startup Time": 0.54,
+                    "Actual Total Time": 0.878,
+                    "Alias": "live",
+                    "Async Capable": false,
+                    "Disabled": false,
+                    "Index Name": "t_idx",
+                    "Index Searches": 1,
+                    "Local Dirtied Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Node Type": "Index Scan",
+                    "Order By": "(embedding <=> '[1,0.19995117,0.099975586]'::halfvec)",
+                    "Parallel Aware": false,
+                    "Parent Relationship": "Outer",
+                    "Plan Rows": 2000,
+                    "Plan Width": 12,
+                    "Relation Name": "live",
+                    "Scan Direction": "Forward",
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Hit Blocks": 1018,
+                    "Shared Read Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Startup Cost": 37.5,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Total Cost": 114.5
+                  }
+                ],
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 1018,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Startup Cost": 37.5,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Total Cost": 83.7
+              },
+              "Planning": {
+                "Local Dirtied Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Written Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Hit Blocks": 1,
+                "Shared Read Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.034,
+              "Triggers": []
+            }
+          ],
+          "plan": {
+            "index": "t_idx",
+            "mode": "ann",
+            "node_type": "Index Scan"
+          },
+          "raw_candidates": 1200,
+          "s": "0.1",
+          "short_of_cap": false
+        }
+      ]
+    }
+  }
+}

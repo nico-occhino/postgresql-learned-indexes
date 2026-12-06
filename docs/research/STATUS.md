@@ -1,5 +1,16 @@
 # PostgreSQL learned-index research status
 
+## Current checkpoint — 6 December 2026: F-PG combined local gate
+
+**F-PG:** The author-approved iterative-scan amendment is committed before any 100K filtered rows were read. One disposable PostgreSQL 18.6/pgvector 0.8.7 combined build from pinned DLI-best and Task 4.3 counter commits passed the native filtered-request test and a four-arm 2K post-filter exact-top-30 fixture. Named EXPLAIN plans and raw-candidate counts for HNSW off/strict, IVFFlat relaxed, E1 and DLI-best are archived in small tracked JSON; see [combined-build note](TASK43_COMBINED_BUILD_2026-12-06.md). The first single-branch attempt failed on missing counter and `track_live` and remains recorded. The copied runtime and private cluster were removed; the original runtime hash was unchanged.
+
+**Still blocked:** The 100K F-PG end-to-end runner, trained E1/DLI-best maintenance wiring, complete gold/coverage gate, immutable stage and resource projection remain outstanding. The draft PBS script must not be submitted. Input source hashes are pinned in `TASK43_FEASIBILITY_INPUT_PINS.json`. No Task 4.3 job was submitted. M-PG base B/cgroup proof and D-PG two-node feasibility follow F-PG; the proposed D-PG gate date is 20 December, subject to freeze.
+
+**A10.3:** The independent Family D analyzer remains ready for the admitted input list; only the earlier HNSW S=1/S=2 pipeline smoke has run. No full Qdrant A10.3 comparison is claimed.
+
+**Author action:** None for the completed local fixture. Review the sealed 100K stage when prepared; its PBS submission still needs specific authorisation. No push of the new local commits has been requested.
+
+
 ## Current checkpoint — 5 December 2026: Task 4.3 mirrored in full
 
 **A10.3 independent analysis:** Family D analyzer committed locally, with seven synthetic known answers (including disjoint query-part merge) and an admitted HNSW S=1/S=2 pipeline smoke passing. The smoke used 128 resamples, produced the two HNSW scale rows and marked the other 16 fixed-family cells `not run`; it is not a primary result. Full 10,000-resample analysis waits for the admitted `a10_3_inputs.json` and peer agreement. See [independent analyzer](a10_3_independent/README.md).

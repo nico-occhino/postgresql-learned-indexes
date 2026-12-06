@@ -1,0 +1,47 @@
+{
+  "build_method": "clean pinned pgvector source; DLI-best overlay; then current HNSW and IVFFlat counter overlays; GCC -O2 -ffp-contract=off -fPIC -shared",
+  "extension_versions": {
+    "dli": "0.12",
+    "lmi": "0.1",
+    "vector": "0.8.7"
+  },
+  "fixture": "2,000 deterministic nonzero stored halfvec(3) rows; build-only index; one query [1,0.2,0.1]",
+  "four_arm_request_sha256": "185fe72acf899493ae944ccdd093f43876f57304fb03ea8a7e2e8f0798495f08",
+  "fpg_query_policy_commit": "dc42d72d2fcee6e4209fcb1475a39b4da7ff5591",
+  "frozen_settings": {
+    "dli_best": {
+      "temporal_budget": 1000,
+      "track_live": true
+    },
+    "e1": {
+      "temporal_budget": 1000
+    },
+    "hnsw": {
+      "ef_search": 80,
+      "iterative_scan": "strict_order",
+      "max_scan_tuples": 100000,
+      "scan_mem_multiplier": 64,
+      "work_mem": "4MB"
+    },
+    "ivfflat": {
+      "iterative_scan": "relaxed_order",
+      "lists": 1,
+      "max_probes": 32768,
+      "probes": 1
+    }
+  },
+  "libraries_sha256": {
+    "lmi.so": "2573a4472b9b3774ef0a9844fa2885924201978fb498b82ee49cf240068705ea",
+    "task43_counter.so": "1fe7ac927ee079c3a22fe6e42220cfd765998fe41e6ddef38d06730c36ea7064",
+    "vector.so": "6cf5395392d6e959b5785a7f4a0b9d0f1c49686721b40af19c22397938538791"
+  },
+  "native_filtered_request_test": "PASS: 1 native integration test on a fresh database; four-arm post-filter SQL request matched exact top-30 on the disposable 2K fixture",
+  "postgresql": "18.6",
+  "source_archive_sha256": "83d673c3b287cddbf3879f86215f043f2c2b56c69d37b2a77504910db1ed6e56",
+  "source_commits": {
+    "counter_overlays_and_executor_counter": "14fbaf462992bb9267bb26627d2f8f0448f2b8b3",
+    "dli_best_and_lmi": "75b23188974eaefe802a39299c4cc818401bc654",
+    "pgvector": "f37c13f68b57d2c3472b2214fbcff699d6d34876"
+  },
+  "status": "disposable combined native fixture; not a benchmark release"
+}

@@ -1,0 +1,61 @@
+{
+  "rows": [
+    {
+      "arm": "hnsw",
+      "index_scored": 1285,
+      "named_plan": {
+        "index": "t_idx",
+        "mode": "ann",
+        "node_type": "Index Scan"
+      },
+      "qualifying_candidates": 313,
+      "raw_candidates": 1000,
+      "rerank_scored": 313,
+      "top30_exact": true,
+      "total_scored": 1598
+    },
+    {
+      "arm": "ivfflat",
+      "index_scored": 2000,
+      "named_plan": {
+        "index": "t_idx",
+        "mode": "ann",
+        "node_type": "Index Scan"
+      },
+      "qualifying_candidates": 313,
+      "raw_candidates": 1000,
+      "rerank_scored": 313,
+      "top30_exact": true,
+      "total_scored": 2313
+    },
+    {
+      "arm": "e1",
+      "index_scored": 2000,
+      "named_plan": {
+        "index": "t_idx",
+        "mode": "ann",
+        "node_type": "Index Scan"
+      },
+      "qualifying_candidates": 313,
+      "raw_candidates": 1000,
+      "rerank_scored": 313,
+      "top30_exact": true,
+      "total_scored": 2313
+    },
+    {
+      "arm": "dli_best",
+      "index_scored": 2000,
+      "named_plan": {
+        "index": "t_idx",
+        "mode": "ann",
+        "node_type": "Index Scan"
+      },
+      "qualifying_candidates": 313,
+      "raw_candidates": 1000,
+      "rerank_scored": 313,
+      "top30_exact": true,
+      "total_scored": 2313
+    }
+  ],
+  "status": "disposable 2K integration fixture"
+}
