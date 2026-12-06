@@ -1,5 +1,14 @@
 # PostgreSQL learned-index research status
 
+## Latest checkpoint — memory/distribution engineering started, CLI/C-CLI included
+
+**Author action needed for the shared build:** additional attempt 26333986 failed after successful configure/Bison generation: relocated Perl cannot find File::Compare and FindBin. The one-job exception is exhausted; build stage stopped, no additional runtime job submitted. The runtime cannot yet admit smoke/timing or the new CLI arms.
+
+**Independent work progressed as requested:** M-PG cgroup v1/v2 observations and cap rejection, heap/index/CLI-selector size inventory, and distributed CLI/C-CLI per-request native score parsing with coordinator fan-out accounting. Nineteen focused offline tests passed. No native memory/distributed measurements or jobs were run. The author-requested CLI/C-CLI draft scope is recorded in `PREREGISTRATION_TASK43_DRAFT.md`; see `TASK43_MEMORY_DISTRIBUTED_CLI_ENGINEERING.md` for implemented code and remaining gates.
+
+**Next:** complete base-memory/cache proof and native CLI shard maintenance fixtures once a suitable runtime exists; keep the two-node deadline at 20 December and primary data behind each author freeze. Current runtime source overlay lacks the CLI AM, so a separate verified integration milestone is required. A10.3 remains closed; A13 remains deferred. No unrelated or Qdrant job was touched.
+
+
 ## Author-authorised additional build — 26333986
 
 **Queued:** `26333986.pbs-m1.metacentrum.cz`, 8 CPUs / 96 GB / 40 GB scratch / 1 h. The author explicitly authorised **one additional build** after the exhausted two-retry stage; this does not reset the retry allowance. If this attempt fails, stop and report rather than submitting again.

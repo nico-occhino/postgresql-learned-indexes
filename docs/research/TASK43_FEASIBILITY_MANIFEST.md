@@ -64,3 +64,7 @@ Final PBS exit 255, walltime 00:00:03, elmu1-12. All ten stage checksums passed,
 ### Author-authorised additional build after stop rule
 
 After reviewing the second failed retry and targeted Bison diagnostic, the author explicitly approved **one additional build attempt**. Submitted `26333986.pbs-m1.metacentrum.cz`, verified queued, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Pushed fix `b9da471f24974c9bb96e89010fa5051eaec0368d`; stage `$ROOT/a10-20261202/fpg-cluster-build-author-extra-b9da471/`; input-manifest SHA-256 `2ca6dceece925f1683832115fcd783dac182296890398ea452bb1f8151cac53b`. All ten hashes passed before submission from the stage directory. Outcome pending. This is a one-job author exception, not a reset of retries; another failure stops again. Prior build/timing failures remain part of the record.
+
+### Author-extra build 26333986 FAILED — exception exhausted
+
+Exit 2, 00:00:25, elmu1-1. Configure and Bison succeeded; relocated Perl could not locate File::Compare.pm / FindBin.pm during PostgreSQL catalog/node header generation. Log: `$ROOT/a10-20261202/fpg-build-26333986.pbs-m1.metacentrum.cz/postgresql-build.log`; stage/stdout/stderr preserved. No finished runtime, smoke, timing retry or primary rows. The author-authorised single additional build is exhausted and the stage is stopped again; no further submission made. Independent memory/distributed engineering now proceeds under the author's new request and includes CLI/C-CLI, with no compute job submitted.
