@@ -56,3 +56,7 @@ Final PBS exit 255, walltime 00:00:03, elmu1-12. All ten stage checksums passed,
 ### Build retry 2 submitted; final permitted retry
 
 `26333980.pbs-m1.metacentrum.cz`, queued in q_2h, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Pushed source `968bb87b7510c72ca4d8a6a1b59350e6f82deca8`; stage `$ROOT/a10-20261202/fpg-cluster-build-retry2-968bb87/`; input-manifest SHA-256 `cf760bd85d8d12f3802e140f2476eb0dd80ee169e886668246fe5257171be3d8`. All ten hashes passed. One initial qsub call failed closing its temporary script with `Disk quota exceeded`, before a job ID; the failed frontend preflight extraction tree was removed after preserving the failure record, while every authoritative source/stage/job artifact remains. The unchanged stage then submitted successfully. Outcome pending. A failure of this second retry triggers the standing stop rule.
+
+### Build retry 2 FAILED — stop rule applied
+
+26333980 exited 2 after 00:00:27. Input/container/extraction/configure passed; compilation failed at Bison's relocated data path. Evidence/hashes and targeted diagnostic are in `FPG_BUILD_STOP_26333980.md`. BISON_PKGDATADIR/M4 correction passes one tiny grammar generation inside the pinned container, not a full build. The build stage is STOPPED after retry 2 of 2; no further build, smoke or timing job submitted. Author approval is required for an additional build attempt.

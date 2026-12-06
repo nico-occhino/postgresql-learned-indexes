@@ -1,5 +1,14 @@
 # PostgreSQL learned-index research status
 
+## STOP RULE — F-PG build retry 2 failed; author action required
+
+**Needed:** author approval to reopen the build stage for one additional build with the diagnosed Bison data-path correction. No further build, smoke or timing submission is authorised by the exhausted retry allowance. See `FPG_BUILD_STOP_26333980.md`.
+
+**Stopped:** 26333980 exited 2 after 27 seconds. PostgreSQL configure passed; compilation failed because relocated Bison tried `/usr/share/bison/m4sugar/m4sugar.m4`. A tiny in-container grammar-generation diagnostic passed with explicit `BISON_PKGDATADIR` and `M4` paths; the recipe is corrected, but no full rebuild has run. The two build retries are exhausted. All attempts/stages/logs are retained, and no primary data exist.
+
+**Blocked:** cluster runtime, smoke, timing rerun, measured projection and full rehearsal. Local F-PG native E2E evidence remains valid for its own environment; it does not supply a cluster runtime. No Task 4.3 PostgreSQL job from this build campaign is running. A10.3 remains closed; M-PG/D-PG/A13 remain deferred by the accepted order. The 11 December checkpoint and 15 December target are at risk until build reopening.
+
+
 ## Latest build attempt — final retry 26333980
 
 **Queued:** `26333980.pbs-m1.metacentrum.cz`, build retry 2 of 2, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Stage `$ROOT/a10-20261202/fpg-cluster-build-retry2-968bb87/`; input-manifest SHA-256 `cf760bd85d8d12f3802e140f2476eb0dd80ee169e886668246fe5257171be3d8`; pushed source `968bb87b7510c72ca4d8a6a1b59350e6f82deca8`. If this retry fails, stop this build stage and ask the author; do not submit another retry.
