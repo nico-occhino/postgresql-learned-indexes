@@ -68,3 +68,7 @@ After reviewing the second failed retry and targeted Bison diagnostic, the autho
 ### Author-extra build 26333986 FAILED — exception exhausted
 
 Exit 2, 00:00:25, elmu1-1. Configure and Bison succeeded; relocated Perl could not locate File::Compare.pm / FindBin.pm during PostgreSQL catalog/node header generation. Log: `$ROOT/a10-20261202/fpg-build-26333986.pbs-m1.metacentrum.cz/postgresql-build.log`; stage/stdout/stderr preserved. No finished runtime, smoke, timing retry or primary rows. The author-authorised single additional build is exhausted and the stage is stopped again; no further submission made. Independent memory/distributed engineering now proceeds under the author's new request and includes CLI/C-CLI, with no compute job submitted.
+
+### Author approval to reopen build for Perl relocation correction
+
+After the failed extra build 26333986, the author explicitly approved **one more runtime build** with the Perl-path correction. The private File::Compare and FindBin files exist. A targeted in-container preflight with PERL5LIB pointing to the private core/architecture module directories passed imports of File::Compare, FindBin, File::Find, Getopt::Long, IPC::Open3, Time::HiRes and List::Util (including XS modules). The build recipe now sets those paths and executes these imports plus a Bison-data readability check before configure. This is a tool preflight, not a full build pass. No retry allowance is reset; the approved additional attempt will be recorded separately and any failure stops again.
