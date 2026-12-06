@@ -20,6 +20,10 @@ Status: **own analysis finalized and sealed; peer comparison not yet opened**. T
 
 The PBS script then runs the frozen 18-row Family D schedule with 10,000 resamples and seed 20261204. It seals `admission.json` and `independent_analysis.json` before any peer output is opened. The comparison with the peer will check every R, 95% and Bonferroni interval endpoint, decision, attained batch and per-batch X/Y value at 1e-9 relative. No outcome is claimed yet.
 
+## Comparison attempt 1 — 6 December 2026
+
+After the own-output hash commit `5e7665902b54887667b4ddedae42fa6256fd4d90`, the peer `A10_3.json` matched its pinned SHA-256 `5bb7f74d08f43e8fb36a1a2904e5b765260e55a06800f2df0c871620fa38ab63`. The first comparator at `b80ad3be6ee45112eb62164103c90e5340410d8d` produced JSON SHA-256 `ee3f2cd1413893a9293e1c0b3e1ab1bed20815265190e21321a6a38fbbff5a7a` and returned **DISAGREE**: 24 optional-schema differences (`status` exists only in the peer output; `upper_bound_batches` exists only in the independent output). Its 552 common numeric checks had maximum relative difference `3.154092136800913e-14`; the six `not run` rows matched. This was an overbroad comparison schema, not an estimator change. The A10.3 agreement request names R, both intervals, decision, attained batches, resamples not reached and per-batch X/Y; it does not require either optional field. The comparator is being narrowed to exactly those shared registered fields. Both original analysis files and their hashes remain unchanged. A second comparison result will be recorded separately.
+
 Nine offline tests passed, including synthetic archive admission, checksum tampering, known-answer rejection, exact C1 boundary and fixed Family D row count. `bash -n` and `git diff --check` passed.
 
 ## F-PG critical-path assessment

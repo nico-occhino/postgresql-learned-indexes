@@ -42,8 +42,10 @@ def compare(ours, peer):
     for cell in sorted(a.keys() & b.keys()):
         x, y = a[cell], b[cell]
         label = "/".join(cell)
-        for field in ("decision", "batches", "attained_both", "resamples_not_reached",
-                      "status", "upper_bound_batches"):
+        # A10.3 agreement registers these fields. The independent output also
+        # carries upper_bound_batches; the peer output instead carries status.
+        # They are distinct explanatory schema fields, not common estimands.
+        for field in ("decision", "batches", "attained_both", "resamples_not_reached"):
             if x.get(field) != y.get(field):
                 errors.append({"field": label + "/" + field,
                                "ours": x.get(field), "peer": y.get(field)})
