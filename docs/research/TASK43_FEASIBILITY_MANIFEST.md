@@ -92,3 +92,11 @@ Smoke job 26336500 submitted from `$ROOT/a10-20261202/fpg-cluster-smoke-d91aaaa/
 ### Smoke 26336500 PASS
 
 Exit 0, 00:00:53. All archived SHA256SUMS passed; native four-arm exact/count checks, CLI/C-CLI publications, 96-request/48-coverage stream and shutdown-before-hash gates passed. Admission JSON SHA-256 `62b7da97bddf9ca438365606b9c0d847cd0b43e4995929deeb3bba5c2a1d16fd`; archive-manifest SHA-256 `a1a3cccdca84182e9ec6ae30de9baffbf07590bfaae51702e2428de6c1ab4bab`. The admitted runtime is the output of batch build 26336463; no smoke retry was needed. Timing rerun preparation follows under standing authorisation.
+
+### 6 December: admitted-runtime timing rerun submitted
+
+## Timing rerun 26336570 submitted — validation only
+
+**Submitted:** 26336570, 8 CPUs / 96 GB / 100 GB scratch / 4 h, from sealed stage `$ROOT/a10-20261202/fpg-timing-rerun-26327337-e0a8896/`. Source e0a8896a02cfa5522b733b054ebf986d894e922a is pushed. All 11 input hashes passed; input-manifest SHA-256 `f59288539e624ffb6c2e157bfb5c06d598f42a39b7f3e7a719c289aa532c365f`. This is the documented timing rerun of 26327337 (failed before PostgreSQL startup because a WSL runtime required an incompatible host glibc). The new run uses admitted batch runtime 26336463 inside the pinned R3 container and smoke admission 26336500. No WSL PostgreSQL binaries are used.
+
+**Scope:** the unchanged two-batch, one-validation-query-per-set timing design; four filtering arms, no test rows and no primary inference. CLI and C-CLI have passed native publication smoke and remain included in memory/distributed preparation. Their stream integration is still required before expanded experiments. Outcome pending; no author action needed. Next: verify timing gates and measured cost, finish independent rehearsal admission, then the 100K validation rehearsal and author F-PG freeze package. No primary submission before freeze.

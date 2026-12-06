@@ -1,5 +1,12 @@
 # PostgreSQL learned-index research status
 
+## Timing rerun 26336570 submitted — validation only
+
+**Submitted:** 26336570, 8 CPUs / 96 GB / 100 GB scratch / 4 h, from sealed stage `$ROOT/a10-20261202/fpg-timing-rerun-26327337-e0a8896/`. Source e0a8896a02cfa5522b733b054ebf986d894e922a is pushed. All 11 input hashes passed; input-manifest SHA-256 `f59288539e624ffb6c2e157bfb5c06d598f42a39b7f3e7a719c289aa532c365f`. This is the documented timing rerun of 26327337 (failed before PostgreSQL startup because a WSL runtime required an incompatible host glibc). The new run uses admitted batch runtime 26336463 inside the pinned R3 container and smoke admission 26336500. No WSL PostgreSQL binaries are used.
+
+**Scope:** the unchanged two-batch, one-validation-query-per-set timing design; four filtering arms, no test rows and no primary inference. CLI and C-CLI have passed native publication smoke and remain included in memory/distributed preparation. Their stream integration is still required before expanded experiments. Outcome pending; no author action needed. Next: verify timing gates and measured cost, finish independent rehearsal admission, then the 100K validation rehearsal and author F-PG freeze package. No primary submission before freeze.
+
+
 ## Native batch smoke PASS — timing rerun preparation
 
 **Completed:** smoke 26336500 exited 0 after 53 seconds. All output checksums passed; four-arm 2K exact SQL/counter gates, CLI generation-2 DEDRIFT, C-CLI generation-3 publication, 96 streamed requests and 48 coverage gates passed; server shutdown is recorded before checksums. Small admission receipt SHA-256 `62b7da97bddf9ca438365606b9c0d847cd0b43e4995929deeb3bba5c2a1d16fd`, stored as `FPG_CLUSTER_SMOKE_26336500.json`. This admits the complete batch-built runtime, not an earlier WSL or manual artifact set.
