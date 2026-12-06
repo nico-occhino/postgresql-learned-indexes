@@ -43,7 +43,8 @@ cd "$BUILD_WORK/source"
 mkdir "$BUILD_WORK/current"
 tar -xf "$BUILD_INPUT/cli-source.tar" -C "$BUILD_WORK/current"
 "$BUILD_PYTHON" "$BUILD_WORK/current/native/dli/experiments/cli_combined_overlay.py" "$pgvector" "$BUILD_WORK/current"
-"$BUILD_PYTHON" "$BUILD_WORK/current/native/dli/experiments/hnsw_stop_overlay.py" "$pgvector"
+# Run as a module from the unpacked source tree: it imports native.dli.experiments (26336993 failed here).
+(cd "$BUILD_WORK/current" && "$BUILD_PYTHON" -m native.dli.experiments.hnsw_stop_overlay "$pgvector")
 # PGXS expands the object prerequisites when included. Add native objects
 # to the original OBJS assignment before that include, not at file end.
 "$BUILD_PYTHON" - "$pgvector" <<'PY'
