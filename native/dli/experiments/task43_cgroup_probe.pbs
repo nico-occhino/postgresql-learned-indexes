@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -N pg-mpg-cgroup
+#PBS -l select=1:ncpus=1:mem=2gb:scratch_ssd=10gb:cpu_vendor=amd
+#PBS -l walltime=00:15:00
+# M-PG prerequisite (engineering, no research data): the job cgroup's limit equals the request, page cache is
+# charged inside it, and an anonymous allocation past it is killed. Authorisation and a pushed source are required.
+#   qsub -v IN=..,OUT_ROOT=.. task43_cgroup_probe.pbs
+set -eo pipefail
+: "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${PBS_JOBID:?}" "${SCRATCHDIR:?}"
+cd "$IN"
+test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
+sha256sum -c inputs.sha256
+src="$SCRATCHDIR/src"
+mkdir "$src" && tar -xf source.tar -C "$src"
+for f in task43_cgroup_probe.py task43_memory_snapshot.py task43_cgroup_probe.pbs; do
+  cmp "$f" "$src/native/dli/experiments/$f"
+done
+out="$OUT_ROOT/mpg-cgroup-probe-$PBS_JOBID"
+mkdir "$out"
+{ echo "host=$(hostname -s)"; lscpu | grep 'Model name'; cat /proc/self/cgroup; } > "$out/node.txt"
+rc=0
+/usr/bin/python3 -I "$IN/task43_cgroup_probe.py" --requested-bytes $((2 * 1024 * 1024 * 1024)) \
+  --scratch "$SCRATCHDIR" --output "$out/probe.json" > "$out/probe.log" 2>&1 || rc=$?
+(cd "$out" && sha256sum node.txt probe.json probe.log > SHA256SUMS) || true
+exit "$rc"

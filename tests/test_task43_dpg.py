@@ -135,9 +135,28 @@ class ConfigTests(unittest.TestCase):
         self.assertNotEqual(self.run_config("cli", "primary")[0].returncode, 0)
 
 
+class CgroupProbeTests(unittest.TestCase):
+    def test_finds_v2_and_v1_memory_cgroups(self):
+        from native.dli.experiments.task43_cgroup_probe import memory_cgroup
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "pbs/job1").mkdir(parents=True)
+            (root / "pbs/job1/memory.current").write_text("1\n")
+            (root / "self").write_text("0::/pbs/job1\n")
+            self.assertEqual(memory_cgroup(root / "self", root), root / "pbs/job1")
+            (root / "memory/pbs/job2").mkdir(parents=True)
+            (root / "memory/pbs/job2/memory.usage_in_bytes").write_text("1\n")
+            (root / "self").write_text("5:cpu:/x\n4:memory:/pbs/job2\n")
+            self.assertEqual(memory_cgroup(root / "self", root), root / "memory/pbs/job2")
+            (root / "self").write_text("4:cpu:/x\n")
+            with self.assertRaises(RuntimeError):
+                memory_cgroup(root / "self", root)
+
+
 class ScriptTests(unittest.TestCase):
     def test_shell_syntax(self):
-        for name in ("task43_dpg_node.sh", "task43_dpg_server.sh", "task43_dpg_coordinator.sh", "task43_dpg.pbs"):
+        for name in ("task43_dpg_node.sh", "task43_dpg_server.sh", "task43_dpg_coordinator.sh", "task43_dpg.pbs",
+                     "task43_cgroup_probe.pbs"):
             subprocess.run(["bash", "-n", str(EXP / name)], check=True)
 
     def test_pbs_rejects_comma_arms(self):

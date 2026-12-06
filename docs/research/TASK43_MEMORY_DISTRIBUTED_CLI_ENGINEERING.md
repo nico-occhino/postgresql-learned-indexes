@@ -75,3 +75,27 @@ with the same bind mounts): node probe, runtime admission, server start, coordin
 The address restriction was seen to reject a connection from an address outside the allocation. Not yet verified:
 real pbsdsh on two hosts with PostgreSQL, the container image itself, and walltime at full length.
 
+
+## M-PG plan and cgroup probe, 6 December 2026
+
+M-PG mirrors Qdrant's A10.2/A14.2 design, step by step, each behind its own gate:
+
+1. **Cgroup probe** (`task43_cgroup_probe.{py,pbs}`, 1 CPU, 2 GB, 15 min, no research data): the job's memory cgroup
+   (v1 or v2) carries a limit equal to the request; page cache read through the job is charged and reclaimed inside
+   it; an anonymous allocation past it is killed. It also shows whether an overrun kills only the offending process
+   or the whole job (the partial record is written before the allocation step). Locally under a 512 MiB systemd
+   scope (cgroup v2, swap 0): limit read correctly, file cache rose to 486 MiB with charged memory held at the limit,
+   the allocating child was killed (SIGKILL) at 448 MiB; with systemd's default OOM policy the whole scope was
+   stopped instead and the partial record survived. Cluster behaviour is unmeasured until the probe runs.
+2. **Build jobs** (96 GB, one per arm: E1, DLI-best, IVFFlat, HNSW, CLI, C-CLI): replay the 1M W1 plan to batch 20
+   on one server (the D-PG coordinator with S=1), evaluate the test panel at batch 20 over the arm's grid (the knob is
+   the smallest grid point with mean G1 recall >= 0.90, as A10.2), stop the server cleanly and archive the stopped
+   data directory. **F** = that snapshot's file bytes without `pg_wal`.
+3. **Base job** (100K smoke plan, validation panel, full memory): **B** = the largest peak charged memory of the
+   evaluation (server processes plus client) over the arms, with the fixed settings shared_buffers 256 MiB,
+   work_mem 4 MiB, maintenance_work_mem 256 MiB, effective_cache_size 1 GiB. B and the budgets ceil_MiB(B + f·F),
+   f = 1, 0.5, 0.25, go into a dated note before any capped job.
+4. **Capped evaluations** (18): restore the snapshot to scratch, evict it (`posix_fadvise(DONTNEED)`), start the
+   server under the PBS memory limit = budget, three passes at the knob (1 cold, 3 warm), recall, p50/p95, major
+   faults, read bytes; consistency gate = every query's recall equals the build's.
+Steps 2–4 are not implemented yet; the probe's outcome decides how B is read (cgroup v1 or v2 counters).
