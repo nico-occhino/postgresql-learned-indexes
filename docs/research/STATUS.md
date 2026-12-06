@@ -1,5 +1,12 @@
 # PostgreSQL learned-index research status
 
+## Latest preparation — cluster-native F-PG runtime
+
+**Blocked before smoke/timing sealing:** the exact R3 Ubuntu image is pinned and runs on the frontend, but contains no PostgreSQL or compiler. Fakeroot provisioning failed because the site disallows user namespaces. A source-only build recipe and 15-minute smoke script are drafted; a pinned unprivileged toolchain/sysroot and source packages are still required. No runtime was built and no new binary hashes are claimed. See `FPG_CLUSTER_RUNTIME_READINESS.md`.
+
+**Running:** no new build, smoke or timing job submitted. The manifest now explicitly marks 26327337 failed and its next timing attempt as a rerun. A10.3 remains closed. The new smoke and timing stages are not ready for author approval until the cluster build provides real hashes. No push has been made.
+
+
 ## Latest gate — F-PG timing 26327337 FAILED before PostgreSQL startup
 
 **Blocked:** the timing job exited 1 after two seconds because the WSL-packaged PostgreSQL runtime requires GLIBC_2.43, unavailable on the compute node. All stage and native binary checksums passed; no database, filtered query or training ran, so no projection is available. See `FPG_TIMING_FAILURE_26327337.md`. The failure archive and original stage are preserved.

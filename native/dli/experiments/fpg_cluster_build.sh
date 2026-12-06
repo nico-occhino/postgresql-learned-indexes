@@ -1,0 +1,45 @@
+#!/bin/bash
+# Runs INSIDE the pinned Ubuntu image, on a build allocation. No WSL binaries.
+# The unprivileged toolchain must be provisioned and pinned in the input stage.
+set -euo pipefail
+: "${BUILD_INPUT:?sealed sources and toolchain}" "${BUILD_WORK:?private build scratch}" "${BUILD_OUTPUT:?new output directory}"
+cd "$BUILD_INPUT"
+sha256sum -c inputs.sha256
+mkdir "$BUILD_WORK/source" "$BUILD_WORK/runtime" "$BUILD_OUTPUT"
+tar -xf postgresql-18.6.tar.bz2 -C "$BUILD_WORK/source"
+tar -xzf pgvector.tar.gz -C "$BUILD_WORK/source"
+tar -xf native-overlay.tar -C "$BUILD_WORK/source"
+tar -xzf toolchain.tar.gz -C "$BUILD_WORK"
+export PATH="$BUILD_WORK/toolchain/usr/bin:$PATH"
+export LD_LIBRARY_PATH="$BUILD_WORK/toolchain/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
+export CC="gcc --sysroot=$BUILD_WORK/toolchain"
+getconf GNU_LIBC_VERSION > "$BUILD_OUTPUT/build-environment.txt"
+gcc --version >> "$BUILD_OUTPUT/build-environment.txt"
+cd "$BUILD_WORK/source/postgresql-18.6"
+./configure --prefix="$BUILD_WORK/runtime" --without-readline --without-zlib --without-icu > "$BUILD_OUTPUT/configure.log" 2>&1
+make -j8 > "$BUILD_OUTPUT/postgresql-build.log" 2>&1
+make install > "$BUILD_OUTPUT/postgresql-install.log" 2>&1
+pgvector=$(find "$BUILD_WORK/source" -maxdepth 1 -type d -name 'pgvector-*' -print)
+test -n "$pgvector"
+python3 "$BUILD_WORK/source/native/lmi/fork/apply_overlay.py" "$pgvector"
+cd "$BUILD_WORK/source"
+python3 -m native.dli.experiments.hnsw_query_counter_overlay "$pgvector"
+python3 -m native.dli.experiments.ivfflat_query_counter_overlay "$pgvector"
+headers="$BUILD_WORK/runtime/include/server"
+internal="$BUILD_WORK/runtime/include/internal"
+lib="$BUILD_WORK/runtime/lib"
+share="$BUILD_WORK/runtime/share/extension"
+$CC -O2 -ffp-contract=off -fPIC -shared -I"$headers" -I"$internal" "$pgvector"/src/*.c -o "$lib/vector.so"
+$CC -O2 -fPIC -shared -I"$headers" -I"$internal" native/lmi/lmi.c -o "$lib/lmi.so"
+$CC -O2 -fPIC -shared -I"$headers" -I"$internal" native/dli/task43_counter/task43_counter.c -o "$lib/task43_counter.so"
+cp "$pgvector/vector.control" "$share/"
+cp "$pgvector/sql/vector.sql" "$share/vector--0.8.7.sql"
+cp native/lmi/extension/* native/dli/extension/* "$share/"
+"$BUILD_WORK/runtime/bin/postgres" --version >> "$BUILD_OUTPUT/build-environment.txt"
+(cd "$BUILD_WORK" && sha256sum runtime/bin/* runtime/lib/*.so > "$BUILD_OUTPUT/binaries.sha256")
+for file in "$BUILD_WORK/runtime"/bin/* "$BUILD_WORK/runtime"/lib/*.so; do
+  printf '%s\n' "${file#"$BUILD_WORK/"}" >> "$BUILD_OUTPUT/glibc-requirements.txt"
+  objdump -T "$file" 2>/dev/null | grep 'GLIBC_' >> "$BUILD_OUTPUT/glibc-requirements.txt" || true
+done
+tar -czf "$BUILD_OUTPUT/runtime.tar.gz" -C "$BUILD_WORK" runtime
+(cd "$BUILD_OUTPUT" && sha256sum runtime.tar.gz binaries.sha256 glibc-requirements.txt build-environment.txt *.log > SHA256SUMS)
