@@ -108,3 +108,11 @@ Exit 0, 00:00:53. All archived SHA256SUMS passed; native four-arm exact/count ch
 **Failed:** timing rerun 26336570, exit 1 after 00:01:36. Runtime startup succeeded. W1 batch 0 val_cor_0.01, query 0: HNSW strict_order at ef_search=1000 returned 9,939 of cap 10,000 and omitted oracle IDs 5238, 8178, 9686. Named control_idx scan confirmed. All 14 archive hashes passed; shutdown preceded hashing. No timing projection, rehearsal or primary acceptance; no retry submitted. See FPG_TIMING_FAILURE_26336570.md and its derived JSON (SHA-256 ae64fbc5915d41f2b96a078c10f0ce81d72e49772a7aa6917b5dece7eb1d3364).
 
 **Decision needed:** preserve the stop, or authorize a diagnostic/policy amendment. strict_order can suppress later-discovered closer candidates, but the log cannot isolate the cause of these three omissions. Cap already equals the live population. No setting, threshold or gate changed. Runtime build/smoke remain passed, including CLI/C-CLI. The 15 December F-PG primary target now depends on this decision; no complete measured runtime projection exists. M-PG/D-PG preparation remains independent under existing gates. No PostgreSQL job remains running from this milestone.
+
+### Author-authorized HNSW diagnostic submitted
+
+## HNSW ordering diagnostic 26336710 submitted — F-PG still stopped
+
+Author authorized the strict/relaxed diagnostic after the coverage stop. Submitted one 8-CPU/96-GB/20-GB-scratch/15-minute job from `$ROOT/a10-20261202/hnsw-order-diagnostic-7df2195/`, pushed source 7df2195d006b7258eafca327ed4bde29f5519cf9. Eight input hashes passed; input-manifest SHA-256 `38ce954f47c794134080214cc7ed12ad56d71556b0e5d3db129abb5e6dc29226`. This is a separate diagnostic, not a retry or primary. Outcome pending.
+
+Both scan modes use the same newly built serial HNSW graph and the identical W1 batch-0 validation query, cap and scan limits. Historical graph byte identity is not claimed. Full raw plans/candidates remain on MetaCentrum; only a small derived result returns. Exact SQL gold, shared G1 membership and rerank counts are checked. Local diagnostic tests: 3 passed; PBS shell syntax passed. The approved F-PG strict_order policy and failed coverage result remain unchanged; no rehearsal or primary submitted.
