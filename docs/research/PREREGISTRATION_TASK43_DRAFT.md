@@ -4,6 +4,12 @@
 
 **DRAFT — freeze package incomplete; no primary data collected under this protocol.** Author approved the study scope on 4 December 2026. Job durations below are planning ceilings, not measured estimates; the feasibility gates must price and, if needed, split windows before submission. Freeze is a separate author decision. Qdrant A10 is the shared scientific reference, not a claim that the engines have the same physical execution model.
 
+## Author-approved study order and D-PG stop rule — 6 December 2026
+
+The engineering order is **F-PG first, M-PG second, D-PG third**, one engineering track at a time. F-PG's trained-publication and end-to-end shared-plan gates precede M-PG's base-memory and cgroup work; D-PG follows M-PG. This is the author's 6 December 2026 decision, recorded before any Task 4.3 primary data. It does not change any filter cap, work definition, family, decision threshold or frozen Qdrant protocol.
+
+The **D-PG two-node feasibility job must pass by 20 December 2026**. If it has not passed by that date, D-PG is reported as **not completed**, with the cause and the engineering artifacts that exist; no D-PG primary job runs. The thesis then answers the distributed-scale question with Qdrant's A10.3 multi-node study and explicitly identifies the absent PostgreSQL mirror as a limitation. The Task 4.3 results freeze remains approximately **10 January 2027**; it is not extended for D-PG. This schedule and stop rule are author-approved on 6 December 2026. Job submission and the remaining F-PG freeze still require their separate approvals.
+
 ## Shared inputs and estimators
 
 Use SISAP23 LAION, W1 and W2 primary plans, seed 20261201, initial state and 20 update batches, 1,000 test queries at each measured snapshot. Verify plan and every consumed file against its manifest. Preserve IDs, ordered updates, live-set hashes and query identity. Shared payload and filtered G1 are the published A10 files; verify stored Float16 representations, query preprocessing and exact ordering before adopting them as PostgreSQL gold. If they differ, retain shared gold as sensitivity and use independently checked stored-halfvec exact filtered G1 as the PostgreSQL correctness reference; disclose both and do not silently substitute either.
