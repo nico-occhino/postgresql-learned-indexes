@@ -68,6 +68,21 @@ when complete. No cap, factor, threshold, knob grid or confirmatory estimand cha
    exact search), and its coverage of the exact top `k_eff` at the cap `L` is recorded per (batch, set, query) as a
    measured outcome. HNSW recall below 1.0 at its largest knob is a result, not a gate failure.
 
+### F-PG coverage gate on correlated sets, 6 December 2026 — AUTHOR APPROVED
+
+**Trigger (validation rehearsal, before any test row).** Rehearsal jobs 26347808 (E1) and 26347816 (DLI-best), W1
+`val_cor_0.1`, stopped at batch 2, query 28: at the exhaustive knob (2,000,000) both returned the full cap L = 1,200
+raw candidates and both missed the same five PostgreSQL-G1 IDs (4360, 8529, 12884, 16750, 18492). Two different
+exhaustive arms missing identical IDs locates the miss in the declared post-filter policy, not in an index: the cap
+L = min(live, max(1000, ceil(4·30/s))) assumes matches independent of the query, which the correlated cluster-rank
+payload is not, so some filtered neighbours lie beyond the first L unfiltered neighbours.
+
+**Amendment.** The highest-work candidate-coverage stop applies to the exhaustive arms (E1, DLI-best, IVFFlat, and
+CLI/C-CLI when added) on the **independent** sets only. On the correlated sets, which are descriptive and decide
+nothing, coverage at the highest knob is measured and reported per query (missing IDs archived), as for HNSW. No cap,
+knob grid, threshold, gold definition or decision changes. The two stopped jobs are rerun under this amendment and
+recorded as reruns; jobs already running continue unchanged (their correlated-set results are read under this rule).
+
 ### F-PG knob grids, 6 December 2026 — AUTHOR APPROVED
 
 Approved by the author on 6 December 2026 ("grids ok"), before the 100K rehearsal and any F-PG test row. The grids are

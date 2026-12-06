@@ -28,6 +28,17 @@ from native.dli.experiments.temporal_quality import literal, sha256, write
 ARMS = ("e1", "dli_best", "hnsw", "ivfflat")
 
 
+def coverage_gated(arm, set_name):
+    """Whether a highest-work coverage miss stops the run.
+
+    Gated: arms whose highest knob is exhaustive (E1, DLI-best, IVFFlat) on the independent sets. HNSW is never
+    exhaustive (amendment of 6 December 2026). On the descriptive correlated sets the fixed cap ceil(120/s) assumes
+    matches independent of the query, so even an exhaustive scan can miss filtered neighbours; there coverage is
+    measured and reported (amendment of 6 December 2026, after the rehearsal stop of 26347808 / 26347816).
+    """
+    return arm != "hnsw" and set_name.startswith("val_ind_")
+
+
 def validate_config(config):
     if set(config["grids"]) != set(ARMS):
         raise ValueError("four explicit rehearsal grids required")
@@ -130,10 +141,9 @@ def run_plan(path, digest, workload, corpus, config, output):
                         write(logs["oracle"], {**base, "ids": exact, "ties": ties, "plan": plan,
                                                "exact_agrees_shared_g1": agrees})
                         coverage = audit_raw_coverage(db, method, config["grids"][arm][-1], index, q, field, threshold, cap, exact)
-                        write(logs["coverage"], {**base, **coverage, "gate": arm != "hnsw"})
-                        # The coverage gate stops arms whose highest knob is exhaustive (E1, DLI-best, IVFFlat). HNSW is
-                        # never exhaustive: its known answer is the exact path above and its coverage is measured.
-                        if not coverage["pass"] and arm != "hnsw":
+                        gate = coverage_gated(arm, name)
+                        write(logs["coverage"], {**base, **coverage, "gate": gate})
+                        if not coverage["pass"] and gate:
                             raise ValueError("registered high-work candidate coverage failed")
                         for knob in config["grids"][arm]:
                             named = audit_cap_plan(db, method, knob, index, q, field, threshold, cap)

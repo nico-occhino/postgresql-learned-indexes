@@ -1,6 +1,18 @@
 from copy import deepcopy
 import unittest
-from native.dli.experiments.run_filter_100k import validate_config
+from native.dli.experiments.run_filter_100k import coverage_gated, validate_config
+
+
+class CoverageGateTests(unittest.TestCase):
+    def test_gate_scope(self):
+        # Amendments of 6 December 2026: exhaustive arms on independent sets only.
+        for arm in ("e1", "dli_best", "ivfflat"):
+            for s in ("1", "0.3", "0.1", "0.03", "0.01", "0.003"):
+                self.assertTrue(coverage_gated(arm, "val_ind_" + s))
+            for s in ("0.1", "0.01"):
+                self.assertFalse(coverage_gated(arm, "val_cor_" + s))
+        self.assertFalse(coverage_gated("hnsw", "val_ind_1"))
+        self.assertFalse(coverage_gated("hnsw", "val_cor_0.1"))
 
 
 class DriverConfigTests(unittest.TestCase):
