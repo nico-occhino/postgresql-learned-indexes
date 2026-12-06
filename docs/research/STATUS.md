@@ -9,8 +9,8 @@ Approved F-PG amendment and grids; IVFFlat lists 100. Each job has 8 CPUs, 96 GB
 
 **Split:** one validation set per job. The planned 17 multi-set jobs were not submitted, because `qsub -v` and singularity
 `--env` both split values on commas, so a comma-separated `SETS` would have lost every set after the first. The author
-chose single-set jobs (no code change); the measurements are unaffected. Defect to fix before the 1M primary runs: use a
-non-comma separator.
+chose single-set jobs (no code change); the measurements are unaffected. Fixed after submission (later commit): `SETS` is now
+"+"-separated, and a comma is rejected by both the job script and the config script (not used by the running jobs).
 
 **Jobs (40):** W1 e1 26347802–09, dli_best 26347810–17, hnsw 26347818–25, ivfflat 26347826–33, each over the sets
 val_ind_1, 0.3, 0.1, 0.03, 0.01, 0.003, val_cor_0.1, val_cor_0.01 in that order; W2 hnsw 26347834–38 (val_ind_1, 0.3,

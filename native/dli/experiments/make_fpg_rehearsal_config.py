@@ -1,6 +1,6 @@
 """F-PG 100K rehearsal config (validation panels only): pinned inputs, the author-approved grids of 6 December 2026.
 
-    make_fpg_rehearsal_config.py ROOT OUTPUT WORKLOAD ARM [SETS]   (SETS: comma-separated subset of the workload's sets)
+    make_fpg_rehearsal_config.py ROOT OUTPUT WORKLOAD ARM [SETS]   (SETS: "+"-separated subset of the workload's sets)
 
 One job per (workload, arm) (24 h rule); every job replays the full 100K stream of its workload.
 """
@@ -10,7 +10,10 @@ import runpy
 import sys
 
 root, output, workload, arm = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4]
-sets = [x for x in (sys.argv[5] if len(sys.argv) > 5 else "").split(",") if x]
+raw_sets = sys.argv[5] if len(sys.argv) > 5 else ""
+if "," in raw_sets:
+    raise SystemExit("SETS must be +-separated (qsub -v and singularity --env split on commas)")
+sets = [x for x in raw_sets.split("+") if x]
 DLI = [1000, 2000, 3500, 5000, 7000, 10000, 14000, 20000, 28000, 40000, 50000, 56000, 80000, 113000, 160000,
        226000, 320000, 2000000]
 HNSW = [30, 45, 64, 90, 128, 181, 256, 362, 512, 724, 1000]
