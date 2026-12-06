@@ -108,6 +108,14 @@ Run E1, DLI-best and pgvector HNSW for W1 and W2. IVFFlat is a separate comparat
 
 Use published splitmix64(id) modulo 10,000 payload_r and filtered G1 for independent selectivities 1, 0.3, 0.1, 0.03, 0.01 and 0.003. Omit W2 at 0.003 under A10.7a; retain it for W1. W1 correlated filters 0.1 and 0.01 use the published cluster-rank payload and are descriptive only. For the independent payload, use the shared integer predicate r < T with T = 10000*s exactly: the thresholds in selectivity order are 10000, 3000, 1000, 300, 100 and 30; use the corresponding published cluster-rank threshold for correlated sets. Pin payload and plan hashes, SQL parameters, knob grids and the prepared-statement protocol in the immutable staged configuration before primary use; the grids must include the exhaustive gate and the target bracket and cannot be selected on test data.
 
+**CLI and C-CLI in F-PG — author decision, 6 December 2026.** CLI and C-CLI get their own F-PG comparisons (not
+descriptive rows). They use the same post-filter policy as the other arms (fixed raw cap `L`, payload predicate, exact
+rerank, total work confirmatory, index-only work descriptive) and the PostgreSQL G1 of the 6 December amendment.
+Proposed family, to be confirmed at the F-PG freeze: **F-PG-CLI**: R(arm, DLI-best) for arm ∈ {CLI, C-CLI} at the 11
+workload/selectivity cells, on total work, family size 22, §5.2 rule with A2; this mirrors Qdrant's F-CLI (A14.4). CLI's
+`cli.search_budget` grid, its exhaustive coverage gate and its 100K validation rehearsal must be specified and passed
+before the freeze; none exists yet. Existing families F-PG-A, F-PG-B and F-PG-IVF are unchanged.
+
 F-PG-A: DLI-best/E1 work at 11 workload/selectivity cells, family size 11. F-PG-B: DLI-best/HNSW, work and latency at those 11 cells, family size 22. F-PG-IVF: DLI-best/IVFFlat, work and latency at those 11 cells, family size 22. For F-PG-A apply the shared A10 F-A improvement rule; for F-PG-B and F-PG-IVF use the frozen shared §5.2 0.95/1.05 interval rule and A2. The descriptive correlated rows do not add decisions. Missing, unbracketed and upper-bound cells remain visible; family sizes never shrink.
 
 Each arm and selectivity must obtain G1 recall 1.0 at an independently verified exhaustive path, with ties and k_eff checked and actual plan recorded. That check does not claim an approximate HNSW scan is exhaustive. Require named ANN plans at measured ANN knobs, per-request actual scored-work instrumentation, live-set identity and zero unexpected fallbacks. If HNSW or IVFFlat cannot supply correct per-request counts, work comparisons for that arm are blocked; neither nominal ef/probes nor process-wide counters may stand in for observed work. Work accounting includes all repeated exact and routed distance evaluations. Since the DLI arm is fixed-budget, an iterative DLI expansion monotonicity gate does not apply; any implemented widening in another arm is recorded and assessed under the A10.8-equivalent plan-switch/restart rule.
@@ -129,6 +137,11 @@ Assign each point to splitmix64(u64(id)) mod S, with wrapping u64 arithmetic and
 The coordinator fans out each query to every shard, obtains local top-30 and cosine distances plus **per-request** actual scored-vector counts and shard server time, merges by (distance, stable ID), and records summed work and client end-to-end wall latency including fan-out and merge. Fail on missing shard, zero work, inconsistent IDs, or a sum mismatch. Exhaustive gates require per-shard and merged G1 known-answer recall 1.0 and global exact top-30 equality with the specified tie handling. An independent oracle and exact named plans must verify the global result. HNSW work is unavailable unless instrumented at per-request scope and verified; do not substitute a nominal budget.
 
 Family D-PG has **18 fixed comparisons**, matching Qdrant A10.3: for each S=2,4,8, compare DLI-best(S)/DLI-best(1), HNSW(S)/HNSW(1), and DLI-best(S)/HNSW(S), each on work and end-to-end latency. The S=8 cells are reported as `not run` unless separately authorised; the family size stays 18. Work and latency use §5.2, A2 and C1 with paired query bootstrap. Host differences and co-located jobs can affect latency; each node's CPU model and co-location evidence are recorded, not made a placement gate. No cross-engine latency ratio is drawn. The first 2-node feasibility job uses the shared 100K validation plan and every gate above, before any main data. **Proposed PostgreSQL gate date: 20 December 2026.** If the 2-node gate has not passed by then, report D-PG as not completed with its cause; do not silently substitute a local-shard result or change the deadline.
+
+Proposed CLI family, to be confirmed at the D-PG freeze (draft, 6 December 2026): **D-PG-CLI**, mirroring Qdrant's
+D-CLI (A14.3): for S ∈ {2, 4} and arm ∈ {CLI, C-CLI}, R(arm at S, arm at 1) and R(arm at S, HNSW at S), each on work
+and end-to-end latency, family size 16; same estimator and rules as D-PG. CLI and C-CLI train and maintain on each
+shard's own live vectors (no model is transferred between shard topologies); the two-node gate covers them.
 
 ## Job plan and freeze conditions
 
