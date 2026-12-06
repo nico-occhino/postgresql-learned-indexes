@@ -3,6 +3,7 @@
 # The unprivileged toolchain must be provisioned and pinned in the input stage.
 set -euo pipefail
 : "${BUILD_INPUT:?sealed sources and toolchain}" "${BUILD_WORK:?private build scratch}" "${BUILD_OUTPUT:?new output directory}"
+: "${BUILD_PYTHON:?cluster Python executable}"
 cd "$BUILD_INPUT"
 sha256sum -c inputs.sha256
 mkdir "$BUILD_WORK/source" "$BUILD_WORK/runtime" "$BUILD_OUTPUT"
@@ -21,10 +22,10 @@ make -j8 > "$BUILD_OUTPUT/postgresql-build.log" 2>&1
 make install > "$BUILD_OUTPUT/postgresql-install.log" 2>&1
 pgvector=$(find "$BUILD_WORK/source" -maxdepth 1 -type d -name 'pgvector-*' -print)
 test -n "$pgvector"
-python3 "$BUILD_WORK/source/native/lmi/fork/apply_overlay.py" "$pgvector"
+"$BUILD_PYTHON" "$BUILD_WORK/source/native/lmi/fork/apply_overlay.py" "$pgvector"
 cd "$BUILD_WORK/source"
-python3 -m native.dli.experiments.hnsw_query_counter_overlay "$pgvector"
-python3 -m native.dli.experiments.ivfflat_query_counter_overlay "$pgvector"
+"$BUILD_PYTHON" -m native.dli.experiments.hnsw_query_counter_overlay "$pgvector"
+"$BUILD_PYTHON" -m native.dli.experiments.ivfflat_query_counter_overlay "$pgvector"
 headers="$BUILD_WORK/runtime/include/server"
 internal="$BUILD_WORK/runtime/include/internal"
 lib="$BUILD_WORK/runtime/lib"

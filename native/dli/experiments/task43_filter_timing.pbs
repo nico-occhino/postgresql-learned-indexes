@@ -26,11 +26,12 @@ tar -xzf runtime.tar.gz -C "$work_dir"
 (cd "$work_dir" && sha256sum -c "$IN/binaries.sha256")
 mkdir "$work_dir/source"
 tar -xf source.tar -C "$work_dir/source"
-export LD_LIBRARY_PATH="$work_dir/runtime/usr/lib/x86_64-linux-gnu"
+# Cluster-built PostgreSQL uses its own relocatable prefix inside the image.
+export LD_LIBRARY_PATH="$work_dir/runtime/lib"
 export PGHOST="$work_dir/socket" PGDATABASE=postgres
 job_number=${PBS_JOBID%%.*}
 export PGPORT=$((20000 + job_number % 30000))
-bin="$work_dir/runtime/usr/lib/postgresql/18/bin"
+bin="$work_dir/runtime/bin"
 mkdir -m 700 "$PGHOST"
 persist() {
   result=$?
@@ -43,7 +44,7 @@ persist() {
   exit "$result"
 }
 trap persist EXIT
-"$bin/initdb" -D "$work_dir/data" -L "$work_dir/runtime/usr/share/postgresql/18" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
+"$bin/initdb" -D "$work_dir/data" -L "$work_dir/runtime/share" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
 "$bin/pg_ctl" -D "$work_dir/data" -l "$work_dir/server.log" -o "-h '' -k $PGHOST -p $PGPORT -c autovacuum=off" -w start
 "$bin/psql" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION vector' -c 'CREATE EXTENSION lmi' -c 'CREATE EXTENSION dli'
 py="$LMI_ROOT/envs/py312-torch251/bin/python"
