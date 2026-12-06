@@ -19,6 +19,7 @@ mkdir "$out_dir" "$work_dir/source"
 tar -xzf runtime.tar.gz -C "$work_dir"
 tar -xf source.tar -C "$work_dir/source"
 (cd "$work_dir" && sha256sum -c "$IN/binaries.sha256")
+export LD_LIBRARY_PATH="$work_dir/runtime/lib"
 export PGHOST="$work_dir/socket" PGDATABASE=postgres
 job_number=${PBS_JOBID%%.*}
 export PGPORT=$((20000 + job_number % 30000))
