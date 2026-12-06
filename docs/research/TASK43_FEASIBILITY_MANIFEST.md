@@ -167,3 +167,23 @@ until the author decides. No cap, grid, threshold or gold definition changes.
 **Submitted:** one 8-CPU/96-GB/40-GB-scratch/4-hour diagnostic, source a766dea4a52c09add9308bfd266fb08c24c3d3e7 (pushed), stage `$ROOT/a10-20261202/hnsw-validation-wide-a766dea/`. All 14 stage hashes passed; input-manifest SHA-256 `be859445313f748a574fea5a4d3d7136e9ccabf7ed1b8a7c4ca1fc1be783dd28`. Includes an isolated cluster build with diagnostic-only stop counters and a required native fixture. Outcome pending. Production runtime, failed archives and Qdrant artifacts are untouched.
 
 **Scope:** 21 snapshots × 64 queries × (8 W1 sets + 5 W2 sets) × 2 scan orders = 34,944 observations. Both orders share each snapshot's graph; cap, high-work knob and scan limits are unchanged. W2 0.003 stays excluded. No test rows. 26336710 is retained as a failed diagnostic (prefix-shape bug), not an ordering result. Local focused HNSW checks: 12 passed, 2 skipped; pinned-source instrumentation and shape regression passed, PBS/build shell syntax passed. No rehearsal/primary submitted. After complete evidence, propose a dated amendment for author approval; do not choose from one query or partial output.
+
+## HNSW validation-wide diagnostic 26337577 submitted (rerun of 26336993) — no policy decision yet
+
+**Failed:** 26336993 exited 1 in its build step after one minute: `hnsw_diagnostic_build.sh` ran `hnsw_stop_overlay.py`
+as a script (`ModuleNotFoundError: No module named 'native'`). No graph was built and no row read.
+
+**Rehearsed locally before resubmission** (disposable PostgreSQL 18.6 with the staged extensions, pinned 100K smoke
+plans, validation panels only): two further defects fixed (scan notices lost because the handler was removed before
+`hnswendscan`; the build step) and one finding recorded (PostgreSQL's exact top 30 differs from the shared,
+Qdrant-representation G1 on 47 of 2,496 validation queries in snapshots 0–2; the diagnostic now records
+`exact_agrees_shared_g1` instead of stopping). Evidence: [rehearsal note](HNSW_DIAGNOSTIC_REHEARSAL_2026-12-06.md).
+
+**Submitted:** 26337577, source `97102fa0b2d8d360570b7c83e4c7d132f5fb6e85` (pushed), stage
+`$ROOT/a10-20261202/hnsw-validation-wide-97102fa/` (unchanged inputs hard-linked from the a766dea stage;
+`cli-source.tar` = `git archive <commit> native tests`), input manifest SHA-256 `5f58675e338f0f1904bff21d6149ee9542bff9bf3873b85dc1e3c735253b3590`; 8 CPUs, 96 GB,
+walltime 10 h (projected 2.5–3 h). Same scope as 26336993 (34,944 observations). Recorded as its rerun.
+
+**Pending author decisions** (pre-data, validation only): PostgreSQL gold (own exact search vs the shared G1), HNSW
+order (relaxed_order recommended), and the HNSW coverage gate (against exact search, as Qdrant's HNSW known answer).
+
