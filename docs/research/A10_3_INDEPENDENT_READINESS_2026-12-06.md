@@ -1,14 +1,14 @@
 # A10.3 PostgreSQL-side independent check: submission readiness
 
-Status: **provisional stage prepared; job not submitted**. Author approval is required for the push and for this job. The peer A10.3 analysis output has not been opened.
+Status: **author-authorized job queued**. The peer A10.3 analysis output has not been opened.
 
 ## Frozen inputs and stage
 
 - Input list: Qdrant `research/dli/final_benchmark/a10/a10_3_inputs.json` at `54b9379465b795507ad15b9d774294f553512894`, SHA-256 `fa2f5e2a7031851d04ad09cd860db62ff8493769fa6069e38d3f94755cb41484`.
 - Plan: `final-benchmark-20261126/plans/W1-20261201/plan.json`, SHA-256 `b152106545873b531529d951847a6a6b85cda5afa8148c2f8e2fdfbe0a5d34a6`.
-- Independent checker and estimator: local PostgreSQL commit `7ae7f4065e830f1cc0adf871ddbbabb611502417` (not pushed at preparation time).
-- Provisional stage: `$ROOT/a10-20261202/codex-analyzer/a10-3-independent-7ae7f40-provisional/`; `inputs.sha256` SHA-256 `be4689d6faf210390fa9b2fe3b888a1f504851681aed1468647e6339623743ed`. All four staged inputs passed `sha256sum -c`. The stage is non-submittable until it is reconciled with a pushed commit.
-- Script: `docs/research/a10_3_independent/ANALYZE.pbs`. Request: one node, 8 CPUs, 96 GB, 24 h. Submit only from the stage directory, with `IN` set to that directory, `OUT_ROOT` to a new derived-output parent, and `LMI_ROOT` to `$ROOT`. No PBS job ID exists yet.
+- Independent checker and estimator: PostgreSQL commit `7ae7f4065e830f1cc0adf871ddbbabb611502417`, included in the pushed branch at `36639baf40122b4e686ed7fd19c32180edf6111b`. The remote branch SHA was verified independently after the push.
+- The earlier provisional stage was **not submitted**. The submitted stage is `$ROOT/a10-20261202/codex-analyzer/a10-3-independent-36639ba/`; its `source_commit.txt` names the pushed commit and `inputs.sha256` has SHA-256 `43107a4d21061a97f67dfa43ac92c74cc163887d3b1089878d9e40eb672c2f26`. All five staged inputs passed `sha256sum -c` on the submission host. The frozen plan hash also matched.
+- Script: `docs/research/a10_3_independent/ANALYZE.pbs`, SHA-256 `4b845d10106789e2e9f7b6481b04c93ce1e59f53416303a25efcf1decb427f83`. It was submitted from the stage directory with `IN`, `OUT_ROOT` and `LMI_ROOT` set to the checked paths. Job `26326767.pbs-m1.metacentrum.cz` was queued in `q_1d` at the first status check, with one node, 8 CPUs, 96 GB and a 24 h walltime request. Its output and gate result are pending; no estimate or agreement verdict is claimed.
 
 ## Admission before analysis
 
