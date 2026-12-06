@@ -23,11 +23,11 @@ from native.dli.experiments.task43_shard_query import _settings, INDEX_TRACE
 from native.dli.experiments.temporal_quality import literal, sha256
 
 
-def compare_candidates(raw, gold, reranked):
+def compare_candidates(raw, gold, reranked, cap=10000):
     ids = [row[0] for row in raw]
     if len(set(ids)) != len(ids):
         raise ValueError('duplicate raw ID')
-    return {**candidate_coverage(ids, [r[0] for r in gold], 10000),
+    return {**candidate_coverage(ids, [r[0] for r in gold], cap),
             'raw_order_descents': sum(a[1] > b[1] for a,b in zip(raw,raw[1:])),
             'exact_reranked_top30': reranked == gold,
             'raw_id_sha256_u64le': hash_bytes(b''.join(struct.pack('<Q',i) for i in ids)).hexdigest()}
@@ -41,7 +41,7 @@ def run(config, output):
     with psycopg.connect(autocommit=True,prepare_threshold=None) as db:
         db.execute('CREATE TABLE live(id int PRIMARY KEY,embedding halfvec(768) NOT NULL,payload_r int NOT NULL,payload_rc int NOT NULL)')
         replay = PlanReplay(checked,1)
-        ledger = BatchApply(replay,[db],corpus,checked.payload('r'),checked.payload('rc'),'hnsw').advance()
+        ledger = BatchApply(replay,[db],corpus[:checked.plan['rows']],checked.payload('r'),checked.payload('rc'),'hnsw').advance()
         if ledger['live_count'] != 10000:
             raise ValueError('diagnostic must reproduce the failing 10K snapshot')
         db.execute('SET max_parallel_maintenance_workers=0')

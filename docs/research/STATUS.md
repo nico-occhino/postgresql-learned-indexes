@@ -1,5 +1,10 @@
 # PostgreSQL learned-index research status
 
+## F-PG held — validation-wide HNSW diagnostic preparation
+
+26336710 failed before graph construction due to the full-corpus/100K-payload shape mismatch; seven archive hashes passed. Fixed and regression-tested. No ordering conclusion is available from it. Author now requests all validation sets before any policy decision. The expanded diagnostic covers 21 snapshots, 64 queries/set, W1 eight sets and W2 five sets, both modes on the same graph. Stop counters are built only into a separate diagnostic runtime. See FPG_HNSW_VALIDATION_DIAGNOSTIC.md. No rehearsal or primary submitted; approved settings and coverage gate remain unchanged.
+
+
 ## HNSW ordering diagnostic 26336710 submitted — F-PG still stopped
 
 Author authorized the strict/relaxed diagnostic after the coverage stop. Submitted one 8-CPU/96-GB/20-GB-scratch/15-minute job from `$ROOT/a10-20261202/hnsw-order-diagnostic-7df2195/`, pushed source 7df2195d006b7258eafca327ed4bde29f5519cf9. Eight input hashes passed; input-manifest SHA-256 `38ce954f47c794134080214cc7ed12ad56d71556b0e5d3db129abb5e6dc29226`. This is a separate diagnostic, not a retry or primary. Outcome pending.
