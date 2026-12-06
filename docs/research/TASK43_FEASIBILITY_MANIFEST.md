@@ -1,21 +1,5 @@
 # Task 4.3 feasibility manifest
 
-## F-PG 100K rehearsal submitted, 6 December 2026 (validation panels only)
-
-**Source** `f5fee10f11092d902d31db61553d726bb19a2a25` (pushed); stage `$ROOT/a10-20261202/fpg-rehearsal-f5fee10/`
-(runtime, binaries, trainer, image and admissions hard-linked from the timing-rerun stage `fpg-timing-rerun-26336570-1d27341`;
-`source.tar` = `git archive f5fee10 native tests`, SHA-256 `63ed1120…`; `inputs.sha256` verified on the frontend).
-Approved F-PG amendment and grids; IVFFlat lists 100. Each job has 8 CPUs, 96 GB and a 24 h walltime, and replays its workload's full 100K stream.
-
-**Split:** one validation set per job. The planned 17 multi-set jobs were not submitted, because `qsub -v` and singularity
-`--env` both split values on commas, so a comma-separated `SETS` would have lost every set after the first. The author
-chose single-set jobs (no code change); the measurements are unaffected. Defect to fix before the 1M primary runs: use a
-non-comma separator.
-
-**Jobs (40):** W1 e1 26347802–09, dli_best 26347810–17, hnsw 26347818–25, ivfflat 26347826–33, each over the sets
-val_ind_1, 0.3, 0.1, 0.03, 0.01, 0.003, val_cor_0.1, val_cor_0.01 in that order; W2 hnsw 26347834–38 (val_ind_1, 0.3,
-0.1, 0.03, 0.01); W2 e1 26347839, dli_best 26347840, ivfflat 26347842 (all W2 sets). Outputs:
-`$ROOT/a10-20261202/fpg-rehearsal-<WL>-<ARM>[-<set>]-<jobid>/`.
 ## Two-node network preflight — 4 December 2026
 
 Purpose: infrastructure-only check of bidirectional TCP reachability on port 25432 between two PBS nodes. This is **not** the PostgreSQL 100K distributed gate and does not test a PostgreSQL handshake, query, scoring or correctness.
@@ -214,3 +198,19 @@ manifest SHA-256 `0e5fb4e231bf157f1f9174d07305ff7fa17db11c4cbc44f0e46953818c4e19
 segment only (two batches, one validation query per set). The same driver completed locally in 93 s on the pinned
 plans (all four arms; recall 1.0 at every highest knob; coverage 26/26).
 
+## F-PG 100K rehearsal submitted, 6 December 2026 (validation panels only)
+
+**Source** `f5fee10f11092d902d31db61553d726bb19a2a25` (pushed); stage `$ROOT/a10-20261202/fpg-rehearsal-f5fee10/`
+(runtime, binaries, trainer, image and admissions hard-linked from the timing-rerun stage `fpg-timing-rerun-26336570-1d27341`;
+`source.tar` = `git archive f5fee10 native tests`, SHA-256 `63ed1120…`; `inputs.sha256` verified on the frontend).
+Approved F-PG amendment and grids; IVFFlat lists 100. Each job has 8 CPUs, 96 GB and a 24 h walltime, and replays its workload's full 100K stream.
+
+**Split:** one validation set per job. The planned 17 multi-set jobs were not submitted, because `qsub -v` and singularity
+`--env` both split values on commas, so a comma-separated `SETS` would have lost every set after the first. The author
+chose single-set jobs (no code change); the measurements are unaffected. Defect to fix before the 1M primary runs: use a
+non-comma separator.
+
+**Jobs (40):** W1 e1 26347802–09, dli_best 26347810–17, hnsw 26347818–25, ivfflat 26347826–33, each over the sets
+val_ind_1, 0.3, 0.1, 0.03, 0.01, 0.003, val_cor_0.1, val_cor_0.01 in that order; W2 hnsw 26347834–38 (val_ind_1, 0.3,
+0.1, 0.03, 0.01); W2 e1 26347839, dli_best 26347840, ivfflat 26347842 (all W2 sets). Outputs:
+`$ROOT/a10-20261202/fpg-rehearsal-<WL>-<ARM>[-<set>]-<jobid>/`.
