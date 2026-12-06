@@ -1,0 +1,152 @@
+"""D-PG coordinator pieces that run without PostgreSQL: shard views, oracles, launcher, config."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+EXP = ROOT / "native/dli/experiments"
+sys.path.insert(0, str(EXP))
+
+from native.dli.experiments.distributed_coordinator import membership_digest, shard_for  # noqa: E402
+from native.dli.experiments.r3_validation import id_digest  # noqa: E402
+from native.dli.experiments.task43_dpg import ShardView, numpy_oracle, oracles_agree  # noqa: E402
+import task43_dpg_launch as launch  # noqa: E402
+
+
+def batch(index, inserts, deletes, live, count):
+    shards = []
+    for s in range(count):
+        n, d = membership_digest([i for i in live if shard_for(i, count) == s])
+        shards.append({"shard": s, "count": n, "sha256_u64le": d})
+    return {"batch": index, "insert_ids": inserts, "delete_ids": deletes, "shards": shards}
+
+
+class ShardViewTests(unittest.TestCase):
+    def test_slices_and_ledgers(self):
+        live = set(range(1, 201))
+        b0 = batch(0, list(range(1, 201)), [], live, 2)
+        views = [ShardView(s, 2) for s in range(2)]
+        for v in views:
+            v.feed(b0)
+        got = [v.advance() for v in views]
+        self.assertEqual(sorted(got[0]["insert_ids"] + got[1]["insert_ids"]), list(range(1, 201)))
+        for s, g in enumerate(got):
+            self.assertTrue(all(shard_for(i, 2) == s for i in g["insert_ids"]))
+            self.assertEqual(g["live_sha256_u32le"], id_digest(g["insert_ids"]))
+        live2 = live - {5, 6, 7}
+        b1 = batch(1, [], [5, 6, 7], live2, 2)
+        for v in views:
+            v.feed(b1)
+        self.assertEqual(sum(v.advance()["live_count"] for v in views), 197)
+
+    def test_ledger_mismatch_and_unfed_advance_fail(self):
+        v = ShardView(shard_for(3, 2), 2)  # the shard that owns point 3: its ledger omits it
+        with self.assertRaises(ValueError):
+            v.advance()
+        bad = batch(0, [1, 2, 3], [], {1, 2}, 2)
+        with self.assertRaises(ValueError):
+            v.feed(bad)
+
+
+class OracleTests(unittest.TestCase):
+    def test_numpy_oracle_and_agreement(self):
+        rng = np.random.default_rng(1)
+        vectors = rng.standard_normal((300, 768)).astype(np.float16)
+        live = set(range(1, 301))
+        q = rng.standard_normal(768).astype(np.float32)
+        gold, ties = numpy_oracle(vectors, live, q)
+        self.assertEqual(len(gold), 30)
+        self.assertTrue(set(gold) <= set(ties))
+        self.assertTrue(oracles_agree({"gold": gold, "ties": ties}, (gold, ties)))
+        outsider = next(i for i in live if i not in ties)
+        self.assertFalse(oracles_agree({"gold": gold[:-1] + [outsider], "ties": ties}, (gold, ties)))
+
+
+class LaunchTests(unittest.TestCase):
+    def test_plan_shards(self):
+        text = "a.x\n" * 8 + "b.x\n" * 8
+        shards = launch.plan_shards(text, 2, "26340000.pbs-m1", resolve={"a.x": "10.0.0.1", "b.x": "10.0.0.2"}.get)
+        self.assertEqual([(s["host"], s["address"], s["rank"]) for s in shards],
+                         [("a", "10.0.0.1", 0), ("b", "10.0.0.2", 8)])
+        self.assertEqual(len({s["port"] for s in shards}), 1)
+        with self.assertRaises(ValueError):
+            launch.plan_shards(text, 2, "26340000", resolve=lambda h: "10.0.0.1")
+        with self.assertRaises(ValueError):
+            launch.plan_shards("a.x\n" * 16, 2, "26340000", resolve=lambda h: "10.0.0.1")
+
+    def test_wait_ready_and_stop(self):
+        class Proc:
+            def __init__(self, rc=None):
+                self.rc = rc
+
+            def poll(self):
+                return self.rc
+
+            def wait(self, timeout):
+                return 0
+
+        shards = [{"host": "a"}, {"host": "b"}]
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            nodes = out / "nodes"
+            nodes.mkdir()
+            (nodes / "a.ready").touch()
+            with self.assertRaises(TimeoutError):
+                launch.wait_ready(nodes, shards, [Proc(), Proc()], timeout=0.2, poll=0.05)
+            with self.assertRaises(RuntimeError):
+                launch.wait_ready(nodes, shards, [Proc(), Proc(1)], timeout=1, poll=0.05)
+            (nodes / "b.failed").touch()
+            with self.assertRaises(RuntimeError):
+                launch.wait_ready(nodes, shards, [Proc(), Proc()], timeout=1, poll=0.05)
+            (nodes / "b.failed").unlink()
+            (nodes / "b.ready").touch()
+            launch.wait_ready(nodes, shards, [Proc(), Proc()], timeout=1, poll=0.05)
+            self.assertFalse(launch.stop_all(out, nodes, shards, [Proc(), Proc()], timeout=1))
+            self.assertTrue((out / "STOP").exists())
+            (nodes / "a.stopped").touch()
+            (nodes / "b.stopped").touch()
+            self.assertTrue(launch.stop_all(out, nodes, shards, [Proc(), Proc()], timeout=1))
+
+
+class ConfigTests(unittest.TestCase):
+    def run_config(self, *args):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "c.json"
+            p = subprocess.run([sys.executable, "-I", str(EXP / "make_dpg_config.py"), d, str(out), *args],
+                               capture_output=True, text=True)
+            return p, (json.loads(out.read_text()) if p.returncode == 0 else None)
+
+    def test_gate_config(self):
+        p, c = self.run_config("cli", "gate")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(c["grid"][-1], 2000000)
+        self.assertEqual(c["set"], "val")
+        self.assertEqual(c["eval_batches"], [0, 10, 20])
+        self.assertNotIn("last_batch", c)
+        self.assertEqual(self.run_config("hnsw", "gate")[1]["grid"][-1], 1000)
+
+    def test_rejects(self):
+        self.assertNotEqual(self.run_config("e1", "gate")[0].returncode, 0)
+        self.assertNotEqual(self.run_config("cli", "primary")[0].returncode, 0)
+
+
+class ScriptTests(unittest.TestCase):
+    def test_shell_syntax(self):
+        for name in ("task43_dpg_node.sh", "task43_dpg_server.sh", "task43_dpg_coordinator.sh", "task43_dpg.pbs"):
+            subprocess.run(["bash", "-n", str(EXP / name)], check=True)
+
+    def test_pbs_rejects_comma_arms(self):
+        env = {"IN": "/x", "OUT_ROOT": "/x", "LMI_ROOT": "/x", "S": "2", "ARMS": "cli,ccli", "MODE": "gate",
+               "PBS_JOBID": "1", "SCRATCHDIR": "/x", "PATH": "/usr/bin:/bin"}
+        p = subprocess.run(["bash", str(EXP / "task43_dpg.pbs")], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("+-separated", p.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

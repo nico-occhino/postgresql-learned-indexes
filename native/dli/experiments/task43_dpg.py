@@ -1,0 +1,351 @@
+"""D-PG coordinator: one independent PostgreSQL server per shard, shared-plan replay, fan-out queries and gates.
+
+A research coordinator, not distributed MVCC. Every shard finishes its writes and maintenance before a snapshot is
+queried (quiescent boundaries); a failure after any shard commits poisons the run (the disposable databases are
+discarded, never continued). Point p belongs to shard splitmix64(p) mod S.
+
+Arms (one per coordinator process, its own database on every shard):
+  dli_best  native temporal DLI with track_live + consolidation, maintained per shard by TemporalBatch;
+  hnsw      pgvector HNSW, built after batch 0 and maintained by inserts/deletes (BatchApply);
+  cli/ccli  native CLI (MLP / centroid router, b_max 500), built and maintained per shard on that shard's own live
+            vectors by the frozen trainer (no model is shared across shards or topologies).
+
+Known answer (PostgreSQL G1, 6 December 2026 amendment): global gold = first 30 live rows by (<=>, id) over the union
+of the shards, from verified sequential plans on every shard; ties = live rows with distance <= d_30 + EPS. An
+independent float64 computation on the raw float16 rows must agree with it (each gold inside the other's tie set).
+"""
+from hashlib import sha256
+import json
+from time import perf_counter
+
+import numpy as np
+
+from native.dli.experiments.distributed_coordinator import membership_digest, shard_for
+from native.dli.experiments.r3_validation import id_digest
+from native.dli.experiments.task43_batch_apply import BatchApply
+from native.dli.experiments.task43_copy import copy_to_live
+from native.dli.experiments.task43_coordinator import coordinate
+from native.dli.experiments.task43_g1 import recall_g1
+from native.dli.experiments.task43_pg_gold import EPS
+from native.dli.experiments.task43_plan_gate import require_plan
+from native.dli.experiments.task43_plan_replay import PlanReplay
+from native.dli.experiments.task43_shard_query import audit_plan, prepare
+from native.dli.experiments.task43_temporal_batch import TemporalBatch
+from native.dli.experiments.temporal_quality import literal, write
+
+ARMS = ("dli_best", "hnsw", "cli", "ccli")
+METHOD = {"dli_best": "dli", "hnsw": "hnsw", "cli": "cli", "ccli": "ccli"}
+INDEX = {"dli_best": "temporal_idx", "hnsw": "control_idx", "cli": "cli_idx", "ccli": "cli_idx"}
+B_MAX = 500
+K = 30
+
+
+class ShardView:
+    """One shard's slice of a globally validated plan batch, in the shape TemporalBatch / CliShard consume."""
+    shards = 1
+
+    def __init__(self, shard, count):
+        self.shard, self.count = shard, count
+        self.live = set()
+        self.pending = None
+
+    def feed(self, batch):
+        own = lambda ids: [i for i in ids if shard_for(i, self.count) == self.shard]  # noqa: E731
+        inserts, deletes = own(batch["insert_ids"]), own(batch["delete_ids"])
+        live = (self.live | set(inserts)) - set(deletes)
+        summary = batch["shards"][self.shard]
+        if membership_digest(live) != (summary["count"], summary["sha256_u64le"]):
+            raise ValueError(f"shard {self.shard} view differs from the plan's shard ledger")
+        self.live = live
+        self.pending = {"batch": batch["batch"], "insert_ids": inserts, "delete_ids": deletes,
+                        "live_count": len(live), "live_sha256_u32le": id_digest(live)}
+
+    def advance(self):
+        if self.pending is None:
+            raise ValueError("shard view advanced without a fed batch")
+        batch, self.pending = self.pending, None
+        return batch
+
+
+class CliShard:
+    """Build (batch 0) and maintain (later batches) one shard's native CLI index on its own live vectors."""
+
+    def __init__(self, view, db, vectors, payload_r, payload_rc, arm, settings):
+        if arm not in ("cli", "ccli") or not db.autocommit:
+            raise ValueError("CLI shard needs a declared CLI arm and an autocommit connection")
+        self.view, self.db, self.vectors, self.arm = view, db, vectors, arm
+        self.payload_r, self.payload_rc, self.settings = payload_r, payload_rc, settings
+        self.built, self.poisoned = False, False
+
+    def _census(self):
+        from psycopg import sql
+        from native.cli.tests.smoke import read_census
+        return read_census(self.db, sql.Identifier("live"), INDEX[self.arm])
+
+    def advance(self):
+        from native.cli.tests.smoke import router_input
+        from native.cli.trainer import build, maintain, visible_insertions
+        if self.poisoned:
+            raise RuntimeError("partial CLI batch: rebuild the disposable shard")
+        batch = self.view.advance()
+        try:
+            with self.db.transaction():
+                if batch["insert_ids"]:
+                    copy_to_live(self.db, batch["insert_ids"], self.vectors, self.payload_r, self.payload_rc)
+                if batch["delete_ids"]:
+                    n = self.db.execute("DELETE FROM live WHERE id = ANY(%s)", (batch["delete_ids"],)).rowcount
+                    if n != len(batch["delete_ids"]):
+                        raise ValueError("CLI shard delete count differs from the plan")
+            if batch["delete_ids"]:
+                self.db.execute("VACUUM (INDEX_CLEANUP ON, TRUNCATE OFF) live")
+            ids = np.array(sorted(self.view.live), dtype=np.uint64)
+            vectors = router_input(np.asarray(self.vectors[ids.astype(np.int64) - 1]))
+            started = perf_counter()
+            if not self.built:
+                seal = self.db.execute("SELECT cli_research.heap_digest('live','embedding')").fetchone()[0]
+                model, trace = build(ids, vectors, B_MAX, self.settings, centroid=self.arm == "ccli")
+                trace["training_wall_seconds"] = perf_counter() - started
+                with self.db.transaction():
+                    for name, value in (("build_model", model.hex()), ("build_heap_digest", seal),
+                                        ("build_entropy", str(trace["initial_entropy"] or 0)),
+                                        ("build_bucket_max", str(B_MAX)), ("build_imbalance", "off")):
+                        self.db.execute("SELECT set_config(%s,%s,true)", ("cli." + name, value))
+                    self.db.execute("CREATE INDEX cli_idx ON live USING cli (embedding cli_research.halfvec_cosine_ops)")
+                self.built = True
+                trace["publication"] = "build"
+                visible, _, current = self._census()
+            else:
+                actual, old, before = self._census()
+                before["batch"] = batch["batch"]  # the trainer's seed label, as in run_primary.maintain_index
+                if not np.array_equal(ids, actual):
+                    raise ValueError("CLI shard heap differs from its planned membership")
+                inserted = visible_insertions(np.array(batch["insert_ids"], dtype=np.uint64), actual)
+                model, trace = maintain(ids, vectors, old, inserted, before["model"], before, self.settings)
+                trace["training_wall_seconds"] = perf_counter() - started
+                if trace["path"] in ("noop", "idle_empty"):
+                    trace["publication"] = trace["path"]
+                else:
+                    outcome = self.db.execute(
+                        "SELECT cli_research.maintenance_publish(%s::regclass,%s,%s,%s::bigint[],%s::bigint[],%s,true)",
+                        (INDEX[self.arm], before["digest"], model, trace["bucket_ids"], trace["affected"],
+                         trace["recluster"])).fetchone()[0]
+                    if outcome != "published":
+                        raise ValueError(f"CLI shard maintenance failed: {outcome}")
+                    trace["publication"] = outcome
+                visible, after, current = self._census()
+                affected = np.isin(old, trace["affected"])
+                if not np.array_equal(old[~affected], after[~affected]):
+                    raise ValueError("CLI maintenance changed untouched assignments")
+                if current["generation"] != before["generation"] + (trace["publication"] == "published"):
+                    raise ValueError("unexpected CLI selected generation")
+            if not np.array_equal(visible, ids):
+                raise ValueError("CLI index census differs from the shard's live rows")
+        except Exception:
+            self.poisoned = True
+            raise
+        keep = ("path", "publication", "training_wall_seconds", "initial_entropy", "bucket_ids", "recluster")
+        return {"batch": batch["batch"], "live_count": len(ids), "live_sha256_u32le": batch["live_sha256_u32le"],
+                "generation": current["generation"], "model_sha256": sha256(current["model"]).hexdigest(),
+                **{k: trace.get(k) for k in keep}}
+
+
+def exact_top(db, query, limit=K):
+    """(rows [(id, distance)], plan) from a verified sequential plan on one shard."""
+    statement = "SELECT id, embedding <=> %s::halfvec AS distance FROM live ORDER BY distance, id LIMIT %s"
+    with db.transaction():
+        db.execute("SET LOCAL enable_indexscan=off")
+        db.execute("SET LOCAL enable_bitmapscan=off")
+        plan = db.execute("EXPLAIN (ANALYZE, FORMAT JSON) " + statement, (query, limit)).fetchone()[0]
+        require_plan(plan, relation="live")
+        rows = db.execute(statement, (query, limit)).fetchall()
+    return [(int(i), float(d)) for i, d in rows], plan
+
+
+def within(db, query, bound):
+    with db.transaction():
+        db.execute("SET LOCAL enable_indexscan=off")
+        db.execute("SET LOCAL enable_bitmapscan=off")
+        return sorted(int(r[0]) for r in db.execute(
+            "SELECT id FROM live WHERE (embedding <=> %s::halfvec) <= %s", (query, bound)).fetchall())
+
+
+def global_oracle(connections, query):
+    """PostgreSQL G1 over the union of shards, plus each shard's own local known answer."""
+    local = [exact_top(db, query) for db in connections]
+    merged = sorted((r for rows, _ in local for r in rows), key=lambda r: (r[1], r[0]))[:K]
+    if len(merged) != K:
+        raise ValueError("global exact oracle underfilled")
+    bound = merged[-1][1] + EPS
+    ties = sorted(i for db in connections for i in within(db, query, bound))
+    gold = [i for i, _ in merged]
+    if not set(gold) <= set(ties):
+        raise ValueError("global gold outside its own tie set")
+    shards = []
+    for db, (rows, plan) in zip(connections, local):
+        shard_ties = within(db, query, rows[-1][1] + EPS) if len(rows) == K else [i for i, _ in rows]
+        shards.append({"gold": [i for i, _ in rows], "ties": shard_ties, "plan": plan})
+    return {"gold": gold, "ties": ties, "d30": merged[-1][1], "shards": shards}
+
+
+def numpy_oracle(vectors, live, query):
+    """Independent float64 cosine distance on the raw float16 rows and the float16-cast query."""
+    ids = np.array(sorted(live), dtype=np.int64)
+    rows = np.asarray(vectors[ids - 1], dtype=np.float64)
+    q = np.asarray(query, dtype=np.float32).astype(np.float16).astype(np.float64)
+    d = 1.0 - rows @ q / (np.linalg.norm(rows, axis=1) * np.linalg.norm(q))
+    order = np.lexsort((ids, d))[:K]
+    bound = d[order[-1]] + EPS
+    return [int(i) for i in ids[order]], sorted(int(i) for i in ids[d <= bound])
+
+
+def oracles_agree(pg, independent):
+    gold, ties = independent
+    return set(pg["gold"]) <= set(ties) and set(gold) <= set(pg["ties"])
+
+
+def connect_all(shards, dbname, password, connect):
+    out = []
+    for s in shards:
+        db = connect(host=s["address"], port=s["port"], user="task43", password=password, dbname=dbname,
+                     autocommit=True, prepare_threshold=None, connect_timeout=30)
+        db.execute("SET jit=off")
+        db.execute("SET max_parallel_workers_per_gather=0")
+        out.append(db)
+    return out
+
+
+def setup_arm(admin, shards, arm, dbname, password, connect):
+    for db in admin:
+        db.execute("CREATE DATABASE " + dbname)
+    conns = connect_all(shards, dbname, password, connect)
+    extensions = ("vector", "lmi", "dli") if arm in ("dli_best", "hnsw") else ("vector", "lmi VERSION '0.4'", "cli")
+    for db in conns:
+        for ext in extensions:
+            db.execute("CREATE EXTENSION " + ext)
+        db.execute("CREATE TABLE live(id int PRIMARY KEY, embedding halfvec(768) NOT NULL, payload_r int NOT NULL,"
+                   " payload_rc int NOT NULL) WITH (autovacuum_enabled=off)")
+        if arm == "dli_best":
+            db.execute("CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops)"
+                       " WITH (temporal=true,recycle_postings=true,track_live=true)")
+            db.execute("SET dli.temporal_consolidate=on")
+        prepare(db)
+    return conns
+
+
+def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, connect, output, log=print):
+    """Replay the plan into S shards for one arm, evaluate the configured snapshots, enforce the gates."""
+    arm, S = config["arm"], len(shards)
+    if arm not in ARMS or S not in (1, 2, 4, 8):
+        raise ValueError("unknown arm or shard count")
+    grid = config["grid"]
+    if not grid or grid != sorted(set(grid)) or any(type(x) is not int or x <= 0 for x in grid):
+        raise ValueError("grid must be strictly increasing positive integers")
+    exhaustive = grid[-1] if arm != "hnsw" else None  # HNSW is never exhaustive (amendment of 6 December 2026)
+    if exhaustive is not None and exhaustive < checked.plan["rows"]:
+        raise ValueError("highest knob of an exhaustive arm must cover every row")
+    method, index = METHOD[arm], INDEX[arm]
+    admin = connect_all(shards, "postgres", password, connect)
+    dbname = "dpg_" + arm
+    conns = setup_arm(admin, shards, arm, dbname, password, connect)
+    replay = PlanReplay(checked, S)
+    views = [ShardView(i, S) for i in range(S)]
+    if arm == "dli_best":
+        ctrl = [TemporalBatch(v, db, vectors, payload_r, payload_rc, "dli_best", threads=config.get("threads", 4))
+                for v, db in zip(views, conns)]
+    elif arm == "hnsw":
+        ctrl = BatchApply(replay, conns, vectors, payload_r, payload_rc, "hnsw")
+    else:
+        from native.cli.trainer import Settings, configure_runtime
+        configure_runtime(1)
+        ctrl = [CliShard(v, db, vectors, payload_r, payload_rc, arm, Settings()) for v, db in zip(views, conns)]
+    set_name, k = config["set"], K
+    meta0 = checked.plan["batches"][0]["sets"][set_name]
+    queries = np.frombuffer(checked.read(meta0["queries"]), dtype="<f4").reshape(meta0["n"], 768)
+    queries = queries[:config.get("queries", meta0["n"])]
+    evaluate = set(config["eval_batches"])
+    gates = {"membership": 0, "global_oracle_independent": 0, "exhaustive_global": 0, "exhaustive_shard": 0,
+             "named_plans": 0, "accounting": 0}
+    logs = {n: (output / (n + ".jsonl")).open("x") for n in ("batches", "rows", "oracle", "plans", "runtime")}
+    live = set()
+    try:
+        last = config.get("last_batch", len(checked.plan["batches"]) - 1)  # local tests only; jobs replay all
+        for b in range(last + 1):
+            started = perf_counter()
+            if arm == "hnsw":
+                batch = ctrl.advance()
+                if b == 0:
+                    for db in conns:
+                        db.execute("CREATE INDEX control_idx ON live USING hnsw(embedding halfvec_cosine_ops)")
+                ledgers = [{"shard": i, **batch["shards"][i]} for i in range(S)]
+            else:
+                batch = replay.advance()
+                for v in views:
+                    v.feed(batch)
+                ledgers = []
+                for i, (c, db) in enumerate(zip(ctrl, conns)):
+                    if arm == "dli_best":
+                        db.execute("SET dli.temporal_allocation=mdn_code")
+                    ledgers.append({"shard": i, **c.advance()})
+            live = set(replay.live)
+            for i, db in enumerate(conns):
+                db.execute("ANALYZE live")
+                observed = [r[0] for r in db.execute("SELECT id FROM live ORDER BY id").fetchall()]
+                summary = batch["shards"][i]
+                if membership_digest(observed) != (summary["count"], summary["sha256_u64le"]):
+                    raise ValueError(f"shard {i} heap differs from the plan's shard ledger")
+                if arm == "dli_best":
+                    db.execute("SET dli.temporal_allocation=proportional")
+                gates["membership"] += 1
+            if {r[0] for db in conns for r in db.execute("SELECT id FROM live").fetchall()} != live:
+                raise ValueError("union of shard heaps differs from the plan's live set")
+            write(logs["batches"], {"arm": arm, "S": S, "batch": b, "live_count": len(live),
+                                    "live_sha256_u32le": checked.plan["batches"][b]["live_sha256"],
+                                    "shards": ledgers, "maintenance_seconds": perf_counter() - started})
+            if b in evaluate:
+                for qi, vector in enumerate(queries):
+                    q = literal(vector)
+                    base = {"arm": arm, "S": S, "batch": b, "set": set_name, "query": qi}
+                    oracle = global_oracle(conns, q)
+                    agree = oracles_agree(oracle, numpy_oracle(vectors, live, vector))
+                    write(logs["oracle"], {**base, "gold": oracle["gold"], "ties": oracle["ties"],
+                                           "d30": oracle["d30"], "independent_agrees": agree,
+                                           "shards": oracle["shards"]})
+                    if not agree:
+                        raise ValueError("independent float64 oracle disagrees with the PostgreSQL global oracle")
+                    gates["global_oracle_independent"] += 1
+                    for knob in grid:
+                        if qi == 0:
+                            for i, db in enumerate(conns):
+                                plan = audit_plan(db, method, knob, index, q)
+                                write(logs["plans"], {**base, "shard": i, "budget": knob, "plan": plan})
+                                gates["named_plans"] += 1
+                        coordinate(conns, method, knob, q)  # untimed warm-up
+                        merged = coordinate(conns, method, knob, q)
+                        gates["accounting"] += 1
+                        ids = [r[0] for r in merged["rows"]]
+                        rec = recall_g1(ids, oracle["ties"], k)
+                        row = {**base, "budget": knob, "ids": ids, "recall30_g1": rec["hits"], "k_eff": k,
+                               "scored_total": merged["scored_total"], "shard_scored": merged["shard_scored"],
+                               "index_scored": merged["index_scored"], "executor_scored": merged["executor_scored"],
+                               "shard_server_ns": merged["shard_server_ns"], "shard_client_ns": merged["shard_client_ns"],
+                               "client_elapsed_ns": merged["client_elapsed_ns"]}
+                        write(logs["rows"], row)
+                        if knob == exhaustive:
+                            if rec["hits"] != k:
+                                raise ValueError("exhaustive merged result misses the global G1")
+                            gates["exhaustive_global"] += 1
+                            for i, rows in enumerate(merged["shard_rows"]):
+                                local = oracle["shards"][i]
+                                got = [r[0] for r in rows]
+                                if len(got) != len(local["gold"]) or not set(got) <= set(local["ties"]):
+                                    raise ValueError(f"exhaustive shard {i} result differs from its local exact top")
+                                gates["exhaustive_shard"] += 1
+            write(logs["runtime"], {"arm": arm, "batch": b, "wall_seconds": perf_counter() - started})
+            log(json.dumps({"arm": arm, "batch": b, "live": len(live), "seconds": round(perf_counter() - started, 1)}),
+                flush=True)
+    finally:
+        for f in logs.values():
+            f.close()
+        for db in conns + admin:
+            db.close()
+    return gates

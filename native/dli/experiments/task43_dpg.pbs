@@ -1,0 +1,39 @@
+#!/bin/bash
+#PBS -N pg-dpg
+#PBS -l select=2:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd
+#PBS -l place=scatter
+#PBS -l walltime=08:00:00
+# D-PG: one PostgreSQL server per node, coordinator on the head node (task43_dpg*.{sh,py}). Authorisation and a pushed
+# source revision are required before submission. Per node 8 CPUs / 96 GB; S nodes = the select count.
+#   qsub -l select=S:... -v IN=..,OUT_ROOT=..,LMI_ROOT=..,S=2,ARMS=dli_best+hnsw+cli+ccli,MODE=gate task43_dpg.pbs
+set -eo pipefail
+: "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage}" "${S:?node count}" \
+  "${ARMS:?+-separated arms}" "${MODE:?gate}" "${PBS_JOBID:?}" "${SCRATCHDIR:?}"
+if [[ $ARMS == *,* ]]; then echo "ARMS must be +-separated (qsub -v splits on commas)" >&2; exit 2; fi
+cd "$IN"
+test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
+sha256sum -c inputs.sha256
+# Every staged top-level script must equal its copy in the sealed source archive.
+src="$SCRATCHDIR/dpg-source-check"
+mkdir "$src" && tar -xf source.tar -C "$src"
+for f in task43_dpg_launch.py task43_dpg_node.sh task43_dpg_server.sh task43_dpg_coordinator.sh make_dpg_config.py \
+         task43_node_resources.py task43_pbs_nodes.py task43_pbsdsh_worker.sh task43_stop_postgres.sh task43_dpg.pbs; do
+  cmp "$f" "$src/native/dli/experiments/$f"
+done
+rm -rf "${src:?}"
+out="$OUT_ROOT/dpg-$MODE-S$S-${ARMS//+/-}-$PBS_JOBID"
+mkdir "$out"
+exec > >(tee "$out/job.log") 2>&1
+echo "START $(date -u +%FT%TZ) head=$(hostname -s) commit=$(cat source_commit.txt)"
+(umask 077; mkdir "$out/.secret"; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$out/.secret/pw")
+rc=0
+/usr/bin/python3 -I "$IN/task43_dpg_launch.py" --nodefile "$PBS_NODEFILE" --nodes "$S" --job-id "$PBS_JOBID" \
+  --in "$IN" --out "$out" -- \
+  singularity exec --cleanenv --bind "$IN:/inputs:ro" --bind "$LMI_ROOT:/research:ro" --bind "$SCRATCHDIR:/headjob" \
+  --bind "$out:/outputs" --env "ARMS=$ARMS,MODE=$MODE" "$IN/ubuntu-26.04.sif" /bin/bash /inputs/task43_dpg_coordinator.sh \
+  || rc=$?
+# Every server has stopped (the launcher requires it) before anything is hashed. The secret is not evidence.
+rm -rf "${out:?}/.secret"
+(cd "$out" && find . -type f ! -name SHA256SUMS ! -name job.log -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+echo "END $(date -u +%FT%TZ) rc=$rc"
+exit "$rc"

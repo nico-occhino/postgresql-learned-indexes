@@ -1,0 +1,30 @@
+"""D-PG run config: pinned inputs and grids.
+
+    make_dpg_config.py ROOT OUTPUT ARM MODE      (MODE: gate)
+
+gate: the two-node feasibility job on the shared 100K W1 validation plan; all 21 batches replayed, the 64 validation
+queries evaluated at snapshots 0, 10 and 20. Grids are the author-approved F-PG grids of 6 December 2026 (DLI-best;
+CLI and C-CLI use the same candidate grid, provisionally: their D-PG grid is fixed at the D-PG freeze; HNSW ef).
+They are not selected from any observation. Primary configs are added at the D-PG freeze.
+"""
+import json
+from pathlib import Path
+import sys
+
+root, output, arm, mode = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4]
+CANDIDATES = [1000, 2000, 3500, 5000, 7000, 10000, 14000, 20000, 28000, 40000, 50000, 56000, 80000, 113000, 160000,
+              226000, 320000, 2000000]
+HNSW = [30, 45, 64, 90, 128, 181, 256, 362, 512, 724, 1000]
+if arm not in ("dli_best", "hnsw", "cli", "ccli") or mode != "gate":
+    raise SystemExit("arm must be dli_best|hnsw|cli|ccli and MODE gate")
+smoke = root / "a10-20261202/smoke/a10-smoke-4c4db9a5e2b2-26219235.pbs-m1.metacentrum.cz"
+config = {
+    "mode": mode,
+    "plan": {"path": str(smoke / "plan-W1/plan.json"),
+             "sha256": "99bba940031e67d58d18855c63d80a53dd42b5d9a1620464188b78460631ba8d"},
+    "corpus": str(root / "results/sisap23-matched-final-20261028-01/corpus.f16le"),
+    "corpus_sha256": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
+    "arm": arm, "grid": HNSW if arm == "hnsw" else CANDIDATES,
+    "set": "val", "eval_batches": [0, 10, 20], "threads": 4,
+}
+output.write_text(json.dumps(config, indent=2) + "\n")

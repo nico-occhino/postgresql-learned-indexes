@@ -28,6 +28,7 @@ def coordinate(connections, method, budget, query, predicate=None, *, rerank_lim
     merged["index_scored"] = [r.index_scored for r in responses]
     merged["executor_scored"] = [r.executor_scored for r in responses]
     merged["shard_client_ns"] = [r.client_elapsed_ns for r in responses]
+    merged["shard_rows"] = [r.reply.rows for r in responses]
     if any(r.reply.scored != r.index_scored + r.executor_scored for r in responses):
         raise ValueError("inconsistent shard accounting")
     if merged["scored_total"] != sum(merged["index_scored"]) + sum(merged["executor_scored"]):

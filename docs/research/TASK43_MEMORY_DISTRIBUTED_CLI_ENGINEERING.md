@@ -26,7 +26,7 @@ Still required: implement the idle-base B measurement with fixed shared_buffers=
 
 Still required: build a runtime that contains both native DLI-best and the CLI AM without weakening either source profile; verify both CLC1 centroid and LMI1 model publication; connect CLI initial training and maintenance to shared-plan shard-local streams; verify model/ID/bucket census per shard and global live-ID union; expose actual named SQL scans through TCP; start/stop one PostgreSQL server per PBS node and complete the two-node parity gate. Each node finds its own scratch, ports derive from the job ID, and every server must stop via a separate script before hashing. CLI must train/maintain on the actual shard's live vectors and archive those manifests; no model is assumed transferable across a different shard topology.
 
-The current pinned combined DLI-best overlay predates the native CLI AM and does not provide it. Registry/request support is not runtime admission. No native CLI/C-CLI memory/distributed result is claimed. Four arms across S=1/2/4 imply up to 12 main jobs before window splitting; every node requests 8 CPUs/96 GB and every window is <=24 h. Exact job lists and runtime projections await feasibility. The 20 December D-PG feasibility stop date and January results freeze remain unchanged.
+**Update, 6 December 2026 (superseded statement).** The sentence that stood here ("the current pinned combined DLI-best overlay predates the native CLI AM and does not provide it") is out of date: the cluster-built runtime of batch build 26336463 contains both native DLI-best and the CLI AM, and smoke 26336500 passed CLI generation-2 DEDRIFT and C-CLI generation-3 publication on it. No native CLI/C-CLI memory or distributed result is claimed yet. Four arms across S=1/2/4 imply up to 12 main jobs before window splitting; every node requests 8 CPUs/96 GB and every window is <=24 h. The 20 December D-PG feasibility stop date and January results freeze remain unchanged.
 
 ## Verified at this checkpoint
 
@@ -39,3 +39,39 @@ The separately authorised additional build 26333986 exited 2 after 25 seconds. C
 ## Distributed scratch regression
 
 The recent PBS jobs expose `job_<number>.pbs-m1` scratch directories, while the older node helper accepted only `job_<number>`. The helper now accepts exact numeric, short-server and full-server forms derived from the supplied PBS job ID, checks that the resolved directory remains within that node's user scratch root, and fails if multiple different directories match. It never uses another node's SCRATCHDIR or a prefix glob. The new regression exercises the observed short-server form and ambiguity rejection. Fifteen bootstrap/node/worker tests passed, including the existing bare-environment and log-freshness checks. Together with the 19 memory/accounting tests above, 34 focused tests passed across the two suites. No native multi-node run was performed.
+
+## D-PG two-node driver implemented, 6 December 2026
+
+The items listed as still required above are now implemented, except the cluster gate itself:
+
+- `task43_dpg.py` (coordinator): one database per arm on every shard; the shared plan is validated once
+  (`PlanReplay`, S shards) and each shard gets its own slice (`ShardView`, checked against the plan's per-shard u64
+  ledger). DLI-best uses the existing `TemporalBatch` per shard; HNSW the existing `BatchApply`; CLI and C-CLI a new
+  `CliShard` that builds at batch 0 and maintains later batches with the frozen trainer on that shard's own live
+  vectors (b_max 500), publishing through `cli_research.maintenance_publish` and checking census, untouched assignments
+  and generation. After every batch: each shard's heap equals its ledger and the union equals the plan's live set.
+- Known answer (PostgreSQL G1): global gold and ties over the union of shards from verified sequential plans on every
+  shard, each shard's own local exact top 30, and an independent float64 computation on the raw float16 rows that must
+  agree (each gold inside the other's tie set). At the exhaustive knob (DLI-best, CLI, C-CLI: 2,000,000) the merged
+  result must contain the global G1 and each shard's reply its local exact top 30; HNSW coverage is measured
+  (amendment of 6 December 2026). Named plans are audited on every shard for every knob (first query of each
+  evaluated snapshot); every request also requires exactly one native scan trace on every shard, and per-shard
+  index + executor work must reconcile with the merged sum.
+- Cluster glue: `task43_dpg.pbs` (S nodes, `place=scatter`, per node 8 CPUs/96 GB), `task43_dpg_launch.py` (host
+  Python: allocation check, address resolution, one pbsdsh server task per host, ready wait, always STOP and require
+  every node's clean-stop record), `task43_dpg_node.sh` (host side: own scratch and job-derived port via
+  `task43_node_resources.py`), `task43_dpg_server.sh` (container: runtime admission, initdb, SCRAM password auth for
+  the `task43` role from the allocated nodes' addresses only, stop through `task43_stop_postgres.sh`),
+  `task43_dpg_coordinator.sh` and `make_dpg_config.py` (gate config: 100K W1 validation plan, all 21 batches,
+  64 validation queries at snapshots 0, 10, 20; F-PG grids, CLI provisional). The PBS script checks that every staged
+  script equals its copy in the sealed source archive and hashes outputs only after every server has stopped; the
+  per-job password is removed before hashing. The old `task43_distributed_2n_draft.pbs` (which called drivers that
+  never existed) is removed.
+
+Verified locally (engineering, not measurement): 9 new unit tests; two local PostgreSQL 18.6 shards over TCP with
+SCRAM, all four arms, batches 0–1, every gate exercised and passed; and the full launch path on the sealed cluster
+runtime (`runtime.tar.gz` of build 26336463) with `pbsdsh` and `singularity` replaced by local stand-ins (bubblewrap
+with the same bind mounts): node probe, runtime admission, server start, coordinator gates, STOP, clean stop record.
+The address restriction was seen to reject a connection from an address outside the allocation. Not yet verified:
+real pbsdsh on two hosts with PostgreSQL, the container image itself, and walltime at full length.
+
