@@ -1,5 +1,14 @@
 # PostgreSQL learned-index research status
 
+## Latest build attempt — final retry 26333980
+
+**Queued:** `26333980.pbs-m1.metacentrum.cz`, build retry 2 of 2, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Stage `$ROOT/a10-20261202/fpg-cluster-build-retry2-968bb87/`; input-manifest SHA-256 `cf760bd85d8d12f3802e140f2476eb0dd80ee169e886668246fe5257171be3d8`; pushed source `968bb87b7510c72ca4d8a6a1b59350e6f82deca8`. If this retry fails, stop this build stage and ask the author; do not submit another retry.
+
+**Disclosed failures:** original build 26333966: invalid symlinked bind destination; retry 1 (26333975): missing external lbzip2. The correction uses pinned Python bz2/tarfile on identical official sources. The frontend configure-only preflight hit temporary disk quota during extraction and did not pass configure. Its task-owned temporary extraction tree was removed after preserving the failure record; authoritative sources, stages and job evidence remain. One qsub submission was then rejected on the same exhausted temporary quota before any job ID. After scoped temporary cleanup, the unchanged sealed stage was submitted successfully as 26333980. No extra build job ran for that rejected submission.
+
+**Next:** verify completed build artifacts and GLIBC requirements; only after pass submit smoke, then the timing rerun. No primary data or smoke/timing retry has run. Follow-on launchers now use flat container destinations. Standing authorisation remains in force; no author action unless a stop rule fires.
+
+
 ## Latest build retry — 26333975
 
 **Queued:** build retry 1, `26333975.pbs-m1.metacentrum.cz`, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Stage `$ROOT/a10-20261202/fpg-cluster-build-retry1-b8f2a52/`, input-manifest SHA-256 `7c58c1dec3558237ddf89c861fea43bdd7965eacbe1caac35de7486f4d0b63b6`. Pushed source `b8f2a5211030b463333062f6967997239e189bdc`. No compilation result yet.
