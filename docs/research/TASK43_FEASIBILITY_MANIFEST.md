@@ -214,3 +214,21 @@ non-comma separator.
 val_ind_1, 0.3, 0.1, 0.03, 0.01, 0.003, val_cor_0.1, val_cor_0.01 in that order; W2 hnsw 26347834–38 (val_ind_1, 0.3,
 0.1, 0.03, 0.01); W2 e1 26347839, dli_best 26347840, ivfflat 26347842 (all W2 sets). Outputs:
 `$ROOT/a10-20261202/fpg-rehearsal-<WL>-<ARM>[-<set>]-<jobid>/`.
+
+## D-PG two-node gate 26348226 submitted, 6 December 2026
+
+**Source** `c2cc66e` (pushed); stage `$ROOT/a10-20261202/dpg-gate-c2cc66e/`: `source.tar` = `git archive c2cc66e
+native tests` (SHA-256 `bbed33ec…`), the ten top-level D-PG scripts (checked on the frontend to equal their copies in
+the archive), and the sealed runtime 26336463, trainer and image hard-linked from the rehearsal stage. Input manifest
+SHA-256 `f1202f3e…`; all inputs verified. Frontend dry checks: plan and corpus paths exist, launcher imports under the
+host Python 3.13, shell syntax.
+
+**Proposed job:** `qsub -l select=2:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd -l place=scatter -v
+IN=..,OUT_ROOT=$ROOT/a10-20261202,LMI_ROOT=$ROOT,S=2,ARMS=dli_best+hnsw+cli+ccli,MODE=gate task43_dpg.pbs`:
+100K W1 validation plan, all 21 batches, 64 validation queries at snapshots 0, 10 and 20; every D-PG gate. The
+walltime is set from the local two-shard timing. The deadline for this gate to pass is 20 December 2026.
+
+**Submitted (author authorised, 6 December 2026):** 26348226.pbs-m1.metacentrum.cz, walltime 6 h. Local two-shard
+timing at full length (all 21 batches, 4 queries at snapshots 0/10/20, full grids): DLI-best 48 s, HNSW 237 s, CLI
+167 s, C-CLI 125 s, every gate passed. Scaled to 64 queries, that is about 52 min; with the 1.5× rule and 2× for
+cluster and network, about 2.6 h, so 6 h is requested.
