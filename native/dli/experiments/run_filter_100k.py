@@ -15,7 +15,8 @@ import psycopg
 
 from native.dli.experiments.r3_validation import id_digest
 from native.dli.experiments.task43_batch_apply import BatchApply
-from native.dli.experiments.task43_filter_cohort import load_cohort, verify_exact
+from native.dli.experiments.task43_filter_cohort import load_cohort
+from native.dli.experiments.task43_pg_gold import pg_g1, shared_g1_agrees
 from native.dli.experiments.task43_filtered_request import prepare_cap, request_cap, audit_cap_plan, audit_raw_coverage
 from native.dli.experiments.task43_g1 import verified_filtered_recall
 from native.dli.experiments.task43_plan_gate import require_plan
@@ -111,19 +112,18 @@ def run_plan(path, digest, workload, corpus, config, output):
                         q = literal(vector)
                         base = {"workload": workload, "arm": arm, "batch": batch, "set": name, "query": qi}
                         field, threshold, cap = cohort["field"], cohort["threshold"], cohort["cap"]
-                        column = {"r": "payload_r", "rc": "payload_rc"}[field]
-                        stmt = "SELECT id FROM live WHERE " + column + " < %s ORDER BY embedding <=> %s::halfvec,id LIMIT 30"
-                        with db.transaction():
-                            db.execute("SET LOCAL enable_indexscan=off")
-                            db.execute("SET LOCAL enable_bitmapscan=off")
-                            plan = db.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + stmt, (threshold, q)).fetchone()[0]
-                            require_plan(plan, relation="live")
-                            exact = [row[0] for row in db.execute(stmt, (threshold, q))]
-                        write(logs["oracle"], {**base, "ids": exact, "plan": plan})
-                        verify_exact(exact, cohort, qi)
+                        # Amendment of 6 December 2026: G1 in PostgreSQL's own stored representation (task43_pg_gold);
+                        # agreement with the shared (Qdrant-representation) G1 is recorded, not enforced.
+                        k_eff = cohort["gold"]["k_eff"]
+                        exact, ties, plan = pg_g1(db, field, threshold, q, k_eff, record_plan=True)
+                        agrees = shared_g1_agrees(exact, cohort["gold"]["ties"][qi], k_eff)
+                        write(logs["oracle"], {**base, "ids": exact, "ties": ties, "plan": plan,
+                                               "exact_agrees_shared_g1": agrees})
                         coverage = audit_raw_coverage(db, method, config["grids"][arm][-1], index, q, field, threshold, cap, exact)
-                        write(logs["coverage"], {**base, **coverage})
-                        if not coverage["pass"]:
+                        write(logs["coverage"], {**base, **coverage, "gate": arm != "hnsw"})
+                        # The coverage gate stops arms whose highest knob is exhaustive (E1, DLI-best, IVFFlat). HNSW is
+                        # never exhaustive: its known answer is the exact path above and its coverage is measured.
+                        if not coverage["pass"] and arm != "hnsw":
                             raise ValueError("registered high-work candidate coverage failed")
                         for knob in config["grids"][arm]:
                             named = audit_cap_plan(db, method, knob, index, q, field, threshold, cap)
@@ -131,7 +131,7 @@ def run_plan(path, digest, workload, corpus, config, output):
                             request_cap(db, 0, method, knob, q, field, threshold, cap)  # untimed warm-up
                             reply = request_cap(db, 0, method, knob, q, field, threshold, cap)
                             ids = [row[0] for row in reply.reply.rows]
-                            recall = verified_filtered_recall(ids, cohort["gold"]["ties"][qi], cohort["gold"]["k_eff"], live, cohort["payload"], threshold)
+                            recall = verified_filtered_recall(ids, ties, k_eff, live, cohort["payload"], threshold)
                             write(logs["rows"], {**base, "budget": knob, "ids": ids, **recall,
                                   "index_scored": reply.index_scored, "rerank_scored": reply.rerank_scored,
                                   "scored_total": reply.reply.scored, "raw_candidates": reply.raw_candidates,

@@ -19,7 +19,7 @@ class FrozenFilterPolicy(unittest.TestCase):
         apply_fpg_scan_settings(db, "hnsw")
         self.assertEqual([values for _, values in db.calls],
                          list(FPG_SCAN_SETTINGS["hnsw"]))
-        self.assertIn(("hnsw.iterative_scan", "strict_order"),
+        self.assertIn(("hnsw.iterative_scan", "relaxed_order"),
                       FPG_SCAN_SETTINGS["hnsw"])
         self.assertIn(("hnsw.max_scan_tuples", "100000"),
                       FPG_SCAN_SETTINGS["hnsw"])

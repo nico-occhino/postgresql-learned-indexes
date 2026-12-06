@@ -12,7 +12,8 @@ SELECTIVITIES = frozenset(("1", "0.3", "0.1", "0.03", "0.01", "0.003"))
 # apply to every F-PG query, including the unfiltered s=1 panel. IVFFlat's
 # relaxed emission order is followed by the mandatory exact SQL rerank.
 FPG_SCAN_SETTINGS = {
-    "hnsw": (("work_mem", "4MB"), ("hnsw.iterative_scan", "strict_order"),
+    # relaxed_order: amendment of 6 December 2026 (was strict_order); every candidate is reranked exactly.
+    "hnsw": (("work_mem", "4MB"), ("hnsw.iterative_scan", "relaxed_order"),
              ("hnsw.max_scan_tuples", "100000"),
              ("hnsw.scan_mem_multiplier", "64")),
     "ivfflat": (("ivfflat.iterative_scan", "relaxed_order"),

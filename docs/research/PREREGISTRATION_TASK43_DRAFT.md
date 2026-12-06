@@ -42,6 +42,32 @@ For F-PG IVFFlat, set `ivfflat.iterative_scan=relaxed_order` and `ivfflat.max_pr
 
 At `s=1`, an arm that fills `L` reranks approximately `L` candidates. Continue reporting the descriptive index-only work ratio beside each confirmatory **total-work** ratio, plus mean rerank count, as required by the 5 December amendment. This amendment changes no candidate cap, selectivity threshold, coverage gate or confirmatory estimand. Its source is pgvector 0.8.7 at pinned revision `f37c13f68b57d2c3472b2214fbcff699d6d34876` (`hnsw.c`, `hnswscan.c`, `ivfflat.c`, `ivfscan.c`, `ivfflat.h`) and the author decision of 6 December 2026. A named-plan and setting audit must confirm these values on the combined release before a 100K rehearsal.
 
+### F-PG gold, HNSW order and coverage-gate amendment, 6 December 2026 — AUTHOR APPROVED
+
+Approved by the author on 6 December 2026 ("yes go with recommended"), before the 100K rehearsal and before any F-PG
+test row; only validation panels have been read. Evidence: `HNSW_DIAGNOSTIC_REHEARSAL_2026-12-06.md` (local engineering
+rehearsal, snapshots 0–2); the cluster diagnostic 26337577 (all 21 snapshots) is the evidence of record and is reported
+when complete. No cap, factor, threshold, knob grid or confirmatory estimand changes.
+
+1. **PostgreSQL G1 (replaces "the plan's stored-representation filtered G1" for every F-PG recall and gate).** The
+   shared plan's G1 is defined on Qdrant's stored representation (rows normalised in float32, then stored as float16);
+   PostgreSQL stores the raw `halfvec`, so near rank k the two orders can differ (47 of 2,496 validation queries in
+   snapshots 0–2). F-PG uses the same rule in PostgreSQL's own representation: gold = the first `k_eff` live matching
+   rows by (`embedding <=> q`, id) from the verified sequential exact plan; tie set = every live matching row with
+   `embedding <=> q <= d_k + eps`, `d_k` the `k_eff`-th gold distance and `eps = 768 * 2^-24` (the plan's tolerance).
+   `k_eff` and the live filtered population still come from, and are checked against, the shared plan. Agreement of
+   PostgreSQL's gold with the shared G1 is recorded per query (`exact_agrees_shared_g1`), descriptive only.
+   Implementation: `native/dli/experiments/task43_pg_gold.py`.
+2. **HNSW scan order: `relaxed_order`** replaces `strict_order` in the iterative-scan amendment of 6 December; every
+   other setting there (`max_scan_tuples`, `scan_mem_multiplier`, `work_mem`) is unchanged. Under narrow and correlated
+   filters `strict_order` dropped exact neighbours that `relaxed_order` kept; the exact PostgreSQL rerank after the
+   payload predicate makes the index's emission order irrelevant to the final ranking, as for IVFFlat.
+3. **Coverage gate scope.** The highest-work candidate-coverage stop applies to arms whose highest registered knob is
+   exhaustive: E1 and DLI-best at their largest temporal budget, IVFFlat at probes = lists. HNSW is never exhaustive at
+   any `ef_search`: its known answer is the verified exact path of item 1 (as Qdrant's HNSW known answer is Qdrant's
+   exact search), and its coverage of the exact top `k_eff` at the cap `L` is recorded per (batch, set, query) as a
+   measured outcome. HNSW recall below 1.0 at its largest knob is a result, not a gate failure.
+
 ### F-PG interpretation and descriptive work amendment, 5 December 2026 — AUTHOR APPROVED
 
 This dated amendment records the Qdrant-side review of the approved ranking and coverage clause before the 100K rehearsal reads any filtered rows. It changes no cap, factor, threshold, knob, gate or confirmatory estimand. F-PG uses **post-filtering**: a fixed raw candidate cap `L`, then the payload predicate, then an exact rerank. Qdrant A10.1 instead filters inside search, using its payload index, filterable HNSW and filtered DLI route that widens until it finds enough matches. Filtered work therefore measures different operations in the two engines. Compare the direction of within-PostgreSQL ratios with A10.1, but do not compare absolute filtered work or the absolute sizes of ratios across engines as though they shared one execution contract.
