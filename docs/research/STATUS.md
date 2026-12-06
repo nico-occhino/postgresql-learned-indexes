@@ -1,5 +1,16 @@
 # PostgreSQL learned-index research status
 
+## Current checkpoint — 7 December 2026: F-PG driver integration
+
+**Running:** no new PostgreSQL job submitted in this checkpoint. **A10.3 CLOSED:** the author accepted the independent agreement from job 26326767, 19/19 admissions and 552 numeric checks with maximum relative difference 3.15e-14. See `A10_3_INDEPENDENT_READINESS_2026-12-06.md`; the schema-only comparator correction remains disclosed. No further A10.3 work is pending.
+
+**F-PG active:** the accepted 6K trained-publication/restart gate is complete. A validation-only shared-plan driver now joins four-arm replay, temporal maintenance, filtered cohort verification, exact PostgreSQL oracle, named scan audits, warm-up, separate index/rerank counters and a fail-closed high-work candidate-coverage check. This new integration has not yet run against the shared 100K plans and is not a ready rehearsal stage. Offline tests are recorded in the driver progress note. No primary rows have been read.
+
+**Blocked before staging:** exercise the integrated driver on a disposable native fixture, then verify repeated maintenance and W2 deletes on checked inputs, independent archive validation, complete trace/plan evidence and the measured runtime projection. The driver is due for an explicit working/not-working report on 11 December. The 4–6 engineering-day estimate remains a planning estimate; no runtime is claimed. Timing segment and 100K rehearsal each need author submission approval. New local commits await push approval.
+
+**Deferred:** M-PG follows the F-PG driver; D-PG follows M-PG and must pass its two-node gate by 20 December or be reported not completed. A13 independent analysis is not started: it waits for both the working F-PG driver and the author's 13 December scale decision. Results freeze remains approximately 10 January 2027.
+
+
 ## Current checkpoint — 6 December 2026: F-PG combined local gate
 
 **F-PG:** The author-approved iterative-scan amendment is committed before any 100K filtered rows were read. One disposable PostgreSQL 18.6/pgvector 0.8.7 combined build from pinned DLI-best and Task 4.3 counter commits passed the native filtered-request test and a four-arm 2K post-filter exact-top-30 fixture. Named EXPLAIN plans and raw-candidate counts for HNSW off/strict, IVFFlat relaxed, E1 and DLI-best are archived in small tracked JSON; see [combined-build note](TASK43_COMBINED_BUILD_2026-12-06.md). The first single-branch attempt failed on missing counter and `track_live` and remains recorded. The copied runtime and private cluster were removed; the original runtime hash was unchanged.

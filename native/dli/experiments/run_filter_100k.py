@@ -1,0 +1,151 @@
+"""Validation-only F-PG driver for checked 100K W1/W2 plans.
+
+Run inside a fresh, caller-owned cluster. Source and binary manifests and
+cluster lifecycle belong to the staging wrapper. This script never downloads
+inputs, chooses knobs from observations, or retries a failed coverage gate.
+"""
+import argparse
+from contextlib import ExitStack
+import json
+from pathlib import Path
+
+import numpy as np
+import psycopg
+
+from native.dli.experiments.r3_validation import id_digest
+from native.dli.experiments.task43_batch_apply import BatchApply
+from native.dli.experiments.task43_filter_cohort import load_cohort, verify_exact
+from native.dli.experiments.task43_filtered_request import prepare_cap, request_cap, audit_cap_plan, audit_raw_coverage
+from native.dli.experiments.task43_g1 import verified_filtered_recall
+from native.dli.experiments.task43_plan_gate import require_plan
+from native.dli.experiments.task43_plan_io import CheckedPlan
+from native.dli.experiments.task43_plan_replay import PlanReplay
+from native.dli.experiments.task43_temporal_batch import TemporalBatch
+from native.dli.experiments.temporal_quality import literal, sha256, write
+
+ARMS = ("e1", "dli_best", "hnsw", "ivfflat")
+
+
+def validate_config(config):
+    if set(config["grids"]) != set(ARMS):
+        raise ValueError("four explicit rehearsal grids required")
+    for arm, grid in config["grids"].items():
+        if not grid or any(type(x) is not int or x <= 0 for x in grid) or grid != sorted(set(grid)):
+            raise ValueError("grid must be strictly increasing positive integers")
+    if type(config["ivfflat_lists"]) is not int or not 1 <= config["ivfflat_lists"] <= 32768:
+        raise ValueError("explicit IVFFlat build configuration required")
+
+
+def run_plan(path, digest, workload, corpus, config, output):
+    checked = CheckedPlan(path, digest)
+    if checked.plan["rows"] != 100000 or len(checked.plan["batches"]) != 21:
+        raise ValueError("requires the complete 100K validation plan")
+    scenario = {"W1": "insert_only", "W2": "constant_r"}[workload]
+    if checked.plan["scenario"] != scenario:
+        raise ValueError("plan workload identity mismatch")
+    panels = {"val_ind_" + s for s in ("1", "0.3", "0.1", "0.03", "0.01")}
+    if workload == "W1":
+        panels.update(("val_ind_0.003", "val_cor_0.1", "val_cor_0.01"))
+    if any(not panels.issubset(batch["sets"]) for batch in checked.plan["batches"]):
+        raise ValueError("required validation panels missing")
+    vectors = corpus[:100000]
+    r, rc = checked.payload("r"), checked.payload("rc")
+    with ExitStack() as stack:
+        logs = {name: stack.enter_context((output / (name + ".jsonl")).open("x"))
+                for name in ("batches", "rows", "plans", "coverage", "oracle")}
+        controllers, databases = {}, {}
+        for arm in ARMS:
+            db = stack.enter_context(psycopg.connect(autocommit=True, prepare_threshold=None))
+            databases[arm] = db
+            schema = "fpg_" + workload.lower() + "_" + arm
+            # CREATE SCHEMA refuses an existing fixture. Reusing an old heap
+            # would invalidate publication history and build-time provenance.
+            db.execute("CREATE SCHEMA " + schema)
+            db.execute("SET search_path=" + schema + ",public")
+            db.execute("SET jit=off")
+            db.execute("SET max_parallel_workers_per_gather=0")
+            db.execute("CREATE TABLE live(id int PRIMARY KEY,embedding halfvec(768) NOT NULL,payload_r int NOT NULL,payload_rc int NOT NULL)")
+            replay = PlanReplay(checked, 1)
+            if arm in ("e1", "dli_best"):
+                flags = ",track_live=true" if arm == "dli_best" else ""
+                db.execute("CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops) WITH (temporal=true,recycle_postings=true" + flags + ")")
+                db.execute("SET dli.temporal_consolidate=" + ("on" if arm == "dli_best" else "off"))
+                controllers[arm] = TemporalBatch(replay, db, vectors, r, rc, arm, threads=4)
+            else:
+                controllers[arm] = BatchApply(replay, [db], vectors, r, rc, arm)
+            prepare_cap(db)
+        for batch in range(21):
+            for arm, db in databases.items():
+                db.execute("SET dli.temporal_allocation=mdn_code")
+                ledger = controllers[arm].advance()
+                write(logs["batches"], {"workload": workload, "arm": arm, **ledger})
+                if batch == 0 and arm in ("hnsw", "ivfflat"):
+                    method = "hnsw" if arm == "hnsw" else "ivfflat"
+                    opts = "" if arm == "hnsw" else " WITH (lists=" + str(config["ivfflat_lists"]) + ")"
+                    db.execute("CREATE INDEX control_idx ON live USING " + method + "(embedding halfvec_cosine_ops)" + opts)
+                db.execute("ANALYZE live")
+                live = {row[0] for row in db.execute("SELECT id FROM live")}
+                expected = checked.plan["batches"][batch]
+                if len(live) != expected["live_count"] or id_digest(live) != expected["live_sha256"]:
+                    raise ValueError("arm heap differs from shared snapshot")
+                db.execute("SET dli.temporal_allocation=" + ("proportional" if arm == "dli_best" else "mdn_code"))
+                method = "dli" if arm in ("e1", "dli_best") else arm
+                index = "temporal_idx" if method == "dli" else "control_idx"
+                for name in sorted(panels):
+                    cohort = load_cohort(checked, batch, name, live)
+                    for qi, vector in enumerate(cohort["queries"]):
+                        q = literal(vector)
+                        base = {"workload": workload, "arm": arm, "batch": batch, "set": name, "query": qi}
+                        field, threshold, cap = cohort["field"], cohort["threshold"], cohort["cap"]
+                        column = {"r": "payload_r", "rc": "payload_rc"}[field]
+                        stmt = "SELECT id FROM live WHERE " + column + " < %s ORDER BY embedding <=> %s::halfvec,id LIMIT 30"
+                        with db.transaction():
+                            db.execute("SET LOCAL enable_indexscan=off")
+                            db.execute("SET LOCAL enable_bitmapscan=off")
+                            plan = db.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + stmt, (threshold, q)).fetchone()[0]
+                            require_plan(plan, relation="live")
+                            exact = [row[0] for row in db.execute(stmt, (threshold, q))]
+                        write(logs["oracle"], {**base, "ids": exact, "plan": plan})
+                        verify_exact(exact, cohort, qi)
+                        coverage = audit_raw_coverage(db, method, config["grids"][arm][-1], index, q, field, threshold, cap, exact)
+                        write(logs["coverage"], {**base, **coverage})
+                        if not coverage["pass"]:
+                            raise ValueError("registered high-work candidate coverage failed")
+                        for knob in config["grids"][arm]:
+                            named = audit_cap_plan(db, method, knob, index, q, field, threshold, cap)
+                            write(logs["plans"], {**base, "budget": knob, "plan": named})
+                            request_cap(db, 0, method, knob, q, field, threshold, cap)  # untimed warm-up
+                            reply = request_cap(db, 0, method, knob, q, field, threshold, cap)
+                            ids = [row[0] for row in reply.reply.rows]
+                            recall = verified_filtered_recall(ids, cohort["gold"]["ties"][qi], cohort["gold"]["k_eff"], live, cohort["payload"], threshold)
+                            write(logs["rows"], {**base, "budget": knob, "ids": ids, **recall,
+                                  "index_scored": reply.index_scored, "rerank_scored": reply.rerank_scored,
+                                  "scored_total": reply.reply.scored, "raw_candidates": reply.raw_candidates,
+                                  "server_ns": reply.reply.server_ns, "cap": cap})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    config = json.loads(args.config.read_text())
+    validate_config(config)
+    if sha256(Path(config["corpus"])) != config["corpus_sha256"]:
+        raise ValueError("corpus hash mismatch")
+    corpus = np.memmap(config["corpus"], dtype="<f2", mode="r").reshape(-1, 768)
+    args.output.mkdir()
+    try:
+        for workload in ("W1", "W2"):
+            directory = args.output / workload
+            directory.mkdir()
+            plan = config["plans"][workload]
+            run_plan(plan["path"], plan["sha256"], workload, corpus, config, directory)
+    except Exception as exc:
+        (args.output / "FAILED.json").write_text(json.dumps({"error": str(exc)}) + "\n")
+        raise
+    (args.output / "driver_complete.json").write_text(json.dumps({"complete": True, "independent_validation_pending": True}) + "\n")
+
+
+if __name__ == "__main__":
+    main()
