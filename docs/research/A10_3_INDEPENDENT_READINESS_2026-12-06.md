@@ -1,6 +1,6 @@
 # A10.3 PostgreSQL-side independent check: submission readiness
 
-Status: **own analysis finalized and sealed; peer comparison not yet opened**. This section was recorded before opening the Qdrant A10.3 output.
+Status: **independent cross-check AGREE**. The own-output hash section below was committed before opening the Qdrant A10.3 output; both comparison attempts are preserved.
 
 ## Frozen inputs and stage
 
@@ -18,7 +18,7 @@ Status: **own analysis finalized and sealed; peer comparison not yet opened**. T
 
 `admit.py` checks the pinned input and plan hashes; the 19-run design and disjoint 1,000-query coverage; the admitted gate and completion marker; SHA-256 of every consumed ledger and row file; all 21 batch live counts and hashes against the plan; complete work and timed grids; and one exact G1 known answer per assigned query and batch. It records the post-checksum completion-marker hash separately. A persist-phase cleanup failure is accepted only with the declared marker and already complete, independently checked evidence. Any failure stops before the estimator runs.
 
-The PBS script then runs the frozen 18-row Family D schedule with 10,000 resamples and seed 20261204. It seals `admission.json` and `independent_analysis.json` before any peer output is opened. The comparison with the peer will check every R, 95% and Bonferroni interval endpoint, decision, attained batch and per-batch X/Y value at 1e-9 relative. No outcome is claimed yet.
+The PBS script then runs the frozen 18-row Family D schedule with 10,000 resamples and seed 20261204. It seals `admission.json` and `independent_analysis.json` before any peer output is opened. The comparison with the peer checks every R, 95% and Bonferroni interval endpoint, decision, attained batch and per-batch X/Y value at 1e-9 relative.
 
 ## Comparison attempt 1 — 6 December 2026
 
