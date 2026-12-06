@@ -1,5 +1,29 @@
 # PostgreSQL learned-index research status
 
+## Runtime gate passed interactively — batch build 26336463 submitted
+
+**Completed:** interactive session 26336124 (1 of 3 authorised), exit 0, 12m44s. PostgreSQL 18.6, combined counters/DLI-best/CLI/C-CLI loaded. Four-arm 2K exact SQL, CLI/C-CLI publication, streamed 96-request/48-coverage gate and header relocation passed. Server stopped, checksums verified and archived evidence read-only. See `FPG_INTERACTIVE_RUNTIME_26336124.md` for fixes, binary hashes and limits. Old header-path failure is resolved through pg_config/PGXS; intermediate linker/source-bundle/copy diagnostics are disclosed.
+
+**Submitted:** batch build 26336463 from sealed/pushed fb0db9a; its outcome is pending. This is the newly manually validated build stage, with two batch retries authorised by the latest instruction. No production experiment uses the manual debugging archive. Smoke and timing will use the verified batch-built runtime.
+
+**No author action now:** next smoke → timing rerun → measured projection → full 100K validation rehearsal → grid selection → ask once for freeze F-PG. Primary windows need projected <=20 h with a 4 h margin, no extensions; at most 12 PostgreSQL jobs. CLI/C-CLI stay included in runtime and experiment preparation. M-PG/D-PG preparation may continue without delaying F-PG; A13 remains deferred.
+
+### Dated execution targets following the 6 December evening review
+
+These are engineering target intervals, **not measured job walltime projections**. Exact primary requests are withheld until timing/rehearsal data exist.
+
+| Stage | Expected start / end | Gate / deadline |
+| --- | --- | --- |
+| Runtime manual + sealed build + smoke | 6–9 December | Manual pass achieved; batch/smoke still pending; report any unresolved blocker by 9 December evening |
+| F-PG timing and 100K validation rehearsal | After verified runtime, target 7–11 December | All gold/counter/coverage/plan/k_eff checks; revise date immediately if measured cost prevents it |
+| F-PG grid selection and author freeze | Target 11–14 December, after rehearsal | No test-panel tuning; freeze package includes measured job plan |
+| F-PG primary windows | Target start approximately 15 December | Each measured projection <=20 h, split instead of extend; finish by approximately 5 January |
+| M-PG base/cache proof, builds, freeze and caps | Preparation during F-PG jobs, target 12–early January | Measured B/F/caps and independent checking; request author freeze before capped evaluations |
+| D-PG two-node feasibility | Target 18–20 December | Must pass by 20 December, otherwise not completed and no primary |
+| D-PG primaries if admitted | After gate/freeze, finish by approximately 5 January | Same per-node limits, measured projections and independent check |
+| Analysis and author-independent agreement | Before approximately 10 January | No results release before independent agreement |
+
+
 ## Latest authorised build — Perl-path corrected 26334147
 
 **Queued:** `26334147.pbs-m1.metacentrum.cz`, 8 CPUs / 96 GB / 40 GB scratch / 1 h. The author approved one further build after the Perl-module failure; this exception is for one attempt and does not reset retries. Stage `$ROOT/a10-20261202/fpg-cluster-build-author-perl-1f70a0d/`; source `1f70a0d886498bedea032315d1d43cc3f7099c34` is pushed; input-manifest SHA-256 `601ed0c822d13c2b0fe4522b370660c1f7a6bd2e89b8213e994c6e4568c9b96d`. All ten checksums passed before submission from that stage. Private Perl core and XS imports passed in the pinned container and now run before configure in the build recipe.

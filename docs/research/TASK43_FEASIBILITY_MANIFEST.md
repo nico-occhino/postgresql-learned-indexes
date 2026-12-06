@@ -76,3 +76,9 @@ After the failed extra build 26333986, the author explicitly approved **one more
 ### Perl-path corrected build submitted under separate author approval
 
 `26334147.pbs-m1.metacentrum.cz`, verified queued, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Source `1f70a0d886498bedea032315d1d43cc3f7099c34`; stage `$ROOT/a10-20261202/fpg-cluster-build-author-perl-1f70a0d/`; input-manifest SHA-256 `601ed0c822d13c2b0fe4522b370660c1f7a6bd2e89b8213e994c6e4568c9b96d`. All ten hashes passed. This is the single additional build explicitly approved after 26333986; prior failures are not reset or removed. Outcome pending. A failure stops further build submissions again.
+
+## Interactive session 1 and manually validated batch build
+
+Author approved up to three interactive sessions. Session 26336124, 8 CPUs/96 GB/100 GB scratch/4 h, exit 0 after 12m44s. Manual runtime and native gates passed; exact receipt and archive hashes are in `FPG_INTERACTIVE_RUNTIME_26336124.md`. Intermediate failures were debugged in the same session and retained. Session does not count as a batch retry.
+
+After manual pass, submitted batch build 26336463 from source fb0db9ac9fdb05e249953897623414184f9cbed3, stage `$ROOT/a10-20261202/fpg-verified-build-fb0db9a/`, input-manifest SHA-256 d5015c76c947295be9dcd82e87bebaa372fabe7c0848a54036a85b0e16e5cbab. All 11 hashes passed. Request 8 CPUs/96 GB/40 GB scratch/1 h; outcome pending. The author allows two batch retries after this interactive validation; this permission is recorded separately from all earlier failed build attempts.
