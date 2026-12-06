@@ -1,5 +1,14 @@
 # PostgreSQL learned-index research status
 
+## Latest build retry — 26333975
+
+**Queued:** build retry 1, `26333975.pbs-m1.metacentrum.cz`, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Stage `$ROOT/a10-20261202/fpg-cluster-build-retry1-b8f2a52/`, input-manifest SHA-256 `7c58c1dec3558237ddf89c861fea43bdd7965eacbe1caac35de7486f4d0b63b6`. Pushed source `b8f2a5211030b463333062f6967997239e189bdc`. No compilation result yet.
+
+**Failed predecessor:** 26333966 exited 255 after three seconds: Singularity rejected an aliased shared-storage destination bind (`path escapes from parent`). All input hashes passed. The corrected flat destinations were tested on the frontend and in-container Python 3.12.15 launched successfully. Old stage/logs are retained. The same correction is applied to unsubmitted smoke/timing wrappers. This uses retry 1 of the two allowed build retries. Timing 26327337 is a separate failed attempt; no timing rerun has been submitted.
+
+**Next:** validate completed cluster build and GLIBC requirements; smoke; timing rerun; measured rehearsal projection. No author action required under standing authorisation unless a stop rule fires. Primary data still require the appropriate freeze. No WSL binaries are used.
+
+
 ## Latest authorised job — cluster runtime build 26333966
 
 **Queued:** `26333966.pbs-m1.metacentrum.cz`, q_2h, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Stage `$ROOT/a10-20261202/fpg-cluster-build-fefa47f/` passed all ten checksums before submission; `inputs.sha256` SHA-256 `5e61ff2696209a967a8f9c7885f85431a2d52b63363b4757c847d88d5bc50778`. Source recipe `fefa47f0937dac0269f99855470de6080d6c9975` is pushed. This is the first source-build attempt, not a timing retry. Standing Task 4.3 authorisation is recorded. No primary rows are involved.

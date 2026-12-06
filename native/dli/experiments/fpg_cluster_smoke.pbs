@@ -9,9 +9,9 @@ cd "$IN"
 test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
 sha256sum -c inputs.sha256
 if [[ ${FPG_IN_CONTAINER:-0} != 1 ]]; then
-  exec singularity exec --cleanenv --bind "$LMI_ROOT:$LMI_ROOT" --bind "$SCRATCHDIR:$SCRATCHDIR" \
-    --env "FPG_IN_CONTAINER=1,IN=$IN,OUT_ROOT=$OUT_ROOT,LMI_ROOT=$LMI_ROOT,SCRATCHDIR=$SCRATCHDIR,PBS_JOBID=$PBS_JOBID,PBS_O_WORKDIR=$PBS_O_WORKDIR" \
-    "$IN/ubuntu-26.04.sif" /bin/bash "$IN/fpg_cluster_smoke.pbs"
+  exec singularity exec --cleanenv --bind "$IN:/inputs:ro" --bind "$LMI_ROOT:/research:ro" --bind "$SCRATCHDIR:/job" --bind "$OUT_ROOT:/outputs" \
+    --env "FPG_IN_CONTAINER=1,IN=/inputs,OUT_ROOT=/outputs,LMI_ROOT=/research,SCRATCHDIR=/job,PBS_JOBID=$PBS_JOBID,PBS_O_WORKDIR=/inputs" \
+    "$IN/ubuntu-26.04.sif" /bin/bash /inputs/fpg_cluster_smoke.pbs
 fi
 work_dir=$(mktemp -d "$SCRATCHDIR/fpg-smoke.XXXXXXXX")
 out_dir="$OUT_ROOT/fpg-smoke-$PBS_JOBID"

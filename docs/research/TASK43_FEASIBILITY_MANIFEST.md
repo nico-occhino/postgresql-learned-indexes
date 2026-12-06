@@ -44,3 +44,7 @@ Job `26333966.pbs-m1.metacentrum.cz`, verified queued in q_2h: 8 CPUs, 96 GB, 40
 ### Build 26333966 failed before compilation; first retry prepared
 
 Final PBS exit 255, walltime 00:00:03, elmu1-12. All ten stage checksums passed, then Singularity rejected the shared-storage destination bind with `path escapes from parent`. No PostgreSQL compilation or primary data occurred. The stage and stdout/stderr are preserved. The fix changes only mount destinations to `/inputs`, `/work`, `/outputs` and `/research`; source components and build flags remain unchanged. A frontend read-only launch with the corrected input/research mounts succeeded and reported Python 3.12.15 inside the pinned container. Shell syntax and diff checks passed. The next build is **retry 1 of at most 2** for this build stage, under standing authorisation; timing 26327337 remains a separate failed stage with no retry yet submitted.
+
+### Build retry 1 submitted
+
+`26333975.pbs-m1.metacentrum.cz`, queued in q_2h, 8 CPUs / 96 GB / 40 GB scratch / 1 h. Pushed fix `b8f2a5211030b463333062f6967997239e189bdc`; stage `$ROOT/a10-20261202/fpg-cluster-build-retry1-b8f2a52/`; input-manifest SHA-256 `7c58c1dec3558237ddf89c861fea43bdd7965eacbe1caac35de7486f4d0b63b6`. All ten checksums passed before submission from that stage. This is the first recorded retry of build 26333966; original inputs/evidence remain unchanged. Outcome pending.
