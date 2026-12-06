@@ -187,3 +187,12 @@ walltime 10 h (projected 2.5–3 h). Same scope as 26336993 (34,944 observations
 **Pending author decisions** (pre-data, validation only): PostgreSQL gold (own exact search vs the shared G1), HNSW
 order (relaxed_order recommended), and the HNSW coverage gate (against exact search, as Qdrant's HNSW known answer).
 
+## F-PG timing rerun 26339769 submitted (rerun of 26336570) under the 6 December amendment
+
+**Submitted:** 26339769, source `1d27341fc838812930f37629b8330548a387b494` (pushed; PostgreSQL G1, HNSW
+relaxed_order, coverage-gate scope), stage `$ROOT/a10-20261202/fpg-timing-rerun-26336570-1d27341/` (runtime, trainer,
+container and admissions hard-linked from the e0a8896 stage; `source.tar` = `git archive <commit> native tests`), input
+manifest SHA-256 `0e5fb4e231bf157f1f9174d07305ff7fa17db11c4cbc44f0e46953818c4e198a`; 8 CPUs, 96 GB, 4 h. Projection
+segment only (two batches, one validation query per set). The same driver completed locally in 93 s on the pinned
+plans (all four arms; recall 1.0 at every highest knob; coverage 26/26).
+
