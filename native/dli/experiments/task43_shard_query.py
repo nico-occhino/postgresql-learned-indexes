@@ -16,7 +16,30 @@ INDEX_TRACE = {
     "ivfflat": re.compile(r"^IVFFlat candidate distance calls=(\d+)$"),
     "dli": re.compile(r"posting_slots=(\d+) scored=(\d+) fallbacks=(\d+)"),
 }
+# Both model kinds use the same native CLI AM and visible-vector counter.
+CLI_TRACE = re.compile(r"^CLI generation=(\d+) logits=(\d+) buckets=(\d+) slots=(\d+) "
+                       r"tombstones=(\d+) visibility_probes=(\d+) scored=(\d+)$")
+INDEX_TRACE.update(cli=CLI_TRACE, ccli=CLI_TRACE)
+
+
+def index_work(method, trace):
+    if method == 'dli':
+        if len(trace) != 3 or trace[2] != 0:
+            raise ValueError('DLI fallback invalidates this indexed request')
+        return trace[1]
+    if method in ('cli', 'ccli'):
+        if len(trace) != 7 or trace[0] <= 0 or trace[4] > trace[3] or trace[5] != trace[3] - trace[4]:
+            raise ValueError('invalid native CLI work trace')
+        # generation/logit/bucket counts are metadata, not point scores.
+        return trace[6]
+    if method not in ('hnsw', 'ivfflat') or len(trace) != 1:
+        raise ValueError('unknown scan method or trace shape')
+    return trace[0]
+
+
 SETTINGS = {
+    "cli": ("cli.search_budget", "cli.trace_search"),
+    "ccli": ("cli.search_budget", "cli.trace_search"),
     "hnsw": ("hnsw.ef_search", "hnsw.trace_scored"),
     "ivfflat": ("ivfflat.probes", "ivfflat.trace_scored"),
     "dli": ("dli.temporal_budget", "dli.trace"),
@@ -222,12 +245,7 @@ def request(db, shard, method, budget, query, predicate=None, rerank_limit=None)
     if len(notices) != 1:
         raise ValueError("request must produce exactly one named scan trace")
     trace = notices[0]
-    if method == "dli":
-        _, index_scored, fallbacks = trace
-        if fallbacks != 0:
-            raise ValueError("DLI fallback invalidates this indexed request")
-    else:
-        index_scored = trace[0]
+    index_scored = index_work(method, trace)
     if not ids or distances is None or len(ids) != len(distances):
         raise ValueError("empty or inconsistent result")
     if index_scored <= 0 or executor_scored != candidate_count or server_ns <= 0:
