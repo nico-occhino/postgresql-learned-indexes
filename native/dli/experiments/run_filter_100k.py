@@ -41,6 +41,11 @@ def validate_config(config):
             raise ValueError("projection segment is fixed to two batches and one validation query")
     if type(config["ivfflat_lists"]) is not int or not 1 <= config["ivfflat_lists"] <= 32768:
         raise ValueError("explicit IVFFlat build configuration required")
+    # A rehearsal split into jobs (24 h rule) runs a subset of arms and workloads; each job replays the full stream.
+    if not set(config.get("arms", ARMS)) <= set(ARMS) or not config.get("arms", ARMS):
+        raise ValueError("arms must be a non-empty subset of the four F-PG arms")
+    if not set(config.get("workloads", ("W1", "W2"))) <= {"W1", "W2"} or not config.get("workloads", ("W1", "W2")):
+        raise ValueError("workloads must be a non-empty subset of W1, W2")
 
 
 def run_plan(path, digest, workload, corpus, config, output):
@@ -66,7 +71,7 @@ def run_plan(path, digest, workload, corpus, config, output):
         logs = {name: stack.enter_context((output / (name + ".jsonl")).open("x"))
                 for name in ("batches", "rows", "plans", "coverage", "oracle", "runtime")}
         controllers, databases = {}, {}
-        for arm in ARMS:
+        for arm in [a for a in ARMS if a in config.get("arms", ARMS)]:
             db = stack.enter_context(psycopg.connect(autocommit=True, prepare_threshold=None))
             databases[arm] = db
             schema = "fpg_" + workload.lower() + "_" + arm
@@ -152,7 +157,7 @@ def main():
     corpus = np.memmap(config["corpus"], dtype="<f2", mode="r").reshape(-1, 768)
     args.output.mkdir()
     try:
-        for workload in ("W1", "W2"):
+        for workload in [w for w in ("W1", "W2") if w in config.get("workloads", ("W1", "W2"))]:
             directory = args.output / workload
             directory.mkdir()
             plan = config["plans"][workload]

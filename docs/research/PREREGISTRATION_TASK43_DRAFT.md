@@ -68,6 +68,22 @@ when complete. No cap, factor, threshold, knob grid or confirmatory estimand cha
    exact search), and its coverage of the exact top `k_eff` at the cap `L` is recorded per (batch, set, query) as a
    measured outcome. HNSW recall below 1.0 at its largest knob is a result, not a gate failure.
 
+### F-PG knob grids, 6 December 2026 — AUTHOR APPROVED
+
+Approved by the author on 6 December 2026 ("grids ok"), before the 100K rehearsal and any F-PG test row. The grids are
+fixed in advance, as Qdrant's A10.1 grids for the equivalent arms; no grid is selected from observations.
+
+| Arm | Grid |
+|---|---|
+| E1, DLI-best (temporal budget) | 1000, 2000, 3500, 5000, 7000, 10000, 14000, 20000, 28000, 40000, 50000, 56000, 80000, 113000, 160000, 226000, 320000, 2000000 (Qdrant's DLI grid; the last is exhaustive) |
+| HNSW (`ef_search`) | 30, 45, 64, 90, 128, 181, 256, 362, 512, 724, 1000 (Qdrant's HNSW grid cut at pgvector's maximum 1000) |
+| IVFFlat build | `lists = round(sqrt(rows at the first build))`, as Sommerová's and Plhák's IVFFlat (nlist = sqrt of the first batch): 100 for the 100K rehearsal, 316 for the 1M primary |
+| IVFFlat (`probes`) | powers of two below `lists`, then `lists` (exhaustive) |
+
+The 100K rehearsal (validation panels only) checks that each grid brackets mean G1 recall 0.90 at every evaluated
+snapshot and that every gate passes, and projects the primary walltimes. A grid that does not bracket is reported and
+needs a dated amendment before any test row.
+
 ### F-PG interpretation and descriptive work amendment, 5 December 2026 — AUTHOR APPROVED
 
 This dated amendment records the Qdrant-side review of the approved ranking and coverage clause before the 100K rehearsal reads any filtered rows. It changes no cap, factor, threshold, knob, gate or confirmatory estimand. F-PG uses **post-filtering**: a fixed raw candidate cap `L`, then the payload predicate, then an exact rerank. Qdrant A10.1 instead filters inside search, using its payload index, filterable HNSW and filtered DLI route that widens until it finds enough matches. Filtered work therefore measures different operations in the two engines. Compare the direction of within-PostgreSQL ratios with A10.1, but do not compare absolute filtered work or the absolute sizes of ratios across engines as though they shared one execution contract.
