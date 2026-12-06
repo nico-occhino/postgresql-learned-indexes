@@ -159,3 +159,11 @@ or (b), if both modes still fail correlated coverage, retain the independent
 hard gate and describe correlated failures separately as exploratory. Neither
 option is implemented by this note. No F-PG rehearsal or test-row use proceeds
 until the author decides. No cap, grid, threshold or gold definition changes.
+
+### Validation-wide diagnostic submitted
+
+## HNSW validation-wide diagnostic 26336993 submitted — no policy decision yet
+
+**Submitted:** one 8-CPU/96-GB/40-GB-scratch/4-hour diagnostic, source a766dea4a52c09add9308bfd266fb08c24c3d3e7 (pushed), stage `$ROOT/a10-20261202/hnsw-validation-wide-a766dea/`. All 14 stage hashes passed; input-manifest SHA-256 `be859445313f748a574fea5a4d3d7136e9ccabf7ed1b8a7c4ca1fc1be783dd28`. Includes an isolated cluster build with diagnostic-only stop counters and a required native fixture. Outcome pending. Production runtime, failed archives and Qdrant artifacts are untouched.
+
+**Scope:** 21 snapshots × 64 queries × (8 W1 sets + 5 W2 sets) × 2 scan orders = 34,944 observations. Both orders share each snapshot's graph; cap, high-work knob and scan limits are unchanged. W2 0.003 stays excluded. No test rows. 26336710 is retained as a failed diagnostic (prefix-shape bug), not an ordering result. Local focused HNSW checks: 12 passed, 2 skipped; pinned-source instrumentation and shape regression passed, PBS/build shell syntax passed. No rehearsal/primary submitted. After complete evidence, propose a dated amendment for author approval; do not choose from one query or partial output.
