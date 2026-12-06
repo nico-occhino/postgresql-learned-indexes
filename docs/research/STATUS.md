@@ -1,5 +1,12 @@
 # PostgreSQL learned-index research status
 
+## Native batch smoke PASS — timing rerun preparation
+
+**Completed:** smoke 26336500 exited 0 after 53 seconds. All output checksums passed; four-arm 2K exact SQL/counter gates, CLI generation-2 DEDRIFT, C-CLI generation-3 publication, 96 streamed requests and 48 coverage gates passed; server shutdown is recorded before checksums. Small admission receipt SHA-256 `62b7da97bddf9ca438365606b9c0d847cd0b43e4995929deeb3bba5c2a1d16fd`, stored as `FPG_CLUSTER_SMOKE_26336500.json`. This admits the complete batch-built runtime, not an earlier WSL or manual artifact set.
+
+**Next authorised stage:** the timing rerun of 26327337 with identical timing workload and corrected, now smoke-admitted cluster runtime/trainer. No primary data or performance verdict is claimed. Full 100K rehearsal and validation grids follow measured rates; primary windows need author freeze and <=20 h projections. No author action required now.
+
+
 ## Cluster build PASS — smoke 26336500 queued
 
 **Completed:** batch build 26336463 exited 0 after 1m03s. All output hashes and the 75-file binary receipt passed admission; PostgreSQL 18.6/glibc 2.43 confirmed, native GLIBC symbols recorded. Combined vector.so matches the manual runtime byte for byte. Full batch artifact set and receipt are in `FPG_CLUSTER_RUNTIME_26336463.md` and the small tracked JSON; raw runtime/logs remain on MetaCentrum, read-only.

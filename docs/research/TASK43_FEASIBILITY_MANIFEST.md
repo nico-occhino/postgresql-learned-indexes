@@ -88,3 +88,7 @@ After manual pass, submitted batch build 26336463 from source fb0db9ac9fdb05e249
 26336463: exit 0, walltime 00:01:03. Artifact checksums and 75-file runtime receipt passed independent admission. Exact hashes, image and limits are in `FPG_CLUSTER_RUNTIME_26336463.md`. This is the runtime chosen for subsequent jobs, not the manual debug archive.
 
 Smoke job 26336500 submitted from `$ROOT/a10-20261202/fpg-cluster-smoke-d91aaaa/`, source d91aaaa (pushed), input-manifest SHA-256 a411e3b7edef1ab3d8078a50da9354308c347a1537bc71b62ebe5f749df90832. Seven input hashes passed; request 8 CPUs/96 GB/20 GB scratch/15 min. First smoke attempt for this admitted runtime; outcome pending.
+
+### Smoke 26336500 PASS
+
+Exit 0, 00:00:53. All archived SHA256SUMS passed; native four-arm exact/count checks, CLI/C-CLI publications, 96-request/48-coverage stream and shutdown-before-hash gates passed. Admission JSON SHA-256 `62b7da97bddf9ca438365606b9c0d847cd0b43e4995929deeb3bba5c2a1d16fd`; archive-manifest SHA-256 `a1a3cccdca84182e9ec6ae30de9baffbf07590bfaae51702e2428de6c1ab4bab`. The admitted runtime is the output of batch build 26336463; no smoke retry was needed. Timing rerun preparation follows under standing authorisation.
