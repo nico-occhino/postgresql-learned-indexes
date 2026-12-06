@@ -11,6 +11,8 @@ plans (all four arms; recall 1.0 at every highest knob; coverage 26/26).
 
 ## HNSW validation-wide diagnostic 26337577 submitted (rerun of 26336993) — no policy decision yet
 
+**Complete (read 6 December 2026):** 34,944 of 34,944 rows; job SHA256SUMS verified. Coverage failures over all 17,472 validation queries: strict_order 3,514 (20.1%), relaxed_order 394 (2.3%); W1 val_cor_0.1 keeps 262 relaxed failures (cap-stopped; HNSW under a correlated filter). PostgreSQL gold differs from the shared G1 on 440 queries (2.5%). Per-set table: [rehearsal note](HNSW_DIAGNOSTIC_REHEARSAL_2026-12-06.md#cluster-diagnostic-26337577-evidence-of-record). The decisions below were taken by the author on 6 December 2026 (amendment in the preregistration draft).
+
 **Failed:** 26336993 exited 1 in its build step after one minute: `hnsw_diagnostic_build.sh` ran `hnsw_stop_overlay.py`
 as a script (`ModuleNotFoundError: No module named 'native'`). No graph was built and no row read.
 

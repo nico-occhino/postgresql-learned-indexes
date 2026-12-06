@@ -65,6 +65,39 @@ Coverage of PostgreSQL's exact top k_eff by the raw candidates at the registered
 
 These numbers are local and partial; the cluster diagnostic (all 21 snapshots) is the evidence of record.
 
+## Cluster diagnostic 26337577 (evidence of record)
+
+Source `97102fa` (the fixes above), cluster runtime 26336463, pinned 100K plans, all 21
+snapshots of both workloads, all 64 queries of every validation set, `ef_search` 1000, `max_scan_tuples` 100,000,
+`work_mem` 4MB, multiplier 64. Diagnostic only (`policy_changed: false`). 34,944 rows = expected; the job's SHA256SUMS
+verified on 6 December 2026 before reading. Coverage of PostgreSQL's exact top k_eff by the raw candidates:
+
+| set | queries | strict_order failures (missing ids) | relaxed_order failures (missing ids) | PG gold ≠ shared G1 | relaxed stop reasons |
+|---|---:|---:|---:|---:|---|
+| W1 val_cor_0.01 | 1,344 | 662 (1,984) | 33 (88) | 46 | cap 1,280, exhaustion 64 |
+| W1 val_cor_0.1 | 1,344 | 404 (3,942) | **262 (3,397)** | 38 | cap 1,344 |
+| W1 val_ind_0.003 | 1,344 | 380 (510) | 0 | 20 | cap 896, exhaustion 448 |
+| W1 val_ind_0.01 | 1,344 | 387 (599) | 12 (12) | 21 | cap 1,280, exhaustion 64 |
+| W1 val_ind_0.03 | 1,344 | 372 (557) | 29 (30) | 39 | cap 1,344 |
+| W1 val_ind_0.1 | 1,344 | 60 (68) | 8 (8) | 34 | cap 1,344 |
+| W1 val_ind_0.3 | 1,344 | 16 (16) | 16 (16) | 49 | cap 1,344 |
+| W1 val_ind_1 | 1,344 | 16 (16) | 16 (16) | 45 | cap 1,344 |
+| W2 val_ind_0.01 | 1,344 | 240 (355) | 0 | 10 | cap 320, exhaustion 1,024 |
+| W2 val_ind_0.03 | 1,344 | 347 (566) | 0 | 22 | cap 1,344 |
+| W2 val_ind_0.1 | 1,344 | 388 (681) | 12 (12) | 44 | cap 1,344 |
+| W2 val_ind_0.3 | 1,344 | 209 (311) | 4 (4) | 28 | cap 1,344 |
+| W2 val_ind_1 | 1,344 | 33 (38) | 2 (2) | 44 | cap 1,344 |
+| **total** | **17,472** | **3,514 (9,643)** | **394 (3,585)** | **440 (2.5%)** | |
+
+- The local result holds at full scale: `relaxed_order` cuts coverage failures from 20.1% to 2.3% of queries, which
+  supports the approved amendment (HNSW `relaxed_order`; HNSW coverage measured, not gated).
+- One exception the local snapshots did not show: **W1 val_cor_0.1** keeps 262 relaxed failures (19.5%), with 3,397
+  missing ids, all stopped by the cap. Under the correlated 10% filter, the 1,000 candidates HNSW returns before the
+  filter mostly fall outside the true filtered neighbourhood. This is HNSW's behaviour under correlation, reported as a
+  result; it is not a defect and no knob is changed because of it.
+- PostgreSQL's gold differs from the shared (Qdrant-representation) G1 on 440 of 17,472 queries (2.5%), in every set.
+  This is consistent with the 1.9% of the local snapshots 0–2 and with the approved amendment's PostgreSQL G1.
+
 ## Time
 
 Three snapshots per workload took about 8 minutes locally. W1 grows to 100K live points; the full run is projected
