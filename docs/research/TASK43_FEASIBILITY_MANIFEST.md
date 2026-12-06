@@ -82,3 +82,9 @@ After the failed extra build 26333986, the author explicitly approved **one more
 Author approved up to three interactive sessions. Session 26336124, 8 CPUs/96 GB/100 GB scratch/4 h, exit 0 after 12m44s. Manual runtime and native gates passed; exact receipt and archive hashes are in `FPG_INTERACTIVE_RUNTIME_26336124.md`. Intermediate failures were debugged in the same session and retained. Session does not count as a batch retry.
 
 After manual pass, submitted batch build 26336463 from source fb0db9ac9fdb05e249953897623414184f9cbed3, stage `$ROOT/a10-20261202/fpg-verified-build-fb0db9a/`, input-manifest SHA-256 d5015c76c947295be9dcd82e87bebaa372fabe7c0848a54036a85b0e16e5cbab. All 11 hashes passed. Request 8 CPUs/96 GB/40 GB scratch/1 h; outcome pending. The author allows two batch retries after this interactive validation; this permission is recorded separately from all earlier failed build attempts.
+
+### Verified batch build PASS and smoke submitted
+
+26336463: exit 0, walltime 00:01:03. Artifact checksums and 75-file runtime receipt passed independent admission. Exact hashes, image and limits are in `FPG_CLUSTER_RUNTIME_26336463.md`. This is the runtime chosen for subsequent jobs, not the manual debug archive.
+
+Smoke job 26336500 submitted from `$ROOT/a10-20261202/fpg-cluster-smoke-d91aaaa/`, source d91aaaa (pushed), input-manifest SHA-256 a411e3b7edef1ab3d8078a50da9354308c347a1537bc71b62ebe5f749df90832. Seven input hashes passed; request 8 CPUs/96 GB/20 GB scratch/15 min. First smoke attempt for this admitted runtime; outcome pending.

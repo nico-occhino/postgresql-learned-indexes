@@ -1,5 +1,14 @@
 # PostgreSQL learned-index research status
 
+## Cluster build PASS — smoke 26336500 queued
+
+**Completed:** batch build 26336463 exited 0 after 1m03s. All output hashes and the 75-file binary receipt passed admission; PostgreSQL 18.6/glibc 2.43 confirmed, native GLIBC symbols recorded. Combined vector.so matches the manual runtime byte for byte. Full batch artifact set and receipt are in `FPG_CLUSTER_RUNTIME_26336463.md` and the small tracked JSON; raw runtime/logs remain on MetaCentrum, read-only.
+
+**Queued:** smoke 26336500, 8 CPUs/96 GB/20 GB scratch/15 min. It uses the batch-built runtime and pinned trainer, tests all native components including CLI/C-CLI and streamed E2E, and stops its server before checksums. Seven stage hashes passed. No primary data or timing rerun submitted yet.
+
+**Next:** smoke gate admission, then timing rerun of 26327337 from the same runtime; measured projection and full 100K rehearsal. Standing authorisation covers these stages. F-PG primary freeze remains with the author. The dated target plan below remains applicable; no new walltime estimate is invented. M-PG/D-PG preparation includes CLI/C-CLI and may continue during jobs without delaying F-PG.
+
+
 ## Runtime gate passed interactively — batch build 26336463 submitted
 
 **Completed:** interactive session 26336124 (1 of 3 authorised), exit 0, 12m44s. PostgreSQL 18.6, combined counters/DLI-best/CLI/C-CLI loaded. Four-arm 2K exact SQL, CLI/C-CLI publication, streamed 96-request/48-coverage gate and header relocation passed. Server stopped, checksums verified and archived evidence read-only. See `FPG_INTERACTIVE_RUNTIME_26336124.md` for fixes, binary hashes and limits. Old header-path failure is resolved through pg_config/PGXS; intermediate linker/source-bundle/copy diagnostics are disclosed.
