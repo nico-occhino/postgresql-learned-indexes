@@ -232,3 +232,17 @@ walltime is set from the local two-shard timing. The deadline for this gate to p
 timing at full length (all 21 batches, 4 queries at snapshots 0/10/20, full grids): DLI-best 48 s, HNSW 237 s, CLI
 167 s, C-CLI 125 s, every gate passed. Scaled to 64 queries, that is about 52 min; with the 1.5× rule and 2× for
 cluster and network, about 2.6 h, so 6 h is requested.
+
+## F-PG CLI rehearsal, correlated reruns and M-PG cgroup probe submitted, 6 December 2026
+
+**Source** `de3117d` (pushed). Stage `$ROOT/a10-20261202/fpg-rehearsal-de3117d/` (`source.tar` SHA-256 `c2f669c5…`;
+runtime, trainer, image and admissions hard-linked from `fpg-rehearsal-f5fee10`), all inputs verified. Author
+authorised.
+
+- **CLI / C-CLI rehearsal (10 jobs, 8 CPUs, 96 GB, 24 h):** CLI 26348570–73 (W1: val_ind_1+0.3, val_ind_0.1+0.03,
+  val_ind_0.01+0.003, val_cor_0.1+0.01), 26348574 (W2, all sets); C-CLI 26348575–79 in the same order. Proposed
+  grid = the DLI candidate grid; coverage gated on the independent sets.
+- **Reruns under the correlated-gate amendment:** 26348580 (W1 E1 val_cor_0.1, rerun of 26347808), 26348581
+  (W1 DLI-best val_cor_0.1, rerun of 26347816). Further correlated stops from the f5fee10 jobs, if any, are rerun the
+  same way and recorded here.
+- **M-PG cgroup probe:** 26348582, stage `$ROOT/a10-20261202/mpg-cgroup-probe-de3117d/`, 1 CPU, 2 GB, 15 min.
