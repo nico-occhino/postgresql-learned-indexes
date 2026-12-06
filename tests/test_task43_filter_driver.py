@@ -8,7 +8,7 @@ class DriverConfigTests(unittest.TestCase):
         config = {"grids": {arm: [1, 2] for arm in ("e1", "dli_best", "hnsw", "ivfflat")},
                   "ivfflat_lists": 16}
         validate_config(config)
-        for bad in ([2, 1], [1, 1], [], [True]):
+        for bad in ([2, 1], [1, 1], [], [True], [80, 2048]):
             broken = deepcopy(config)
             broken["grids"]["hnsw"] = bad
             with self.assertRaises(ValueError):

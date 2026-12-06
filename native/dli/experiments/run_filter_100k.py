@@ -8,6 +8,7 @@ import argparse
 from contextlib import ExitStack
 import json
 from pathlib import Path
+from time import perf_counter
 
 import numpy as np
 import psycopg
@@ -32,13 +33,21 @@ def validate_config(config):
     for arm, grid in config["grids"].items():
         if not grid or any(type(x) is not int or x <= 0 for x in grid) or grid != sorted(set(grid)):
             raise ValueError("grid must be strictly increasing positive integers")
+    if config["grids"]["hnsw"][-1] > 1000:
+        raise ValueError("pgvector HNSW ef_search exceeds 1000")
+    if config.get("projection_only") is True:
+        if config.get("timing_batches") != 2 or config.get("timing_queries") != 1:
+            raise ValueError("projection segment is fixed to two batches and one validation query")
     if type(config["ivfflat_lists"]) is not int or not 1 <= config["ivfflat_lists"] <= 32768:
         raise ValueError("explicit IVFFlat build configuration required")
 
 
 def run_plan(path, digest, workload, corpus, config, output):
     checked = CheckedPlan(path, digest)
-    if checked.plan["rows"] != 100000 or len(checked.plan["batches"]) != 21:
+    fixture = config.get("synthetic_fixture", False)
+    if fixture and not (checked.plan.get("synthetic_fixture") is True and checked.plan["rows"] <= 10000 and len(checked.plan["batches"]) >= 3):
+        raise ValueError("small synthetic fixture identity required")
+    if not fixture and (checked.plan["rows"] != 100000 or len(checked.plan["batches"]) != 21):
         raise ValueError("requires the complete 100K validation plan")
     scenario = {"W1": "insert_only", "W2": "constant_r"}[workload]
     if checked.plan["scenario"] != scenario:
@@ -46,13 +55,15 @@ def run_plan(path, digest, workload, corpus, config, output):
     panels = {"val_ind_" + s for s in ("1", "0.3", "0.1", "0.03", "0.01")}
     if workload == "W1":
         panels.update(("val_ind_0.003", "val_cor_0.1", "val_cor_0.01"))
+    if fixture:
+        panels = {"val_ind_0.3", "val_ind_0.01"}
     if any(not panels.issubset(batch["sets"]) for batch in checked.plan["batches"]):
         raise ValueError("required validation panels missing")
-    vectors = corpus[:100000]
+    vectors = corpus[:checked.plan["rows"]]
     r, rc = checked.payload("r"), checked.payload("rc")
     with ExitStack() as stack:
         logs = {name: stack.enter_context((output / (name + ".jsonl")).open("x"))
-                for name in ("batches", "rows", "plans", "coverage", "oracle")}
+                for name in ("batches", "rows", "plans", "coverage", "oracle", "runtime")}
         controllers, databases = {}, {}
         for arm in ARMS:
             db = stack.enter_context(psycopg.connect(autocommit=True, prepare_threshold=None))
@@ -74,8 +85,10 @@ def run_plan(path, digest, workload, corpus, config, output):
             else:
                 controllers[arm] = BatchApply(replay, [db], vectors, r, rc, arm)
             prepare_cap(db)
-        for batch in range(21):
+        batch_count = 2 if config.get("projection_only") else len(checked.plan["batches"])
+        for batch in range(batch_count):
             for arm, db in databases.items():
+                batch_started = perf_counter()
                 db.execute("SET dli.temporal_allocation=mdn_code")
                 ledger = controllers[arm].advance()
                 write(logs["batches"], {"workload": workload, "arm": arm, **ledger})
@@ -93,7 +106,8 @@ def run_plan(path, digest, workload, corpus, config, output):
                 index = "temporal_idx" if method == "dli" else "control_idx"
                 for name in sorted(panels):
                     cohort = load_cohort(checked, batch, name, live)
-                    for qi, vector in enumerate(cohort["queries"]):
+                    queries = cohort["queries"][:1] if config.get("projection_only") else cohort["queries"]
+                    for qi, vector in enumerate(queries):
                         q = literal(vector)
                         base = {"workload": workload, "arm": arm, "batch": batch, "set": name, "query": qi}
                         field, threshold, cap = cohort["field"], cohort["threshold"], cohort["cap"]
@@ -121,7 +135,9 @@ def run_plan(path, digest, workload, corpus, config, output):
                             write(logs["rows"], {**base, "budget": knob, "ids": ids, **recall,
                                   "index_scored": reply.index_scored, "rerank_scored": reply.rerank_scored,
                                   "scored_total": reply.reply.scored, "raw_candidates": reply.raw_candidates,
-                                  "server_ns": reply.reply.server_ns, "cap": cap})
+                                  "server_ns": reply.reply.server_ns, "elapsed_ns": reply.reply.server_ns,
+                                  "recall30_g1": recall["hits"], "k_eff": recall["k_eff"], "cap": cap})
+                write(logs["runtime"], {"batch": batch, "arm": arm, "wall_seconds": perf_counter() - batch_started})
 
 
 def main():
@@ -144,7 +160,7 @@ def main():
     except Exception as exc:
         (args.output / "FAILED.json").write_text(json.dumps({"error": str(exc)}) + "\n")
         raise
-    (args.output / "driver_complete.json").write_text(json.dumps({"complete": True, "independent_validation_pending": True}) + "\n")
+    (args.output / "driver_complete.json").write_text(json.dumps({"complete": True, "independent_validation_pending": True, "projection_only": bool(config.get("projection_only"))}) + "\n")
 
 
 if __name__ == "__main__":

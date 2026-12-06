@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -N pg-fpg-timing
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd
+#PBS -l walltime=04:00:00
+# Authorisation and a pushed source revision are required before submission.
+set -eo pipefail
+: "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage}"
+cd "$IN"
+test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
+sha256sum -c inputs.sha256
+: "${SCRATCHDIR:?node-local scratch}"
+work_dir=$(mktemp -d "$SCRATCHDIR/fpg-timing.XXXXXXXX")
+out_dir="$OUT_ROOT/fpg-timing-$PBS_JOBID"
+mkdir "$out_dir"
+tar -xzf runtime.tar.gz -C "$work_dir"
+(cd "$work_dir" && sha256sum -c "$IN/binaries.sha256")
+mkdir "$work_dir/source"
+tar -xf source.tar -C "$work_dir/source"
+export LD_LIBRARY_PATH="$work_dir/runtime/usr/lib/x86_64-linux-gnu"
+export PGHOST="$work_dir/socket" PGDATABASE=postgres
+job_number=${PBS_JOBID%%.*}
+export PGPORT=$((20000 + job_number % 30000))
+bin="$work_dir/runtime/usr/lib/postgresql/18/bin"
+mkdir -m 700 "$PGHOST"
+persist() {
+  result=$?
+  trap - EXIT
+  if test -f "$work_dir/data/postmaster.pid"; then
+    "$bin/pg_ctl" -D "$work_dir/data" -m fast -w stop || result=1
+  fi
+  cp "$work_dir/server.log" "$out_dir/server.log" 2>/dev/null || true
+  (cd "$out_dir" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+  exit "$result"
+}
+trap persist EXIT
+"$bin/initdb" -D "$work_dir/data" -L "$work_dir/runtime/usr/share/postgresql/18" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
+"$bin/pg_ctl" -D "$work_dir/data" -l "$work_dir/server.log" -o "-h '' -k $PGHOST -p $PGPORT -c autovacuum=off" -w start
+"$bin/psql" -X -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION vector' -c 'CREATE EXTENSION lmi' -c 'CREATE EXTENSION dli'
+py="$LMI_ROOT/envs/py312-torch251/bin/python"
+"$py" "$IN/make_config.py" "$LMI_ROOT" "$out_dir/config.json"
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+cd "$work_dir/source"
+"$py" -m native.dli.experiments.run_filter_100k --config "$out_dir/config.json" --output "$out_dir/run" > "$out_dir/driver.log" 2>&1
+# Projection data only: two batches, one validation query per registered set.
+# No primary inference or complete-rehearsal verdict is produced by this job.

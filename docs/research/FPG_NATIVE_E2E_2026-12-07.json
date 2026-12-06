@@ -1,0 +1,161 @@
+{
+  "files": {
+    "W1/batches.jsonl": "9c45fd2b5a32932b5c1a841b9687e527ad49ce480fecd4f808e866e7de6e4451",
+    "W1/coverage.jsonl": "246fb40728076814c54a2cd4c779ac8cdc23a1fb3cd3815b84f4093c3ec69e3a",
+    "W1/oracle.jsonl": "f3350c164b8e8b34466a7f78d02dcd387f4a4b05c568ba8828dd5bde988d57d6",
+    "W1/plans.jsonl": "0fa8d4bfc4973e899886a469463657ee6cf2a46a3edacbebdef58f795f40a56a",
+    "W1/rows.jsonl": "1edbee4c70e68119275d0fde8717496135ff993d8379634636c535fd4c76f1d7",
+    "W1/runtime.jsonl": "4022fe8ab12eebce9a060c1c30cc9da14ee48cca166a58b85144bbc65e82dabb",
+    "W2/batches.jsonl": "7d5125f183cd125b79f8ef3bcb01393cb8d3ff9444044eb2b4d0f92781661c4b",
+    "W2/coverage.jsonl": "6eaee2477b1cf1c582336008598e0e836400fd3cf8812b4657d077a6c4781c5c",
+    "W2/oracle.jsonl": "eb63b35d50a959fe43baf2ab20ac18e412ce7332245fd91d3061ed5c0b3798bb",
+    "W2/plans.jsonl": "f9eab8fcbf5d4f76131df12d70d740a15a84590ee84eeb9ca9301bc958d4c934",
+    "W2/rows.jsonl": "797a687df1091bc2bbf06b5067a06c74a6ef5b739ab4eaf8bd62eb2a1d46fec0",
+    "W2/runtime.jsonl": "4344b042c23c5fe4b66a5c27f7b898e60e22e083b72bf61212ce59b66193b441"
+  },
+  "pass": true,
+  "workloads": {
+    "W1": {
+      "coverage_checks": 24,
+      "min_hits": 5,
+      "rows": 48,
+      "runtime": [
+        {
+          "arm": "e1",
+          "batch": 0,
+          "wall_seconds": 3.66362230800587
+        },
+        {
+          "arm": "dli_best",
+          "batch": 0,
+          "wall_seconds": 1.3940637630003039
+        },
+        {
+          "arm": "hnsw",
+          "batch": 0,
+          "wall_seconds": 1.0495782009966206
+        },
+        {
+          "arm": "ivfflat",
+          "batch": 0,
+          "wall_seconds": 0.6922833060016274
+        },
+        {
+          "arm": "e1",
+          "batch": 1,
+          "wall_seconds": 0.31046968900045613
+        },
+        {
+          "arm": "dli_best",
+          "batch": 1,
+          "wall_seconds": 0.27022716099600075
+        },
+        {
+          "arm": "hnsw",
+          "batch": 1,
+          "wall_seconds": 4.118222623998008
+        },
+        {
+          "arm": "ivfflat",
+          "batch": 1,
+          "wall_seconds": 0.581145343996468
+        },
+        {
+          "arm": "e1",
+          "batch": 2,
+          "wall_seconds": 0.5916902670069248
+        },
+        {
+          "arm": "dli_best",
+          "batch": 2,
+          "wall_seconds": 0.5520464110013563
+        },
+        {
+          "arm": "hnsw",
+          "batch": 2,
+          "wall_seconds": 4.533127274000435
+        },
+        {
+          "arm": "ivfflat",
+          "batch": 2,
+          "wall_seconds": 0.3815264280055999
+        }
+      ],
+      "trained_publications": {
+        "dli_best": 1,
+        "e1": 1
+      }
+    },
+    "W2": {
+      "coverage_checks": 24,
+      "min_hits": 5,
+      "rows": 48,
+      "runtime": [
+        {
+          "arm": "e1",
+          "batch": 0,
+          "wall_seconds": 1.5814237439990393
+        },
+        {
+          "arm": "dli_best",
+          "batch": 0,
+          "wall_seconds": 1.7080624739974155
+        },
+        {
+          "arm": "hnsw",
+          "batch": 0,
+          "wall_seconds": 1.2748825419985224
+        },
+        {
+          "arm": "ivfflat",
+          "batch": 0,
+          "wall_seconds": 1.0486680670001078
+        },
+        {
+          "arm": "e1",
+          "batch": 1,
+          "wall_seconds": 0.4881323470035568
+        },
+        {
+          "arm": "dli_best",
+          "batch": 1,
+          "wall_seconds": 0.5185875019960804
+        },
+        {
+          "arm": "hnsw",
+          "batch": 1,
+          "wall_seconds": 4.311275325002498
+        },
+        {
+          "arm": "ivfflat",
+          "batch": 1,
+          "wall_seconds": 0.5055365299995174
+        },
+        {
+          "arm": "e1",
+          "batch": 2,
+          "wall_seconds": 0.5150594239967177
+        },
+        {
+          "arm": "dli_best",
+          "batch": 2,
+          "wall_seconds": 0.6035665160015924
+        },
+        {
+          "arm": "hnsw",
+          "batch": 2,
+          "wall_seconds": 4.714315297002031
+        },
+        {
+          "arm": "ivfflat",
+          "batch": 2,
+          "wall_seconds": 0.5662217179997242
+        }
+      ],
+      "trained_publications": {
+        "dli_best": 1,
+        "e1": 1
+      }
+    }
+  }
+}
