@@ -3,13 +3,17 @@
 #PBS -l select=1:ncpus=8:mem=96gb
 #PBS -l walltime=24:00:00
 # Authorisation required before submission. Stage from the committed analyzer
-# after the Qdrant side freezes and admits a10_3_inputs.json.
+# from the pushed, reviewed revision after author approval. Never open the
+# peer A10_3.json in this job; publish our checksum first.
 set -eo pipefail
 : "${IN:?immutable input stage required}"
 : "${OUT_ROOT:?derived output root required}"
 : "${LMI_ROOT:?research storage root required}"
 : "${PBS_JOBID:?PBS job id required}"
 cd "$IN"
+test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")" || {
+  echo 'submit from the immutable stage directory' >&2; exit 78;
+}
 sha256sum -c inputs.sha256
 out="$OUT_ROOT/a10-3-independent-$PBS_JOBID"
 mkdir "$out"
@@ -17,7 +21,13 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 py="$LMI_ROOT/envs/py312-torch251/bin/python"
 "$py" -V > "$out/runtime.txt" 2>&1
 "$py" -c 'import numpy; print(numpy.__version__)' >> "$out/runtime.txt"
+"$py" -I admit.py --inputs a10_3_inputs.json \
+  --inputs-sha256 fa2f5e2a7031851d04ad09cd860db62ff8493769fa6069e38d3f94755cb41484 \
+  --root "$LMI_ROOT" \
+  --plan "$LMI_ROOT/final-benchmark-20261126/plans/W1-20261201/plan.json" \
+  --plan-sha256 b152106545873b531529d951847a6a6b85cda5afa8148c2f8e2fdfbe0a5d34a6 \
+  --out "$out/admission.json" > "$out/admission.log" 2>&1
 "$py" -I analyze.py --inputs a10_3_inputs.json --root "$LMI_ROOT" \
   --out "$out/independent_analysis.json" --resamples 10000 > "$out/analysis.log" 2>&1
-( cd "$out" && sha256sum independent_analysis.json runtime.txt > SHA256SUMS )
-chmod 444 "$out/independent_analysis.json" "$out/runtime.txt" "$out/SHA256SUMS"
+( cd "$out" && sha256sum admission.json independent_analysis.json runtime.txt admission.log analysis.log > SHA256SUMS )
+chmod 444 "$out/"{admission.json,independent_analysis.json,runtime.txt,admission.log,analysis.log,SHA256SUMS}
