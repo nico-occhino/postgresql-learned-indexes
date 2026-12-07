@@ -168,12 +168,12 @@ the tie tolerance). In M-PG (unfiltered, no rerank) IVFFlat's exhaustive gate is
 at probes = lists its top 30 must lie in the exact top-30 tie set under that measure (SQL, sequential plans). Its G1
 recall is recorded at every knob, not gated. No other arm, threshold or estimand changes.
 
-**M-PG memory base B — PROPOSED amendment, 7 December 2026 (awaiting author approval; no number read under it).**
+**M-PG memory base B — amendment, 7 December 2026 — AUTHOR APPROVED (before any number under it was read).**
 The six admitted full-memory evaluations give a peak anonymous + shared memory of 235 MiB (DLI-best), below the
 configured 256 MiB shared_buffers: the cgroup charges shared memory only as buffer pages are touched, and 64 queries
 on a 100K snapshot never fill the buffers (the CLI and C-CLI 100K snapshots, about 240–253 MB, cannot fill them at
 all). At 1M with 1,000 test queries the buffers fill, so a B taken from the 100K sample would undercount the fixed
-memory inside every cap. The author chose to re-measure B before any cap. Proposed definition:
+memory inside every cap. The author chose to re-measure B before any cap, with this definition:
 **B = max over the six arms of the peak anonymous memory during the three full-memory passes + the configured
 shared_buffers (256 MiB)**, with the anonymous and shared components sampled separately (cgroup v1 `total_rss`,
 `total_shmem`, 10 Hz). The cap formula ceil_MiB(B + f·F), the 100K base snapshots, knobs and all gates are unchanged;
