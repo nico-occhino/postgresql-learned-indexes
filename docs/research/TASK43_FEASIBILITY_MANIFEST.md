@@ -372,3 +372,13 @@ one recorded infrastructure retry: **26375428**, same sealed stage, snapshot and
 paths (`a10-20261202/mpg-bdiag-e1-retry-logs/`) so an early failure leaves a trace. If it fails again: stop and report.
 B is not computed until E1 is measured (provisional over five arms: 50,348,032 + 268,435,456 = 318,783,488 bytes,
 not frozen).
+
+## M-PG 1M builds submitted, 7 December 2026
+
+Author authorised. Source `0b1a2c6` (pushed); stage `$ROOT/a10-20261202/mpg-build1m-0b1a2c6/` (inputs verified; config
+check: mode mpg-build, test panel, batch 20, 1M W1 plan present). One node, 8 CPUs, 96 GB, 100 GB scratch, 24 h each
+(projected about 12 h for C-CLI from the 1M timing run, 1.5x rule ~18 h): E1 26375533, DLI-best 26375534, IVFFlat
+26375535 (lists 316; gate in its own measure), HNSW 26375536, CLI 26375537, C-CLI 26375538. Each replays the 1M W1
+plan to batch 20 with the registered memory settings, evaluates the test panel there (knob: first grid point at
+mean G1 recall >= 0.90, C1), stops cleanly and writes F and the snapshot. The capped evaluations use B =
+318,783,488 bytes (`MPG_MEMORY_BASE_B_2026-12-07.md`) and each snapshot's F; they need a separate authorisation.
