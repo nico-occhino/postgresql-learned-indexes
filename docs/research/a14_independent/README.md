@@ -76,3 +76,8 @@ limit, CPU, peak RSS, consistency checked and mismatches for the six jobs; per-p
 faults), maximum relative difference **1.2e-16**, no mismatch. Attempt 1's 36 latency differences are fully
 explained by the percentile convention, now fixed by the author's decision. The input note on job 26347798's two
 peak-RSS records stands.
+
+## Attempt 4 (A14.1 only): job 26366190, source `b3ed24f`
+
+Exit 0; the known-answer tests passed in the job. `a14_1_independent.json` SHA-256
+`ce4569da37425139bf54172b699fe24f288128aa9b00be9d97d097eb64a9d6c6`, committed before the A14.1 comparison.
