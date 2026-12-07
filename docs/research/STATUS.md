@@ -24,6 +24,12 @@ Newest checkpoint first; every section below the first is dated history. The doc
 A14.3 waits for Qdrant's analysis. The independent A13 (100M) analyzer is written and its hash committed before any
 A13 output ([a13_independent/README.md](a13_independent/README.md)); its run needs the author's go.
 
+**Local regression, 7 December 2026 (research branch at `5c343af`).** Python: `tests/` 238 passed (13 skipped);
+independent analyzers, `recall_boundary`, `tools` and `native/dli/tests` 99 passed. Native SQL
+(`native/lmi/tests/run_wsl.sh --learned`: PostgreSQL 18.6, pgvector f37c13f with the overlay): exit 0, 40 PASS lines
+(LMI, CLI, DLI and temporal suites, crash and WAL-replay cases); the one `55P03` lock-timeout line is the expected
+error inside the CLI deferred-publication case, which then passes.
+
 **Open engineering.**
 - **Drained-buffer page leak: open in the research build.** The fix exists on `engineering/dli-best-20261127` and
   `engineering/dli-planner-20261124` (b658474, c97983c, 9400b52), not on the research branch or in the Task 4.3
