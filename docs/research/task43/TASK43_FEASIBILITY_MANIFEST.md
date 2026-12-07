@@ -440,3 +440,11 @@ global and shard 1,000 each, named plans 18, accounting 18,000), clean stop, `SH
 bytes. Knob (C1 integer rule, batch 20, 1,000 test queries): 20,000 (mean G1 recall 0.9150; 14,000 gives 0.8865).
 Budgets ceil_MiB(B + f·F), B = 318,783,488 bytes: 2,296 / 1,300 / 802 MiB (f = 1, 1/2, 1/4). IVFFlat 26375535 and C-CLI
 26375538 still running.
+
+## M-PG 1M builds: IVFFlat finished (5 of 6), 7 December 2026
+
+IVFFlat 26375535 exit 0 (END 21:26:49Z), every gate passed (membership 21, independent global oracle 1,000,
+exhaustive global and shard 1,000 each in IVFFlat's own measure, named plans 10, accounting 10,000), `SHA256SUMS`
+verified. F = 3,332,448,664 bytes. Knob (C1 integer rule, batch 20, 1,000 test queries): probes 8 (mean G1 recall
+0.9395; 4 gives 0.8758). G1 recall at probes = lists (316) is 0.9983, recorded, not gated (author decision of
+7 December). Budgets ceil_MiB(B + f·F): 3,483 / 1,894 / 1,099 MiB. C-CLI 26375538 still running.
