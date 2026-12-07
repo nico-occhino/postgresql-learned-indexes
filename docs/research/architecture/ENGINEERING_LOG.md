@@ -1,5 +1,8 @@
 # DLI engineering log
 
+> **Historical working record (November 2026).** Kept for provenance; it does not describe the present state. Read
+> [STATUS.md](../STATUS.md) for that and [README.md](../README.md) for the index.
+
 ## 2026-11-20 — initial static audit and DLI branch
 
 - Confirmed the PostgreSQL static branch was clean at `4c94905742d7f33a8ff8991e0db211bea4aa1e8b` and left it unchanged. Created `feature/native-dli` from that commit.

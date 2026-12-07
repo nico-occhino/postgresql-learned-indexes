@@ -1,5 +1,8 @@
 # Codex handoff: PostgreSQL DLI after the 10.12M replication (24 November 2026)
 
+> **Historical working record (24 November 2026).** Kept for provenance; it does not describe the present state. Read
+> [STATUS.md](../STATUS.md) for that and [README.md](../README.md) for the index.
+
 You are continuing an MSc thesis research codebase as a senior engineer. The author
 (the user) writes the thesis personally; you produce verified engineering and
 experimental evidence, documents and analysis, not thesis prose. Work carefully,

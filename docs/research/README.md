@@ -43,6 +43,7 @@ evidence and are not edited, so these documents keep their paths.
 | [DLI_ARCHITECTURE.md](architecture/DLI_ARCHITECTURE.md) | PostgreSQL DLI architecture and implementation gates | complete |
 | [DLI_GENERATION_PUBLICATION.md](architecture/DLI_GENERATION_PUBLICATION.md) | Generation publication design | complete |
 | [DLI_METRIC_SCOPE.md](architecture/DLI_METRIC_SCOPE.md) | Temporal DLI metric scope | complete |
+| [DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md](architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md) | Drained-buffer page leak: re-measurement proposal | current proposal (awaits the author) |
 | [DLI_MODEL_REUSE.md](architecture/DLI_MODEL_REUSE.md) | Model training and reuse | complete |
 | [DLI_POSTING_RECLAMATION.md](architecture/DLI_POSTING_RECLAMATION.md) | ADR — Recycle retired sealed DLI posting pages | historical ADR |
 | [DLI_SCALING_OPTIMIZATION.md](architecture/DLI_SCALING_OPTIMIZATION.md) | Native temporal DLI scaling diagnosis and export optimization | complete |
@@ -159,6 +160,7 @@ evidence and are not edited, so these documents keep their paths.
 | [FPG_HNSW_VALIDATION_DIAGNOSTIC.md](task43/fpg/FPG_HNSW_VALIDATION_DIAGNOSTIC.md) | Validation-wide HNSW coverage diagnostic | historical |
 | [FPG_INTERACTIVE_RUNTIME_26336124.md](task43/fpg/FPG_INTERACTIVE_RUNTIME_26336124.md) | Interactive combined-runtime gate — 26336124 | complete |
 | [FPG_NATIVE_E2E_2026-12-07.md](task43/fpg/FPG_NATIVE_E2E_2026-12-07.md) | F-PG local native end-to-end gate — 7 December 2026 | complete |
+| [FPG_RESULTS.md](task43/fpg/FPG_RESULTS.md) | F-PG filtering results | skeleton (no numbers before agreement) |
 | [FPG_REHEARSAL_VERDICT_2026-12-07.md](task43/fpg/FPG_REHEARSAL_VERDICT_2026-12-07.md) | F-PG 100K rehearsal verdict, 7 December 2026 (validation panels only) | complete |
 | [FPG_TIMING_FAILURE_26327337.md](task43/fpg/FPG_TIMING_FAILURE_26327337.md) | F-PG timing attempt 26327337 — startup failure | record (failure, resolved) |
 | [FPG_TIMING_FAILURE_26336570.md](task43/fpg/FPG_TIMING_FAILURE_26336570.md) | F-PG timing coverage stop — 6 December 2026 | record (failure, resolved) |
@@ -175,6 +177,7 @@ evidence and are not edited, so these documents keep their paths.
 | [MPG_DLI_BEST_LAUNCHER_FAILURE_26374549.md](task43/mpg/MPG_DLI_BEST_LAUNCHER_FAILURE_26374549.md) | DLI-best M-PG replacement: launcher failure, 7 December 2026 | record (failure, resolved) |
 | [MPG_EVAL_RECOVERY_2026-12-07.md](task43/mpg/MPG_EVAL_RECOVERY_2026-12-07.md) | M-PG evaluation startup recovery — 7 December 2026 | record (recovery, resolved) |
 | [MPG_MEMORY_BASE_B_2026-12-07.md](task43/mpg/MPG_MEMORY_BASE_B_2026-12-07.md) | M-PG memory base B and budgets — dated note, 7 December 2026 | current: B (author approved) and budgets |
+| [MPG_RESULTS.md](task43/mpg/MPG_RESULTS.md) | M-PG memory-budget results | skeleton (no numbers before agreement) |
 | [MPG_MEMORY_BASE_REVIEW_2026-12-07.md](task43/mpg/MPG_MEMORY_BASE_REVIEW_2026-12-07.md) | M-PG six-arm base and feasibility review — 7 December 2026 | record (review that led to the B amendment) |
 
 ## task43/dpg/ — distributed (D-PG)
@@ -183,6 +186,7 @@ evidence and are not edited, so these documents keep their paths.
 |---|---|---|
 | [A10_POSTGRES_DISTRIBUTED_OPTIONS.md](task43/dpg/A10_POSTGRES_DISTRIBUTED_OPTIONS.md) | PostgreSQL distributed scale: options for Task 4.3 | historical (options before the design) |
 | [DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md](task43/dpg/DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md) | D-PG main: local end-to-end rehearsal of query-range parts — 7 December 2026 | complete |
+| [DPG_RESULTS.md](task43/dpg/DPG_RESULTS.md) | D-PG distributed-scale results | skeleton (no numbers before agreement) |
 | [TASK43_ACCOUNTED_SHARD_PROTOTYPE.md](task43/dpg/TASK43_ACCOUNTED_SHARD_PROTOTYPE.md) | Task 4.3 accounted shard-query prototype | complete |
 | [TASK43_BATCH_REPLAY_PROTOTYPE.md](task43/dpg/TASK43_BATCH_REPLAY_PROTOTYPE.md) | Task 4.3 quiescent shard-update prototype | complete |
 | [TASK43_PBSDSH_BOOTSTRAP.md](task43/dpg/TASK43_PBSDSH_BOOTSTRAP.md) | Task 4.3 PBS worker bootstrap — local gate | complete |

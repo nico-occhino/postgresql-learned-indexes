@@ -1,5 +1,8 @@
 # PostgreSQL CLI walltime audit — 30 November 2026
 
+> **Historical working record (30 November 2026).** Kept for provenance; it does not describe the present state. Read
+> [STATUS.md](../STATUS.md) for that and [README.md](../README.md) for the index.
+
 **Read-only checkpoint at 12:43 CET.** PBS showed no running
 or queued PostgreSQL jobs. All eight released CLI Option A
 windows had finished (PBS state F, exit 0). The five other

@@ -1,5 +1,8 @@
 # R3 pilot checkpoint — 23 November 2026
 
+> **Historical working record (23 November 2026).** Kept for provenance; it does not describe the present state. Read
+> [STATUS.md](../STATUS.md) for that and [README.md](../README.md) for the index.
+
 **Status:** verified validation evidence for all three workloads. Primary design and resource review are pending. The [draft](PREREGISTRATION_R3_REPLICATION.md) was approved
 for this validation stage. Primary runs still require a separate freeze.
 

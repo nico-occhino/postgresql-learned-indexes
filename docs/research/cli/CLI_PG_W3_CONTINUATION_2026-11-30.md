@@ -1,5 +1,8 @@
 # PostgreSQL CLI W3 continuation, 30 November 2026
 
+> **Historical working record (30 November 2026).** Kept for provenance; it does not describe the present state. Read
+> [STATUS.md](../STATUS.md) for that and [README.md](../README.md) for the index.
+
 PBS accepted eight continuation windows at 15:00–15:01 CET. At the
 post-submission check all eight were queued. Five sealed windows await
 capacity under the eight-job PostgreSQL limit. Each requests 8 CPUs,

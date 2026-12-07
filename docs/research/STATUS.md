@@ -1,7 +1,37 @@
 # PostgreSQL learned-index research status
 
+Newest checkpoint first; every section below the first is dated history. The document index is
+[README.md](README.md); every job, rerun and stage is in the
+[Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
+## Current state — 7 December 2026, evening
 
+**Task 4.3 (PostgreSQL).** No result exists yet; none is reported before the independent analyzer agrees.
+- **F-PG (filtering): frozen 7 December** on the [window plan](task43/fpg/FPG_1M_WINDOW_PLAN_2026-12-07.md)
+  (250 jobs, about 3,070 node-hours), with the dated notes on latency (`elapsed_ns`, s[⌊n/2⌋]) and Family F-PG-CLI.
+  **Wave 1 submitted:** 78 jobs (first window of every cell), 26378907–26378984; wave 2 (172 jobs) waits for every
+  wave-1 gate and a timing check.
+- **M-PG (memory):** B = 318,783,488 bytes (author approved). 1M builds passed: E1 26375533, DLI-best 26375534,
+  HNSW 26375536, CLI 26375537; IVFFlat 26375535 and C-CLI 26375538 running. The 18 capped evaluations need the
+  author's authorisation.
+- **D-PG (distributed):** two-node gate passed (26348226). **Main runs submitted:** 25 query-range parts,
+  26377786–810 (DLI-best and HNSW at S = 1, 2, 4), running; HNSW build nondeterminism recorded in a dated note.
+- **Analysis:** first analyzer `native/dli/experiments/analyze_task43.py` (tests pass; M-PG format check reproduces
+  the recorded builds); [cross-check request](task43/TASK43_CROSS_CHECK_REQUEST.md) for the second analyzer; results
+  skeletons in `task43/{fpg,mpg,dpg}/*_RESULTS.md`.
+
+**Cross-checks of Qdrant results.** A14.1, A14.2 and A14.4 agree ([a14_independent/README.md](a14_independent/README.md));
+A14.3 waits for Qdrant's analysis. The independent A13 (100M) analyzer is written and its hash committed before any
+A13 output ([a13_independent/README.md](a13_independent/README.md)); its run needs the author's go.
+
+**Open engineering.**
+- **Drained-buffer page leak: open in the research build.** The fix exists on `engineering/dli-best-20261127` and
+  `engineering/dli-planner-20261124` (b658474, c97983c, 9400b52), not on the research branch or in the Task 4.3
+  runtime. The only 10M count is 2,039,405 unreachable pages, before the fix. Re-measurement
+  [proposal](architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md) awaits the author.
+- **Planner:** the default PostgreSQL planner does not choose the DLI index by itself; experiments force the named index
+  plan and audit it (named-plan audits in every run). Planner work is on `engineering/dli-planner-20261124` (578cf16), not
+  merged into the research branch.
 
 ## M-PG 1M builds (3 of 6 finished) and the A13 100M md5 check, 7 December 2026
 

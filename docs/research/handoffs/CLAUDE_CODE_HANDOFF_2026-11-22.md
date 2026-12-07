@@ -1,5 +1,8 @@
 > **Historical.** Superseded by [architecture/AUDIT_2026-11-22.md](../architecture/AUDIT_2026-11-22.md) and the verified retry record (job 25840511). Job states below are not current.
 
+> **Historical working record (22 November 2026).** Kept for provenance; it does not describe the present state. Read
+> [STATUS.md](../STATUS.md) for that and [README.md](../README.md) for the index.
+
 # Temporal DLI checkpoint, 2026-11-22
 
 This checkpoint supersedes the earlier handoff below. Work continues on

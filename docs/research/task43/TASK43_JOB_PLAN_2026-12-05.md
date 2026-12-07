@@ -1,5 +1,8 @@
 # PostgreSQL Task 4.3 job plan — 5 December 2026
 
+> **Historical working record (5 December 2026; superseded by the Task 4.3 manifest).** Kept for provenance; it does not describe the present state. Read
+> [STATUS.md](../STATUS.md) for that and [README.md](../README.md) for the index.
+
 **Author correction, 5 December:** the distributed request is `select=S:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd`, `place=scatter`, in one AMD cluster. S=2 therefore reserves 16 CPUs and 192 GiB, although CPU models may differ and other jobs may share nodes. Each node resolves its own scratch path and uses ports derived from this job's ID. Every server must be stopped on its node before checksum publication or binary cleanup. The three feasibility submissions remain unsubmitted pending script and input review.
 
 **Review package state:** `TASK43_FILTER_100K_DRAFT.pbs`, `TASK43_MEMORY_BASE_DRAFT.pbs`, and `TASK43_DISTRIBUTED_2N_DRAFT.pbs` state the intended PBS resources and fail closed if the corresponding end-to-end runner is absent. `../TASK43_FEASIBILITY_INPUT_PINS.json` pins the existing Qdrant 100K W1/W2 smoke plans, shared payloads and stored Float16 corpus. These are reviewable script drafts, **not executable PostgreSQL feasibility jobs yet**: the 100K filtered runner, measured-B memory runner, and two-node PostgreSQL startup/stop and query driver have not passed their gates or been sealed into an immutable stage. No authorisation to submit these drafts is requested at this checkpoint.
