@@ -7,11 +7,15 @@
 # and pass EXPECT_LIMIT (bytes) so the job verifies its cgroup limit. Authorisation and a pushed source are required.
 #   qsub [-l select=1:ncpus=8:mem=<budget>mb:...] -v IN=..,OUT_ROOT=..,LMI_ROOT=..,BUILD=<build output dir>,ARM=..,KNOB=..[,EXPECT_LIMIT=..] task43_mpg_eval.pbs
 set -eo pipefail
+trap 'echo "M-PG launcher failed at line $LINENO" >&2' ERR
 : "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage, bound at /research}" \
   "${BUILD:?build output dir}" "${ARM:?}" "${KNOB:?}" \
   "${PBS_JOBID:?}" "${SCRATCHDIR:?}"
 cd "$IN"
-test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
+# PBS may spell the same NFS/bind-mounted directory through /auto or /storage.
+# Compare directory identity, not canonical path strings. Other directories
+# are still rejected, even if they contain copies of the same files.
+test "$PBS_O_WORKDIR" -ef "$IN"
 sha256sum -c inputs.sha256
 src="$SCRATCHDIR/mpg-source-check"
 mkdir "$src" && tar -xf source.tar -C "$src"
