@@ -69,3 +69,10 @@ as attempt 4 (attempt 3 was A14.2).
 
 Exit 0; the eight known-answer tests passed in the job. `a14_2_independent.json` SHA-256
 `2befd4d2237d4c1b0d4a663704e6f7bc85b38a23314c3e3f442b54d8bcd98bfe`, committed before this attempt's comparison.
+
+**A14.2 after the author's percentile decision: AGREE.** Attempt 3 (`2befd4d2…8bfe`) against the peer
+`a14_2_memory.json` (`c6a2315c…c306`): 120 values (F, knob and its recall for both arms; B, expected and recorded
+limit, CPU, peak RSS, consistency checked and mismatches for the six jobs; per-pass G1 recall, p50, p95 and major
+faults), maximum relative difference **1.2e-16**, no mismatch. Attempt 1's 36 latency differences are fully
+explained by the percentile convention, now fixed by the author's decision. The input note on job 26347798's two
+peak-RSS records stands.
