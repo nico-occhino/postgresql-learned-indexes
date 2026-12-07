@@ -23,31 +23,39 @@
       "prior": 26367091,
       "retry": 26374328,
       "knob": 30,
-      "state": "submitted"
+      "state": "passed independent admission"
     },
     {
       "arm": "cli",
       "prior": 26367092,
       "retry": 26374329,
       "knob": 10000,
-      "state": "submitted"
+      "state": "passed independent admission"
     },
     {
       "arm": "ccli",
       "prior": 26367093,
       "retry": 26374330,
       "knob": 5000,
-      "state": "submitted"
+      "state": "passed independent admission"
     },
     {
       "arm": "ivfflat",
       "prior": 26367094,
       "retry": 26374331,
       "knob": 8,
-      "state": "submitted"
+      "state": "passed independent admission"
     }
   ],
-  "original_DLI_best_26367090_untouched": true,
+  "original_DLI_best_26367090_untouched": false,
   "native_binaries_changed": false,
-  "scientific_design_changed": false
+  "scientific_design_changed": false,
+  "dli_best_replacement": {
+    "prior": 26367090,
+    "prior_disposition": "cancelled by author after explicit approval; superseded queued job",
+    "retry": 26374549,
+    "knob": 7000,
+    "state": "submitted",
+    "inputs_sha256": "13a1f1fffbb7460c4711ca2fc6e7ef1c766e3ed39b09959b19364f05d2b3f623"
+  }
 }

@@ -1,5 +1,14 @@
 # PostgreSQL learned-index research status
 
+## Five M-PG evaluations admitted; DLI-best replacement 26374549 pending
+
+**Completed and independently admitted:** E1 26374185 (1m18s), HNSW 26374328 (47s), CLI 26374329 (1m14s), C-CLI 26374330 (1m19s), IVFFlat 26374331 (1m26s), all exit 0. Each archive passed 12 file hashes, verified host/container memory accounting at 103079215104 bytes, nonzero sampling, clean shutdown and all three 64-query passes with zero inconsistent results: 960/960 total. This is engineering admission, not a released memory-performance comparison.
+
+**Author-approved cancellation/replacement:** original DLI-best 26367090 was rechecked as Q, then cancelled because its known-bad script would repeat the missing-cgroup failure. It is superseded, not reported as a measured failure. Replacement 26374549 uses the same snapshot and knob 7000, 8 CPUs/96 GB/100 GB scratch/4 h, from `$ROOT/a10-20261202/mpg-eval-dli-best-replacement-b52f515/`; all 13 input hashes passed, input-manifest SHA-256 `13a1f1fffbb7460c4711ca2fc6e7ef1c766e3ed39b09959b19364f05d2b3f623`, source b52f515ff0e427eaa9cdf9f22f797795b558f38b. Outcome pending. No other original job or Qdrant artifact changed.
+
+Combined small receipt: MPG_FULL_MEMORY_ADMISSIONS_PARTIAL_2026-12-07.json, SHA-256 `68ba3fd44c0d376dfab96b49cea1231379b7951813f1dd1369587034286cc432`. Raw runs and counters stay on MetaCentrum. B and the 18 memory caps are not final until all six evaluations pass and the existing verification/freeze requirements are met. No capped job submitted. The isolated repair branch remains the handoff; Claude's active research checkout is unchanged at 88d5e58.
+
+
 ## M-PG repair validated; five failed evaluations resubmitted
 
 **E1 canary 26374185 PASS:** exit 0, 00:01:18. Independent admission checked 12/12 archive files, the host/container accounting proof, 96-GiB limit, nonzero memory samples, server shutdown and all 192 query-pass results (zero inconsistent). Receipt: MPG_EVAL_ADMISSION_26374185.json; SHA256SUMS SHA-256 `fc912696f6847ec058476450f69219c0119eb8cc87ffd98e54d8eb13fd48fa37`. This is engineering admission, not released memory-performance evidence.
