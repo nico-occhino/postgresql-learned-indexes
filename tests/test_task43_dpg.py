@@ -138,6 +138,18 @@ class ConfigTests(unittest.TestCase):
         self.assertTrue(c["plan"]["path"].endswith("plans/W1-20261201/plan.json"))
         self.assertEqual(self.run_config("e1", "mpg-build")[1]["grid"][-1], 2000000)
 
+    def test_main_config(self):
+        p, c = self.run_config("dli_best", "main", "250-500")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual((c["set"], c["eval_batches"], c["query_start"], c["query_end"]),
+                         ("test", list(range(1, 21)), 250, 500))
+        self.assertEqual(c["grid"][-1], 2000000)
+        self.assertTrue(c["plan"]["path"].endswith("plans/W1-20261201/plan.json"))
+        self.assertEqual(self.run_config("hnsw", "main", "0-1000")[1]["grid"][-1], 1000)
+        for bad in (("dli_best", "main"), ("cli", "main", "0-10"), ("hnsw", "main", "500-500"),
+                    ("hnsw", "main", "0-1001"), ("hnsw", "gate", "0-10")):
+            self.assertNotEqual(self.run_config(*bad)[0].returncode, 0, bad)
+
     def test_rejects(self):
         self.assertNotEqual(self.run_config("e1", "gate")[0].returncode, 0)
         self.assertNotEqual(self.run_config("cli", "primary")[0].returncode, 0)
@@ -174,6 +186,13 @@ class ScriptTests(unittest.TestCase):
         p = subprocess.run(["bash", str(EXP / "task43_dpg.pbs")], env=env, capture_output=True, text=True)
         self.assertEqual(p.returncode, 2)
         self.assertIn("+-separated", p.stderr)
+
+    def test_pbs_main_needs_part(self):
+        env = {"IN": "/x", "OUT_ROOT": "/x", "LMI_ROOT": "/x", "S": "2", "ARMS": "hnsw", "MODE": "main",
+               "PBS_JOBID": "1", "SCRATCHDIR": "/x", "PATH": "/usr/bin:/bin"}
+        p = subprocess.run(["bash", str(EXP / "task43_dpg.pbs")], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("PART", p.stderr)
 
 
 if __name__ == "__main__":

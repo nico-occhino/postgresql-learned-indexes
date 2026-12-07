@@ -36,15 +36,15 @@ def main():
         if config.get("synthetic_fixture"):
             if not checked.plan.get("synthetic_fixture"):
                 raise ValueError("fixture config needs a synthetic plan")
-        elif checked.plan["rows"] != 100000 and config.get("mode") != "mpg-build":
+        elif checked.plan["rows"] != 100000 and config.get("mode") not in ("mpg-build", "main"):
             raise ValueError("feasibility runs use the 100K validation plan")
-        if not config["set"].startswith("val") and config.get("mode") != "mpg-build":
+        if not config["set"].startswith("val") and config.get("mode") not in ("mpg-build", "main"):
             raise ValueError("feasibility runs read validation queries only")
         corpus = np.memmap(config["corpus"], dtype="<f2", mode="r").reshape(-1, 768)
         vectors = corpus[:checked.plan["rows"]]
         if checked.plan.get("payload_fields"):
             r, rc = checked.payload("r"), checked.payload("rc")
-        elif config.get("mode") == "mpg-build":
+        elif config.get("mode") in ("mpg-build", "main"):
             # The unfiltered 1M W1 plan has no payloads; the columns are unused there and hold zeros (same schema).
             r = rc = np.zeros(checked.plan["rows"], dtype=np.int32)
         else:

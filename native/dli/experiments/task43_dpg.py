@@ -308,6 +308,10 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
     meta0 = checked.plan["batches"][0]["sets"][set_name]
     queries = np.frombuffer(checked.read(meta0["queries"]), dtype="<f4").reshape(meta0["n"], 768)
     queries = queries[:config.get("queries", meta0["n"])]
+    first = config.get("query_start", 0)  # main parts: test queries [query_start, query_end), global indices kept
+    queries = queries[first:config.get("query_end", len(queries))]
+    if len(queries) == 0:
+        raise ValueError("empty query range")
     evaluate = set(config["eval_batches"])
     gates = {"membership": 0, "global_oracle_independent": 0, "exhaustive_global": 0, "exhaustive_shard": 0,
              "named_plans": 0, "accounting": 0}
@@ -351,7 +355,7 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                                     "shards": ledgers, "maintenance_seconds": perf_counter() - started})
             if b in evaluate:
                 independent = NumpyOracle(vectors, live)
-                for qi, vector in enumerate(queries):
+                for qi, vector in enumerate(queries, start=first):
                     q = literal(vector)
                     base = {"arm": arm, "S": S, "batch": b, "set": set_name, "query": qi}
                     oracle = global_oracle(conns, q)
@@ -363,7 +367,7 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                         raise ValueError("independent float64 oracle disagrees with the PostgreSQL global oracle")
                     gates["global_oracle_independent"] += 1
                     for knob in grid:
-                        if qi == 0:
+                        if qi == first:
                             for i, db in enumerate(conns):
                                 plan = audit_plan(db, method, knob, index, q)
                                 write(logs["plans"], {**base, "shard": i, "budget": knob, "plan": plan})

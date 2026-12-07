@@ -2,7 +2,7 @@
 # D-PG coordinator (inside the pinned container on the head node), run by task43_dpg_launch.py once every shard
 # server is ready. Runs the arms in ARMS ("+"-separated) one after another, each in its own database on every shard.
 set -eo pipefail
-: "${ARMS:?}" "${MODE:?gate|primary}"
+: "${ARMS:?}" "${MODE:?gate|mpg-build|mpg-base|main}"
 w=/headjob/dpg-coordinator
 mkdir "$w"
 tar -xzf /inputs/runtime.tar.gz -C "$w"
@@ -20,7 +20,7 @@ py="$w/venv/bin/python"
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 cd "$w/source"
 for arm in ${ARMS//+/ }; do
-  "$py" /inputs/make_dpg_config.py /research "/outputs/config-$arm.json" "$arm" "$MODE"
+  "$py" /inputs/make_dpg_config.py /research "/outputs/config-$arm.json" "$arm" "$MODE" ${PART:+"$PART"}
   "$py" -m native.dli.experiments.run_distributed --config "/outputs/config-$arm.json" --shards /outputs/shards.json \
     --password-file /outputs/.secret/pw --output "/outputs/$arm" > "/outputs/driver-$arm.log" 2>&1
 done

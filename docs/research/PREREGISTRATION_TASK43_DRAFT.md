@@ -196,6 +196,18 @@ D-CLI (A14.3): for S ∈ {2, 4} and arm ∈ {CLI, C-CLI}, R(arm at S, arm at 1) 
 and end-to-end latency, family size 16; same estimator and rules as D-PG. CLI and C-CLI train and maintain on each
 shard's own live vectors (no model is transferred between shard topologies); the two-node gate covers them.
 
+**D-PG main design, author authorised 7 December 2026 (before any D-PG main data).** Mirrors Qdrant A10.3: the 1M W1
+primary plan (insert-only, seed 20261201, `plan.json` SHA-256 `b1521065…`), the 1,000-query test panel, batches 1–20,
+the gate's grids (DLI-best candidates up to the exhaustive 2,000,000; HNSW ef 30–1000), arms DLI-best and HNSW at
+S = 1, 2, 4 (`MODE=main`). Execution only: a run may be split into query-range parts (`PART=start-end`); every part
+replays the whole stream and evaluates only its queries, and parts are merged per batch before the C1 knob is chosen,
+as in A10.3. Every gate of the feasibility job applies to every part. Parts are sized from the 1M S = 1 M-PG builds
+(26375534, 26375536: full grid, test panel, batch 20) with the batch-20 cost used for every batch, the 1.5 rule, and a
+further factor 2 for S >= 2: DLI-best S = 1 in four 250-query parts, S = 2 and S = 4 in eight 125-query parts each;
+HNSW S = 1 whole panel, S = 2 and S = 4 in two 500-query parts each (25 jobs, 24 h requests). A part that overruns is
+recorded and resplit, never extended. Family D-PG, its estimator and thresholds are unchanged; D-PG-CLI is frozen
+separately.
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.
