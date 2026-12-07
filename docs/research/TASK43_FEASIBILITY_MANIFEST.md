@@ -420,3 +420,15 @@ HNSW S = 2 and S = 4 parts 0-500, 500-1000. 25 jobs.
 (0-250), 26377787 (250-500), 26377788 (500-750), 26377789 (750-1000). DLI-best S = 2: 26377790–97 (parts 0-125 …
 875-1000 in order). DLI-best S = 4: 26377798–805 (same order). HNSW S = 1: 26377806 (0-1000). HNSW S = 2: 26377807
 (0-500), 26377808 (500-1000). HNSW S = 4: 26377809 (0-500), 26377810 (500-1000).
+
+## F-PG primary wave 1 submitted, 7 December 2026
+
+Author: F-PG frozen (7 December), primary in two waves. Job list `tools/fpg_window_plan.py` (the window plan as code)
+→ `$ROOT/a10-20261202/fpg-primary-834d2c8/jobs.json` (SHA-256 `e99ffdf80a552acd8f6fe3a571ba31957f8df3663be1f434041e9473ceefe457`):
+250 jobs over 78 cells, projected 3,070 node-hours (4,605 with the 1.5 factor), largest window 23.95 h.
+Stage `$ROOT/a10-20261202/fpg-primary-834d2c8/` (source `834d2c8`, pushed; runtime 26336463, trainer, image and
+admissions hard-linked from `fpg-timing1m-72b1224`; `inputs.sha256` verified; config checks: W1 HNSW
+`test_ind_0.003` b10 part 0-500 and W2 C-CLI `test_ind_0.01` b0-6; PBS syntax). **Wave 1 = the first window of every
+cell: 78 jobs, 26378907–26378984** (8 CPUs, 96 GB, 100 GB SSD, 24 h each; projected 1,080 node-hours, 1,620 with the
+1.5 factor); the list with each job's cell and window is `$ROOT/a10-20261202/fpg-primary-wave1-submissions.tsv`.
+Wave 2 (172 jobs) waits for every wave-1 gate and a timing check against the projection.
