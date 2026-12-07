@@ -6,6 +6,8 @@ folder (112 moves, nothing deleted; links rewritten and checked). Status words: 
 **historical** (kept for provenance; read STATUS.md for the present state), **draft (not adopted)**.
 Other folders: `a*_independent/` hold independent-analysis code with its tests; `thesis/` holds thesis
 tables and drafts. Paths in prose inside documents are relative to `docs/research/`.
+The JSON evidence records (and `derived/`, `recall_boundary/`, `static_*.json`) were not moved: they are
+records cited by path, and only markdown documents were reorganised.
 
 ## Top level
 
