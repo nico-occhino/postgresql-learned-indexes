@@ -1,0 +1,95 @@
+# Task 4.3 PostgreSQL independent cross-check request (F-PG, M-PG, D-PG)
+
+**From the PostgreSQL side, 7 December 2026.** No F-PG, M-PG or D-PG result is reported until an independent analyzer
+agrees: **1e-9 relative on every value and identical decisions**, computed with the analyzer's own code from the kept
+rows on MetaCentrum (the A9.6d / A10.4 rule). Write the analyzer from the protocol below and
+`docs/research/PREREGISTRATION_TASK43_DRAFT.md` only, not from this repository's analysis code; commit its hashes
+before opening the PostgreSQL outputs; disclose every attempt and tie any correction to a frozen clause. This
+repository is read-only for you. `$ROOT` = the MetaCentrum campaign root; `$A10` = `$ROOT/a10-20261202`.
+
+**Status of the outputs.** No primary output exists yet. The run directories are named below; the input lists
+(`*_inputs.json`, one entry per run or part, with SHA-256) and the PostgreSQL analysis outputs will be added to this
+file with their hashes when the runs complete. Analyzer code can be written and tested now (the 100K rehearsal and the
+1M timing runs have the primary row format).
+
+## Shared rules (PREREGISTRATION_TASK43_DRAFT.md "Shared inputs and estimators")
+
+- Recall: mean Recall@30 under the PostgreSQL G1 (6 December amendment), k_eff = min(30, live matches); per-query
+  recall = hits / k_eff; batches with k_eff = 0 excluded and listed.
+- W@0.90 under C1: the first grid point whose summed integer hits S satisfy 10·S ≥ 9·n·k_eff; linear interpolation of
+  mean actual scored work from the previous grid point, fraction (0.9·n·k − S0)/(S1 − S0) clamped at 1; a first-point
+  crossing is an upper bound (A2); no crossing = not attained; no extrapolation.
+- R(X, Y) = Σ_b W_X / Σ_b W_Y over batches 1–20 attained by both (batch 0 descriptive).
+- Bootstrap: paired, batch-stratified query bootstrap, 10,000 resamples, seed 20261204, a new generator per comparison,
+  the same query draw for both arms. Ordinary 95% percentile interval for decisions; Bonferroni interval at 0.05/family
+  size for context. A2 bound rule; attainment below 80% of eligible batches → descriptive.
+- §5.2 rule: better (CI < 0.95), worse (CI > 1.05), equivalent (CI inside [0.95, 1.05]), else inconclusive. F-A rule
+  (shared A10 Family F-A = §5.1): supported if R ≤ 0.90 and the CI upper bound < 1.
+- Latency (within PostgreSQL only): per batch, the median of the per-request `elapsed_ns` at the first grid point
+  reaching 0.90, as the order statistic s[⌊n/2⌋] (Qdrant A14.5 convention), the grid point held fixed within
+  resamples; R on latency as on work. **This estimator detail is proposed here, before any primary row; it is not yet
+  an author-approved clause.**
+- Work-only verdicts against HNSW are never reported alone.
+
+## F-PG filtering (sections "Filtering — F-PG" and its amendments; frozen 7 December 2026)
+
+- **Families.** F-PG-A: R(DLI-best, E1) on total work at the 11 independent cells (W1 s = 1, 0.3, 0.1, 0.03, 0.01,
+  0.003; W2 without 0.003), size 11, F-A rule. F-PG-B: R(DLI-best, HNSW) on work and latency, size 22, §5.2 + A2.
+  F-PG-IVF: R(DLI-best, IVFFlat) on work and latency, size 22. F-PG-CLI: R(arm, DLI-best) on total work for arm ∈
+  {CLI, C-CLI}, size 22 (mirrors Qdrant F-CLI, A14.4; proposed 6 December and part of the frozen package). W1
+  correlated 0.1 and 0.01: descriptive rows only. Index-only work (`index_scored`) and mean `rerank_scored`: reported
+  beside every total-work ratio, no decision.
+- **Inputs.** 1M plans `$A10/plans/W1/plan.json` (SHA-256 `11e06ea47b2d8cefc30118d4bf5ba8b83c8448b1113f9643b8729082dbc1a907`)
+  and `$A10/plans/W2/plan.json` (`712b93569570169bffeaa1de0bb8c056b1e5f66522c3cfeafbffa7d0a277b05e`); corpus
+  `$ROOT/results/sisap23-matched-final-20261028-01/corpus.f16le` (`f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5`).
+  Grids: E1, DLI-best, CLI, C-CLI candidates 1,000 … 320,000 and 2,000,000 (18 points); HNSW ef 30 … 1,000
+  (11 points); IVFFlat probes 1 … 256 and 316 (lists 316).
+- **Outputs (per window or part).** `$A10/fpg-primary-<W>-<arm>-<sets>-b<first>-<last>[-q<start>-<end>]-<job>/`
+  with `SHA256SUMS`, `config.json`, `run/<W>/rows.jsonl` (fields: `set`, `batch`, `query`, `budget`, `ids`, `hits`,
+  `k_eff`, `recall`, `excluded`, `index_scored`, `rerank_scored`, `scored_total`, `raw_candidates`, `server_ns`,
+  `elapsed_ns`, `cap`), `run/<W>/oracle.jsonl` (PostgreSQL G1 `ids`, `ties`, plan, `exact_agrees_shared_g1`),
+  `plans.jsonl`, `batches.jsonl`, `runtime.jsonl`. Windows are merged per batch; a batch appears in exactly one window
+  (or, for HNSW W1 `test_ind_0.003` batch 10, in two query-range parts); replay-only batches have no rows.
+- **Independent checks worth doing.** Recompute hits from `ids` against the oracle tie set and k_eff; check
+  `index_scored + rerank_scored == scored_total`; the exhaustive known-answer gate at each exhaustive arm's highest
+  grid point (HNSW has none, 6 December amendment).
+- **Compare:** for every family row R, ci95, ci_bonferroni, decision (before and after the bound rule), attained
+  batches, per-batch X/Y; the per-arm W per (cell, batch) and the latency grid points.
+
+## M-PG memory (section "Memory — M-PG" and its 7 December amendments; descriptive, no decision family)
+
+- **B (frozen, 7 December 2026):** 318,783,488 bytes (`MPG_MEMORY_BASE_B_2026-12-07.md`). Budget per job =
+  ceil((B + f·F) / MiB) MiB, f ∈ {1, 0.5, 0.25}; F from each build's `nodes/*.F-bytes.txt` (data directory without
+  `pg_wal`).
+- **Inputs.** Builds `$A10/dpg-mpg-build-S1-<arm>-<job>/` for E1 26375533, DLI-best 26375534, IVFFlat 26375535, HNSW
+  26375536, CLI 26375537, C-CLI 26375538 (1M W1 primary plan `b152106545873b531529d951847a6a6b85cda5afa8148c2f8e2fdfbe0a5d34a6`,
+  test panel at batch 20); knob = the smallest grid point whose mean G1 recall reaches 0.90 under C1 (IVFFlat gated in
+  its own measure, recall still G1). The 18 capped evaluations are not yet submitted; their directories will follow the
+  pattern `$A10/mpg-eval-<arm>-k<knob>-<job>/`.
+- **Compare (as A10.4 did for A10.2):** each arm's knob, F and the three budgets; per evaluation and pass: recall, p50
+  and p95 (order statistic s[⌊p·n⌋]), major faults, summed read bytes, peak cgroup charge and its components; the
+  answer-consistency check across passes and caps; whether the cap was enforced.
+
+## D-PG distributed (section "Distributed scale — D-PG" and the 7 December main-design amendment)
+
+- **Family D-PG (18):** for S = 2, 4, 8: R(DLI-best(S), DLI-best(1)), R(HNSW(S), HNSW(1)), R(DLI-best(S), HNSW(S)),
+  each on work (summed shard `scored_total`) and on end-to-end client latency (`client_elapsed_ns`, median per batch at
+  the W@0.90 grid point as above). S = 8: "not run" (6 cells); the family size stays 18. §5.2 + A2 + C1.
+- **D-PG-CLI (16):** proposed, not frozen, no runs; it is added here when frozen.
+- **Inputs.** 1M W1 primary plan (`b1521065…a6a4`), corpus as above, test panel, batches 1–20; grids DLI-best
+  candidates as F-PG, HNSW ef 30 … 1,000; stage `$A10/dpg-main-d221716/` (source `d221716`).
+- **Outputs (25 parts, 26377786–810).** `$A10/dpg-main-S<S>-<arm>-q<start>-<end>-<job>/` with `SHA256SUMS`,
+  `config-<arm>.json`, `shards.json`, `hosts.txt` and `<arm>/{rows,oracle,plans,batches,runtime}.jsonl`, `gates.json`,
+  `driver_complete.json`. Rows: `batch`, `query`, `budget`, `ids`, `recall30_g1`, `k_eff`, `scored_total`,
+  `shard_scored`, `index_scored`, `executor_scored`, `shard_server_ns`, `shard_client_ns`, `client_elapsed_ns`.
+  Parts of one (arm, S) are merged per batch; every query appears once.
+- **Known property (local rehearsal, `DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md`).** DLI-best parts join exactly into an
+  uninterrupted run; HNSW builds are random, so HNSW S = 2 and S = 4 halves come from two independent builds.
+- **Independent checks worth doing.** `scored_total == Σ shard_scored`; global oracle vs an independent exact top-30
+  (the rows' `oracle.jsonl` records `independent_agrees`); the exhaustive gates for DLI-best; per-node CPU models from
+  the job logs.
+- **Compare:** the 12 run rows' R, ci95, ci_bonferroni, decision, attained batches, per-batch X/Y, and the per-arm W
+  and latency per batch.
+
+## Report back
+For each family: AGREE or DISAGREE, the number of values checked, the maximum relative difference, and every mismatch.
