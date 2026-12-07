@@ -1,5 +1,17 @@
 # PostgreSQL learned-index research status
 
+
+## M-PG B diagnostic submitted, 7 December 2026 (author decision: B = peak anonymous memory + shared_buffers)
+
+Author approved the B re-definition and authorised this round. Source `46e1008` (pushed; includes Codex's repair
+branch `fix/mpg-eval-recovery-20261207` fast-forwarded). Stage `$ROOT/a10-20261202/mpg-bdiag-46e1008/`, input manifest
+SHA-256 `af6048eb83d3caed299a267920f078d1e9ab5382638fa9f8d56bae702702fff0`; inputs verified, the staged driver records
+anonymous and shared peaks separately, shell syntax checked. Six full-memory evaluations of the admitted 100K base
+snapshots at the unchanged knobs (8 CPUs, 96 GB, 100 GB scratch, 4 h): E1 26375333 (20,000), DLI-best 26375334
+(7,000), HNSW 26375335 (30), CLI 26375336 (10,000), C-CLI 26375337 (5,000), IVFFlat 26375338 (probes 8). Diagnostic
+reruns of the admitted 26374185, 26375164, 26374328–31, whose measurements stand as recorded. B and the 18 budgets
+follow from these, as a dated note, before any capped job.
+
 ## AUTHOR ACTION: six M-PG bases admitted; feasibility-guard review required
 
 **Complete:** all six full-memory evaluations independently admitted, 1152/1152 consistent query-pass results. DLI-best retry 26375164 exited 0 after 00:02:14; its 12 archive hashes, host/container memory proof, sampling and shutdown passed. Failed launcher attempt 26374549 and cancelled original 26367090 remain disclosed. No further recovery job is needed.
