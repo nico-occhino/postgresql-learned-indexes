@@ -111,5 +111,24 @@ file with their hashes when the runs complete. Analyzer code can be written and 
 - **Compare:** the 12 run rows' R, ci95, ci_bonferroni, decision, attained batches, per-batch X/Y, and the per-arm W
   and latency per batch.
 
+## Input lists and output hashes
+
+**Second analyzer.** The Qdrant side committed its independent analyzer for F-PG, M-PG and D-PG at `68ee3ff7e`
+(`research/dli/final_benchmark/pg_task43_independent/`, hashes in its README) before any F-PG, M-PG or D-PG output
+existed, from this request and the protocol only.
+
+**Input lists.** Built on MetaCentrum by `tools/task43_make_inputs.py {fpg|dpg|mpg} $ROOT/a10-20261202 OUT.json`: one
+entry per window or part (F-PG: workload, arm, sets, first and last evaluated batch, query range, job, `$ROOT` path and
+the SHA-256 of its `SHA256SUMS`; D-PG: arm, S, query range, job, path; M-PG: the six builds, then the capped
+evaluations). A run enters only if it completed with a verified `SHA256SUMS` and no `FAILED.json`; every other
+submitted job is listed under `not_admitted` with its reason, and a list is analysed only when `complete` is true.
+Each final list's SHA-256 is added here.
+
+| Study | Input list (SHA-256) | PostgreSQL analysis output (SHA-256, committed before the Qdrant side opens it) |
+|---|---|---|
+| F-PG | pending (wave 1 queued) | pending |
+| M-PG | pending (5 of 6 builds; capped evaluations not authorised) | pending |
+| D-PG | pending (25 parts running or queued) | pending |
+
 ## Report back
 For each family: AGREE or DISAGREE, the number of values checked, the maximum relative difference, and every mismatch.
