@@ -2,6 +2,20 @@
 
 
 
+
+## F-PG rehearsal complete; D-PG two-node gate PASSED — 7 December 2026
+
+**D-PG gate 26348226: PASS** (rc 0, 37 min; alfrid4 EPYC 9554 + turin21 EPYC 7543; SHA256SUMS verified; both
+servers stopped before hashing; secret removed). Every arm passed every gate: DLI-best, CLI and C-CLI each 192 merged
+and 384 per-shard exhaustive known answers, 42 membership checks and 3,456 accounted requests; HNSW 2,112 accounted
+requests (coverage measured, not gated). The 20 December D-PG gate is met.
+
+**F-PG rehearsal:** 46 jobs complete, all checksums verified; every exhaustive arm passed coverage on every independent
+set. E1, DLI-best, CLI and C-CLI bracket 0.90 everywhere on the independent sets; HNSW never brackets and IVFFlat does
+not at small s, because the fixed cap with iterative scans fills L whatever the knob. Author amendment required before
+any test row. Correlated reruns 26364099–101 submitted (authorised). Details and the 1M cost projection:
+[verdict](FPG_REHEARSAL_VERDICT_2026-12-07.md).
+
 ## F-PG CLI rehearsal, correlated reruns and M-PG cgroup probe submitted, 6 December 2026
 
 **Source** `de3117d` (pushed). Stage `$ROOT/a10-20261202/fpg-rehearsal-de3117d/` (`source.tar` SHA-256 `c2f669c5…`;
