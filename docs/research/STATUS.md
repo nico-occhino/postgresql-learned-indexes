@@ -1,5 +1,14 @@
 # PostgreSQL learned-index research status
 
+## M-PG repair validated; five failed evaluations resubmitted
+
+**E1 canary 26374185 PASS:** exit 0, 00:01:18. Independent admission checked 12/12 archive files, the host/container accounting proof, 96-GiB limit, nonzero memory samples, server shutdown and all 192 query-pass results (zero inconsistent). Receipt: MPG_EVAL_ADMISSION_26374185.json; SHA256SUMS SHA-256 `fc912696f6847ec058476450f69219c0119eb8cc87ffd98e54d8eb13fd48fa37`. This is engineering admission, not released memory-performance evidence.
+
+**Remaining recorded reruns submitted after that admission:** HNSW 26374328 (rerun of 26367091, knob 30), CLI 26374329 (26367092, 10000), C-CLI 26374330 (26367093, 5000), IVFFlat 26374331 (26367094, 8). Same pushed repair source b52f515 and sealed stage `$ROOT/a10-20261202/mpg-eval-recovery-b52f515/`; all 13 input hashes checked for each submission. Resources unchanged: 8 CPUs, 96 GB, 100 GB scratch, 4 h each. Their outcomes are pending. Full mapping and stage hash: MPG_EVAL_RECOVERY_JOBS_2026-12-07.json.
+
+**Coordination:** repair branch `fix/mpg-eval-recovery-20261207` is pushed separately; Claude's active research checkout remains at 88d5e58 and is not modified. Do not duplicate these reruns. Original DLI-best 26367090 was queued and is left untouched; no DLI-best replacement submitted. Existing timing and Qdrant jobs/stages are untouched. Once all required full-memory evaluations pass, B/caps still need their existing verification/freeze process. No new capped jobs or performance claims in this recovery.
+
+
 ## M-PG recovery: E1 canary 26374185 submitted — other failed arms held
 
 Codex reconciled Claude's clean checkout and GitHub at 88d5e58, then isolated this repair on `fix/mpg-eval-recovery-20261207`. The active research branch, watcher and existing jobs remain untouched. Five archives (26367089/91/92/93/94) passed checksums; every failure was the same in-container missing-memory-cgroup exception after server startup, before measurement. Details: MPG_EVAL_RECOVERY_2026-12-07.md.

@@ -1,0 +1,15 @@
+{
+  "archive_manifest_sha256": "fc912696f6847ec058476450f69219c0119eb8cc87ffd98e54d8eb13fd48fa37",
+  "arm": "e1",
+  "binding_verified": true,
+  "files_checked": 12,
+  "inconsistent_rows": 0,
+  "knob": 20000,
+  "limit_bytes": 103079215104,
+  "memory_sampling_present": true,
+  "pass": true,
+  "passes": 3,
+  "passes_sha256": "3f0853097932b1dd1d5eb4800c80d54e157751711b1ca267372ad64d4d5bde7b",
+  "queries_checked": 192,
+  "rows_sha256": "f0a0c0828af8a82591e5a2bac3ad8f6e5f3cfa4961642803000092b348d4ff8a"
+}

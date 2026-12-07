@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-07",
+  "source_commit": "b52f515ff0e427eaa9cdf9f22f797795b558f38b",
+  "repair_branch": "fix/mpg-eval-recovery-20261207",
+  "stage": "$ROOT/a10-20261202/mpg-eval-recovery-b52f515/",
+  "inputs_sha256": "8d7129140166c7868652a4f1ec7fc621d7bb5e153e7886dcb5f9c90362cebfcf",
+  "resources": {
+    "cpus": 8,
+    "memory_gib": 96,
+    "scratch_gb": 100,
+    "walltime_hours": 4
+  },
+  "jobs": [
+    {
+      "arm": "e1",
+      "prior": 26367089,
+      "retry": 26374185,
+      "knob": 20000,
+      "state": "passed independent admission"
+    },
+    {
+      "arm": "hnsw",
+      "prior": 26367091,
+      "retry": 26374328,
+      "knob": 30,
+      "state": "submitted"
+    },
+    {
+      "arm": "cli",
+      "prior": 26367092,
+      "retry": 26374329,
+      "knob": 10000,
+      "state": "submitted"
+    },
+    {
+      "arm": "ccli",
+      "prior": 26367093,
+      "retry": 26374330,
+      "knob": 5000,
+      "state": "submitted"
+    },
+    {
+      "arm": "ivfflat",
+      "prior": 26367094,
+      "retry": 26374331,
+      "knob": 8,
+      "state": "submitted"
+    }
+  ],
+  "original_DLI_best_26367090_untouched": true,
+  "native_binaries_changed": false,
+  "scientific_design_changed": false
+}

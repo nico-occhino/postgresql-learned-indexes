@@ -309,3 +309,13 @@ Codex reconciled Claude's clean checkout and GitHub at 88d5e58, then isolated th
 Corrected E1 rerun 26374185 submitted from pushed b52f515ff0e427eaa9cdf9f22f797795b558f38b; stage `$ROOT/a10-20261202/mpg-eval-recovery-b52f515/`, input-manifest SHA-256 `8d7129140166c7868652a4f1ec7fc621d7bb5e153e7886dcb5f9c90362cebfcf`. Thirteen stage hashes passed. Same E1 snapshot/knob 20000; 8 CPUs, 96 GB, 100 GB scratch, 4 h. This is a documented rerun of 26367089, not a changed treatment. Outcome pending. Host cgroup resolution/read-only bind is checked by identity and exact memory/swap limits before startup. Native binaries remain unchanged.
 
 129 Task 4.3 tests passed, 9 skipped; real-image synthetic binding fixture passed. The other four failed arms await the E1 canary's binding, sampling, archive and three-pass query-consistency gates. DLI-best 26367090 remains queued and is not duplicated. No B value, memory caps or results released; no author action needed for the authorized recovery.
+
+## M-PG recovery canary admitted and remaining reruns submitted
+
+## M-PG repair validated; five failed evaluations resubmitted
+
+**E1 canary 26374185 PASS:** exit 0, 00:01:18. Independent admission checked 12/12 archive files, the host/container accounting proof, 96-GiB limit, nonzero memory samples, server shutdown and all 192 query-pass results (zero inconsistent). Receipt: MPG_EVAL_ADMISSION_26374185.json; SHA256SUMS SHA-256 `fc912696f6847ec058476450f69219c0119eb8cc87ffd98e54d8eb13fd48fa37`. This is engineering admission, not released memory-performance evidence.
+
+**Remaining recorded reruns submitted after that admission:** HNSW 26374328 (rerun of 26367091, knob 30), CLI 26374329 (26367092, 10000), C-CLI 26374330 (26367093, 5000), IVFFlat 26374331 (26367094, 8). Same pushed repair source b52f515 and sealed stage `$ROOT/a10-20261202/mpg-eval-recovery-b52f515/`; all 13 input hashes checked for each submission. Resources unchanged: 8 CPUs, 96 GB, 100 GB scratch, 4 h each. Their outcomes are pending. Full mapping and stage hash: MPG_EVAL_RECOVERY_JOBS_2026-12-07.json.
+
+**Coordination:** repair branch `fix/mpg-eval-recovery-20261207` is pushed separately; Claude's active research checkout remains at 88d5e58 and is not modified. Do not duplicate these reruns. Original DLI-best 26367090 was queued and is left untouched; no DLI-best replacement submitted. Existing timing and Qdrant jobs/stages are untouched. Once all required full-memory evaluations pass, B/caps still need their existing verification/freeze process. No new capped jobs or performance claims in this recovery.
