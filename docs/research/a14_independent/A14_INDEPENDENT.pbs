@@ -3,7 +3,7 @@
 #PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=10gb
 #PBS -l walltime=12:00:00
 # Independent A14 cross-check (A14_CROSS_CHECK_REQUEST.md): A14.1, A14.2, A14.4 from the kept rows; no peer output read.
-#   qsub -v IN=<stage> A14_INDEPENDENT.pbs
+#   qsub -v IN=<stage>[,PARTS=a14_1+a14_2+a14_4] A14_INDEPENDENT.pbs   (default: all three parts)
 set -eo pipefail
 : "${IN:?stage}" "${PBS_JOBID:?}"
 ROOT=/storage/budejovice1/home/nico/lmi-metacentrum
@@ -19,12 +19,20 @@ PY="$SISAP23_PYTHON_ENV/bin/python"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 "$PY" -c "import sys, numpy; print(sys.version.split()[0], 'numpy', numpy.__version__)" | tee "$out/toolchain.txt"
 "$PY" -m unittest -q test_a14_1_independent test_a14_4_independent > "$out/tests.log" 2>&1
+PARTS="${PARTS:-a14_1+a14_2+a14_4}"
+run() { [[ "+$PARTS+" == *"+$1+"* ]]; }
 rc=0
-"$PY" a14_1_independent.py --root "$ROOT" --a8 primary_A8_cli_manifest.json --a11 a11_inputs.json \
-  --output "$out/a14_1_independent.json" > "$out/a14_1.log" 2>&1 || rc=1
-"$PY" a14_2_independent.py --root "$ROOT" --output "$out/a14_2_independent.json" > "$out/a14_2.log" 2>&1 || rc=1
-"$PY" a14_4_independent.py --root "$ROOT" --cli a14_4_inputs.json --dli a10_inputs.json \
-  --output "$out/a14_4_independent.json" > "$out/a14_4.log" 2>&1 || rc=1
-(cd "$out" && sha256sum *.json > OUTPUT_SHA256SUMS)
+if run a14_1; then
+  "$PY" a14_1_independent.py --root "$ROOT" --a8 primary_A8_cli_manifest.json --a11 a11_inputs.json \
+    --output "$out/a14_1_independent.json" > "$out/a14_1.log" 2>&1 || rc=1
+fi
+if run a14_2; then
+  "$PY" a14_2_independent.py --root "$ROOT" --output "$out/a14_2_independent.json" > "$out/a14_2.log" 2>&1 || rc=1
+fi
+if run a14_4; then
+  "$PY" a14_4_independent.py --root "$ROOT" --cli a14_4_inputs.json --dli a10_inputs.json \
+    --output "$out/a14_4_independent.json" > "$out/a14_4.log" 2>&1 || rc=1
+fi
+(cd "$out" && sha256sum *.json > OUTPUT_SHA256SUMS) || rc=1
 echo "END rc=$rc $(date -u +%FT%TZ)"
 exit "$rc"
