@@ -1,5 +1,14 @@
 # PostgreSQL learned-index research status
 
+## DLI-best infrastructure retry 26375164 — final B still pending
+
+26374549 failed after one second before measurement. Its missing output prevents a conclusive historical shell trace; a path-string stage-guard defect was independently reproduced in the pinned container using two bind aliases. See MPG_DLI_BEST_LAUNCHER_FAILURE_26374549.md. No accepted evaluation is invalidated.
+
+Recorded infrastructure retry 26375164 submitted from pushed 2a171e8b103e510180e5261785addc209aeaa3cd, stage `$ROOT/a10-20261202/mpg-dli-alias-retry-2a171e8/`, input-manifest SHA-256 `1108efebc540f3891db490a14b9dad5d934b19ae7d33922a340f707b214b8d57`. All 13 input hashes passed. Same DLI-best snapshot, knob 7000 and 8 CPUs/96 GB/100 GB scratch/4 h. Launcher compares directory identity, reports its failing line, and PBS stdout/stderr have explicit storage destinations. No measurement policy or native binary changed. Outcome pending. Another failure stops this recovery for author review; no silent further rerun.
+
+Budget preparation is implemented and tested but not run without all six admitted evaluations: exact snapshot hash matching, checksum-verified F metadata and its file-size sum, registered settings, B=max sampled anonymous+shared memory, and exact ceil-MiB(B+fF). It preserves the feasibility stop if B/caps cannot accommodate fixed allocations; it never invents or pads B. No memory caps frozen or capped jobs submitted. Claude's research checkout remains untouched; work continues on the isolated repair branch.
+
+
 ## Five M-PG evaluations admitted; DLI-best replacement 26374549 pending
 
 **Completed and independently admitted:** E1 26374185 (1m18s), HNSW 26374328 (47s), CLI 26374329 (1m14s), C-CLI 26374330 (1m19s), IVFFlat 26374331 (1m26s), all exit 0. Each archive passed 12 file hashes, verified host/container memory accounting at 103079215104 bytes, nonzero sampling, clean shutdown and all three 64-query passes with zero inconsistent results: 960/960 total. This is engineering admission, not a released memory-performance comparison.

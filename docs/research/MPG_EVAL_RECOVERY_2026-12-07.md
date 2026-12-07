@@ -105,3 +105,13 @@ measurements are complete and independently verified.
 **Author-approved cancellation/replacement:** original DLI-best 26367090 was rechecked as Q, then cancelled because its known-bad script would repeat the missing-cgroup failure. It is superseded, not reported as a measured failure. Replacement 26374549 uses the same snapshot and knob 7000, 8 CPUs/96 GB/100 GB scratch/4 h, from `$ROOT/a10-20261202/mpg-eval-dli-best-replacement-b52f515/`; all 13 input hashes passed, input-manifest SHA-256 `13a1f1fffbb7460c4711ca2fc6e7ef1c766e3ed39b09959b19364f05d2b3f623`, source b52f515ff0e427eaa9cdf9f22f797795b558f38b. Outcome pending. No other original job or Qdrant artifact changed.
 
 Combined small receipt: MPG_FULL_MEMORY_ADMISSIONS_PARTIAL_2026-12-07.json, SHA-256 `68ba3fd44c0d376dfab96b49cea1231379b7951813f1dd1369587034286cc432`. Raw runs and counters stay on MetaCentrum. B and the 18 memory caps are not final until all six evaluations pass and the existing verification/freeze requirements are met. No capped job submitted. The isolated repair branch remains the handoff; Claude's active research checkout is unchanged at 88d5e58.
+
+## DLI-best launcher repair and recorded retry
+
+## DLI-best infrastructure retry 26375164 — final B still pending
+
+26374549 failed after one second before measurement. Its missing output prevents a conclusive historical shell trace; a path-string stage-guard defect was independently reproduced in the pinned container using two bind aliases. See MPG_DLI_BEST_LAUNCHER_FAILURE_26374549.md. No accepted evaluation is invalidated.
+
+Recorded infrastructure retry 26375164 submitted from pushed 2a171e8b103e510180e5261785addc209aeaa3cd, stage `$ROOT/a10-20261202/mpg-dli-alias-retry-2a171e8/`, input-manifest SHA-256 `1108efebc540f3891db490a14b9dad5d934b19ae7d33922a340f707b214b8d57`. All 13 input hashes passed. Same DLI-best snapshot, knob 7000 and 8 CPUs/96 GB/100 GB scratch/4 h. Launcher compares directory identity, reports its failing line, and PBS stdout/stderr have explicit storage destinations. No measurement policy or native binary changed. Outcome pending. Another failure stops this recovery for author review; no silent further rerun.
+
+Budget preparation is implemented and tested but not run without all six admitted evaluations: exact snapshot hash matching, checksum-verified F metadata and its file-size sum, registered settings, B=max sampled anonymous+shared memory, and exact ceil-MiB(B+fF). It preserves the feasibility stop if B/caps cannot accommodate fixed allocations; it never invents or pads B. No memory caps frozen or capped jobs submitted. Claude's research checkout remains untouched; work continues on the isolated repair branch.
