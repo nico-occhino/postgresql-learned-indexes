@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -N a14-independent
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=10gb
+#PBS -l walltime=12:00:00
+# Independent A14 cross-check (A14_CROSS_CHECK_REQUEST.md): A14.1, A14.2, A14.4 from the kept rows; no peer output read.
+#   qsub -v IN=<stage> A14_INDEPENDENT.pbs
+set -eo pipefail
+: "${IN:?stage}" "${PBS_JOBID:?}"
+ROOT=/storage/budejovice1/home/nico/lmi-metacentrum
+cd "$IN"
+test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
+sha256sum -c inputs.sha256
+out="$ROOT/a10-20261202/a14-independent/$(cat source_commit.txt | cut -c1-12)-$PBS_JOBID"
+mkdir -p "$(dirname "$out")"; mkdir "$out"
+exec > >(tee "$out/job.log") 2>&1
+source "$ROOT/development-search-timeout-24900597-20261026/sisap23-build-environment-v1.sh"
+sisap23_export_build_environment
+PY="$SISAP23_PYTHON_ENV/bin/python"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+"$PY" -c "import sys, numpy; print(sys.version.split()[0], 'numpy', numpy.__version__)" | tee "$out/toolchain.txt"
+"$PY" -m unittest -q test_a14_1_independent test_a14_4_independent > "$out/tests.log" 2>&1
+rc=0
+"$PY" a14_1_independent.py --root "$ROOT" --a8 primary_A8_cli_manifest.json --a11 a11_inputs.json \
+  --output "$out/a14_1_independent.json" > "$out/a14_1.log" 2>&1 || rc=1
+"$PY" a14_2_independent.py --root "$ROOT" --output "$out/a14_2_independent.json" > "$out/a14_2.log" 2>&1 || rc=1
+"$PY" a14_4_independent.py --root "$ROOT" --cli a14_4_inputs.json --dli a10_inputs.json \
+  --output "$out/a14_4_independent.json" > "$out/a14_4.log" 2>&1 || rc=1
+(cd "$out" && sha256sum *.json > OUTPUT_SHA256SUMS)
+echo "END rc=$rc $(date -u +%FT%TZ)"
+exit "$rc"
