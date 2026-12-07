@@ -96,9 +96,21 @@ production cells also carry `mean_W`, which is not in the request's comparison l
 | A14.1 (A12 for CLI arms) | **AGREE** | 366 | 4.0e-15 | none |
 | A14.2 (memory) | **AGREE** (under the author's percentile decision) | 120 | 1.2e-16 | none; attempt 1 differed on 36 latencies by the percentile convention, since fixed |
 | A14.4 (Family F-CLI) | **AGREE** | 1,078 + 88 upper-bound lists | 3.1e-13 | none; identical decisions |
-| A14.3 (Family D-CLI) | pending | — | — | analyzer ready; awaits the 40 main runs and their input list |
+| A14.3 (Family D-CLI) | pending | — | — | analyzer and admission ready; admission smoke passed on 10 of 40 runs (no family value); awaits all runs, the input list and Qdrant's output hash |
 
 Attempts, all disclosed above: 1 (all three; A14.1 failed on per-panel W3 runs), 2 (A14.1; failed on whole-panel A11
 parts), 3 (A14.2; percentile convention per the author decision), 4 (A14.1). No correction changed a frozen rule:
 two were input-layout fixes in this analyzer, one followed the author's dated percentile decision. Input note: job
 26347798's two peak-RSS records differ by 0.08%.
+
+## A14.3 admission smoke, 7 December 2026 (no family value computed)
+
+`a14_3_admit.py` (SHA-256 `0af2005ad154455dc80aa303e0c6ca064db5a350810fd43596006382770ad092`) is this side's admission of
+the CLI and C-CLI runs, written from A10.3/A14.3 and `../a10_3_independent/admit.py` (not from Qdrant's gate code): the
+plan ledger, checksums, gates.json, COMPLETE.json, every work row's panel, policy (`server_cli`) and k, the full grid per
+query, the exhaustive grid point (2,000,000) as known answer, and timed rows forming the same grid. Smoke on the 10
+A14.3 runs complete at the time (CLI S = 1 parts 125–1000, 26364109–15; CLI S = 2 parts 0–375, 26364116–18), on
+MetaCentrum: **all 10 pass**, each with 47,250 work rows and 2,625 known-answer rows, every node AMD EPYC 7543. Output
+`$ROOT/a10-20261202/a14-3-independent-smoke/smoke.json` (SHA-256 `1b1150fcc97094258cc4b8eca60867010a4c94ff44909e2841a11736ee935c3f`).
+The full admission (`--inputs`) checks the 40-run design (CLI and C-CLI: 8, 8 and 4 parts at S = 1, 2, 4) and the query
+coverage; the family is computed only on the complete input list.
