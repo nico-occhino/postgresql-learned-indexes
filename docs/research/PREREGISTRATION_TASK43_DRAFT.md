@@ -208,6 +208,13 @@ HNSW S = 1 whole panel, S = 2 and S = 4 in two 500-query parts each (25 jobs, 24
 recorded and resplit, never extended. Family D-PG, its estimator and thresholds are unchanged; D-PG-CLI is frozen
 separately.
 
+**F-PG query-range parts for an unschedulable cell, author decision 7 December 2026 (before any F-PG primary
+data).** The 1M window plan (`FPG_1M_WINDOW_PLAN_2026-12-07.md`) projects HNSW W1 `ind_0.003` to more than 24 h per
+batch after the 1.5 rule, so no batch-boundary window fits. That cell's windows are additionally split by test-query
+range: each part replays the plan prefix, evaluates its batches for its queries only, and parts are merged per batch
+before analysis, as D-PG/A10.3. Execution only: no knob, cap, panel, gate, family or threshold changes. Other cells may
+use the same split only if a projected window still exceeds 24 h.
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.

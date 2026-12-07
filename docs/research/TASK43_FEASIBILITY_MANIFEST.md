@@ -414,4 +414,9 @@ runtime 26336463, trainer and image hard-linked from `mpg-build1m-0b1a2c6` (byte
 verified; config check on the frontend (dli_best, part 0-250): mode main, set test, batches 1-20, grid to 2,000,000,
 1M W1 plan (`b1521065…`) and corpus present; PBS syntax checked. Planned jobs (8 CPUs, 96 GB, 100 GB SSD per node,
 24 h): DLI-best S = 1 parts 0-250, 250-500, 500-750, 750-1000; DLI-best S = 2 and S = 4 parts of 125; HNSW S = 1 0-1000;
-HNSW S = 2 and S = 4 parts 0-500, 500-1000. 25 jobs. Submission waits for the push of `d221716`.
+HNSW S = 2 and S = 4 parts 0-500, 500-1000. 25 jobs.
+
+**Submitted 7 December 2026** (author: "push and submit"; `d221716`/`6deaa69` pushed). DLI-best S = 1: 26377786
+(0-250), 26377787 (250-500), 26377788 (500-750), 26377789 (750-1000). DLI-best S = 2: 26377790–97 (parts 0-125 …
+875-1000 in order). DLI-best S = 4: 26377798–805 (same order). HNSW S = 1: 26377806 (0-1000). HNSW S = 2: 26377807
+(0-500), 26377808 (500-1000). HNSW S = 4: 26377809 (0-500), 26377810 (500-1000).
