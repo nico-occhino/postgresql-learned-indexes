@@ -54,10 +54,13 @@ file with their hashes when the runs complete. Analyzer code can be written and 
   Stage `$A10/fpg-primary-834d2c8/` (source `834d2c8`).
 - **Outputs (per window or part).** `$A10/fpg-primary-<W>-<arm>-<sets>-b<first>-<last>[-q<start>-<end>]-<job>/`
   with `SHA256SUMS`, `config.json`, `run/<W>/rows.jsonl` (fields: `set`, `batch`, `query`, `budget`, `ids`, `hits`,
-  `k_eff`, `recall`, `excluded`, `index_scored`, `rerank_scored`, `scored_total`, `raw_candidates`, `server_ns`,
+  `recall30_g1`, `k_eff`, `recall`, `excluded`, `index_scored`, `rerank_scored`, `scored_total`, `raw_candidates`, `server_ns`,
   `elapsed_ns`, `cap`), `run/<W>/oracle.jsonl` (PostgreSQL G1 `ids`, `ties`, plan, `exact_agrees_shared_g1`),
   `plans.jsonl`, `batches.jsonl`, `runtime.jsonl`. Windows are merged per batch; a batch appears in exactly one window
   (or, for HNSW W1 `test_ind_0.003` batch 10, in two query-range parts); replay-only batches have no rows.
+- **Hit field.** `recall30_g1` (the G1 hit count, ≤ k_eff) is the field the first analyzer reads; `hits` is the same
+  count (equal in all 172,032 rows of the six 1M timing runs and a 100K CLI rehearsal run, checked 7 December).
+  Per-query recall = `recall30_g1` / `k_eff`.
 - **Independent checks worth doing.** Recompute hits from `ids` against the oracle tie set and k_eff; check
   `index_scored + rerank_scored == scored_total`; the exhaustive known-answer gate at each exhaustive arm's highest
   grid point (HNSW has none, 6 December amendment).
