@@ -1,6 +1,6 @@
 # PostgreSQL results for the shared Q7 filtering fixture
 
-27 November 2026. The [shared fixture](FILTER_FIXTURE_SPEC.md) specifies
+27 November 2026. The [shared fixture](shared_questions/FILTER_FIXTURE_SPEC.md) specifies
 60,000 stored halfvec rows, 32 held-out queries and one seeded integer
 predicate. This report covers PostgreSQL's measurements. A cross-engine
 verdict requires the matching Qdrant run.

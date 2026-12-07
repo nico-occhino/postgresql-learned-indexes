@@ -8,7 +8,7 @@ price heap fetches, materialization, reranking and sorting.
 
 ## Protocol
 
-Use the [shared Q7 fixture](FILTER_FIXTURE_SPEC.md) with the same 60K
+Use the [shared Q7 fixture](shared_questions/FILTER_FIXTURE_SPEC.md) with the same 60K
 stored halfvec inputs, 32 held-out queries and seeded integer ranks.
 This extension evaluates filter ranks ≤6K, 12K, 18K and 30K. Both
 arms ran in one private PostgreSQL 18.6 instance on one WSL host using

@@ -88,4 +88,4 @@ The complete analysis is `SHIFT_MQ_PRIMARY_ANALYSIS.json` in the Windows researc
 
 The verified MQ data clear the workload gate for **Insert-only**. Its scientific question is whether stable growth changes the efficiency trade-off against fixed-centroid IVFFlat and the default HNSW graph. Use measured within-job timings and the HNSW first-point upper-bound rule from the freeze. Complete the remaining descriptive workloads before generalizing the retraining result. Separately, preregister an imbalance-triggered retraining policy before evaluating it on a fresh or held-out Shift stream. Use E1 and E1R as fixed reference policies, and measure training cost, publication delay, discarded work, candidate work and recall.
 
-[Frozen protocol](PREREGISTRATION_R3_REPLICATION.md) · [Submission and validation checkpoints](R3_PRIMARY_CHECKPOINTS.md)
+[Frozen protocol](r3_replication/PREREGISTRATION_R3_REPLICATION.md) · [Submission and validation checkpoints](r3_replication/R3_PRIMARY_CHECKPOINTS.md)

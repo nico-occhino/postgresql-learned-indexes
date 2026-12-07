@@ -85,14 +85,14 @@ rebuild publications. Its heap held 100,000 IDs while the census and
 last captured scan counted 100,135 non-tombstoned postings. The
 failed exhaustive row was never recorded. Neither failed run yields
 a matched-work estimate for Constant-R. The deletion-workload gate
-remains open. [Constant-R failure evidence](DLI_BEST_CONSTANT_R_FAILURE_26074468.md)
+remains open. [Constant-R failure evidence](r3_replication/DLI_BEST_CONSTANT_R_FAILURE_26074468.md)
 
 ## Provenance
 
 - The joint machine-readable job analysis is retained as
   `PG_JOB_RESULTS_ANALYSIS.json` in the 28 November archive. Its SHA-256
   is `6afbf2c746788bcaac33422839be4aa3b3bfc720fdb855130e5a5e8004959461`.
-  The [IDS/OOD report](R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md) pins the
+  The [IDS/OOD report](r3_replication/R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md) pins the
   aggregation script and its inputs.
 
 - Published runner revision `f363072d276de4c35b0196c3b1c633b27b3241a2`.

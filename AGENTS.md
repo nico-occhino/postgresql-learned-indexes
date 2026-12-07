@@ -10,7 +10,7 @@ WSL is the canonical development environment. Codex owns PostgreSQL at
 worktrees for isolated tasks and keep one long-lived clone per project. Run Windows
 compatibility checks in CI or a temporary checkout.
 
-Start from [the current R3 handoff](docs/research/CODEX_HANDOFF_2026-11-24.md).
+Start from [the current R3 handoff](docs/research/handoffs/CODEX_HANDOFF_2026-11-24.md).
 The 22 November Claude Code handoff records the earlier Windows workflow.
 
 ## Research workflow

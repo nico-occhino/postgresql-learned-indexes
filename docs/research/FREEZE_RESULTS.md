@@ -19,31 +19,31 @@ No raw archives were copied during this audit.
 | [`SISAP300K.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/ad8c7e2d5f4ded97aac6ccb2a26af5a2fa0d179e/native/lmi/experiments/SISAP300K.md) | `ad8c7e2d5f4ded97aac6ccb2a26af5a2fa0d179e` | None | Local static halfvec and Float32. |
 | [`SISAP10M_METACENTRUM.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/4c94905742d7f33a8ff8991e0db211bea4aa1e8b/native/lmi/experiments/SISAP10M_METACENTRUM.md) | `4c94905742d7f33a8ff8991e0db211bea4aa1e8b` | 25749156, 25751324 | Static preflight and full-scale run. |
 | [`DLI_FINAL_COMPARISON.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/d4740c96ce2a845bd3809cc187811051922f132f/docs/research/DLI_FINAL_COMPARISON.md) | `d4740c96ce2a845bd3809cc187811051922f132f` | None | Local 300K temporal comparison. |
-| [`DLI_10M_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/612dbebcf62cb562013904870960e397e6fdd739/docs/research/DLI_10M_RESULTS.md) | `612dbebcf62cb562013904870960e397e6fdd739` | 25794264 | Single-level DLI. |
+| [`dli_10m/DLI_10M_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/612dbebcf62cb562013904870960e397e6fdd739/docs/research/dli_10m/DLI_10M_RESULTS.md) | `612dbebcf62cb562013904870960e397e6fdd739` | 25794264 | Single-level DLI. |
 | [`DLI_10M_QUALITY_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/b0e6c11e0617baa402f8d947265158d6cc01c86b/docs/research/DLI_10M_QUALITY_RESULTS.md) | `b0e6c11e0617baa402f8d947265158d6cc01c86b` | 25859979, 25840511, 26041873, 25940234, 26077003, 26077010 | Temporal quality and descriptive space/maintenance. |
-| [`DLI_POSTING_RECLAMATION.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/d4970a543bbf09edc9a8514da29aebae5a18ac54/docs/research/DLI_POSTING_RECLAMATION.md) | `d4970a543bbf09edc9a8514da29aebae5a18ac54` | 25828450, 25840511 | Local controlled reclamation and full-scale failure/success receipts. Check manifest scope before comparison. |
-| [`R3_PILOT_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/cb1831aebf4663fa1cf2a14371a694c1ead1be4c/docs/research/R3_PILOT_RESULTS.md) | `cb1831aebf4663fa1cf2a14371a694c1ead1be4c` | 25889138, 25893679, 25893680 | Historical failed pilot attempts are indexed separately. |
-| [`R3_FIRST_WINDOW_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/67353ce15b3071d8442c866cd2ab9b7c8d308f9d/docs/research/R3_FIRST_WINDOW_RESULTS.md) | `67353ce15b3071d8442c866cd2ab9b7c8d308f9d` | 25998622, 26000095 | Interim checkpoint. Hash from the report. |
+| [`architecture/DLI_POSTING_RECLAMATION.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/d4970a543bbf09edc9a8514da29aebae5a18ac54/docs/research/architecture/DLI_POSTING_RECLAMATION.md) | `d4970a543bbf09edc9a8514da29aebae5a18ac54` | 25828450, 25840511 | Local controlled reclamation and full-scale failure/success receipts. Check manifest scope before comparison. |
+| [`r3_replication/R3_PILOT_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/cb1831aebf4663fa1cf2a14371a694c1ead1be4c/docs/research/r3_replication/R3_PILOT_RESULTS.md) | `cb1831aebf4663fa1cf2a14371a694c1ead1be4c` | 25889138, 25893679, 25893680 | Historical failed pilot attempts are indexed separately. |
+| [`r3_replication/R3_FIRST_WINDOW_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/67353ce15b3071d8442c866cd2ab9b7c8d308f9d/docs/research/r3_replication/R3_FIRST_WINDOW_RESULTS.md) | `67353ce15b3071d8442c866cd2ab9b7c8d308f9d` | 25998622, 26000095 | Interim checkpoint. Hash from the report. |
 | [`R3_INSERT_ONLY_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/7d25cd11774594561de7655549cf3a73c47f6995/docs/research/R3_INSERT_ONLY_RESULTS.md) | `7d25cd11774594561de7655549cf3a73c47f6995` | 25998622, 26041853, 26041859, 26041860, 26041867, 26041873 | Frozen R3 results. Derived JSON hash from the report. |
 | [`R3_SHIFT_MQ_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/eb3381b59ff71e79a461c9223f3b4065fa49045c/docs/research/R3_SHIFT_MQ_RESULTS.md) | `eb3381b59ff71e79a461c9223f3b4065fa49045c` | 25910367, 25940231, 25940232, 25940234 | Confirmatory MQ. Derived JSON hash from the report. |
-| [`R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/b9381fdc285bfdfa7b3e605a73a06accce128fd1/docs/research/R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md) | `b9381fdc285bfdfa7b3e605a73a06accce128fd1` | 26074823, 26074824 | Interim first windows. See the completed descriptive report below. |
-| [`R3_SHIFT_IDS_OOD_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/b9381fdc285bfdfa7b3e605a73a06accce128fd1/docs/research/R3_SHIFT_IDS_OOD_RESULTS.md) | `b9381fdc285bfdfa7b3e605a73a06accce128fd1` | 26074823, 26076991, 26076996, 26077003, 26074824, 26077006, 26077008, 26077010 | Descriptive IDS/OOD. |
+| [`r3_replication/R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/b9381fdc285bfdfa7b3e605a73a06accce128fd1/docs/research/r3_replication/R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md) | `b9381fdc285bfdfa7b3e605a73a06accce128fd1` | 26074823, 26074824 | Interim first windows. See the completed descriptive report below. |
+| [`r3_replication/R3_SHIFT_IDS_OOD_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/b9381fdc285bfdfa7b3e605a73a06accce128fd1/docs/research/r3_replication/R3_SHIFT_IDS_OOD_RESULTS.md) | `b9381fdc285bfdfa7b3e605a73a06accce128fd1` | 26074823, 26076991, 26076996, 26077003, 26074824, 26077006, 26077008, 26077010 | Descriptive IDS/OOD. |
 | [`DLI_IMBALANCE_TRIGGER_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/92e245204af18521ee14319edb914e76bca26845/docs/research/DLI_IMBALANCE_TRIGGER_RESULTS.md) | `92e245204af18521ee14319edb914e76bca26845` | 26000095, 26041878, 26041881, 26041906, 26074473, 26074818, 26074822 | Frozen trigger verdict. Derived JSON hash from the report. |
 | [`DLI_BEST_NATIVE_PILOT_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/b9381fdc285bfdfa7b3e605a73a06accce128fd1/docs/research/DLI_BEST_NATIVE_PILOT_RESULTS.md) | `b9381fdc285bfdfa7b3e605a73a06accce128fd1` | 26074467, 26074469, 26077108 | Three accepted validation jobs. Two failed Constant-R attempts retained separately. |
-| [`DLI_BEST_CONSTANT_R_FAILURE_26074468.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/d56aeff582686fc14a385f84a4b3c398aeee9fe8/docs/research/DLI_BEST_CONSTANT_R_FAILURE_26074468.md) | `d56aeff582686fc14a385f84a4b3c398aeee9fe8` | 26074468 | Failure evidence, excluded from results. |
-| [`DLI_BEST_CONSTANT_R_TID_AUDIT.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/d56aeff582686fc14a385f84a4b3c398aeee9fe8/docs/research/DLI_BEST_CONSTANT_R_TID_AUDIT.md) | `d56aeff582686fc14a385f84a4b3c398aeee9fe8` | 26074838, 26077108 | Failure diagnosis and post-fix acceptance. |
+| [`r3_replication/DLI_BEST_CONSTANT_R_FAILURE_26074468.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/d56aeff582686fc14a385f84a4b3c398aeee9fe8/docs/research/r3_replication/DLI_BEST_CONSTANT_R_FAILURE_26074468.md) | `d56aeff582686fc14a385f84a4b3c398aeee9fe8` | 26074468 | Failure evidence, excluded from results. |
+| [`r3_replication/DLI_BEST_CONSTANT_R_TID_AUDIT.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/d56aeff582686fc14a385f84a4b3c398aeee9fe8/docs/research/r3_replication/DLI_BEST_CONSTANT_R_TID_AUDIT.md) | `d56aeff582686fc14a385f84a4b3c398aeee9fe8` | 26074838, 26077108 | Failure diagnosis and post-fix acceptance. |
 | [`DLI_SUSTAINED_MAINTENANCE_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/578cf1654a576ba9380d33cd5849100b76de1404/docs/research/DLI_SUSTAINED_MAINTENANCE_RESULTS.md) | `578cf1654a576ba9380d33cd5849100b76de1404` | 26001647, 26074419, 26074463, 26074464, 26074465 | Counterbalanced pairs. Derived JSON hash from the report. |
-| [`DLI_SHIFT_TOPOLOGY_REPLAY.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/b706f84d2c446009b4feb502bd6a4c6c4f244e77/docs/research/DLI_SHIFT_TOPOLOGY_REPLAY.md) | `b706f84d2c446009b4feb502bd6a4c6c4f244e77` | 25910367, 25940231, 25940232, 25940234 | Derived diagnostic used local capture ledgers and Qdrant reference. Listed jobs are original PostgreSQL schedule evidence. |
+| [`r3_replication/DLI_SHIFT_TOPOLOGY_REPLAY.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/b706f84d2c446009b4feb502bd6a4c6c4f244e77/docs/research/r3_replication/DLI_SHIFT_TOPOLOGY_REPLAY.md) | `b706f84d2c446009b4feb502bd6a4c6c4f244e77` | 25910367, 25940231, 25940232, 25940234 | Derived diagnostic used local capture ledgers and Qdrant reference. Listed jobs are original PostgreSQL schedule evidence. |
 | [`FILTER_FIXTURE_PG_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/04863dfa39481ffb20603b5a06e582af843bd0c8/docs/research/FILTER_FIXTURE_PG_RESULTS.md) | `04863dfa39481ffb20603b5a06e582af843bd0c8` | None | Local filtering fixture. The report pins raw JSONL SHA-256. |
 | [`Q7_WARM_FILTER_LATENCY.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/8bed7864a1a3b99f2fead4d2c083ebe8156830cf/docs/research/Q7_WARM_FILTER_LATENCY.md) | `8bed7864a1a3b99f2fead4d2c083ebe8156830cf` | None | Local exploratory latency fixture. The report pins the raw archive digest. |
-| [`DLI_10M_SAME_NODE_PROJECTION_1M.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/61b8a9124bb4752c928813db932fa83e5cadf87e/docs/research/DLI_10M_SAME_NODE_PROJECTION_1M.md) | `61b8a9124bb4752c928813db932fa83e5cadf87e` | 25998622, 26041853, 26041859, 26041860, 26041867, 26041873 | Resource projection. No 10.12M same-node run. |
-| [`CLI_PG_REPLICATION_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/84f5f32b204effad372bc42a692cb0cbd61b88fd/docs/research/CLI_PG_REPLICATION_RESULTS.md) | `84f5f32b204effad372bc42a692cb0cbd61b88fd` | 26131252, 26131253, 26132133, 26132134, 26132135, 26131259, 26159685, 26159687, 26159690, 26175253, 26175256, 26131260, 26159686, 26159688, 26159691, 26175254, 26175258, 26131261, 26159684, 26159689, 26175255 | Complete. W1 CLI-I was not run, frozen Option A. |
-| [`CLI_PG_WALLTIME_AUDIT_2026-11-30.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/e652df9a3abf651a0e4907973c8a7ef66965aec3/docs/research/CLI_PG_WALLTIME_AUDIT_2026-11-30.md) | `e652df9a3abf651a0e4907973c8a7ef66965aec3` | 26131252, 26131253, 26132133, 26132134, 26132135, 26131259, 26131260, 26131261, 26159684, 26159685, 26159686, 26159687, 26159688, 26159689, 26159690, 26159691, 26131254, 26131255, 26131258 | Operational audit and three rejected original W2 archives. |
-| [`CLI_PG_W3_CONTINUATION_2026-11-30.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/03c21f36d0b02aa2d32f8bbb4170bc22270ebe43/docs/research/CLI_PG_W3_CONTINUATION_2026-11-30.md) | `03c21f36d0b02aa2d32f8bbb4170bc22270ebe43` | 26159684, 26159685, 26159686, 26159687, 26159688, 26159689, 26159690, 26159691, 26175253, 26175254, 26175255, 26175256, 26175258 | Historical launch record. Final SHA-256 manifest receipts are indexed below. |
-| [`DLI_SCALING_OPTIMIZATION.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/51ebbabaf8eeb565b48bbb214476f4a991510bec/docs/research/DLI_SCALING_OPTIMIZATION.md) | `51ebbabaf8eeb565b48bbb214476f4a991510bec` | 25820777 | Level-four rehearsal and scaling evidence. |
-| [`DLI_BEST_NATIVE_REHEARSAL.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/fd4a7bad3ced79e3ffbb0454b0b7a13250d5135e/docs/research/DLI_BEST_NATIVE_REHEARSAL.md) | `fd4a7bad3ced79e3ffbb0454b0b7a13250d5135e` | 25998622, 25910367 | Local rehearsal from verified source plans; job IDs identify the source plans. |
-| [`CLI_PG_W3_CALIBRATION.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/963188fae9265bf0eb5325aa899af6ca355506ae/docs/research/CLI_PG_W3_CALIBRATION.md) | `963188fae9265bf0eb5325aa899af6ca355506ae` | 26087302 | Bounded timing and correctness calibration. Excluded from primary results. |
-| [`CLI_PG_REPLICATION_READINESS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/9ff0b409cfae0fb834d4f004afdd81f9192de3b8/docs/research/CLI_PG_REPLICATION_READINESS.md) | `9ff0b409cfae0fb834d4f004afdd81f9192de3b8` | 26087302 | Window-runner gate and proposed partition evidence. |
+| [`dli_10m/DLI_10M_SAME_NODE_PROJECTION_1M.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/61b8a9124bb4752c928813db932fa83e5cadf87e/docs/research/dli_10m/DLI_10M_SAME_NODE_PROJECTION_1M.md) | `61b8a9124bb4752c928813db932fa83e5cadf87e` | 25998622, 26041853, 26041859, 26041860, 26041867, 26041873 | Resource projection. No 10.12M same-node run. |
+| [`cli/CLI_PG_REPLICATION_RESULTS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/84f5f32b204effad372bc42a692cb0cbd61b88fd/docs/research/cli/CLI_PG_REPLICATION_RESULTS.md) | `84f5f32b204effad372bc42a692cb0cbd61b88fd` | 26131252, 26131253, 26132133, 26132134, 26132135, 26131259, 26159685, 26159687, 26159690, 26175253, 26175256, 26131260, 26159686, 26159688, 26159691, 26175254, 26175258, 26131261, 26159684, 26159689, 26175255 | Complete. W1 CLI-I was not run, frozen Option A. |
+| [`cli/CLI_PG_WALLTIME_AUDIT_2026-11-30.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/e652df9a3abf651a0e4907973c8a7ef66965aec3/docs/research/cli/CLI_PG_WALLTIME_AUDIT_2026-11-30.md) | `e652df9a3abf651a0e4907973c8a7ef66965aec3` | 26131252, 26131253, 26132133, 26132134, 26132135, 26131259, 26131260, 26131261, 26159684, 26159685, 26159686, 26159687, 26159688, 26159689, 26159690, 26159691, 26131254, 26131255, 26131258 | Operational audit and three rejected original W2 archives. |
+| [`cli/CLI_PG_W3_CONTINUATION_2026-11-30.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/03c21f36d0b02aa2d32f8bbb4170bc22270ebe43/docs/research/cli/CLI_PG_W3_CONTINUATION_2026-11-30.md) | `03c21f36d0b02aa2d32f8bbb4170bc22270ebe43` | 26159684, 26159685, 26159686, 26159687, 26159688, 26159689, 26159690, 26159691, 26175253, 26175254, 26175255, 26175256, 26175258 | Historical launch record. Final SHA-256 manifest receipts are indexed below. |
+| [`architecture/DLI_SCALING_OPTIMIZATION.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/51ebbabaf8eeb565b48bbb214476f4a991510bec/docs/research/architecture/DLI_SCALING_OPTIMIZATION.md) | `51ebbabaf8eeb565b48bbb214476f4a991510bec` | 25820777 | Level-four rehearsal and scaling evidence. |
+| [`r3_replication/DLI_BEST_NATIVE_REHEARSAL.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/fd4a7bad3ced79e3ffbb0454b0b7a13250d5135e/docs/research/r3_replication/DLI_BEST_NATIVE_REHEARSAL.md) | `fd4a7bad3ced79e3ffbb0454b0b7a13250d5135e` | 25998622, 25910367 | Local rehearsal from verified source plans; job IDs identify the source plans. |
+| [`cli/CLI_PG_W3_CALIBRATION.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/963188fae9265bf0eb5325aa899af6ca355506ae/docs/research/cli/CLI_PG_W3_CALIBRATION.md) | `963188fae9265bf0eb5325aa899af6ca355506ae` | 26087302 | Bounded timing and correctness calibration. Excluded from primary results. |
+| [`cli/CLI_PG_REPLICATION_READINESS.md`](https://github.com/nico-occhino/postgresql-learned-indexes/blob/9ff0b409cfae0fb834d4f004afdd81f9192de3b8/docs/research/cli/CLI_PG_REPLICATION_READINESS.md) | `9ff0b409cfae0fb834d4f004afdd81f9192de3b8` | 26087302 | Window-runner gate and proposed partition evidence. |
 
 ## Derived JSON
 
@@ -65,34 +65,34 @@ awaiting analysis. The known absent items are listed below.
 | `DLI_FINAL_COMPARISON.md` | `native/dli/experiments/verified_temporal300k_lmi.json` | `e1a695712744709794f2046e8a634416c76dd56a3d282f09226f3f74c12d7098` | Git at `5150382a47ff` |
 | `DLI_FINAL_COMPARISON.md` | `native/dli/experiments/verified_temporal300k_e1.json` | `953a0a34beec863ba00f217eb73915821bd2e93bc6263f031c1e5c522349c1f4` | Git at `5150382a47ff` |
 | `DLI_FINAL_COMPARISON.md` | `native/dli/experiments/verified_temporal300k_e1r.json` | `ae50eebd2d95dada0d1b4d4acc128e2d48299a04d496e8a5b81eecdcba9bb644` | Git at `5150382a47ff` |
-| `DLI_10M_RESULTS.md` | `native/dli/experiments/verified_dli_full10m.json` | `f710ec46f333dfbbe212740229ce0bccab8803bd5bdaeab9649b59d0b98de2a0` | Git at `5150382a47ff` |
+| `dli_10m/DLI_10M_RESULTS.md` | `native/dli/experiments/verified_dli_full10m.json` | `f710ec46f333dfbbe212740229ce0bccab8803bd5bdaeab9649b59d0b98de2a0` | Git at `5150382a47ff` |
 | `DLI_10M_QUALITY_RESULTS.md` | `native/dli/experiments/verified_temporal_quality10m.json` | `fe0d2621f25a00fcfe6ece09170b0739bea3d5c8d500d55145256ba618123850` | Git at `5150382a47ff` |
 | `DLI_10M_QUALITY_RESULTS.md` | `docs/research/PG_SPACE_MAINTENANCE.json` | `a85722a093bcc1974e34a155166806485d9957189fc0b5beea3880dd79eeaeeb` | Git at `5150382a47ff` |
 | `DLI_10M_QUALITY_RESULTS.md` | `docs/research/DLI_E1_PAGE_FOOTPRINT.json` | `28145848d2dabcadff3b568bdeabc3d61c0385a20b952555ae01c506a203915b` | Git at `5150382a47ff` |
-| `DLI_POSTING_RECLAMATION.md` | `native/dli/experiments/verified_posting_reclamation.json` | `94c11dde2fb8410b3eea2e73e53dda5e16525e8a607f1ed9f1d318823959dfec` | Git at `5150382a47ff` |
-| `DLI_POSTING_RECLAMATION.md` | `native/dli/experiments/verified_temporal_full10m_reclamation.json` | `7db27a1448e51004ee6d7fa279ee3e10d2eb532fdea0c05dbdf01afb11ebe831` | Git at `5150382a47ff` |
-| `R3_PILOT_RESULTS.md` | `native/dli/experiments/verified_r3_pilot.json` | `939f50a05301851d5cb7f27dee1e45b0f11816abb68d229c9ebd11d881c32cb9` | Git at `5150382a47ff` |
-| `R3_FIRST_WINDOW_RESULTS.md` | `INSERT_ONLY_WINDOW_00_ANALYSIS.json` | `1e33672e6b9764e55168e1906725086f04a201c22a54fb111d7fbd112347c100` | Retained analysis, digest recorded in the source report |
+| `architecture/DLI_POSTING_RECLAMATION.md` | `native/dli/experiments/verified_posting_reclamation.json` | `94c11dde2fb8410b3eea2e73e53dda5e16525e8a607f1ed9f1d318823959dfec` | Git at `5150382a47ff` |
+| `architecture/DLI_POSTING_RECLAMATION.md` | `native/dli/experiments/verified_temporal_full10m_reclamation.json` | `7db27a1448e51004ee6d7fa279ee3e10d2eb532fdea0c05dbdf01afb11ebe831` | Git at `5150382a47ff` |
+| `r3_replication/R3_PILOT_RESULTS.md` | `native/dli/experiments/verified_r3_pilot.json` | `939f50a05301851d5cb7f27dee1e45b0f11816abb68d229c9ebd11d881c32cb9` | Git at `5150382a47ff` |
+| `r3_replication/R3_FIRST_WINDOW_RESULTS.md` | `INSERT_ONLY_WINDOW_00_ANALYSIS.json` | `1e33672e6b9764e55168e1906725086f04a201c22a54fb111d7fbd112347c100` | Retained analysis, digest recorded in the source report |
 | `R3_INSERT_ONLY_RESULTS.md` | `INSERT_ONLY_PRIMARY_ANALYSIS.json` | `8b061aefa6ffd96f0a7abcb14a3694890c416391ede701d2d5536e6fbd4cd413` | Retained analysis, digest recorded in the source report |
 | `R3_SHIFT_MQ_RESULTS.md` | `SHIFT_MQ_PRIMARY_ANALYSIS.json` | `39f2a8eb299f51a76f7751247e10d04bbf6daa460eae06d5b18c59fa07dea2c9` | Retained analysis, digest recorded in the source report |
-| `R3_SHIFT_IDS_OOD_RESULTS.md` | `docs/research/R3_SHIFT_IDS_ANALYSIS.json` | `52bde73660d6d0172cbc6d7414aeb548a45266130e77c96eb39a254d56c940f4` | Git at `5150382a47ff` |
-| `R3_SHIFT_IDS_OOD_RESULTS.md` | `docs/research/R3_SHIFT_OOD_ANALYSIS.json` | `18520869df6515369972e5351418d23d65831308eb27c1c296db9b872f211651` | Git at `5150382a47ff` |
+| `r3_replication/R3_SHIFT_IDS_OOD_RESULTS.md` | `docs/research/R3_SHIFT_IDS_ANALYSIS.json` | `52bde73660d6d0172cbc6d7414aeb548a45266130e77c96eb39a254d56c940f4` | Git at `5150382a47ff` |
+| `r3_replication/R3_SHIFT_IDS_OOD_RESULTS.md` | `docs/research/R3_SHIFT_OOD_ANALYSIS.json` | `18520869df6515369972e5351418d23d65831308eb27c1c296db9b872f211651` | Git at `5150382a47ff` |
 | `DLI_IMBALANCE_TRIGGER_RESULTS.md` | `TRIGGER_PRIMARY_ANALYSIS.json` | `ff5d76e9e22b84570d92a08236ebfd8270064eae8b099dbca34c788b840694d1` | Retained analysis, digest recorded in the source report |
 | `DLI_BEST_NATIVE_PILOT_RESULTS.md` | `docs/research/DLI_BEST_NATIVE_PILOT_ANALYSIS.json` | `3e49443296f90c5be3020e42d288b471ba450bf8b2894137c72aa4b4b040f81d` | Git at `5150382a47ff` |
 | `DLI_SUSTAINED_MAINTENANCE_RESULTS.md` | `FIVE_PAIR_ANALYSIS.json` | `cb432d132aded46cb0c48b93bcec2f72bb2bfefc3c3b29a5ca481ae1dec5d943` | Retained analysis, digest recorded in the source report |
-| `DLI_10M_SAME_NODE_PROJECTION_1M.md` | `native/dli/experiments/dli_10m_same_node_projection_1m.json` | `d8303556b82dc592131ffd097b33cac8a029b6e9c3c48e3eae19a7a4fff4194f` | Git at `5150382a47ff` |
-| `CLI_PG_WALLTIME_AUDIT_2026-11-30.md` | `docs/research/CLI_PG_REPLICATION_MANIFEST.json` | `75fbcb8ea729b0437c44dd4b61abf7bfb9167b45a103a3015acec86ef211628f` | Git at `03c21f36d0b0` |
-| `CLI_PG_W3_CONTINUATION_2026-11-30.md` | `docs/research/CLI_PG_W3_EXECUTION_WINDOWS.json` | `0d5bcd491ab6e6477f8a0d3509680f25a40251a5817377ba7b52ed6a2e7ee7f9` | Git at `03c21f36d0b0` |
-| `CLI_PG_W3_CONTINUATION_2026-11-30.md` | `docs/research/CLI_PG_W3_OBSERVED_TIMING.json` | `c34a89db54d69ec84dc5445a645a944abb88f4ffb6ae3fac0742807d94908f1a` | Git at `03c21f36d0b0` |
-| `DLI_SCALING_OPTIMIZATION.md` | `native/dli/experiments/verified_temporal_level4.json` | `d3ccf30368c94fec981713efec5be644f53ba51df3b34f8f07d43aad1b50312e` | Git at `5150382` |
-| `DLI_SCALING_OPTIMIZATION.md` | `native/dli/experiments/verified_temporal_scaling.json` | `e7050fd1a25d510fbdb03258f0f3638971027467c851135c29fd43ef4a59f258` | Git at `5150382` |
-| `CLI_PG_W3_CALIBRATION.md` | `docs/research/CLI_PG_W3_WALLTIME_EVIDENCE.json` | `cc34f32afa8e92510094b58605dc125dc8709ce57bfe1d7fbd8f4e8bc9e4178e` | Git at `03c21f3` |
-| `CLI_PG_W3_CALIBRATION.md` | `docs/research/CLI_PG_SLOW_HOST_PROJECTION.json` | `2c0032d10c639075d7902e5f8ad3459dd3488fbf9bf65159e9a243e6304c04b3` | Git at `03c21f3` |
-| `CLI_PG_REPLICATION_READINESS.md` | `docs/research/CLI_PG_WINDOW_FIXTURE_EVIDENCE.json` | `ceceb1c0cd6d64a47075cfdadf3a0ac0db9a7fb114986b7eaea03c765d21f737` | Git at `03c21f3` |
-| `CLI_PG_REPLICATION_READINESS.md` | `docs/research/CLI_PG_REPLICATION_OPTIONS.json` | `9545019e088b07939abec2b819e4bda1eefda2dc897da48826592ff962bbfd33` | Git at `03c21f3` |
-| `CLI_PG_REPLICATION_RESULTS.md` | `CLI_PG_PRIMARY_ADMISSION.json` | `89933575726c27162d26ac204f3d486b030d4d673a8dd967336ee65994cf46a8` | Git at `84f5f32b204e`; MetaCentrum `postgresql-cli-replication-20261129/analysis-20261201.GxI9rCco/CLI_PG_PRIMARY_ADMISSION.json` |
-| `CLI_PG_REPLICATION_RESULTS.md` | `CLI_PG_W3_BOUNDARY_ANALYSIS.json` | `d387d8bfc60f741abb456fe6c74a4274d778baa2b1f927fa9bfaad373e0a0829` | Git at `84f5f32b204e`; MetaCentrum `postgresql-cli-replication-20261129/analysis-20261201.GxI9rCco/CLI_PG_W3_BOUNDARY_ANALYSIS.json` |
-| `CLI_PG_REPLICATION_RESULTS.md` | `CLI_PG_PRIMARY_ANALYSIS.json` | `d082cf37cf958060187fbf158bf8c8d16a07b49be9cdc362915abdd8b7543edd` | Git at `84f5f32b204e`; MetaCentrum `postgresql-cli-replication-20261129/analysis-20261201.GxI9rCco/CLI_PG_PRIMARY_ANALYSIS.json` |
+| `dli_10m/DLI_10M_SAME_NODE_PROJECTION_1M.md` | `native/dli/experiments/dli_10m_same_node_projection_1m.json` | `d8303556b82dc592131ffd097b33cac8a029b6e9c3c48e3eae19a7a4fff4194f` | Git at `5150382a47ff` |
+| `cli/CLI_PG_WALLTIME_AUDIT_2026-11-30.md` | `docs/research/CLI_PG_REPLICATION_MANIFEST.json` | `75fbcb8ea729b0437c44dd4b61abf7bfb9167b45a103a3015acec86ef211628f` | Git at `03c21f36d0b0` |
+| `cli/CLI_PG_W3_CONTINUATION_2026-11-30.md` | `docs/research/CLI_PG_W3_EXECUTION_WINDOWS.json` | `0d5bcd491ab6e6477f8a0d3509680f25a40251a5817377ba7b52ed6a2e7ee7f9` | Git at `03c21f36d0b0` |
+| `cli/CLI_PG_W3_CONTINUATION_2026-11-30.md` | `docs/research/CLI_PG_W3_OBSERVED_TIMING.json` | `c34a89db54d69ec84dc5445a645a944abb88f4ffb6ae3fac0742807d94908f1a` | Git at `03c21f36d0b0` |
+| `architecture/DLI_SCALING_OPTIMIZATION.md` | `native/dli/experiments/verified_temporal_level4.json` | `d3ccf30368c94fec981713efec5be644f53ba51df3b34f8f07d43aad1b50312e` | Git at `5150382` |
+| `architecture/DLI_SCALING_OPTIMIZATION.md` | `native/dli/experiments/verified_temporal_scaling.json` | `e7050fd1a25d510fbdb03258f0f3638971027467c851135c29fd43ef4a59f258` | Git at `5150382` |
+| `cli/CLI_PG_W3_CALIBRATION.md` | `docs/research/CLI_PG_W3_WALLTIME_EVIDENCE.json` | `cc34f32afa8e92510094b58605dc125dc8709ce57bfe1d7fbd8f4e8bc9e4178e` | Git at `03c21f3` |
+| `cli/CLI_PG_W3_CALIBRATION.md` | `docs/research/CLI_PG_SLOW_HOST_PROJECTION.json` | `2c0032d10c639075d7902e5f8ad3459dd3488fbf9bf65159e9a243e6304c04b3` | Git at `03c21f3` |
+| `cli/CLI_PG_REPLICATION_READINESS.md` | `docs/research/CLI_PG_WINDOW_FIXTURE_EVIDENCE.json` | `ceceb1c0cd6d64a47075cfdadf3a0ac0db9a7fb114986b7eaea03c765d21f737` | Git at `03c21f3` |
+| `cli/CLI_PG_REPLICATION_READINESS.md` | `docs/research/CLI_PG_REPLICATION_OPTIONS.json` | `9545019e088b07939abec2b819e4bda1eefda2dc897da48826592ff962bbfd33` | Git at `03c21f3` |
+| `cli/CLI_PG_REPLICATION_RESULTS.md` | `CLI_PG_PRIMARY_ADMISSION.json` | `89933575726c27162d26ac204f3d486b030d4d673a8dd967336ee65994cf46a8` | Git at `84f5f32b204e`; MetaCentrum `postgresql-cli-replication-20261129/analysis-20261201.GxI9rCco/CLI_PG_PRIMARY_ADMISSION.json` |
+| `cli/CLI_PG_REPLICATION_RESULTS.md` | `CLI_PG_W3_BOUNDARY_ANALYSIS.json` | `d387d8bfc60f741abb456fe6c74a4274d778baa2b1f927fa9bfaad373e0a0829` | Git at `84f5f32b204e`; MetaCentrum `postgresql-cli-replication-20261129/analysis-20261201.GxI9rCco/CLI_PG_W3_BOUNDARY_ANALYSIS.json` |
+| `cli/CLI_PG_REPLICATION_RESULTS.md` | `CLI_PG_PRIMARY_ANALYSIS.json` | `d082cf37cf958060187fbf158bf8c8d16a07b49be9cdc362915abdd8b7543edd` | Git at `84f5f32b204e`; MetaCentrum `postgresql-cli-replication-20261129/analysis-20261201.GxI9rCco/CLI_PG_PRIMARY_ANALYSIS.json` |
 
 ## MetaCentrum archive manifests
 
@@ -195,7 +195,7 @@ awaiting analysis. The known absent items are listed below.
 
 ## CLI recovery and next analysis checkpoint
 
-- [Lifecycle review](CLI_PG_LIFECYCLE_REVIEW.md) covers the W2 repair
+- [Lifecycle review](cli/CLI_PG_LIFECYCLE_REVIEW.md) covers the W2 repair
   and native publication on the replica fixture. The three original W2
   failures remain excluded. All W2 replacement windows were accepted.
 - The 30 November 22:35 CET `pbs_rstat -f` check found no planned
@@ -207,10 +207,10 @@ awaiting analysis. The known absent items are listed below.
 - The registered PostgreSQL analysis and descriptive boundary comparison
   are complete at `84f5f32b204effad372bc42a692cb0cbd61b88fd`. All 21 assigned windows passed.
   Results and archive links are in the table above. The
-  separate [cross-engine CLI comparison](CLI_PG_CROSS_ENGINE_COMPARISON.md)
+  separate [cross-engine CLI comparison](cli/CLI_PG_CROSS_ENGINE_COMPARISON.md)
   uses Qdrant A8 commit `b16249a43`, the shared seed-20261201 panels,
   and the frozen descriptive rules.
-- [Temporal DLI metric scope](DLI_METRIC_SCOPE.md) places L2 and IP
+- [Temporal DLI metric scope](architecture/DLI_METRIC_SCOPE.md) places L2 and IP
   outside the proposed freeze and records the existing pgvector
   controls for both metrics.
 
@@ -220,16 +220,16 @@ The shared W1 labels give a re-run on the same plan (run-to-run
 stability). W2 and W3 peer plans have distinct live-set histories.
 PostgreSQL Option A executes seed 20261201 alone, with repeated
 full-prefix W3 windows providing one plan. The
-[frozen cross-engine addendum](CLI_PG_CROSS_ENGINE_ADDENDUM.md)
+[frozen cross-engine addendum](cli/CLI_PG_CROSS_ENGINE_ADDENDUM.md)
 pins the input audit, eligible arms and descriptive estimands.
 
 Temporal DLI is cosine-only in the 20 December results freeze.
 Qdrant's research-only Euclidean and inner-product LMI build is
-outside the PostgreSQL result scope. [Metric design note](DLI_METRIC_SCOPE.md)
+outside the PostgreSQL result scope. [Metric design note](architecture/DLI_METRIC_SCOPE.md)
 
 ## Completed CLI comparison evidence
 
-[CLI_PG_CROSS_ENGINE_COMPARISON.md](CLI_PG_CROSS_ENGINE_COMPARISON.md)
+[cli/CLI_PG_CROSS_ENGINE_COMPARISON.md](cli/CLI_PG_CROSS_ENGINE_COMPARISON.md)
 at `9c2e2eb2236c2377055ba19c12b16a55d63a0925` contains nine
 matched variant cells and 15 Qdrant E1 cells. PostgreSQL's E1
 cells are unavailable. The verified archive locations and manifest

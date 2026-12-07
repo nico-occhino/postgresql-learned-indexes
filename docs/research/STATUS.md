@@ -34,7 +34,7 @@ check: mode mpg-build, test panel, batch 20, 1M W1 plan present). One node, 8 CP
 26375535 (lists 316; gate in its own measure), HNSW 26375536, CLI 26375537, C-CLI 26375538. Each replays the 1M W1
 plan to batch 20 with the registered memory settings, evaluates the test panel there (knob: first grid point at
 mean G1 recall >= 0.90, C1), stops cleanly and writes F and the snapshot. The capped evaluations use B =
-318,783,488 bytes (`MPG_MEMORY_BASE_B_2026-12-07.md`) and each snapshot's F; they need a separate authorisation.
+318,783,488 bytes (`task43/mpg/MPG_MEMORY_BASE_B_2026-12-07.md`) and each snapshot's F; they need a separate authorisation.
 
 ## M-PG B diagnostic submitted, 7 December 2026 (author decision: B = peak anonymous memory + shared_buffers)
 
@@ -61,7 +61,7 @@ not frozen).
 
 **Complete:** all six full-memory evaluations independently admitted, 1152/1152 consistent query-pass results. DLI-best retry 26375164 exited 0 after 00:02:14; its 12 archive hashes, host/container memory proof, sampling and shutdown passed. Failed launcher attempt 26374549 and cancelled original 26367090 remain disclosed. No further recovery job is needed.
 
-**Measured B:** 246415360 bytes = 235 MiB (DLI-best sampled anonymous+shared peak). All six footprint metadata sums/checksums and evaluated snapshot hashes verified. The operational budget helper blocks because B < configured shared_buffers (256 MiB). No padding or bypass applied. Arithmetic proposals from the unchanged formula are documented in MPG_MEMORY_BASE_REVIEW_2026-12-07.md; all complete caps exceed 256 MiB, minimum 293 MiB, but they are NOT approved caps. They describe the existing 100K validation snapshots, not a 1M result.
+**Measured B:** 246415360 bytes = 235 MiB (DLI-best sampled anonymous+shared peak). All six footprint metadata sums/checksums and evaluated snapshot hashes verified. The operational budget helper blocks because B < configured shared_buffers (256 MiB). No padding or bypass applied. Arithmetic proposals from the unchanged formula are documented in task43/mpg/MPG_MEMORY_BASE_REVIEW_2026-12-07.md; all complete caps exceed 256 MiB, minimum 293 MiB, but they are NOT approved caps. They describe the existing 100K validation snapshots, not a 1M result.
 
 **Author decision:** approve the proposed guard correction (check each complete cap against configured shared_buffers, retaining measured B and the formula), or request a bounded accounting diagnostic. Startup/client headroom and 10-Hz sampling limitations are explicit. M-PG freeze and submission authorization still precede capped evaluations; no capped job submitted. The first read-only budget-tool invocation failed on isolated Python imports before data reads; corrected entrypoint and rerun preserved the same inputs and arithmetic. See the report and derived JSONs for source revisions and hashes.
 
@@ -70,7 +70,7 @@ Work remains isolated on fix/mpg-eval-recovery-20261207; Claude's active researc
 
 ## DLI-best infrastructure retry 26375164 — final B still pending
 
-26374549 failed after one second before measurement. Its missing output prevents a conclusive historical shell trace; a path-string stage-guard defect was independently reproduced in the pinned container using two bind aliases. See MPG_DLI_BEST_LAUNCHER_FAILURE_26374549.md. No accepted evaluation is invalidated.
+26374549 failed after one second before measurement. Its missing output prevents a conclusive historical shell trace; a path-string stage-guard defect was independently reproduced in the pinned container using two bind aliases. See task43/mpg/MPG_DLI_BEST_LAUNCHER_FAILURE_26374549.md. No accepted evaluation is invalidated.
 
 Recorded infrastructure retry 26375164 submitted from pushed 2a171e8b103e510180e5261785addc209aeaa3cd, stage `$ROOT/a10-20261202/mpg-dli-alias-retry-2a171e8/`, input-manifest SHA-256 `1108efebc540f3891db490a14b9dad5d934b19ae7d33922a340f707b214b8d57`. All 13 input hashes passed. Same DLI-best snapshot, knob 7000 and 8 CPUs/96 GB/100 GB scratch/4 h. Launcher compares directory identity, reports its failing line, and PBS stdout/stderr have explicit storage destinations. No measurement policy or native binary changed. Outcome pending. Another failure stops this recovery for author review; no silent further rerun.
 
@@ -97,7 +97,7 @@ Combined small receipt: MPG_FULL_MEMORY_ADMISSIONS_PARTIAL_2026-12-07.json, SHA-
 
 ## M-PG recovery: E1 canary 26374185 submitted — other failed arms held
 
-Codex reconciled Claude's clean checkout and GitHub at 88d5e58, then isolated this repair on `fix/mpg-eval-recovery-20261207`. The active research branch, watcher and existing jobs remain untouched. Five archives (26367089/91/92/93/94) passed checksums; every failure was the same in-container missing-memory-cgroup exception after server startup, before measurement. Details: MPG_EVAL_RECOVERY_2026-12-07.md.
+Codex reconciled Claude's clean checkout and GitHub at 88d5e58, then isolated this repair on `fix/mpg-eval-recovery-20261207`. The active research branch, watcher and existing jobs remain untouched. Five archives (26367089/91/92/93/94) passed checksums; every failure was the same in-container missing-memory-cgroup exception after server startup, before measurement. Details: task43/mpg/MPG_EVAL_RECOVERY_2026-12-07.md.
 
 Corrected E1 rerun 26374185 submitted from pushed b52f515ff0e427eaa9cdf9f22f797795b558f38b; stage `$ROOT/a10-20261202/mpg-eval-recovery-b52f515/`, input-manifest SHA-256 `8d7129140166c7868652a4f1ec7fc621d7bb5e153e7886dcb5f9c90362cebfcf`. Thirteen stage hashes passed. Same E1 snapshot/knob 20000; 8 CPUs, 96 GB, 100 GB scratch, 4 h. This is a documented rerun of 26367089, not a changed treatment. Outcome pending. Host cgroup resolution/read-only bind is checked by identity and exact memory/swap limits before startup. Native binaries remain unchanged.
 
@@ -123,7 +123,7 @@ fixed in `df99d30` / `7b8c617` (pushed). Author authorised the resubmission. Sta
 ## M-PG base results, IVFFlat rerun and full-memory evaluations, 7 December 2026
 
 Base builds 26364623–28: E1, DLI-best, HNSW, CLI, C-CLI passed (F and snapshots in
-`TASK43_MEMORY_DISTRIBUTED_CLI_ENGINEERING.md`); IVFFlat 26364625 stopped on the exhaustive G1 gate (cause: the
+`task43/TASK43_MEMORY_DISTRIBUTED_CLI_ENGINEERING.md`); IVFFlat 26364625 stopped on the exhaustive G1 gate (cause: the
 operator class ranks by the negative inner product of normalised float16 vectors). Author decision: IVFFlat gated in
 its own measure. **Rerun:** 26365951 (IVFFlat, rerun of 26364625), stage `$ROOT/a10-20261202/mpg-1a143cb/` (source
 `1a143cb`, pushed; inputs verified). **Knobs** (batch 20, validation, C1 integer rule): E1 20,000 (0.9073), DLI-best
@@ -162,7 +162,7 @@ requests (coverage measured, not gated). The 20 December D-PG gate is met.
 set. E1, DLI-best, CLI and C-CLI bracket 0.90 everywhere on the independent sets; HNSW never brackets and IVFFlat does
 not at small s, because the fixed cap with iterative scans fills L whatever the knob. Author amendment required before
 any test row. Correlated reruns 26364099–101 submitted (authorised). Details and the 1M cost projection:
-[verdict](FPG_REHEARSAL_VERDICT_2026-12-07.md).
+[verdict](task43/fpg/FPG_REHEARSAL_VERDICT_2026-12-07.md).
 
 ## F-PG CLI rehearsal, correlated reruns and M-PG cgroup probe submitted, 6 December 2026
 
@@ -251,7 +251,7 @@ order (relaxed_order recommended), and the HNSW coverage gate (against exact sea
 
 ## F-PG held — validation-wide HNSW diagnostic preparation
 
-26336710 failed before graph construction due to the full-corpus/100K-payload shape mismatch; seven archive hashes passed. Fixed and regression-tested. No ordering conclusion is available from it. Author now requests all validation sets before any policy decision. The expanded diagnostic covers 21 snapshots, 64 queries/set, W1 eight sets and W2 five sets, both modes on the same graph. Stop counters are built only into a separate diagnostic runtime. See FPG_HNSW_VALIDATION_DIAGNOSTIC.md. No rehearsal or primary submitted; approved settings and coverage gate remain unchanged.
+26336710 failed before graph construction due to the full-corpus/100K-payload shape mismatch; seven archive hashes passed. Fixed and regression-tested. No ordering conclusion is available from it. Author now requests all validation sets before any policy decision. The expanded diagnostic covers 21 snapshots, 64 queries/set, W1 eight sets and W2 five sets, both modes on the same graph. Stop counters are built only into a separate diagnostic runtime. See task43/fpg/FPG_HNSW_VALIDATION_DIAGNOSTIC.md. No rehearsal or primary submitted; approved settings and coverage gate remain unchanged.
 
 
 ## HNSW ordering diagnostic 26336710 submitted — F-PG still stopped
@@ -263,7 +263,7 @@ Both scan modes use the same newly built serial HNSW graph and the identical W1 
 
 ## ACTION: F-PG stopped on HNSW coverage — author decision needed
 
-**Failed:** timing rerun 26336570, exit 1 after 00:01:36. Runtime startup succeeded. W1 batch 0 val_cor_0.01, query 0: HNSW strict_order at ef_search=1000 returned 9,939 of cap 10,000 and omitted oracle IDs 5238, 8178, 9686. Named control_idx scan confirmed. All 14 archive hashes passed; shutdown preceded hashing. No timing projection, rehearsal or primary acceptance; no retry submitted. See FPG_TIMING_FAILURE_26336570.md and its derived JSON (SHA-256 ae64fbc5915d41f2b96a078c10f0ce81d72e49772a7aa6917b5dece7eb1d3364).
+**Failed:** timing rerun 26336570, exit 1 after 00:01:36. Runtime startup succeeded. W1 batch 0 val_cor_0.01, query 0: HNSW strict_order at ef_search=1000 returned 9,939 of cap 10,000 and omitted oracle IDs 5238, 8178, 9686. Named control_idx scan confirmed. All 14 archive hashes passed; shutdown preceded hashing. No timing projection, rehearsal or primary acceptance; no retry submitted. See task43/fpg/FPG_TIMING_FAILURE_26336570.md and its derived JSON (SHA-256 ae64fbc5915d41f2b96a078c10f0ce81d72e49772a7aa6917b5dece7eb1d3364).
 
 **Decision needed:** preserve the stop, or authorize a diagnostic/policy amendment. strict_order can suppress later-discovered closer candidates, but the log cannot isolate the cause of these three omissions. Cap already equals the live population. No setting, threshold or gate changed. Runtime build/smoke remain passed, including CLI/C-CLI. The 15 December F-PG primary target now depends on this decision; no complete measured runtime projection exists. M-PG/D-PG preparation remains independent under existing gates. No PostgreSQL job remains running from this milestone.
 
@@ -284,7 +284,7 @@ Both scan modes use the same newly built serial HNSW graph and the identical W1 
 
 ## Cluster build PASS — smoke 26336500 queued
 
-**Completed:** batch build 26336463 exited 0 after 1m03s. All output hashes and the 75-file binary receipt passed admission; PostgreSQL 18.6/glibc 2.43 confirmed, native GLIBC symbols recorded. Combined vector.so matches the manual runtime byte for byte. Full batch artifact set and receipt are in `FPG_CLUSTER_RUNTIME_26336463.md` and the small tracked JSON; raw runtime/logs remain on MetaCentrum, read-only.
+**Completed:** batch build 26336463 exited 0 after 1m03s. All output hashes and the 75-file binary receipt passed admission; PostgreSQL 18.6/glibc 2.43 confirmed, native GLIBC symbols recorded. Combined vector.so matches the manual runtime byte for byte. Full batch artifact set and receipt are in `task43/fpg/FPG_CLUSTER_RUNTIME_26336463.md` and the small tracked JSON; raw runtime/logs remain on MetaCentrum, read-only.
 
 **Queued:** smoke 26336500, 8 CPUs/96 GB/20 GB scratch/15 min. It uses the batch-built runtime and pinned trainer, tests all native components including CLI/C-CLI and streamed E2E, and stops its server before checksums. Seven stage hashes passed. No primary data or timing rerun submitted yet.
 
@@ -293,7 +293,7 @@ Both scan modes use the same newly built serial HNSW graph and the identical W1 
 
 ## Runtime gate passed interactively — batch build 26336463 submitted
 
-**Completed:** interactive session 26336124 (1 of 3 authorised), exit 0, 12m44s. PostgreSQL 18.6, combined counters/DLI-best/CLI/C-CLI loaded. Four-arm 2K exact SQL, CLI/C-CLI publication, streamed 96-request/48-coverage gate and header relocation passed. Server stopped, checksums verified and archived evidence read-only. See `FPG_INTERACTIVE_RUNTIME_26336124.md` for fixes, binary hashes and limits. Old header-path failure is resolved through pg_config/PGXS; intermediate linker/source-bundle/copy diagnostics are disclosed.
+**Completed:** interactive session 26336124 (1 of 3 authorised), exit 0, 12m44s. PostgreSQL 18.6, combined counters/DLI-best/CLI/C-CLI loaded. Four-arm 2K exact SQL, CLI/C-CLI publication, streamed 96-request/48-coverage gate and header relocation passed. Server stopped, checksums verified and archived evidence read-only. See `task43/fpg/FPG_INTERACTIVE_RUNTIME_26336124.md` for fixes, binary hashes and limits. Old header-path failure is resolved through pg_config/PGXS; intermediate linker/source-bundle/copy diagnostics are disclosed.
 
 **Submitted:** batch build 26336463 from sealed/pushed fb0db9a; its outcome is pending. This is the newly manually validated build stage, with two batch retries authorised by the latest instruction. No production experiment uses the manual debugging archive. Smoke and timing will use the verified batch-built runtime.
 
@@ -326,7 +326,7 @@ These are engineering target intervals, **not measured job walltime projections*
 
 **Author action needed for the shared build:** additional attempt 26333986 failed after successful configure/Bison generation: relocated Perl cannot find File::Compare and FindBin. The one-job exception is exhausted; build stage stopped, no additional runtime job submitted. The runtime cannot yet admit smoke/timing or the new CLI arms.
 
-**Independent work progressed as requested:** M-PG cgroup v1/v2 observations and cap rejection, heap/index/CLI-selector size inventory, and distributed CLI/C-CLI per-request native score parsing with coordinator fan-out accounting. Nineteen memory/accounting tests and fifteen node/bootstrap tests passed (34 total). Scratch discovery now handles the observed PBS server suffix and rejects ambiguous allocations. No native memory/distributed measurements or jobs were run. The author-requested CLI/C-CLI draft scope is recorded in `PREREGISTRATION_TASK43_DRAFT.md`; see `TASK43_MEMORY_DISTRIBUTED_CLI_ENGINEERING.md` for implemented code and remaining gates.
+**Independent work progressed as requested:** M-PG cgroup v1/v2 observations and cap rejection, heap/index/CLI-selector size inventory, and distributed CLI/C-CLI per-request native score parsing with coordinator fan-out accounting. Nineteen memory/accounting tests and fifteen node/bootstrap tests passed (34 total). Scratch discovery now handles the observed PBS server suffix and rejects ambiguous allocations. No native memory/distributed measurements or jobs were run. The author-requested CLI/C-CLI draft scope is recorded in `task43/PREREGISTRATION_TASK43_DRAFT.md`; see `task43/TASK43_MEMORY_DISTRIBUTED_CLI_ENGINEERING.md` for implemented code and remaining gates.
 
 **Next:** complete base-memory/cache proof and native CLI shard maintenance fixtures once a suitable runtime exists; keep the two-node deadline at 20 December and primary data behind each author freeze. Current runtime source overlay lacks the CLI AM, so a separate verified integration milestone is required. A10.3 remains closed; A13 remains deferred. No unrelated or Qdrant job was touched.
 
@@ -342,7 +342,7 @@ Prior failures and stop-rule evidence remain preserved. Smoke/timing remain gate
 
 ## STOP RULE — F-PG build retry 2 failed; author action required
 
-**Needed:** author approval to reopen the build stage for one additional build with the diagnosed Bison data-path correction. No further build, smoke or timing submission is authorised by the exhausted retry allowance. See `FPG_BUILD_STOP_26333980.md`.
+**Needed:** author approval to reopen the build stage for one additional build with the diagnosed Bison data-path correction. No further build, smoke or timing submission is authorised by the exhausted retry allowance. See `task43/fpg/FPG_BUILD_STOP_26333980.md`.
 
 **Stopped:** 26333980 exited 2 after 27 seconds. PostgreSQL configure passed; compilation failed because relocated Bison tried `/usr/share/bison/m4sugar/m4sugar.m4`. A tiny in-container grammar-generation diagnostic passed with explicit `BISON_PKGDATADIR` and `M4` paths; the recipe is corrected, but no full rebuild has run. The two build retries are exhausted. All attempts/stages/logs are retained, and no primary data exist.
 
@@ -378,14 +378,14 @@ Prior failures and stop-rule evidence remain preserved. Smoke/timing remain gate
 
 ## Latest preparation — cluster-native F-PG runtime
 
-**Blocked before smoke/timing sealing:** the exact R3 Ubuntu image is pinned and runs on the frontend, but contains no PostgreSQL or compiler. Fakeroot provisioning failed because the site disallows user namespaces. A source-only build recipe and 15-minute smoke script are drafted; a pinned unprivileged toolchain/sysroot and source packages are still required. No runtime was built and no new binary hashes are claimed. See `FPG_CLUSTER_RUNTIME_READINESS.md`.
+**Blocked before smoke/timing sealing:** the exact R3 Ubuntu image is pinned and runs on the frontend, but contains no PostgreSQL or compiler. Fakeroot provisioning failed because the site disallows user namespaces. A source-only build recipe and 15-minute smoke script are drafted; a pinned unprivileged toolchain/sysroot and source packages are still required. No runtime was built and no new binary hashes are claimed. See `task43/fpg/FPG_CLUSTER_RUNTIME_READINESS.md`.
 
 **Running:** no new build, smoke or timing job submitted. The manifest now explicitly marks 26327337 failed and its next timing attempt as a rerun. A10.3 remains closed. The new smoke and timing stages are not ready for author approval until the cluster build provides real hashes. No push has been made.
 
 
 ## Latest gate — F-PG timing 26327337 FAILED before PostgreSQL startup
 
-**Blocked:** the timing job exited 1 after two seconds because the WSL-packaged PostgreSQL runtime requires GLIBC_2.43, unavailable on the compute node. All stage and native binary checksums passed; no database, filtered query or training ran, so no projection is available. See `FPG_TIMING_FAILURE_26327337.md`. The failure archive and original stage are preserved.
+**Blocked:** the timing job exited 1 after two seconds because the WSL-packaged PostgreSQL runtime requires GLIBC_2.43, unavailable on the compute node. All stage and native binary checksums passed; no database, filtered query or training ran, so no projection is available. See `task43/fpg/FPG_TIMING_FAILURE_26327337.md`. The failure archive and original stage are preserved.
 
 **Prepared:** a matching Ubuntu-container launcher correction, following the accepted R3 pattern. Shell syntax passed; cluster runtime/trainer preflight and a newly pinned stage are still required before a retry. **Author action after preparation:** authorise the corrected push and one retry. No automatic retry was submitted. No PostgreSQL study job remains running from this submission. M-PG, D-PG and A13 stay deferred; the 11 December driver checkpoint is still in force.
 
@@ -399,7 +399,7 @@ Purpose: both shared 100K validation plans, batches 0–1, first validation quer
 
 ## Current checkpoint — 7 December 2026: native F-PG path passed locally
 
-**Running:** no new PostgreSQL job submitted. **A10.3 closed** with accepted agreement. **F-PG:** the small native validation fixture passed both W1/W2, three batches, four arms, two selectivities, W2 deletes and trained temporal publication. All 96 requests passed eligibility/accounting; 48 high-work coverage checks passed. Attempt 1 failed on unsupported fixture HNSW ef_search=2048; the corrected attempt used 1000 in a new database. Both attempts remain recorded in `FPG_NATIVE_E2E_2026-12-07.md`. The original runtime is unchanged and the temporary cluster is removed.
+**Running:** no new PostgreSQL job submitted. **A10.3 closed** with accepted agreement. **F-PG:** the small native validation fixture passed both W1/W2, three batches, four arms, two selectivities, W2 deletes and trained temporal publication. All 96 requests passed eligibility/accounting; 48 high-work coverage checks passed. Attempt 1 failed on unsupported fixture HNSW ef_search=2048; the corrected attempt used 1000 in a new database. Both attempts remain recorded in `task43/fpg/FPG_NATIVE_E2E_2026-12-07.md`. The original runtime is unchanged and the temporary cluster is removed.
 
 **Author action:** review and authorise pushing source `60c6545` plus the new evidence commits, then one short 100K timing job (8 CPUs, 96 GB, 100 GB scratch, 4 h). Stage `$ROOT/a10-20261202/pg-fpg-timing-60c6545/` is checksummed, read-only and unsubmitted; it cannot be submitted until its source revision is pushed. This is projection-only, not the complete 100K rehearsal. No primary submission is ready.
 
@@ -408,7 +408,7 @@ Purpose: both shared 100K validation plans, batches 0–1, first validation quer
 
 ## Current checkpoint — 7 December 2026: F-PG driver integration
 
-**Running:** no new PostgreSQL job submitted in this checkpoint. **A10.3 CLOSED:** the author accepted the independent agreement from job 26326767, 19/19 admissions and 552 numeric checks with maximum relative difference 3.15e-14. See `A10_3_INDEPENDENT_READINESS_2026-12-06.md`; the schema-only comparator correction remains disclosed. No further A10.3 work is pending.
+**Running:** no new PostgreSQL job submitted in this checkpoint. **A10.3 CLOSED:** the author accepted the independent agreement from job 26326767, 19/19 admissions and 552 numeric checks with maximum relative difference 3.15e-14. See `independent_checks/A10_3_INDEPENDENT_READINESS_2026-12-06.md`; the schema-only comparator correction remains disclosed. No further A10.3 work is pending.
 
 **F-PG active:** the accepted 6K trained-publication/restart gate is complete. A validation-only shared-plan driver now joins four-arm replay, temporal maintenance, filtered cohort verification, exact PostgreSQL oracle, named scan audits, warm-up, separate index/rerank counters and a fail-closed high-work candidate-coverage check. This new integration has not yet run against the shared 100K plans and is not a ready rehearsal stage. Offline tests are recorded in the driver progress note. No primary rows have been read.
 
@@ -419,7 +419,7 @@ Purpose: both shared 100K validation plans, batches 0–1, first validation quer
 
 ## Current checkpoint — 6 December 2026: F-PG combined local gate
 
-**F-PG:** The author-approved iterative-scan amendment is committed before any 100K filtered rows were read. One disposable PostgreSQL 18.6/pgvector 0.8.7 combined build from pinned DLI-best and Task 4.3 counter commits passed the native filtered-request test and a four-arm 2K post-filter exact-top-30 fixture. Named EXPLAIN plans and raw-candidate counts for HNSW off/strict, IVFFlat relaxed, E1 and DLI-best are archived in small tracked JSON; see [combined-build note](TASK43_COMBINED_BUILD_2026-12-06.md). The first single-branch attempt failed on missing counter and `track_live` and remains recorded. The copied runtime and private cluster were removed; the original runtime hash was unchanged.
+**F-PG:** The author-approved iterative-scan amendment is committed before any 100K filtered rows were read. One disposable PostgreSQL 18.6/pgvector 0.8.7 combined build from pinned DLI-best and Task 4.3 counter commits passed the native filtered-request test and a four-arm 2K post-filter exact-top-30 fixture. Named EXPLAIN plans and raw-candidate counts for HNSW off/strict, IVFFlat relaxed, E1 and DLI-best are archived in small tracked JSON; see [combined-build note](task43/fpg/TASK43_COMBINED_BUILD_2026-12-06.md). The first single-branch attempt failed on missing counter and `track_live` and remains recorded. The copied runtime and private cluster were removed; the original runtime hash was unchanged.
 
 **Still blocked:** The 100K F-PG end-to-end runner, trained E1/DLI-best maintenance wiring, complete gold/coverage gate, immutable stage and resource projection remain outstanding. The draft PBS script must not be submitted. Input source hashes are pinned in `TASK43_FEASIBILITY_INPUT_PINS.json`. No Task 4.3 job was submitted. M-PG base B/cgroup proof and D-PG two-node feasibility follow F-PG; the proposed D-PG gate date is 20 December, subject to freeze.
 
@@ -432,7 +432,7 @@ Purpose: both shared 100K validation plans, batches 0–1, first validation quer
 
 **A10.3 independent analysis:** Family D analyzer committed locally, with seven synthetic known answers (including disjoint query-part merge) and an admitted HNSW S=1/S=2 pipeline smoke passing. The smoke used 128 resamples, produced the two HNSW scale rows and marked the other 16 fixed-family cells `not run`; it is not a primary result. Full 10,000-resample analysis waits for the admitted `a10_3_inputs.json` and peer agreement. See [independent analyzer](a10_3_independent/README.md).
 
-**F-PG filtering:** the author approved the fixed cross-arm candidate cap, PostgreSQL `<=>` rerank, all-score work accounting and fail-closed 100K coverage gate on 5 December, before F-PG primary data. Four pure cap tests and two SQL contract checks pass. An isolated PostgreSQL integration test for the new post-candidate filter/rerank path was added but skipped because no disposable research runtime is configured in this checkout. The full 100K runner, E1/DLI-best maintenance wiring and verified release stage remain missing; its draft PBS script must not be submitted. See [protocol](PREREGISTRATION_TASK43_DRAFT.md) and [job plan](TASK43_JOB_PLAN_2026-12-05.md).
+**F-PG filtering:** the author approved the fixed cross-arm candidate cap, PostgreSQL `<=>` rerank, all-score work accounting and fail-closed 100K coverage gate on 5 December, before F-PG primary data. Four pure cap tests and two SQL contract checks pass. An isolated PostgreSQL integration test for the new post-candidate filter/rerank path was added but skipped because no disposable research runtime is configured in this checkout. The full 100K runner, E1/DLI-best maintenance wiring and verified release stage remain missing; its draft PBS script must not be submitted. See [protocol](task43/PREREGISTRATION_TASK43_DRAFT.md) and [job plan](task43/TASK43_JOB_PLAN_2026-12-05.md).
 
 **M-PG memory:** measured base B, charged-page-cache and cgroup enforcement job, and immutable cap table are outstanding. No memory evaluation has been submitted; exact cap computation has local unit evidence only.
 
@@ -442,29 +442,29 @@ Purpose: both shared 100K validation plans, batches 0–1, first validation quer
 
 ## Current checkpoint — 5 December 2026: C1 retry and Task 4.3 feasibility review
 
-**Completed:** Primary-only C1 interval retry `26301624` (4 CPUs, 96 GiB, 4 h) exited 0 and matched the corrected primary HNSW point and intervals within `2.55e-16` relative difference. First job `26296594` agreed on A12/A9 but disagreed on primary CI endpoints because the independent checker restarted a bootstrap stream. All three groups now agree; both attempts remain documented in [C1/A12 evidence](C1_A12_INDEPENDENT_2026-12-05.md).
+**Completed:** Primary-only C1 interval retry `26301624` (4 CPUs, 96 GiB, 4 h) exited 0 and matched the corrected primary HNSW point and intervals within `2.55e-16` relative difference. First job `26296594` agreed on A12/A9 but disagreed on primary CI endpoints because the independent checker restarted a bootstrap stream. All three groups now agree; both attempts remain documented in [C1/A12 evidence](independent_checks/C1_A12_INDEPENDENT_2026-12-05.md).
 
-**Completed:** Independent A11–A8 recount retry `26301355` exited 0 and matched all four integer groups; first job `26296632` failed before reading rows because its wrapper used the submission directory. See [recount evidence](A11_A8_RECOUNT_2026-12-05.md). PBS stage-out reported a stdout/stderr warning; the stage-local derived JSON and checksum are present.
+**Completed:** Independent A11–A8 recount retry `26301355` exited 0 and matched all four integer groups; first job `26296632` failed before reading rows because its wrapper used the submission directory. See [recount evidence](independent_checks/A11_A8_RECOUNT_2026-12-05.md). PBS stage-out reported a stdout/stderr warning; the stage-local derived JSON and checksum are present.
 
-**Blocked from submission:** PostgreSQL Task 4.3 has three resource-correct PBS script drafts and pinned Qdrant 100K smoke plans, but the end-to-end PostgreSQL 100K filtered runner, measured-base memory runner, and two-node server/query/stop driver are not yet stage-sealed or gate-tested. No Task 4.3 job was submitted. See [job plan](TASK43_JOB_PLAN_2026-12-05.md). Author action: none until the scripts become executable and their input stage is independently checked; then feasibility submissions require authorisation.
+**Blocked from submission:** PostgreSQL Task 4.3 has three resource-correct PBS script drafts and pinned Qdrant 100K smoke plans, but the end-to-end PostgreSQL 100K filtered runner, measured-base memory runner, and two-node server/query/stop driver are not yet stage-sealed or gate-tested. No Task 4.3 job was submitted. See [job plan](task43/TASK43_JOB_PLAN_2026-12-05.md). Author action: none until the scripts become executable and their input stage is independently checked; then feasibility submissions require authorisation.
 
 ## Current checkpoint — 4 December 2026: boundary census
 
-**Completed:** PBS worker-launch preflight 26281356 passed on two distinct nodes, with both logs and all input/output hashes verified. The first job 26281341 failed because both chunks landed on one host; the successful infrastructure retry used scatter placement. See [feasibility manifest](TASK43_FEASIBILITY_MANIFEST.md). This is not the PostgreSQL 100K gate.
+**Completed:** PBS worker-launch preflight 26281356 passed on two distinct nodes, with both logs and all input/output hashes verified. The first job 26281341 failed because both chunks landed on one host; the successful infrastructure retry used scatter placement. See [feasibility manifest](task43/TASK43_FEASIBILITY_MANIFEST.md). This is not the PostgreSQL 100K gate.
 
-**Running:** W3 named-panel coverage supplement 26281570 (one CPU, 32 GiB, four-hour limit). The earlier immutable stages miss mq/ids/ood; see [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
+**Running:** W3 named-panel coverage supplement 26281570 (one CPU, 32 GiB, four-hour limit). The earlier immutable stages miss mq/ids/ood; see [boundary census](independent_checks/BOUNDARY_CENSUS_2026-12-04.md).
 
-**Failed:** A8 primary path-coverage supplement 26281419 reached 60/60 entries but exited 1 on the same JSON serialization defect; its partial output is unusable. See [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
+**Failed:** A8 primary path-coverage supplement 26281419 reached 60/60 entries but exited 1 on the same JSON serialization defect; its partial output is unusable. See [boundary census](independent_checks/BOUNDARY_CENSUS_2026-12-04.md).
 
-**Blocked:** exact-0.90 census 26281211 exited 1 during JSON serialization after scanning its inputs; its truncated output is unusable. The fix passed four tests, but no full retry is authorized under the stop rule. A8 and W3 supplements remain running and use the earlier serializer. No aggregate counts are available. See [boundary census](BOUNDARY_CENSUS_2026-12-04.md).
+**Blocked:** exact-0.90 census 26281211 exited 1 during JSON serialization after scanning its inputs; its truncated output is unusable. The fix passed four tests, but no full retry is authorized under the stop rule. A8 and W3 supplements remain running and use the earlier serializer. No aggregate counts are available. See [boundary census](independent_checks/BOUNDARY_CENSUS_2026-12-04.md).
 
-**Completed:** Constant-R frozen analysis and independent check remain documented below. The A12 independent comparison and threshold rounding discrepancy are in [the review](A12_INDEPENDENT_REVIEW_2026-12-04.md).
+**Completed:** Constant-R frozen analysis and independent check remain documented below. The A12 independent comparison and threshold rounding discrepancy are in [the review](independent_checks/A12_INDEPENDENT_REVIEW_2026-12-04.md).
 
-**Engineering:** Shared-plan filtered result eligibility now rejects dead, duplicate, out-of-range and predicate-failing IDs; seven G1/eligibility unit tests pass. It still needs integration with the 100K rehearsal driver. See [eligibility fixture](TASK43_FILTER_ELIGIBILITY.md).
+**Engineering:** Shared-plan filtered result eligibility now rejects dead, duplicate, out-of-range and predicate-failing IDs; seven G1/eligibility unit tests pass. It still needs integration with the 100K rehearsal driver. See [eligibility fixture](task43/fpg/TASK43_FILTER_ELIGIBILITY.md).
 
-**Engineering:** A fail-closed process I/O snapshot and delta helper now separates PostgreSQL read bytes from major fault events; eight local memory/accounting tests pass. See [process I/O evidence](TASK43_PROCESS_IO.md). Complete process-set discovery, cgroup enforcement and measured B remain open.
+**Engineering:** A fail-closed process I/O snapshot and delta helper now separates PostgreSQL read bytes from major fault events; eight local memory/accounting tests pass. See [process I/O evidence](task43/TASK43_PROCESS_IO.md). Complete process-set discovery, cgroup enforcement and measured B remain open.
 
-**Engineering:** The PBS worker-bootstrap primitives now select one nodefile rank per host, produce separated argument vectors and retain per-host worker logs; nine local tests pass. See [bootstrap evidence](TASK43_PBSDSH_BOOTSTRAP.md). Coordinator integration and the two-node PostgreSQL gate remain open.
+**Engineering:** The PBS worker-bootstrap primitives now select one nodefile rank per host, produce separated argument vectors and retain per-host worker logs; nine local tests pass. See [bootstrap evidence](task43/dpg/TASK43_PBSDSH_BOOTSTRAP.md). Coordinator integration and the two-node PostgreSQL gate remain open.
 
 **Blocked:** Task 4.3 remains a draft pending the validation-selected grids, immutable stage and the engineering gates below. No main runs are authorized. The canonical 0.90 estimator is an author decision; no estimator was changed.
 
@@ -472,13 +472,13 @@ Purpose: both shared 100K validation plans, batches 0–1, first validation quer
 
 ## Current checkpoint — 4 December 2026
 
-**Completed:** The author accepted the Constant-R pre-data build deviation with disclosure. The three gated primary windows were analyzed; an independent raw-row check verified all 21 snapshot 50K means and the paired bootstraps. Results are in [R3_CONSTANT_R_RESULTS.md](R3_CONSTANT_R_RESULTS.md). The accepted limitation on linker, flags and libraries remains documented.
+**Completed:** The author accepted the Constant-R pre-data build deviation with disclosure. The three gated primary windows were analyzed; an independent raw-row check verified all 21 snapshot 50K means and the paired bootstraps. Results are in [r3_replication/R3_CONSTANT_R_RESULTS.md](r3_replication/R3_CONSTANT_R_RESULTS.md). The accepted limitation on linker, flags and libraries remains documented.
 
-**Completed:** author-authorized two-node network-only preflight 26277091 passed with exit 0, both peer records and verified checksums. The first run left peer telemetry empty and its retry failed because PBS parsed the worker shell option; both remain documented. See [manifest](TASK43_FEASIBILITY_MANIFEST.md). This is not the 100K PostgreSQL gate.
+**Completed:** author-authorized two-node network-only preflight 26277091 passed with exit 0, both peer records and verified checksums. The first run left peer telemetry empty and its retry failed because PBS parsed the worker shell option; both remain documented. See [manifest](task43/TASK43_FEASIBILITY_MANIFEST.md). This is not the 100K PostgreSQL gate.
 
-**In progress:** A combined DLI-best plus counter prototype passed isolated consolidation, proportional-allocation and counter fixtures; a separate fault build passed controlled consolidation, VACUUM, allocation and recycle recovery checks. Full 100K and concurrency gates remain. See [combined-build evidence](TASK43_DLI_BEST_COMBINED_BUILD.md). Task 4.3 protocol and engineering continue. The draft specifies fixed-budget DLI filtering, memory caps and a research coordinator; it is not ready to freeze until validation-selected grids and immutable stage configuration are specified. The shared-plan reader, binary Float16/payload loader, fail-closed HNSW/IVFFlat shard-batch replay, named-plan gate, deterministic merge, PBS allocation checks and research HNSW scan-counter prototype have local tests. The 100K-corpus smoke plan replay validates all W1/W2 ledgers for one, two and four shards; W2 has 10K live rows. These components do not yet constitute a runnable primary or 100K rehearsal.
+**In progress:** A combined DLI-best plus counter prototype passed isolated consolidation, proportional-allocation and counter fixtures; a separate fault build passed controlled consolidation, VACUUM, allocation and recycle recovery checks. Full 100K and concurrency gates remain. See [combined-build evidence](task43/TASK43_DLI_BEST_COMBINED_BUILD.md). Task 4.3 protocol and engineering continue. The draft specifies fixed-budget DLI filtering, memory caps and a research coordinator; it is not ready to freeze until validation-selected grids and immutable stage configuration are specified. The shared-plan reader, binary Float16/payload loader, fail-closed HNSW/IVFFlat shard-batch replay, named-plan gate, deterministic merge, PBS allocation checks and research HNSW scan-counter prototype have local tests. The 100K-corpus smoke plan replay validates all W1/W2 ledgers for one, two and four shards; W2 has 10K live rows. These components do not yet constitute a runnable primary or 100K rehearsal.
 
-**Blocked:** A strict 1,000-row filtered fixture found an index-order inversion against exact cosine in both HNSW and IVFFlat (29/30 at r<5000); the default indexed exhaustive gate remains failed. Explicit overfetch plus exact reranking repaired the small fixture for all three methods, but has not established 100K candidate coverage or an accepted experimental policy. See [the fixture finding](TASK43_FILTERED_FIXTURE_FINDING.md). Research-only HNSW and IVFFlat scan-local distance-call counters passed counted-support-function fixtures, including iterative scans. A backend-local executor wrapper and index counters were combined in a scoped shard-request prototype: single-instance HNSW, IVFFlat and buffer-only DLI fixtures passed, as did a two-instance HNSW merge smoke using the accounted coordinator entry point. Actual-plan proof for each request, filtering, security and timing effects still need review; complete benchmark request accounting is not established. Local two-instance HNSW and buffer-only temporal DLI coordinator smokes passed on 400 synthetic rows; the production network shard transport, trained DLI-best and complete per-request work gates, PBS 2-node feasibility script, memory-base measurement and cgroup enforcement gate remain to be implemented or validated. Exact B+fF budget rounding and cgroup-v1 limit checks have passing unit tests; B has not been measured. Whole-node allocation must fit the authorized per-job resource limits. No primary jobs have been submitted in this checkpoint.
+**Blocked:** A strict 1,000-row filtered fixture found an index-order inversion against exact cosine in both HNSW and IVFFlat (29/30 at r<5000); the default indexed exhaustive gate remains failed. Explicit overfetch plus exact reranking repaired the small fixture for all three methods, but has not established 100K candidate coverage or an accepted experimental policy. See [the fixture finding](task43/fpg/TASK43_FILTERED_FIXTURE_FINDING.md). Research-only HNSW and IVFFlat scan-local distance-call counters passed counted-support-function fixtures, including iterative scans. A backend-local executor wrapper and index counters were combined in a scoped shard-request prototype: single-instance HNSW, IVFFlat and buffer-only DLI fixtures passed, as did a two-instance HNSW merge smoke using the accounted coordinator entry point. Actual-plan proof for each request, filtering, security and timing effects still need review; complete benchmark request accounting is not established. Local two-instance HNSW and buffer-only temporal DLI coordinator smokes passed on 400 synthetic rows; the production network shard transport, trained DLI-best and complete per-request work gates, PBS 2-node feasibility script, memory-base measurement and cgroup enforcement gate remain to be implemented or validated. Exact B+fF budget rounding and cgroup-v1 limit checks have passing unit tests; B has not been measured. Whole-node allocation must fit the authorized per-job resource limits. No primary jobs have been submitted in this checkpoint.
 
 **Author action:** None for the authorized network preflight. Author freeze and separate authorization are required before main jobs.
 
@@ -488,7 +488,7 @@ Purpose: both shared 100K validation plans, batches 0–1, first validation quer
 0, passed archive checksum verification and reproduced their independent
 validator reports byte for byte. Cleanup audits, named plans, known
 answers and brackets passed; the last prefix required one successful
-cleanup retry. See [gate evidence](R3_CONSTANT_R_GATE_RESULTS.md).
+cleanup retry. See [gate evidence](r3_replication/R3_CONSTANT_R_GATE_RESULTS.md).
 No Constant-R performance analysis has been conducted in this checkpoint.
 
 **In progress:** the independently implemented A10 analyzer is being
@@ -506,7 +506,7 @@ correctness or integrity gate, the author directed cancellation of the
 later two; do not resubmit without authorization.
 
 **Complete:** all eight Shift IDS/OOD independent validator replays match
-the archived validation reports; see [results](R3_SHIFT_IDS_OOD_RESULTS.md).
+the archived validation reports; see [results](r3_replication/R3_SHIFT_IDS_OOD_RESULTS.md).
 The A10 independent smoke analyzer is in progress. No author action is
 currently required.
 
@@ -530,7 +530,7 @@ stage `stage-r3-constant-cee9ea3.WwUYSMeq`; deployment manifest SHA-256
 stage vector binary SHA-256
 `d12671f7fe2226f318474f65d1bd2190285f963600619293c7cf9c1bf5e32164`.
 The local pre-data gate used a separate rebuild; see
-[R3 Constant-R pre-data gate](R3_CONSTANT_R_PREDATA_GATE.md).
+[R3 Constant-R pre-data gate](r3_replication/R3_CONSTANT_R_PREDATA_GATE.md).
 
 
 ## Current A9.6e checkpoint — 2026-12-02
@@ -595,7 +595,7 @@ the post-fix archive validates. The 10.12M projection is still above
   ordinary VACUUM. Audited cleanup reconciled all 100,000 IDs before
   publication, and the new gate and recovery tests passed. The native
   binary is byte-identical to the prior release.
-- [Full TID audit and immutable receipt](DLI_BEST_CONSTANT_R_TID_AUDIT.md).
+- [Full TID audit and immutable receipt](r3_replication/DLI_BEST_CONSTANT_R_TID_AUDIT.md).
   The original 26074468 and 26074838 failures remain preserved.
 
 
@@ -619,13 +619,13 @@ Each job replays the complete prefix and measures its assigned window.
 - Maintenance amendment 77ca994 is complete. All five pairs were
   accepted as reported at `578cf1654a576ba9380d33cd5849100b76de1404`.
 - Both Q4 router export copies verified again; Qdrant acknowledges
-  receipt. [Router handoff](Q4_ROUTER_EXPORT.md)
+  receipt. [Router handoff](shared_questions/Q4_ROUTER_EXPORT.md)
 - The 10.12M projection regenerated byte-for-byte from the 21
   accepted Insert-only snapshots (42.90 h central, 48.38 h stress,
   each with contingency). It fails the 40 h admission gate. No job
-  submitted. [Projection](DLI_10M_SAME_NODE_PROJECTION_1M.md)
-- [Trigger V2](PREREGISTRATION_TRIGGER_V2.md) and
-  [Q10/Q11 feasibility](SCALE_SPEC_PG_REVIEW.md) are drafts pending
+  submitted. [Projection](dli_10m/DLI_10M_SAME_NODE_PROJECTION_1M.md)
+- [Trigger V2](trigger/PREREGISTRATION_TRIGGER_V2.md) and
+  [Q10/Q11 feasibility](shared_questions/SCALE_SPEC_PG_REVIEW.md) are drafts pending
   peer/author review and freeze. Qdrant has no active V2 draft at its
   published checkpoint.
 - Qdrant's manifest at `5850fdbd44a1eb19ba61728e04b0cd19a07e7b84`
@@ -653,7 +653,7 @@ its training time, below the 50% recovery criterion.
 [Trigger results](DLI_IMBALANCE_TRIGGER_RESULTS.md) No new jobs were
 submitted during this status check. See the
 [DLI-best pilot report](DLI_BEST_NATIVE_PILOT_RESULTS.md) and the
-[IDS/OOD first-window report](R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md) for
+[IDS/OOD first-window report](r3_replication/R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md) for
 scoring work, recall, storage and paired comparisons.
 
 ## 2026-11-27
@@ -668,7 +668,7 @@ scoring work, recall, storage and paired comparisons.
 - Qdrant 26075041 exited 0 with JSON `pass=false`. Qdrant 26075063
   passed its v1 checks using host PSI and probe-process I/O. These
   scopes are declared separately from per-cgroup metrics.
-  [Pins and comparison](SCALE_SPEC_REVIEW.md)
+  [Pins and comparison](shared_questions/SCALE_SPEC_REVIEW.md)
 
 
 ### 21:43 scale retry and shard comparison
@@ -678,14 +678,14 @@ scoring work, recall, storage and paired comparisons.
   3,732,938,752 B to 8,192 B on targeted eviction. Its memory-only
   limit event counter stayed at zero. PBS reported a combined
   memory-plus-swap limit diagnostic. The v2 gate remains failed.
-  [Evidence and pins](SCALE_SPEC_REVIEW.md)
+  [Evidence and pins](shared_questions/SCALE_SPEC_REVIEW.md)
 - The exact Q11 shard membership check passed against the author's
   pinned Qdrant manifest. No benchmark runs or freeze.
 
 
 ### 21:36 scale preflight and Constant-R checkpoint
 
-- [PostgreSQL scale-spec review](SCALE_SPEC_REVIEW.md) records the proposed
+- [PostgreSQL scale-spec review](shared_questions/SCALE_SPEC_REVIEW.md) records the proposed
   amendments, verified I1 shard membership and the P0 stop. The one-node
   job exited 1 after two seconds. No effective `memory.max` was visible,
   and the file test was never started. The original P0 manifest verifies
@@ -731,7 +731,7 @@ full-run memory requirement or the split between process and page cache.
 
 ### 20:28 checkpoint
 
-- [Constant-R failure](DLI_BEST_CONSTANT_R_FAILURE_26074468.md) preserved
+- [Constant-R failure](r3_replication/DLI_BEST_CONSTANT_R_FAILURE_26074468.md) preserved
   and verified. Batch 11 had 100,000 heap-live IDs and 100,130
   non-tombstoned index postings. The treatment did not start.
 - The five-pair maintenance analysis found higher unlocked writer p99 in
@@ -765,12 +765,12 @@ Every submission has an immutable stage and scheduler receipt. The
 per-job PostgreSQL count was checked before each release. Qdrant jobs do
 not count toward the cap. Trigger 15–17 and 18–19 await available slots.
 
-- [Q4 router export](Q4_ROUTER_EXPORT.md) contains 12 original LMI1 files
+- [Q4 router export](shared_questions/Q4_ROUTER_EXPORT.md) contains 12 original LMI1 files
   for six snapshots, including exact publication and live-ID hashes.
-- [10.12M resource decision](DLI_10M_SAME_NODE_PROJECTION_1M.md) is on hold.
+- [10.12M resource decision](dli_10m/DLI_10M_SAME_NODE_PROJECTION_1M.md) is on hold.
 - [Q7 exploratory warm timings](Q7_WARM_FILTER_LATENCY.md) found exact
   faster at all four tested selectivities, even where routing scored less.
-- [Trigger interim cost](DLI_TRIGGER_INTERIM_COST.md) documents 12/13/110
+- [Trigger interim cost](trigger/DLI_TRIGGER_INTERIM_COST.md) documents 12/13/110
   fits for E1/trigger/E1R and separates recorded CPU from trainer wall time.
 
 ### Evening scheduler checkpoint
@@ -800,7 +800,7 @@ not count toward the cap. Trigger 15–17 and 18–19 await available slots.
   shared run. PostgreSQL subsequently passed 1,792 captures and 128
   exhaustive matches in [the Q7 fixture](FILTER_FIXTURE_PG_RESULTS.md).
   The synthesis now uses Q1–Q9. The 10.12M walltime exception
-  has a separate [dated amendment](DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
+  has a separate [dated amendment](dli_10m/DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
 - The 6fa07d2 filtering milestone is published on the planner branch.
   DLI-best engineering is on engineering/dli-best-20261127 based on that
   commit. Native milestone 9fc5b7d passed consolidation, threshold
@@ -809,7 +809,7 @@ not count toward the cap. Trigger 15–17 and 18–19 await available slots.
   byte-for-byte. All three validation-only rehearsals passed, with
   5,760 validated rows and complete full-search recall against exact
   stored-halfvec gold. The release template is verified on MetaCentrum.
-  [DLI-best release evidence](DLI_BEST_NATIVE_REHEARSAL.md).
+  [DLI-best release evidence](r3_replication/DLI_BEST_NATIVE_REHEARSAL.md).
 
 | Job name | Batches | PBS ID |
 |---|---|---|
@@ -851,7 +851,7 @@ not count toward the cap. Trigger 15–17 and 18–19 await available slots.
   to the Windows Research-Results directory 2026-11-27-pg-accepted-windows.
   Each copied manifest matched the WSL archive and every listed hash passed.
 - [Cross-engine synthesis](CROSS_ENGINE_SYNTHESIS.md) and
-  [10.12M protocol](PREREGISTRATION_DLI_10M_SAME_NODE.md) published.
+  [10.12M protocol](dli_10m/PREREGISTRATION_DLI_10M_SAME_NODE.md) published.
   The preliminary 27.46 h stress proxy including contingency already exceeds
   the cap before IVFFlat training and control evaluation.
 
@@ -915,7 +915,7 @@ Both GitHub branch tips matched their local SHAs after a normal fast-forward pus
   bytes in WSL. Reproduced the Qdrant-only +0.53809524 pp known-answer
   contrast. The tested analyzer retains the HNSW first-point upper
   bound and requires all six PostgreSQL windows. See
-  [the analysis preparation](R3_INSERT_ONLY_ANALYSIS.md).
+  [the analysis preparation](r3_replication/R3_INSERT_ONLY_ANALYSIS.md).
 - **Running checks:** Insert-only job 25998622 had reached E1 batch 4
   and trigger job 26000095 had reached E1R batch 1. Both first windows
   still lacked completion archives, so no additional jobs were released.
@@ -926,7 +926,7 @@ Both GitHub branch tips matched their local SHAs after a normal fast-forward pus
   157,896 timed rows. It made no threshold-triggered retraining decision.
   Both archives were verified on storage and in WSL. Later windows remain
   pending the next-step discussion. See
-  [the first-window results](R3_FIRST_WINDOW_RESULTS.md).
+  [the first-window results](r3_replication/R3_FIRST_WINDOW_RESULTS.md).
 
 ## Task 4.3 input and plan-gate evidence — 4 December
 

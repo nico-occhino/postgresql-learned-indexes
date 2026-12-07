@@ -39,7 +39,7 @@ buffer tail. It has never measured query quality at 10M. This run adds that meas
   113K, 160K, 226K, 320K, 640K (the Qdrant 10M grid).
 - **Routing policy:** the native temporal scan's fixed rule (within-level softmax × aⁱ⁻¹
   with one-based i, buffer priority 1, equal priorities by level then bucket), which is
-  Sommerová's code rule and Qdrant's `mdn_code` (docs/research/SOMMEROVA_CODE_FIDELITY.md).
+  Sommerová's code rule and Qdrant's `mdn_code` (docs/research/architecture/SOMMEROVA_CODE_FIDELITY.md).
 - **Work** = candidates scored per query (`scored` in the native trace; Qdrant's
   `scored_total`). Buffer work is bounded above by the 191 buffered rows.
 - **Target and interpolation:** mean test Recall@30 = 0.90 vs official gold; the mean
@@ -88,7 +88,7 @@ Let W_PG = PostgreSQL E1 work at target, W_Q = Qdrant E1 `mdn_code` work at targ
   exact SQL latency; default planner choice.
 
 No Qdrant-vs-PostgreSQL latency ratio is computed: timer boundaries, hardware and cache
-protocols differ (docs/research/STATIC_CROSS_ENGINE_COMPARABILITY.md).
+protocols differ (docs/research/static/STATIC_CROSS_ENGINE_COMPARABILITY.md).
 
 ## 5. Interpretation limits stated in advance
 

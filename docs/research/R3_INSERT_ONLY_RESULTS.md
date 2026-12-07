@@ -63,4 +63,4 @@ They do not measure graph spill or full-corpus bulk build.
 - The separate same-node 10.12M experiment still requires a complete
   updated projection within the author's 40 h admission bound.
 
-[Frozen analysis guide](R3_INSERT_ONLY_ANALYSIS.md)
+[Frozen analysis guide](r3_replication/R3_INSERT_ONLY_ANALYSIS.md)

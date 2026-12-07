@@ -230,7 +230,7 @@ results on the retained seed.
 ## 6. Staging and walltime
 
 The recommended single-seed design is **option A** in the
-[readiness report](CLI_PG_REPLICATION_READINESS.md) and its
+[readiness report](cli/CLI_PG_REPLICATION_READINESS.md) and its
 [machine-readable manifest](CLI_PG_REPLICATION_OPTIONS.json).
 The manifest SHA-256 is
 `9545019e088b07939abec2b819e4bda1eefda2dc897da48826592ff962bbfd33`.
@@ -241,7 +241,7 @@ B retains MQ and costs 192 node-hours across 11 windows with a
 replays from batch 0 through its last batch, and evaluates exactly
 the inclusive range in the manifest. The merged independent
 receipts must cover each kept batch exactly once. The local
-[window gate](CLI_PG_REPLICATION_READINESS.md#local-window-runner-gate)
+[window gate](cli/CLI_PG_REPLICATION_READINESS.md#local-window-runner-gate)
 passed for CLI, CLI-I and C-CLI.
 
 The stage is immutable and sourced from an advertised pushed
@@ -259,7 +259,7 @@ gate receipt are required before launch.
 ## A1. Killed-arm and incomplete-window rule — approved 30 November 2026
 
 The author approved the prospective rule proposed in
-[the walltime audit](CLI_PG_WALLTIME_AUDIT_2026-11-30.md)
+[the walltime audit](cli/CLI_PG_WALLTIME_AUDIT_2026-11-30.md)
 at `e652df9a3abf651a0e4907973c8a7ef66965aec3`. It applies
 to remaining windows. The frozen cohorts, estimands,
 thresholds and independent gates retain their definitions.

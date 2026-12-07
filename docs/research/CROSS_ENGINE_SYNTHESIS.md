@@ -53,7 +53,7 @@ routers and publication timing. [Shift MQ results](R3_SHIFT_MQ_RESULTS.md)
 The first descriptive IDS/OOD windows (batches 0–4) yield paired
 retraining gains of +2.59 and +2.68 pp in PostgreSQL, versus +2.79 and
 +2.64 pp in Qdrant at nominal 50K. The other windows are required for
-the full descriptive report. [First-window analysis](R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md)
+the full descriptive report. [First-window analysis](r3_replication/R3_SHIFT_IDS_OOD_FIRST_WINDOWS.md)
 
 ## Q3. Insert-only and Constant-R
 
@@ -94,7 +94,7 @@ curve or decompose scoring work under deletes. The PostgreSQL
 primary HNSW control covers Insert-only. We therefore have no
 PostgreSQL measurement of HNSW graph degradation under deletes.
 [pgvector HNSW insertion](https://github.com/pgvector/pgvector/blob/f37c13f68b57d2c3472b2214fbcff699d6d34876/src/hnswinsert.c#L696)
-[PostgreSQL R3 pilot](R3_PILOT_RESULTS.md)
+[PostgreSQL R3 pilot](r3_replication/R3_PILOT_RESULTS.md)
 
 ## Q4. Snapshot parity
 
@@ -113,10 +113,10 @@ replay, PG-schedule replay (117 matching publication targets/populations)
 and PG-router replay. PostgreSQL has now exported the exact original
 LMI1 payloads from both schedules at batches 10–12, with all live-ID
 and publication hashes checked. Qdrant acknowledged the export. The reciprocal import and logit check
-remain pending. [Router export](Q4_ROUTER_EXPORT.md) This snapshot is
+remain pending. [Router export](shared_questions/Q4_ROUTER_EXPORT.md) This snapshot is
 consistent with a publication-timing effect. Residual batch-10 gaps need
 separate examination of router fitting and selected buckets.
-[Topology replay](DLI_SHIFT_TOPOLOGY_REPLAY.md)
+[Topology replay](r3_replication/DLI_SHIFT_TOPOLOGY_REPLAY.md)
 
 ## Q5. Imbalance trigger
 
@@ -145,7 +145,7 @@ explain the publication and model differences between engines.
 Qdrant's report is pinned at `5850fdbd44a1eb19ba61728e04b0cd19a07e7b84`,
 SHA-256 `74d250c04b4496c92d4b99e92a0b1505b488c1109b4721717a06052a560561a9`.
 [PostgreSQL trigger results](DLI_IMBALANCE_TRIGGER_RESULTS.md) ·
-[Unfrozen V2 draft](PREREGISTRATION_TRIGGER_V2.md)
+[Unfrozen V2 draft](trigger/PREREGISTRATION_TRIGGER_V2.md)
 
 ## Q6. Maintenance under load
 
@@ -172,7 +172,7 @@ kernel, so the exact historical mechanism remains unverified.
 Qdrant's own k-means path gave about 0.05% run-to-run variation in its
 C-CLI/E1 work ratio on the same-plan W1 pair. That agreement concerns
 matched-recall work, and does not quantify PostgreSQL's state variation.
-[PostgreSQL replay diagnosis](CLI_PG_CCLI_REPLAY_DIAGNOSIS.md)
+[PostgreSQL replay diagnosis](cli/CLI_PG_CCLI_REPLAY_DIAGNOSIS.md)
 [Qdrant A8](https://github.com/nico-occhino/qdrant/blob/b16249a43c1afe59add421d33d4062a85d9e2799/research/dli/final_benchmark/RESULTS_A8_CLI.md)
 
 ## Q7. Filtering
@@ -181,7 +181,7 @@ matched-recall work, and does not quantify PostgreSQL's state variation.
 seeded integer predicates at 0.1%, 1%, 10% and 50%, and each engine's own
 exact stored-representation top-30. Record recall, underfill, scored work
 and predicate enumeration, plus shared work/recall summaries where defined.
-[Fixture spec](FILTER_FIXTURE_SPEC.md)
+[Fixture spec](shared_questions/FILTER_FIXTURE_SPEC.md)
 
 **Status and results.** On the frozen PG fixture, routed R@30 at 50K
 was 90.31%, 99.38%, 99.90% and 100% as selectivity rose from 0.1% to 50%.
@@ -231,14 +231,14 @@ in DLI-best at batch 4. The controlled local replay reproduced
 runner adds a logged, bounded VACUUM follow-up before publication and
 keeps the original exhaustive gate. Post-fix job 26077108 is queued;
 neither its full delete result nor a frozen R3 Constant-R result is
-available. [TID audit](DLI_BEST_CONSTANT_R_TID_AUDIT.md)
+available. [TID audit](r3_replication/DLI_BEST_CONSTANT_R_TID_AUDIT.md)
 Insert-only and Shift passed their gates.
 Work ratios versus E1 at 0.90 validation recall were 0.9014 on Insert-only
-and 0.8815 (MQ), 0.7788 (IDS), 0.7066 (OOD) on Shift. [PostgreSQL pilot results](DLI_BEST_NATIVE_PILOT_RESULTS.md) [Failure evidence](DLI_BEST_CONSTANT_R_FAILURE_26074468.md) Directional
+and 0.8815 (MQ), 0.7788 (IDS), 0.7066 (OOD) on Shift. [PostgreSQL pilot results](DLI_BEST_NATIVE_PILOT_RESULTS.md) [Failure evidence](r3_replication/DLI_BEST_CONSTANT_R_FAILURE_26074468.md) Directional
 agreement cannot yet be assessed. Qdrant pilot report revision
 34dbeffd7517c829f305c7887859a9544de7c867 and SHA-256
 e956d72fbcb8f7347514abbd0f33bdf71ed1be1a852857c5c195812d7df9899d.
-[PostgreSQL release rehearsal](DLI_BEST_NATIVE_REHEARSAL.md)
+[PostgreSQL release rehearsal](r3_replication/DLI_BEST_NATIVE_REHEARSAL.md)
 
 ## Q9. Final benchmark
 
@@ -250,9 +250,9 @@ at Qdrant revision 34dbeffd7517c829f305c7887859a9544de7c867, SHA-256
 f55bf2117aa19538be046748ba5c8b485871b775228db153fa4bddce5350f1c6.
 Qdrant reports that its final campaign is running independently. There is no agreed final
 same-question estimate or verdict yet. The conditional native PostgreSQL
-10.12M comparator has its own [protocol](PREREGISTRATION_DLI_10M_SAME_NODE.md)
-and [dated resource amendment](DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
-The [updated projection](DLI_10M_SAME_NODE_PROJECTION_1M.md) is 42.90 h
+10.12M comparator has its own [protocol](dli_10m/PREREGISTRATION_DLI_10M_SAME_NODE.md)
+and [dated resource amendment](dli_10m/DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
+The [updated projection](dli_10m/DLI_10M_SAME_NODE_PROJECTION_1M.md) is 42.90 h
 including contingency, above the 40 h admission gate.
 
 ## Q10. Memory budget (draft)
@@ -267,7 +267,7 @@ charging and eviction on the same node with an 8 GiB cap and a
 memory-plus-swap limit hits and zero sampled OOM kills in the file
 probe. Host PSI and process I/O have different scope from cgroup
 v2 metrics. The v2 protocol remains unmet and no Q10 benchmark
-or PostgreSQL two-node P0 was run. [Pinned draft, review and P0 evidence](SCALE_SPEC_REVIEW.md)
+or PostgreSQL two-node P0 was run. [Pinned draft, review and P0 evidence](shared_questions/SCALE_SPEC_REVIEW.md)
 
 ## Q11. Distributed scale (draft)
 
@@ -276,9 +276,9 @@ stable shards on one, two or four nodes. PostgreSQL's local shard gate
 verified all final I1 IDs and published sorted u64 LE hashes. All four
 sizes and hashes match the pinned Qdrant manifest exactly. PostgreSQL's two-node preflight was not
 submitted after the enforcement stop. No placement or scale results
-exist. [Membership and coordinator proposal](SCALE_SPEC_REVIEW.md)
+exist. [Membership and coordinator proposal](shared_questions/SCALE_SPEC_REVIEW.md)
 
-[PostgreSQL feasibility for Q10/Q11](SCALE_SPEC_PG_REVIEW.md)
+[PostgreSQL feasibility for Q10/Q11](shared_questions/SCALE_SPEC_PG_REVIEW.md)
 
 ## CLI comparison under the frozen addendum
 
@@ -294,4 +294,4 @@ Qdrant's interval spans zero. Exploratory C-CLI lowers observed
 scoring work in all five matched C-CLI panels. Same-plan PostgreSQL E1 is
 unavailable. The report retains the peer-only E1 comparisons,
 both engines' gold conventions and the maintenance evidence.
-[Descriptive CLI comparison](CLI_PG_CROSS_ENGINE_COMPARISON.md)
+[Descriptive CLI comparison](cli/CLI_PG_CROSS_ENGINE_COMPARISON.md)

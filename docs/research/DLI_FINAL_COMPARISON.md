@@ -6,12 +6,12 @@ probes its buffered Recall@10 was 0.942 and its drained result was 0.858 on
 The independent oracle, named plans and archive checks passed.
 The full-scale single-level run completed with 2,520 observations and 24
 plan checks. Draining took 4h 37m and generated a 14.97 GiB WAL LSN delta.
-See the [10.12M results](DLI_10M_RESULTS.md) for the scope and resource evidence.
+See the [10.12M results](dli_10m/DLI_10M_RESULTS.md) for the scope and resource evidence.
 
 The original Qdrant 300K run and its revised post-update run stay distinct.
 Qdrant's original pre-update Recall@10/30 was 0.7625/0.7253. The first
 post-update panel used exact fallback across all 100 queries. The later
-rerun used learned search in all 100. See DYNAMIC_EXPERIMENT_PROTOCOL.md
+rerun used learned search in all 100. See dli_10m/DYNAMIC_EXPERIMENT_PROTOCOL.md
 and qdrant_dynamic_300k_reference.json for benchmark revisions and hashes.
 
 ## Local SISAP23 300K PostgreSQL controls
@@ -151,4 +151,4 @@ exhaustive SQL comparisons. The first level-four publication took
 reservation. The full 10.12M experiment remains pending a resource and
 recovery decision. The rehearsal establishes neither 10M recall nor
 latency at a tunable ANN operating point.
-[Resource plan](DLI_10M_RESOURCE_PLAN.md)
+[Resource plan](dli_10m/DLI_10M_RESOURCE_PLAN.md)
