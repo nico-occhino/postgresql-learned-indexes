@@ -1,0 +1,64 @@
+"""Deterministic synthetic plan for a local D-PG main rehearsal (no real data, no results).
+
+    python -m native.dli.experiments.make_dpg_main_fixture OUTPUT_DIR
+
+An unfiltered insert-only plan in the A10 layout: 8,000 rows over 3 batches (5,000 + 1,500 + 1,500), a 6-query `test`
+set (no stored gold: D-PG computes its own global oracle), no payload fields (main mode uses zero payloads).
+Writes OUTPUT_DIR/{corpus.f16, W1/plan.json, base.json}; base.json holds the plan/corpus pins for a main config.
+"""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+
+import numpy as np
+
+from native.dli.experiments.r3_validation import id_digest
+
+ROWS, QUERIES = 8000, 6
+
+
+def build(root):
+    root.mkdir()
+    rng = np.random.default_rng(20261207)
+    vectors = np.zeros((ROWS, 768), dtype="<f2")
+    vectors[:, :32] = rng.normal(size=(ROWS, 32)).astype("<f2")
+    corpus = root / "corpus.f16"
+    vectors.tofile(corpus)
+    directory = root / "W1"
+    directory.mkdir()
+    files = {}
+
+    def put(name, data):
+        path = directory / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        files[name] = sha256(data).hexdigest()
+
+    queries = np.zeros((QUERIES, 768), dtype="<f4")
+    queries[:, :32] = rng.normal(size=(QUERIES, 32))
+    put("test.queries.f32", queries.tobytes())
+    live, batches = set(), []
+    for batch, (lo, hi) in enumerate([(1, 5001), (5001, 6501), (6501, ROWS + 1)]):
+        inserts = list(range(lo, hi))
+        live.update(inserts)
+        prefix = f"batch_{batch:02d}/"
+        put(prefix + "insert.u32", np.array(inserts, dtype="<u4").tobytes())
+        put(prefix + "delete.u32", b"")
+        batches.append({"index": batch, "inserts": len(inserts), "deletes": 0, "live_count": len(live),
+                        "live_sha256": id_digest(live),
+                        "sets": {"test": {"queries": "test.queries.f32", "n": QUERIES}}})
+    plan = {"synthetic_fixture": True, "scenario": "insert_only", "rows": ROWS, "seed": 20261207,
+            "batches": batches, "files": files}
+    path = directory / "plan.json"
+    path.write_text(json.dumps(plan, indent=2) + "\n")
+    base = {"synthetic_fixture": True, "mode": "main", "set": "test", "eval_batches": [1, 2], "threads": 4,
+            "plan": {"path": str(path.resolve()), "sha256": sha256(path.read_bytes()).hexdigest()},
+            "corpus": str(corpus.resolve()), "corpus_sha256": sha256(corpus.read_bytes()).hexdigest()}
+    (root / "base.json").write_text(json.dumps(base, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    build(parser.parse_args().output)
