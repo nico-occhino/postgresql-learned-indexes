@@ -28,3 +28,28 @@ Exit 1. Python 3.12.15, NumPy 1.26.4; the six known-answer tests passed in the j
   alone as attempt 2.
 
 These hashes are committed before any Qdrant A14 output is opened.
+
+## Comparison with the Qdrant outputs (opened after the hashes above were committed)
+
+**A14.4 (Family F-CLI): AGREE.** Peer `A14_4.json` (job 26364106; its archive SHA256SUMS verified), SHA-256
+`8d06460abb58b88d6bc7632d0766f1429ea359d4b052cb0b183587e14bfe1d90`. 22 rows; 1,078 values (R, ordinary and
+Bonferroni intervals, decision, attained batches, rejected resamples, per-batch X and Y) plus 88 upper-bound batch
+lists. Maximum relative difference **3.1e-13**; no mismatch; identical decisions (better 12, equivalent 3,
+inconclusive 1, not decidable (upper bound) 6). All six A10.8 work gates pass here as well.
+
+**A14.2 (memory): DISAGREE on 36 latency values, by an unregistered percentile convention; everything else AGREES.**
+Peer `derived/a14_2_memory.json`, SHA-256 `c6a2315c1f953325755d8c2c4375e72ac97c37244f325146706f5795b0a9c306` (as in the
+request). 130 values compared:
+- **Agree exactly (relative difference 0):** F for both arms (recomputed here from the snapshots, and the footprint
+  file), the knobs (CLI 20,000, C-CLI 7,000, recomputed from the build rows with C1) and their recall, B, every job's
+  limit (ceil((B + f*F)/MiB) MiB equals the recorded cgroup limit in all six jobs), CPU model, peak RSS, the
+  consistency check (3,000 of 3,000 in every job), per-pass G1 recall and major faults.
+- **36 latency values differ** (p50 and p95, 3 passes x 6 jobs): maximum relative difference 0.073 (C-CLI f = 1,
+  pass 1, p95: 184.94 vs 199.53 ms); otherwise <= 0.4%. The cause: this side used linear interpolation between order
+  statistics, the peer uses the order statistic s[floor(p*n)] of the 1,000 sorted latencies (p50 = s[500],
+  p95 = s[950]). Recomputed from the raw rows under the peer's convention, all 36 values match exactly (diagnostic,
+  disclosed, not a correction). No frozen clause defines the percentile estimator (A10.2 and A14.2 say "p50, p95"),
+  so the difference cannot be tied to a frozen clause; it needs a dated author decision on the convention. The A10.4
+  check of A10.2 compared to display precision, where this difference would not show.
+- **Input note:** for C-CLI f = 1 (job 26347798) the job's two peak-RSS records differ: `memory_passes.json`
+  1,703,880 KiB (used by the peer and equal here), `eval.maxrss.txt` 1,702,452 KiB (0.08%).
