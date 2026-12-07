@@ -8,11 +8,14 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 
 if __package__:
     from .validate_mpg_eval_archive import admit
     from .task43_memory_budget import budget_table
 else:
+    # -I removes the script directory; add only this pinned tool directory.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from validate_mpg_eval_archive import admit
     from task43_memory_budget import budget_table
 

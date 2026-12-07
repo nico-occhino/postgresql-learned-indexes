@@ -1,6 +1,8 @@
 import hashlib
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
 import unittest
 from native.dli.experiments.prepare_mpg_budgets import verified_footprint
 
@@ -14,6 +16,11 @@ def fixture(root,listing='10 ./base/file\n20 ./global/file\n',reported=30):
 
 
 class FootprintTests(unittest.TestCase):
+    def test_isolated_standalone_entrypoint(self):
+        script=Path(__file__).resolve().parents[1]/'native/dli/experiments/prepare_mpg_budgets.py'
+        result=subprocess.run([sys.executable,'-I',str(script),'--help'],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_verified_sum(self):
         with tempfile.TemporaryDirectory() as name:
             root=Path(name);fixture(root)
