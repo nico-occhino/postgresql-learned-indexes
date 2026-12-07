@@ -7,6 +7,8 @@ rows on MetaCentrum (the A9.6d / A10.4 rule). Write the analyzer from the protoc
 before opening the PostgreSQL outputs; disclose every attempt and tie any correction to a frozen clause. This
 repository is read-only for you. `$ROOT` = the MetaCentrum campaign root; `$A10` = `$ROOT/a10-20261202`.
 
+**Paths.** Documents are under `docs/research/` (reorganised 7 December: `task43/`, `task43/fpg|mpg|dpg/`).
+
 **Status of the outputs.** No primary output exists yet. The run directories are named below; the input lists
 (`*_inputs.json`, one entry per run or part, with SHA-256) and the PostgreSQL analysis outputs will be added to this
 file with their hashes when the runs complete. Analyzer code can be written and tested now (the 100K rehearsal and the
@@ -27,8 +29,8 @@ file with their hashes when the runs complete. Analyzer code can be written and 
   (shared A10 Family F-A = §5.1): supported if R ≤ 0.90 and the CI upper bound < 1.
 - Latency (within PostgreSQL only): per batch, the median of the per-request `elapsed_ns` at the first grid point
   reaching 0.90, as the order statistic s[⌊n/2⌋] (Qdrant A14.5 convention), the grid point held fixed within
-  resamples; R on latency as on work. **This estimator detail is proposed here, before any primary row; it is not yet
-  an author-approved clause.**
+  resamples; R on latency as on work. **Author approved, 7 December 2026, before any F-PG primary row** (dated note in
+  the protocol); D-PG uses the same median on `client_elapsed_ns`.
 - Work-only verdicts against HNSW are never reported alone.
 
 ## F-PG filtering (sections "Filtering — F-PG" and its amendments; frozen 7 December 2026)
@@ -36,7 +38,8 @@ file with their hashes when the runs complete. Analyzer code can be written and 
 - **Families.** F-PG-A: R(DLI-best, E1) on total work at the 11 independent cells (W1 s = 1, 0.3, 0.1, 0.03, 0.01,
   0.003; W2 without 0.003), size 11, F-A rule. F-PG-B: R(DLI-best, HNSW) on work and latency, size 22, §5.2 + A2.
   F-PG-IVF: R(DLI-best, IVFFlat) on work and latency, size 22. F-PG-CLI: R(arm, DLI-best) on total work for arm ∈
-  {CLI, C-CLI}, size 22 (mirrors Qdrant F-CLI, A14.4; proposed 6 December and part of the frozen package). W1
+  {CLI, C-CLI}, size 22 (mirrors Qdrant F-CLI, A14.4; confirmed by the author on 7 December in a dated protocol note: same estimator,
+  §5.2 rule, A2 bound rule, 80% attainment rule; CLI latency descriptive). W1
   correlated 0.1 and 0.01: descriptive rows only. Index-only work (`index_scored`) and mean `rerank_scored`: reported
   beside every total-work ratio, no decision.
 - **Inputs.** 1M plans `$A10/plans/W1/plan.json` (SHA-256 `11e06ea47b2d8cefc30118d4bf5ba8b83c8448b1113f9643b8729082dbc1a907`)
@@ -44,6 +47,11 @@ file with their hashes when the runs complete. Analyzer code can be written and 
   `$ROOT/results/sisap23-matched-final-20261028-01/corpus.f16le` (`f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5`).
   Grids: E1, DLI-best, CLI, C-CLI candidates 1,000 … 320,000 and 2,000,000 (18 points); HNSW ef 30 … 1,000
   (11 points); IVFFlat probes 1 … 256 and 316 (lists 316).
+- **Execution.** Window plan `task43/fpg/FPG_1M_WINDOW_PLAN_2026-12-07.md` and its job list
+  `$A10/fpg-primary-834d2c8/jobs.json` (SHA-256 `e99ffdf80a552acd8f6fe3a571ba31957f8df3663be1f434041e9473ceefe457`;
+  250 jobs: workload, arm, set, first and last evaluated batch, query range). Wave 1 (first window of each of the 78
+  cells): 26378907–26378984, listed with their cells in `$A10/fpg-primary-wave1-submissions.tsv`; wave 2 follows.
+  Stage `$A10/fpg-primary-834d2c8/` (source `834d2c8`).
 - **Outputs (per window or part).** `$A10/fpg-primary-<W>-<arm>-<sets>-b<first>-<last>[-q<start>-<end>]-<job>/`
   with `SHA256SUMS`, `config.json`, `run/<W>/rows.jsonl` (fields: `set`, `batch`, `query`, `budget`, `ids`, `hits`,
   `k_eff`, `recall`, `excluded`, `index_scored`, `rerank_scored`, `scored_total`, `raw_candidates`, `server_ns`,
@@ -66,6 +74,12 @@ file with their hashes when the runs complete. Analyzer code can be written and 
   test panel at batch 20); knob = the smallest grid point whose mean G1 recall reaches 0.90 under C1 (IVFFlat gated in
   its own measure, recall still G1). The 18 capped evaluations are not yet submitted; their directories will follow the
   pattern `$A10/mpg-eval-<arm>-k<knob>-<job>/`.
+- **Pre-data notes.** `task43/mpg/MPG_MEMORY_BASE_B_2026-12-07.md` (B) and
+  `task43/mpg/MPG_CLI_QUERY_MEMORY_NOTE_2026-12-07.md` (CLI and C-CLI query-time memory against B; no budget change).
+  Every capped evaluation records the anonymous and shared peaks per pass (cgroup v1 `total_rss`, `total_shmem`, 10 Hz);
+  report them beside B.
+- **Recorded builds (first analyzer, not yet cross-checked):** E1 knob 28,000, DLI-best 20,000, HNSW 30, CLI 20,000;
+  F and budgets in the manifest.
 - **Compare (as A10.4 did for A10.2):** each arm's knob, F and the three budgets; per evaluation and pass: recall, p50
   and p95 (order statistic s[⌊p·n⌋]), major faults, summed read bytes, peak cgroup charge and its components; the
   answer-consistency check across passes and caps; whether the cap was enforced.
@@ -83,8 +97,14 @@ file with their hashes when the runs complete. Analyzer code can be written and 
   `driver_complete.json`. Rows: `batch`, `query`, `budget`, `ids`, `recall30_g1`, `k_eff`, `scored_total`,
   `shard_scored`, `index_scored`, `executor_scored`, `shard_server_ns`, `shard_client_ns`, `client_elapsed_ns`.
   Parts of one (arm, S) are merged per batch; every query appears once.
-- **Known property (local rehearsal, `dpg/DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md`).** DLI-best parts join exactly into an
-  uninterrupted run; HNSW builds are random, so HNSW S = 2 and S = 4 halves come from two independent builds.
+- **Known property (local rehearsal `dpg/DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md`; dated protocol note, 7 December).**
+  DLI-best parts join exactly into an uninterrupted run. pgvector HNSW builds are random, so HNSW S = 2 (26377807
+  q0–500, 26377808 q500–1000) and S = 4 (26377809, 26377810) halves come from two independent builds; each query is
+  answered by one complete build, rows are keyed by (batch, query) and the bootstrap resamples queries, so no
+  resampled query mixes builds. This changes no rule.
+- **Part list.** DLI-best S = 1: 26377786 (q0–250), 26377787 (q250–500), 26377788 (q500–750), 26377789 (q750–1000);
+  DLI-best S = 2: 26377790–97 (q0–125 … q875–1000 in order); DLI-best S = 4: 26377798–805 (same order); HNSW S = 1:
+  26377806 (q0–1000).
 - **Independent checks worth doing.** `scored_total == Σ shard_scored`; global oracle vs an independent exact top-30
   (the rows' `oracle.jsonl` records `independent_agrees`); the exhaustive gates for DLI-best; per-node CPU models from
   the job logs.
