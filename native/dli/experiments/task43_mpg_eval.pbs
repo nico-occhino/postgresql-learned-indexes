@@ -7,7 +7,7 @@
 # and pass EXPECT_LIMIT (bytes) so the job verifies its cgroup limit. Authorisation and a pushed source are required.
 #   qsub [-l select=1:ncpus=8:mem=<budget>mb:...] -v IN=..,OUT_ROOT=..,LMI_ROOT=..,BUILD=<build output dir>,ARM=..,KNOB=..[,EXPECT_LIMIT=..] task43_mpg_eval.pbs
 set -eo pipefail
-: "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage (the build config's /research paths)}" \
+: "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage, bound at /research}" \
   "${BUILD:?build output dir}" "${ARM:?}" "${KNOB:?}" \
   "${PBS_JOBID:?}" "${SCRATCHDIR:?}"
 cd "$IN"
