@@ -106,3 +106,25 @@ M-PG mirrors Qdrant's A10.2/A14.2 design, step by step, each behind its own gate
 page cache is charged and reclaimed inside the cap. An anonymous allocation past the cap was killed (SIGKILL) at
 2,080,374,784 bytes; only the offending process died, the job continued. M-PG caps are therefore enforceable as PBS
 memory limits; B is read from the v1 counters.
+
+## M-PG step 3 (B) and the evaluation job implemented, 7 December 2026
+
+- **Base builds** (`task43_dpg.pbs MODE=mpg-base`, S = 1, one arm per job): the 100K smoke W1 plan, validation panel
+  at batch 20, IVFFlat lists 100, registered memory settings, snapshot and F after the clean stop.
+- **Knob** (`run_memory_eval.knob_at`): the smallest grid point whose mean G1 recall at the last batch is >= 0.90,
+  compared exactly in integers (C1).
+- **Evaluation job** (`task43_mpg_eval.pbs` + `task43_mpg_eval.sh` + `run_memory_eval.py`): verifies the build's
+  SHA256SUMS and the snapshot hash, restores the snapshot to node-local scratch, evicts it (and the archive) with
+  `posix_fadvise(DONTNEED)`, starts the server with the snapshot's own settings, runs three passes at the knob
+  (pass 1 cold, pass 3 warm), stops the server cleanly before hashing. Per pass: mean G1 recall against the build's
+  PostgreSQL oracle, client p50/p95, server-process major faults and read bytes, and the job cgroup's peaks sampled at
+  10 Hz (charged; anonymous + shared memory; page cache). Gates: every query's hits equal the build's at the knob; a
+  capped job's cgroup limit equals its budget (`EXPECT_LIMIT`); the cgroup must report shared memory.
+- **B** = the largest peak anonymous + shared memory over the six arms' full-memory evaluations of the 100K base
+  snapshots (server processes, shared_buffers and client; file page cache excluded, since f·F is the cache share).
+  B and the 18 budgets go into a dated note before any capped job.
+- **Local check** (DLI-best, 14,500-row snapshot, 8 queries, F = 104,564,018 bytes, cgroup v2 scope): full memory:
+  settings as registered, consistency 24 of 24, pass 1 read 18.7 MB, passes 2–3 read 0, anonymous + shared peak
+  84.9 MB; capped at ceil_MiB(B + 0.25F) = 111,149,056 bytes: the limit verified, charged memory held under it, page
+  cache 18–41 MB, recall identical. Major faults are 0 in both: PostgreSQL reads with `read()`, so read bytes, not
+  faults, carry the I/O (both are reported).

@@ -1,6 +1,6 @@
 """D-PG run config: pinned inputs and grids.
 
-    make_dpg_config.py ROOT OUTPUT ARM MODE      (MODE: gate | mpg-build)
+    make_dpg_config.py ROOT OUTPUT ARM MODE      (MODE: gate | mpg-build | mpg-base)
 
 gate: the two-node feasibility job on the shared 100K W1 validation plan; all 21 batches replayed, the 64 validation
 queries evaluated at snapshots 0, 10 and 20. Grids are the author-approved F-PG grids of 6 December 2026 (DLI-best;
@@ -17,10 +17,10 @@ CANDIDATES = [1000, 2000, 3500, 5000, 7000, 10000, 14000, 20000, 28000, 40000, 5
 HNSW = [30, 45, 64, 90, 128, 181, 256, 362, 512, 724, 1000]
 if mode == "gate" and arm not in ("dli_best", "hnsw", "cli", "ccli"):
     raise SystemExit("gate arms: dli_best|hnsw|cli|ccli")
-if mode == "mpg-build" and arm not in ("e1", "dli_best", "ivfflat", "hnsw", "cli", "ccli"):
-    raise SystemExit("mpg-build arms: e1|dli_best|ivfflat|hnsw|cli|ccli")
-if mode not in ("gate", "mpg-build"):
-    raise SystemExit("MODE must be gate or mpg-build")
+if mode in ("mpg-build", "mpg-base") and arm not in ("e1", "dli_best", "ivfflat", "hnsw", "cli", "ccli"):
+    raise SystemExit("M-PG arms: e1|dli_best|ivfflat|hnsw|cli|ccli")
+if mode not in ("gate", "mpg-build", "mpg-base"):
+    raise SystemExit("MODE must be gate, mpg-build or mpg-base")
 LISTS_1M = 316  # round(sqrt(100,000 rows at the first build of the 1M W1 plan))
 smoke = root / "a10-20261202/smoke/a10-smoke-4c4db9a5e2b2-26219235.pbs-m1.metacentrum.cz"
 config = {
@@ -41,4 +41,9 @@ if mode == "mpg-build":
                         "sha256": "b152106545873b531529d951847a6a6b85cda5afa8148c2f8e2fdfbe0a5d34a6"},
                   grid={"hnsw": HNSW, "ivfflat": probes}.get(arm, CANDIDATES), set="test", eval_batches=[20],
                   ivfflat_lists=LISTS_1M)
+if mode == "mpg-base":
+    # M-PG base (A10.7 design): the 100K smoke W1 plan, validation panel at batch 20, full memory; its snapshots are
+    # evaluated at full memory and B is the largest peak anonymous + shared memory over the arms.
+    config.update(grid={"hnsw": HNSW, "ivfflat": [1, 2, 4, 8, 16, 32, 64, 100]}.get(arm, CANDIDATES),
+                  eval_batches=[20], ivfflat_lists=100)
 output.write_text(json.dumps(config, indent=2) + "\n")

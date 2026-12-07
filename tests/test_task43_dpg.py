@@ -165,7 +165,7 @@ class CgroupProbeTests(unittest.TestCase):
 class ScriptTests(unittest.TestCase):
     def test_shell_syntax(self):
         for name in ("task43_dpg_node.sh", "task43_dpg_server.sh", "task43_dpg_coordinator.sh", "task43_dpg.pbs",
-                     "task43_cgroup_probe.pbs"):
+                     "task43_cgroup_probe.pbs", "task43_mpg_eval.sh", "task43_mpg_eval.pbs"):
             subprocess.run(["bash", "-n", str(EXP / name)], check=True)
 
     def test_pbs_rejects_comma_arms(self):

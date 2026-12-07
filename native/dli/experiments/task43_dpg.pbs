@@ -8,7 +8,7 @@
 #   qsub -l select=S:... -v IN=..,OUT_ROOT=..,LMI_ROOT=..,S=2,ARMS=dli_best+hnsw+cli+ccli,MODE=gate task43_dpg.pbs
 set -eo pipefail
 : "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage}" "${S:?node count}" \
-  "${ARMS:?+-separated arms}" "${MODE:?gate|mpg-build}" "${PBS_JOBID:?}" "${SCRATCHDIR:?}"
+  "${ARMS:?+-separated arms}" "${MODE:?gate|mpg-build|mpg-base}" "${PBS_JOBID:?}" "${SCRATCHDIR:?}"
 if [[ $ARMS == *,* ]]; then echo "ARMS must be +-separated (qsub -v splits on commas)" >&2; exit 2; fi
 cd "$IN"
 test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
@@ -26,9 +26,9 @@ mkdir "$out"
 exec > >(tee "$out/job.log") 2>&1
 echo "START $(date -u +%FT%TZ) head=$(hostname -s) commit=$(cat source_commit.txt)"
 (umask 077; mkdir "$out/.secret"; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$out/.secret/pw")
-if [ "$MODE" = mpg-build ]; then
+if [ "$MODE" = mpg-build ] || [ "$MODE" = mpg-base ]; then
   # M-PG (registered settings; shared_buffers charged inside every later cap) and a stopped-data-directory snapshot.
-  test "$S" = 1 || { echo "mpg-build runs on one node" >&2; exit 2; }
+  test "$S" = 1 || { echo "M-PG builds run on one node" >&2; exit 2; }
   printf '%s\n' "shared_buffers = 256MB" "work_mem = 4MB" "maintenance_work_mem = 256MB" \
     "effective_cache_size = 1GB" > "$out/server.conf"
   touch "$out/SNAPSHOT"
