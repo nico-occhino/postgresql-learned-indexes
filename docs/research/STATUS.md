@@ -12,6 +12,16 @@ snapshots at the unchanged knobs (8 CPUs, 96 GB, 100 GB scratch, 4 h): E1 263753
 reruns of the admitted 26374185, 26375164, 26374328–31, whose measurements stand as recorded. B and the 18 budgets
 follow from these, as a dated note, before any capped job.
 
+**Results so far (7 December 2026).** DLI-best 26375334, HNSW 26375335, CLI 26375336, C-CLI 26375337, IVFFlat 26375338:
+exit 0, archive checksums verified, consistency gate passed, registered settings (shared_buffers 256MB), 96 GiB limit.
+Peak anonymous memory: DLI-best 50,348,032; HNSW 45,895,680; CLI 49,938,432; C-CLI 50,016,256; IVFFlat 49,508,352
+bytes. **E1 26375333 failed** after 00:00:01 on zenon7 with no stdout/stderr returned (exit 1), the signature of
+26374549 although the stage carries the launcher-identity fix; no output directory, no measurement. Author authorised
+one recorded infrastructure retry: **26375428**, same sealed stage, snapshot and knob, with explicit `-o`/`-e` storage
+paths (`a10-20261202/mpg-bdiag-e1-retry-logs/`) so an early failure leaves a trace. If it fails again: stop and report.
+B is not computed until E1 is measured (provisional over five arms: 50,348,032 + 268,435,456 = 318,783,488 bytes,
+not frozen).
+
 ## AUTHOR ACTION: six M-PG bases admitted; feasibility-guard review required
 
 **Complete:** all six full-memory evaluations independently admitted, 1152/1152 consistent query-pass results. DLI-best retry 26375164 exited 0 after 00:02:14; its 12 archive hashes, host/container memory proof, sampling and shutdown passed. Failed launcher attempt 26374549 and cancelled original 26367090 remain disclosed. No further recovery job is needed.
