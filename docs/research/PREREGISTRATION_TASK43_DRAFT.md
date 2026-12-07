@@ -215,6 +215,39 @@ range: each part replays the plan prefix, evaluates its batches for its queries 
 before analysis, as D-PG/A10.3. Execution only: no knob, cap, panel, gate, family or threshold changes. Other cells may
 use the same split only if a projected window still exceeds 24 h.
 
+**F-PG latency estimator — dated note, 7 December 2026 — AUTHOR APPROVED (before any F-PG primary row).** Every
+F-PG latency summary uses the per-request `elapsed_ns` of the timed request, and its median is the order statistic
+s[⌊n/2⌋] of the n sorted values (other percentiles s[⌊p·n⌋]). This is Qdrant's convention (`PREREGISTRATION.md`
+A14.5). The latency grid point is the first grid point whose batch-mean G1 recall reaches 0.90 under C1, held fixed
+within bootstrap resamples; R on latency = Σ_b L_X / Σ_b L_Y over the batches used for work. Decided before data;
+nothing else changes.
+
+**F-PG-CLI family — dated note, 7 December 2026 — AUTHOR CONFIRMED (before any F-PG primary row).** Family F-PG-CLI is
+part of the frozen F-PG package, the mirror of Qdrant's Family F-CLI (A14.4). Comparisons: R(CLI, DLI-best) and
+R(C-CLI, DLI-best) on total work (index + rerank scores) at the 11 independent cells (W1 s = 1, 0.3, 0.1, 0.03, 0.01,
+0.003; W2 s = 1, 0.3, 0.1, 0.03, 0.01): **22 comparisons, family size 22**. Estimand and bootstrap as the shared rules
+(W@0.90 under PostgreSQL G1 with k_eff and C1, batches 1–20, R = Σ_b W_X / Σ_b W_Y over batches attained by both,
+paired batch-stratified query bootstrap, 10,000 resamples, seed 20261204, a new generator per comparison). Decision
+rule (§5.2): better if the ordinary 95% interval lies below 0.95, worse if above 1.05, equivalent if inside
+[0.95, 1.05], otherwise inconclusive; Bonferroni interval at 0.05/22 reported. Upper-bound rule (A2): a first-point
+crossing makes that arm's W an upper bound; a bound on the CLI arm only keeps only "better", a bound on DLI-best only
+keeps only "worse", bounds on both keep no decision; otherwise "not decidable (upper bound)". Attainment below 80% of
+eligible batches gives "descriptive". Index-only work and the mean rerank count are reported beside each row, no
+decision. CLI latency is descriptive. Decided before data.
+
+**D-PG HNSW parts and build nondeterminism — dated note, 7 December 2026 (before any D-PG analysis).** pgvector's
+HNSW build draws levels from an unseeded random generator, so two builds of the same stream differ; the local
+rehearsal (`DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md`) showed two uninterrupted runs differ from each other as much as a
+two-part run differs from one. **Affected runs:** HNSW S = 2 (26377807 queries 0–500, 26377808 queries 500–1000) and
+HNSW S = 4 (26377809, 26377810, same ranges); HNSW S = 1 (26377806) is one build on the whole panel; DLI-best is
+deterministic (its parts join exactly). **Every HNSW query is answered by one complete build**: each part replays the
+whole stream, builds its own graph and passes every gate. **Estimator:** rows are keyed by (batch, query); W@0.90 and
+latency per batch pool the panel's queries, and the paired, batch-stratified bootstrap resamples queries, so a
+resampled query carries its own row from the build that answered it and never mixes builds. The per-batch value of
+HNSW S = 2 and S = 4 therefore averages over two builds; build-to-build variation is in the estimate and not in the
+interval. **Status:** a known property, recorded as Qdrant's A13.6a records it for its HNSW. It changes no
+comparison, estimand, threshold or decision rule of Family D-PG; it is disclosed with every HNSW D-PG row.
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.
