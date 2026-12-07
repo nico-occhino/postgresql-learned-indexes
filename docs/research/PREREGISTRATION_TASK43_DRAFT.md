@@ -161,6 +161,13 @@ On the last W1 snapshot, build E1, DLI-best, HNSW and optional IVFFlat under the
 
 At a frozen unlimited-memory W@0.90 knob, run a verified cold pass after unprivileged cache eviction and two further passes; report passes 1 and 3, recall, p50/p95, whole-job cgroup peak where available, PostgreSQL process RSS separately, major faults and summed process read_bytes. Explain that faults are not bytes read. Verify identical answers and cap enforcement. Memory results are descriptive, not a decision family. Every feasibility, base and capped evaluation job requires the author's specific submission authorisation; capped evaluation limits are the stated exception to 96 GiB.
 
+**M-PG IVFFlat known-answer gate — author decision, 7 December 2026.** pgvector's IVFFlat `halfvec_cosine_ops` ranks
+by the negative inner product of `l2_normalize`d halfvecs (stored in float16), not by `<=>` on the raw halfvec; at
+probes = lists it is exact in that measure only (base build 26364625: one rank-30 pair flipped by 1.6e-4, larger than
+the tie tolerance). In M-PG (unfiltered, no rerank) IVFFlat's exhaustive gate is therefore applied in its own measure:
+at probes = lists its top 30 must lie in the exact top-30 tie set under that measure (SQL, sequential plans). Its G1
+recall is recorded at every knob, not gated. No other arm, threshold or estimand changes.
+
 ## Distributed scale — D-PG
 
 A research coordinator talks to one independent PostgreSQL server per PBS node: this is not native PostgreSQL distributed MVCC. Run S=1,2,4, each in its own multi-node PBS job with the same coordinator and client, for DLI-best and pgvector HNSW. IVFFlat is optional and separate. S=1 is not borrowed from another study. Request `select=S:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd` and `place=scatter`, **without** whole-node exclusivity or a same-model requirement; require all allocated nodes to be in one AMD cluster. The request is S × 8 CPUs and S × 96 GiB per job, as the author confirmed on 5 December; it is a per-node scaling experiment. Record each node's CPU model, cluster and hardware, and interpret latency with co-location and host heterogeneity in view. Each feasibility or main submission requires separate authorisation.

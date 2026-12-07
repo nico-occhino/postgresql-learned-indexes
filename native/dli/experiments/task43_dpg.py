@@ -170,6 +170,32 @@ def within(db, query, bound):
             "SELECT id FROM live WHERE (embedding <=> %s::halfvec) <= %s", (query, bound)).fetchall())
 
 
+# IVFFlat's own measure (author decision of 7 December 2026, M-PG): pgvector's IVFFlat halfvec_cosine_ops ranks by
+# its support function 1, the negative inner product of l2_normalize'd halfvecs, not by <=> on the raw halfvec.
+IVF_MEASURE = "-inner_product(l2_normalize(embedding), l2_normalize(%s::halfvec))"
+
+
+def ivf_own_top(connections, query):
+    """Exact top 30 under IVFFlat's own measure over the union of shards, with ties within EPS (sequential plans)."""
+    rows = []
+    for db in connections:
+        with db.transaction():
+            db.execute("SET LOCAL enable_indexscan=off")
+            db.execute("SET LOCAL enable_bitmapscan=off")
+            rows += [(int(i), float(m)) for i, m in db.execute(
+                "SELECT id, " + IVF_MEASURE + " AS m FROM live ORDER BY m, id LIMIT %s", (query, K)).fetchall()]
+    top = sorted(rows, key=lambda r: (r[1], r[0]))[:K]
+    bound = top[-1][1] + EPS
+    ties = []
+    for db in connections:
+        with db.transaction():
+            db.execute("SET LOCAL enable_indexscan=off")
+            db.execute("SET LOCAL enable_bitmapscan=off")
+            ties += [int(r[0]) for r in db.execute(
+                "SELECT id FROM live WHERE " + IVF_MEASURE + " <= %s", (query, bound)).fetchall()]
+    return [i for i, _ in top], sorted(ties)
+
+
 def global_oracle(connections, query):
     """PostgreSQL G1 over the union of shards, plus each shard's own local known answer."""
     local = [exact_top(db, query) for db in connections]
@@ -252,6 +278,8 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
     arm, S = config["arm"], len(shards)
     if arm not in ARMS or S not in (1, 2, 4, 8):
         raise ValueError("unknown arm or shard count")
+    if arm in ("e1", "ivfflat") and S != 1:
+        raise ValueError("E1 and IVFFlat are M-PG arms (one server)")
     grid = config["grid"]
     if not grid or grid != sorted(set(grid)) or any(type(x) is not int or x <= 0 for x in grid):
         raise ValueError("grid must be strictly increasing positive integers")
@@ -351,7 +379,16 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                                "shard_server_ns": merged["shard_server_ns"], "shard_client_ns": merged["shard_client_ns"],
                                "client_elapsed_ns": merged["client_elapsed_ns"]}
                         write(logs["rows"], row)
-                        if knob == exhaustive:
+                        if knob == exhaustive and arm == "ivfflat":
+                            # Author decision of 7 December 2026: at probes = lists IVFFlat is exact in its own
+                            # measure; its merged top 30 must lie in that measure's exact top-30 tie set. G1 recall
+                            # stays recorded in the row above, not gated.
+                            own, own_ties = ivf_own_top(conns, q)
+                            if len(ids) != K or not set(ids) <= set(own_ties):
+                                raise ValueError("IVFFlat at probes = lists differs from its own exact top 30")
+                            gates["exhaustive_global"] += 1
+                            gates["exhaustive_shard"] += len(conns)
+                        elif knob == exhaustive:
                             if rec["hits"] != k:
                                 raise ValueError("exhaustive merged result misses the global G1")
                             gates["exhaustive_global"] += 1

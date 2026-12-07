@@ -147,3 +147,10 @@ precedes 57904 (0.314019183), a gap of 1.6e-4, larger than the tie tolerance 4.5
 exact in its own representation, not in the G1's. F-PG is unaffected: it reranks every candidate exactly before
 choosing the top 30. HNSW uses the same operator family but is not gated (never exhaustive). No setting was changed;
 the decision is the author's.
+
+**Author decision (same day):** IVFFlat's M-PG exhaustive gate is applied in its own measure (`task43_dpg.ivf_own_top`:
+exact top 30 by `-inner_product(l2_normalize(embedding), l2_normalize(q))` over sequential plans, ties within the
+same tolerance); G1 recall recorded, not gated. E1 and IVFFlat are restricted to S = 1 (M-PG arms). Local rerun of
+the reproduction on the sealed runtime: all gates pass; query 1 at probes 100 has G1 recall 29/30, as measured.
+The IVFFlat base build is rerun under the amended gate (rerun of 26364625).
+
