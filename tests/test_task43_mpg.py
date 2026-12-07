@@ -36,3 +36,18 @@ class PidTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SamplerSplitTests(unittest.TestCase):
+    def test_v1_components(self):
+        from native.dli.experiments.run_memory_eval import Sampler
+        with tempfile.TemporaryDirectory() as d:
+            c = Path(d)
+            (c / "memory.usage_in_bytes").write_text("500\n")
+            (c / "memory.limit_in_bytes").write_text("1000\n")
+            (c / "memory.memsw.limit_in_bytes").write_text("1000\n")
+            (c / "memory.max_usage_in_bytes").write_text("600\n")
+            (c / "memory.stat").write_text("total_rss 100\ntotal_cache 300\ntotal_shmem 120\ntotal_pgmajfault 0\n")
+            s = Sampler.read(c)
+            self.assertEqual((s["anonymous"], s["shared"], s["anon_plus_shmem"], s["page_cache"]), (100, 120, 220, 180))
+            self.assertTrue(s["shmem_reported"])

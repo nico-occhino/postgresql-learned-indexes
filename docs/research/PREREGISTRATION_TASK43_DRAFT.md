@@ -168,6 +168,17 @@ the tie tolerance). In M-PG (unfiltered, no rerank) IVFFlat's exhaustive gate is
 at probes = lists its top 30 must lie in the exact top-30 tie set under that measure (SQL, sequential plans). Its G1
 recall is recorded at every knob, not gated. No other arm, threshold or estimand changes.
 
+**M-PG memory base B — PROPOSED amendment, 7 December 2026 (awaiting author approval; no number read under it).**
+The six admitted full-memory evaluations give a peak anonymous + shared memory of 235 MiB (DLI-best), below the
+configured 256 MiB shared_buffers: the cgroup charges shared memory only as buffer pages are touched, and 64 queries
+on a 100K snapshot never fill the buffers (the CLI and C-CLI 100K snapshots, about 240–253 MB, cannot fill them at
+all). At 1M with 1,000 test queries the buffers fill, so a B taken from the 100K sample would undercount the fixed
+memory inside every cap. The author chose to re-measure B before any cap. Proposed definition:
+**B = max over the six arms of the peak anonymous memory during the three full-memory passes + the configured
+shared_buffers (256 MiB)**, with the anonymous and shared components sampled separately (cgroup v1 `total_rss`,
+`total_shmem`, 10 Hz). The cap formula ceil_MiB(B + f·F), the 100K base snapshots, knobs and all gates are unchanged;
+a cap that cannot hold B and the server's operation is reported and stopped, never enlarged after observation.
+
 ## Distributed scale — D-PG
 
 A research coordinator talks to one independent PostgreSQL server per PBS node: this is not native PostgreSQL distributed MVCC. Run S=1,2,4, each in its own multi-node PBS job with the same coordinator and client, for DLI-best and pgvector HNSW. IVFFlat is optional and separate. S=1 is not borrowed from another study. Request `select=S:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd` and `place=scatter`, **without** whole-node exclusivity or a same-model requirement; require all allocated nodes to be in one AMD cluster. The request is S × 8 CPUs and S × 96 GiB per job, as the author confirmed on 5 December; it is a per-node scaling experiment. Record each node's CPU model, cluster and hardware, and interpret latency with co-location and host heterogeneity in view. Each feasibility or main submission requires separate authorisation.

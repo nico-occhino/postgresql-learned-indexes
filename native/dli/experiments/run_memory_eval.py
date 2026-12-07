@@ -72,7 +72,9 @@ class Sampler(threading.Thread):
 
     def reset(self):
         with getattr(self, "lock", threading.Lock()):
-            self.peak = {"charged": 0, "anon_plus_shmem": 0, "page_cache": 0, "samples": 0}
+            # anonymous and shared memory are also kept apart (author decision of 7 December 2026: B is re-measured
+            # as peak anonymous memory plus the configured shared_buffers).
+            self.peak = {"charged": 0, "anon_plus_shmem": 0, "anonymous": 0, "shared": 0, "page_cache": 0, "samples": 0}
 
     @staticmethod
     def read(cgroup):
@@ -81,7 +83,7 @@ class Sampler(threading.Thread):
         shmem_key = "total_shmem" if "total_shmem" in st else ("shmem" if "shmem" in st else None)
         shmem = st[shmem_key] if shmem_key else 0
         anon = o["anonymous_bytes"] or 0
-        return {"charged": o["charged_bytes"] or 0, "anon_plus_shmem": anon + shmem,
+        return {"charged": o["charged_bytes"] or 0, "anon_plus_shmem": anon + shmem, "anonymous": anon, "shared": shmem,
                 "page_cache": max(0, (o["file_cache_bytes"] or 0) - shmem), "limit": o["memory_limit_bytes"],
                 "shmem_reported": shmem_key is not None}
 
@@ -90,7 +92,7 @@ class Sampler(threading.Thread):
             try:
                 s = self.read(self.cgroup)
                 with self.lock:
-                    for k in ("charged", "anon_plus_shmem", "page_cache"):
+                    for k in ("charged", "anon_plus_shmem", "anonymous", "shared", "page_cache"):
                         self.peak[k] = max(self.peak[k], s[k])
                     self.peak["samples"] += 1
             except Exception as exc:
