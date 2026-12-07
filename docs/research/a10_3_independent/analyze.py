@@ -17,6 +17,8 @@ SEED = 20261204
 FAMILY_SIZE = 18
 K = 30
 N = 1000
+PANEL = "test"  # the registered panel; a pipeline check on a gate run may set "val" (and N = 64)
+GATE_FILE = "gates.json"  # the A10.3 archives' gate record; A14.3 feasibility gates write "gate.json"
 RESAMPLES = 10_000
 POLICY = {"DLI-best": "server", "HNSW": "server_hnsw"}
 
@@ -106,13 +108,13 @@ def load_arm(entries, root):
             run = Path(e["path"].replace("$ROOT", str(root)))
             archive = run.parent
             manifest = checksums(archive)
-            gate_path = archive / "gates.json"
-            if digest(gate_path) != manifest.get("gates.json") or not json.loads(gate_path.read_text())["pass"]:
+            gate_path = archive / GATE_FILE
+            if digest(gate_path) != manifest.get(GATE_FILE) or not json.loads(gate_path.read_text())["pass"]:
                 raise ValueError("archive gate absent or failed")
             for kind, filename in (("work", "rows.jsonl"), ("timed", "timed_rows.jsonl")):
                 path = run / f"batch_{batch:02d}" / filename
                 for row in checked_jsonl(path, archive, manifest):
-                    if row["set"] != "test" or row["policy"] != POLICY[arm]:
+                    if row["set"] != PANEL or row["policy"] != POLICY[arm]:
                         continue
                     q, budget = int(row["query"]), int(row["budget"])
                     if not lo <= q < hi or budget <= 0:
