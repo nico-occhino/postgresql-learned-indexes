@@ -9,9 +9,11 @@ from native.dli.experiments.task43_filter_policy import candidate_cap
 from native.dli.experiments.task43_g1 import require_eligible, recall_g1
 
 
-def load_cohort(checked, batch, name, live):
-    if not name.startswith(("val_ind_", "val_cor_")):
-        raise ValueError("rehearsal accepts validation filtered panels only")
+def load_cohort(checked, batch, name, live, *, primary=False):
+    # The rehearsal reads validation panels only; the primary (author freeze) reads the test panels only.
+    prefixes = ("test_ind_", "test_cor_") if primary else ("val_ind_", "val_cor_")
+    if not name.startswith(prefixes):
+        raise ValueError("the rehearsal reads validation panels only; the primary reads test panels only")
     meta = checked.plan["batches"][batch]["sets"][name]
     field, threshold = meta["filter"]["key"], meta["filter"]["lt"]
     payload = checked.payload(field)

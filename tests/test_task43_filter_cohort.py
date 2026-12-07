@@ -29,6 +29,10 @@ class FilterCohortTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "validation"):
             load_cohort(None, 0, "test_ind_1", set())
 
+    def test_primary_rejects_validation_panel_before_io(self):
+        with self.assertRaisesRegex(ValueError, "test panels"):
+            load_cohort(None, 0, "val_ind_1", set(), primary=True)
+
     def test_population_mismatch(self):
         with self.assertRaisesRegex(ValueError, "population"):
             load_cohort(CheckedFixture(), 0, "val_ind_1", {1})

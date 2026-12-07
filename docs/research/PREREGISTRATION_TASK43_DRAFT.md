@@ -99,6 +99,26 @@ The 100K rehearsal (validation panels only) checks that each grid brackets mean 
 snapshot and that every gate passes, and projects the primary walltimes. A grid that does not bracket is reported and
 needs a dated amendment before any test row.
 
+### F-PG grid-bracketing and primary-execution amendment, 7 December 2026 — AUTHOR APPROVED
+
+Approved after the 100K validation rehearsal verdict (`FPG_REHEARSAL_VERDICT_2026-12-07.md`), before any test row.
+
+1. **Unbracketed cells are upper bounds.** E1, DLI-best, CLI and C-CLI bracket mean G1 recall 0.90 in every batch of
+   every independent set. HNSW never does, and IVFFlat does not at small s: under the fixed cap with the approved
+   relaxed iterative scans the scan fills L whatever the knob (HNSW: `ef_search` <= 1,000 <= L has no effect on
+   recall or work). The grids are kept. Where a batch's lowest knob already reaches 0.90, that knob's work is an
+   **upper bound on W@0.90** for that batch, and every comparison using it is a bound, with the shared estimator's
+   existing bound rule (as Qdrant's "below range" cells; `bound_adjust`). The finding is reported: under
+   post-filtering with a fixed cap, L, not `ef_search`, sets HNSW's work.
+2. **Primary execution (efficiency only; no estimand, query panel, batch, grid or gate changes).**
+   (a) The named-plan audit (`EXPLAIN ANALYZE`) runs on the first query of each (batch, knob); every request still
+   proves its named scan through its single native scan trace and its reconciled work counts.
+   (b) An (arm, set) may be split into batch windows of <= 24 h: a window job replays the plan prefix without
+   evaluating it, evaluates its batches, and stops; windows are merged per batch in the analysis.
+   (c) *Clarification of the registered text, not a third change (flagged to the author):* in the primary the
+   known-answer gate is the registered one: G1 recall 1.0 at the exhaustive knob for the
+   exhaustive arms on the independent sets (the separate raw-coverage audit was the rehearsal's gate).
+
 ### F-PG interpretation and descriptive work amendment, 5 December 2026 — AUTHOR APPROVED
 
 This dated amendment records the Qdrant-side review of the approved ranking and coverage clause before the 100K rehearsal reads any filtered rows. It changes no cap, factor, threshold, knob, gate or confirmatory estimand. F-PG uses **post-filtering**: a fixed raw candidate cap `L`, then the payload predicate, then an exact rerank. Qdrant A10.1 instead filters inside search, using its payload index, filterable HNSW and filtered DLI route that widens until it finds enough matches. Filtered work therefore measures different operations in the two engines. Compare the direction of within-PostgreSQL ratios with A10.1, but do not compare absolute filtered work or the absolute sizes of ratios across engines as though they shared one execution contract.

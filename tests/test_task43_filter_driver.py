@@ -1,6 +1,15 @@
 from copy import deepcopy
 import unittest
-from native.dli.experiments.run_filter_100k import coverage_gated, validate_config
+from native.dli.experiments.run_filter_100k import coverage_gated, evaluation_window, validate_config
+
+
+class WindowTests(unittest.TestCase):
+    def test_window(self):
+        self.assertIsNone(evaluation_window({}, 21))
+        self.assertEqual(evaluation_window({"eval_batches": [5, 6, 7]}, 21), [5, 6, 7])
+        for bad in ([], [5, 7], [7, 6], [20, 21], [-1, 0], [True]):
+            with self.assertRaises(ValueError):
+                evaluation_window({"eval_batches": bad}, 21)
 
 
 class CoverageGateTests(unittest.TestCase):

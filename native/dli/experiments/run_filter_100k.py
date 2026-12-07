@@ -50,6 +50,17 @@ class CliSingle:
         return self.cli.advance()
 
 
+def evaluation_window(config, batches):
+    """Contiguous evaluated batches of a window job, or None to evaluate every replayed batch."""
+    window = config.get("eval_batches")
+    if window is None:
+        return None
+    if (not window or any(type(b) is not int for b in window) or window != list(range(window[0], window[-1] + 1))
+            or window[0] < 0 or window[-1] >= batches):
+        raise ValueError("evaluated batches must be a contiguous, in-range window")
+    return window
+
+
 def coverage_gated(arm, set_name):
     """Whether a highest-work coverage miss stops the run.
 
@@ -87,14 +98,17 @@ def run_plan(path, digest, workload, corpus, config, output):
     fixture = config.get("synthetic_fixture", False)
     if fixture and not (checked.plan.get("synthetic_fixture") is True and checked.plan["rows"] <= 10000 and len(checked.plan["batches"]) >= 3):
         raise ValueError("small synthetic fixture identity required")
-    if not fixture and (checked.plan["rows"] != 100000 or len(checked.plan["batches"]) != 21):
-        raise ValueError("requires the complete 100K validation plan")
+    primary = config.get("primary") is True
+    rows = 1000000 if primary else 100000
+    if not fixture and (checked.plan["rows"] != rows or len(checked.plan["batches"]) != 21):
+        raise ValueError("requires the complete 100K validation plan (rehearsal) or the 1M plan (primary)")
     scenario = {"W1": "insert_only", "W2": "constant_r"}[workload]
     if checked.plan["scenario"] != scenario:
         raise ValueError("plan workload identity mismatch")
-    panels = {"val_ind_" + s for s in ("1", "0.3", "0.1", "0.03", "0.01")}
+    phase = "test" if primary else "val"
+    panels = {phase + "_ind_" + s for s in ("1", "0.3", "0.1", "0.03", "0.01")}
     if workload == "W1":
-        panels.update(("val_ind_0.003", "val_cor_0.1", "val_cor_0.01"))
+        panels.update((phase + "_ind_0.003", phase + "_cor_0.1", phase + "_cor_0.01"))
     if fixture:
         panels = {"val_ind_0.3", "val_ind_0.01"}
     if config.get("sets"):
@@ -133,6 +147,11 @@ def run_plan(path, digest, workload, corpus, config, output):
                 controllers[arm] = BatchApply(replay, [db], vectors, r, rc, arm)
             prepare_cap(db)
         batch_count = 2 if config.get("projection_only") else len(checked.plan["batches"])
+        # Primary amendment of 7 December 2026 (b): a window job replays the prefix without evaluating it, evaluates
+        # its batches, and stops after the last one.
+        window = evaluation_window(config, len(checked.plan["batches"]))
+        if window is not None:
+            batch_count = window[-1] + 1
         for batch in range(batch_count):
             for arm, db in databases.items():
                 batch_started = perf_counter()
@@ -151,8 +170,12 @@ def run_plan(path, digest, workload, corpus, config, output):
                 db.execute("SET dli.temporal_allocation=" + ("proportional" if arm == "dli_best" else "mdn_code"))
                 method = "dli" if arm in ("e1", "dli_best") else arm
                 index = INDEX[arm]
+                if window is not None and batch not in window:
+                    write(logs["runtime"], {"batch": batch, "arm": arm, "replay_only": True,
+                                            "wall_seconds": perf_counter() - batch_started})
+                    continue
                 for name in sorted(panels):
-                    cohort = load_cohort(checked, batch, name, live)
+                    cohort = load_cohort(checked, batch, name, live, primary=primary)
                     queries = cohort["queries"][:1] if config.get("projection_only") else cohort["queries"]
                     for qi, vector in enumerate(queries):
                         q = literal(vector)
@@ -165,14 +188,18 @@ def run_plan(path, digest, workload, corpus, config, output):
                         agrees = shared_g1_agrees(exact, cohort["gold"]["ties"][qi], k_eff)
                         write(logs["oracle"], {**base, "ids": exact, "ties": ties, "plan": plan,
                                                "exact_agrees_shared_g1": agrees})
-                        coverage = audit_raw_coverage(db, method, config["grids"][arm][-1], index, q, field, threshold, cap, exact)
-                        gate = coverage_gated(arm, name)
-                        write(logs["coverage"], {**base, **coverage, "gate": gate})
-                        if not coverage["pass"] and gate:
-                            raise ValueError("registered high-work candidate coverage failed")
+                        gate = coverage_gated(arm, name.replace("test_", "val_", 1))
+                        if not primary:  # the rehearsal's raw-coverage gate
+                            coverage = audit_raw_coverage(db, method, config["grids"][arm][-1], index, q, field,
+                                                          threshold, cap, exact)
+                            write(logs["coverage"], {**base, **coverage, "gate": gate})
+                            if not coverage["pass"] and gate:
+                                raise ValueError("registered high-work candidate coverage failed")
                         for knob in config["grids"][arm]:
-                            named = audit_cap_plan(db, method, knob, index, q, field, threshold, cap)
-                            write(logs["plans"], {**base, "budget": knob, "plan": named})
+                            # Primary amendment (a): the named-plan audit runs on the first query of each (batch, knob).
+                            if not primary or qi == 0:
+                                named = audit_cap_plan(db, method, knob, index, q, field, threshold, cap)
+                                write(logs["plans"], {**base, "budget": knob, "plan": named})
                             request_cap(db, 0, method, knob, q, field, threshold, cap)  # untimed warm-up
                             reply = request_cap(db, 0, method, knob, q, field, threshold, cap)
                             ids = [row[0] for row in reply.reply.rows]
@@ -182,6 +209,9 @@ def run_plan(path, digest, workload, corpus, config, output):
                                   "scored_total": reply.reply.scored, "raw_candidates": reply.raw_candidates,
                                   "server_ns": reply.reply.server_ns, "elapsed_ns": reply.reply.server_ns,
                                   "recall30_g1": recall["hits"], "k_eff": recall["k_eff"], "cap": cap})
+                            # Primary known-answer gate (registered): G1 recall 1.0 at the exhaustive knob.
+                            if primary and gate and knob == config["grids"][arm][-1] and recall["hits"] != k_eff:
+                                raise ValueError("exhaustive known-answer gate failed")
                 write(logs["runtime"], {"batch": batch, "arm": arm, "wall_seconds": perf_counter() - batch_started})
 
 
