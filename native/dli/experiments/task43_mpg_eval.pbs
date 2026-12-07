@@ -5,9 +5,10 @@
 # M-PG evaluation of one build snapshot at one memory budget (A10.2 design). The PBS memory request IS the budget:
 # full-memory base runs keep 96 GB; capped runs request ceil_MiB(B + f*F) (the author's exception to the 96 GB rule)
 # and pass EXPECT_LIMIT (bytes) so the job verifies its cgroup limit. Authorisation and a pushed source are required.
-#   qsub [-l select=1:ncpus=8:mem=<budget>mb:...] -v IN=..,OUT_ROOT=..,BUILD=<build output dir>,ARM=..,KNOB=..[,EXPECT_LIMIT=..] task43_mpg_eval.pbs
+#   qsub [-l select=1:ncpus=8:mem=<budget>mb:...] -v IN=..,OUT_ROOT=..,LMI_ROOT=..,BUILD=<build output dir>,ARM=..,KNOB=..[,EXPECT_LIMIT=..] task43_mpg_eval.pbs
 set -eo pipefail
-: "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${BUILD:?build output dir}" "${ARM:?}" "${KNOB:?}" \
+: "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage (the build config's /research paths)}" \
+  "${BUILD:?build output dir}" "${ARM:?}" "${KNOB:?}" \
   "${PBS_JOBID:?}" "${SCRATCHDIR:?}"
 cd "$IN"
 test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
@@ -26,7 +27,8 @@ exec > >(tee "$out/job.log") 2>&1
 echo "START $(date -u +%FT%TZ) host=$(hostname -s) commit=$(cat source_commit.txt) build=$BUILD"
 lscpu | grep 'Model name' > "$out/cpu.txt"
 rc=0
-singularity exec --cleanenv --bind "$IN:/inputs:ro" --bind "$BUILD:/build:ro" --bind "$SCRATCHDIR:/job" \
+singularity exec --cleanenv --bind "$IN:/inputs:ro" --bind "$BUILD:/build:ro" --bind "$LMI_ROOT:/research:ro" \
+  --bind "$SCRATCHDIR:/job" \
   --bind "$out:/outputs" --env "ARM=$ARM,KNOB=$KNOB,EXPECT_LIMIT=${EXPECT_LIMIT:-}" \
   "$IN/ubuntu-26.04.sif" /bin/bash /inputs/task43_mpg_eval.sh || rc=$?
 (cd "$out" && find . -type f ! -name SHA256SUMS ! -name job.log -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)

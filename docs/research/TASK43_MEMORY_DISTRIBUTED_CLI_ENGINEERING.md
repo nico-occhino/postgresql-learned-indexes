@@ -154,3 +154,12 @@ same tolerance); G1 recall recorded, not gated. E1 and IVFFlat are restricted to
 the reproduction on the sealed runtime: all gates pass; query 1 at probes 100 has G1 recall 29/30, as measured.
 The IVFFlat base build is rerun under the amended gate (rerun of 26364625).
 
+
+**IVFFlat rebuild 26365951: PASS** (own-measure exhaustive gate 64/64 at batch 20; all other gates). All six base
+snapshots now exist.
+
+**Full-memory evaluations 26365956–60: FAILED at start-up, no measurement taken.** The evaluation job did not bind the
+research storage into the container, so the build configs' `/research/...` plan path was missing
+(`FileNotFoundError`). The local test had run outside the container with real paths. Fix: `task43_mpg_eval.pbs`
+requires `LMI_ROOT` and binds it read-only at `/research`. The six evaluations (five reruns and IVFFlat's first) are
+resubmitted from a new stage and recorded as reruns.
