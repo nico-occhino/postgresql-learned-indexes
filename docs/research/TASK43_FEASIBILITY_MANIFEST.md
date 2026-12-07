@@ -259,3 +259,14 @@ set. E1, DLI-best, CLI and C-CLI bracket 0.90 everywhere on the independent sets
 not at small s, because the fixed cap with iterative scans fills L whatever the knob. Author amendment required before
 any test row. Correlated reruns 26364099–101 submitted (authorised). Details and the 1M cost projection:
 [verdict](FPG_REHEARSAL_VERDICT_2026-12-07.md).
+
+## F-PG 1M timing submitted, 7 December 2026 (validation only; before the freeze)
+
+Author authorised. Source `72b1224` (pushed); stage `$ROOT/a10-20261202/fpg-timing1m-72b1224/` (`source.tar`
+SHA-256 `2bc0989d…`; runtime 26336463, trainer, image and admissions hard-linked; all inputs verified; config check on
+the frontend: `timing_1m` true, window 0–20, plan path exists). Jobs (8 CPUs, 96 GB, 24 h): E1 26364573, DLI-best
+26364574, HNSW 26364575, IVFFlat 26364576, CLI 26364577, C-CLI 26364578 — W1 1M plan, the 64 validation queries of
+the unfiltered `val` set as s = 1 at every batch, primary execution rules. **Not primary data:** the job script is
+`task43_filter_primary.pbs`, so the output directories are named `fpg-primary-W1-<arm>-val-b0-20-<job>`; `val` in the
+name and `timing_1m` in `config.json` identify them as the timing run. Purpose: per-batch maintenance at 1M and time
+per scored vector, to size the primary's 24 h windows before the freeze.
