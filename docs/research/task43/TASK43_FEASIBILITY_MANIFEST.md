@@ -432,3 +432,11 @@ admissions hard-linked from `fpg-timing1m-72b1224`; `inputs.sha256` verified; co
 cell: 78 jobs, 26378907–26378984** (8 CPUs, 96 GB, 100 GB SSD, 24 h each; projected 1,080 node-hours, 1,620 with the
 1.5 factor); the list with each job's cell and window is `$ROOT/a10-20261202/fpg-primary-wave1-submissions.tsv`.
 Wave 2 (172 jobs) waits for every wave-1 gate and a timing check against the projection.
+
+## M-PG 1M builds: CLI finished (4 of 6), 7 December 2026
+
+CLI 26375537 exit 0 (4 h 59 min), every gate passed (membership 21, independent global oracle 1,000, exhaustive
+global and shard 1,000 each, named plans 18, accounting 18,000), clean stop, `SHA256SUMS` verified. F = 2,088,394,927
+bytes. Knob (C1 integer rule, batch 20, 1,000 test queries): 20,000 (mean G1 recall 0.9150; 14,000 gives 0.8865).
+Budgets ceil_MiB(B + f·F), B = 318,783,488 bytes: 2,296 / 1,300 / 802 MiB (f = 1, 1/2, 1/4). IVFFlat 26375535 and C-CLI
+26375538 still running.
