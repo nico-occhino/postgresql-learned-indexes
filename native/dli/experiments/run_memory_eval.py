@@ -21,6 +21,7 @@ import numpy as np
 import psycopg
 
 from native.dli.experiments.task43_cgroup_probe import memory_cgroup
+from native.dli.experiments.task43_mpg_cgroup import verify_binding
 from native.dli.experiments.task43_dpg import INDEX, METHOD
 from native.dli.experiments.task43_g1 import recall_g1
 from native.dli.experiments.task43_memory_snapshot import snapshot as cgroup_snapshot
@@ -66,6 +67,7 @@ class Sampler(threading.Thread):
     def __init__(self, cgroup):
         super().__init__(daemon=True)
         self.cgroup, self.stop, self.lock = cgroup, threading.Event(), threading.Lock()
+        self.error = None
         self.reset()
 
     def reset(self):
@@ -85,15 +87,24 @@ class Sampler(threading.Thread):
 
     def run(self):
         while not self.stop.is_set():
-            s = self.read(self.cgroup)
-            with self.lock:
-                for k in ("charged", "anon_plus_shmem", "page_cache"):
-                    self.peak[k] = max(self.peak[k], s[k])
-                self.peak["samples"] += 1
+            try:
+                s = self.read(self.cgroup)
+                with self.lock:
+                    for k in ("charged", "anon_plus_shmem", "page_cache"):
+                        self.peak[k] = max(self.peak[k], s[k])
+                    self.peak["samples"] += 1
+            except Exception as exc:
+                # A dead sampling thread must not produce accepted zero peaks.
+                with self.lock:
+                    self.error = str(exc)
+                self.stop.set()
+                return
             time.sleep(0.1)
 
     def take(self):
         with self.lock:
+            if self.error is not None:
+                raise RuntimeError("memory sampler failed: " + self.error)
             out = dict(self.peak)
         self.reset()
         return out
@@ -108,6 +119,8 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--passes", type=int, default=3)
     p.add_argument("--expect-limit", type=int, help="capped run: the job cgroup's limit must equal this budget")
+    p.add_argument("--cgroup-directory", type=Path, help="read-only host-resolved job cgroup bind")
+    p.add_argument("--cgroup-proof", type=Path, help="host identity/limit proof")
     a = p.parse_args()
     config = json.loads(a.config.read_text())
     arm, batch = config["arm"], config["eval_batches"][-1]
@@ -123,7 +136,11 @@ def main():
     if set(expected) != set(range(len(queries))):
         raise SystemExit("build rows do not cover the evaluated queries")
     a.output.mkdir()
-    cgroup = memory_cgroup()
+    if a.cgroup_directory is not None:
+        if a.cgroup_proof is None or a.expect_limit is None:
+            raise SystemExit("bound cgroup requires host proof and exact requested limit")
+        verify_binding(a.cgroup_directory, json.loads(a.cgroup_proof.read_text()), a.expect_limit)
+    cgroup = a.cgroup_directory if a.cgroup_directory is not None else memory_cgroup()
     first = Sampler.read(cgroup)
     if a.expect_limit is not None and first["limit"] != a.expect_limit:
         raise SystemExit(f"cgroup limit {first['limit']} differs from the budget {a.expect_limit}")

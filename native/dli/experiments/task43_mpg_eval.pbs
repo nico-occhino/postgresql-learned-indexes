@@ -15,10 +15,9 @@ test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
 sha256sum -c inputs.sha256
 src="$SCRATCHDIR/mpg-source-check"
 mkdir "$src" && tar -xf source.tar -C "$src"
-for f in task43_mpg_eval.sh task43_mpg_eval.pbs task43_stop_postgres.sh; do
+for f in task43_mpg_eval.sh task43_mpg_eval.pbs task43_stop_postgres.sh task43_mpg_cgroup.py task43_cgroup_probe.py task43_memory_snapshot.py; do
   cmp "$f" "$src/native/dli/experiments/$f"
 done
-rm -rf "${src:?}"
 (cd "$BUILD" && sha256sum -c --quiet SHA256SUMS)  # the build's own archive, before anything is read from it
 test -f "$BUILD/$ARM/gates.json"
 out="$OUT_ROOT/mpg-eval-$ARM-k$KNOB${EXPECT_LIMIT:+-cap$EXPECT_LIMIT}-$PBS_JOBID"
@@ -26,10 +25,18 @@ mkdir "$out"
 exec > >(tee "$out/job.log") 2>&1
 echo "START $(date -u +%FT%TZ) host=$(hostname -s) commit=$(cat source_commit.txt) build=$BUILD"
 lscpu | grep 'Model name' > "$out/cpu.txt"
+# Resolve on the host: the image's /sys/fs/cgroup need not expose PBS paths.
+# 96 GiB is the full-memory request; capped jobs supply their exact MiB cap.
+requested=${EXPECT_LIMIT:-103079215104}
+python3 "$src/native/dli/experiments/task43_mpg_cgroup.py" --requested-bytes "$requested" \
+  --output "$out/cgroup-host.json" --path-output "$out/cgroup-source.txt"
+cg=$(cat "$out/cgroup-source.txt")
+test -d "$cg"
+rm -rf "${src:?}"
 rc=0
 singularity exec --cleanenv --bind "$IN:/inputs:ro" --bind "$BUILD:/build:ro" --bind "$LMI_ROOT:/research:ro" \
-  --bind "$SCRATCHDIR:/job" \
-  --bind "$out:/outputs" --env "ARM=$ARM,KNOB=$KNOB,EXPECT_LIMIT=${EXPECT_LIMIT:-}" \
+  --bind "$SCRATCHDIR:/job" --bind "$cg:/job-memory-cgroup:ro" \
+  --bind "$out:/outputs" --env "ARM=$ARM,KNOB=$KNOB,EXPECT_LIMIT=${EXPECT_LIMIT:-},MPG_REQUESTED_BYTES=$requested,MPG_MEMORY_CGROUP=/job-memory-cgroup" \
   "$IN/ubuntu-26.04.sif" /bin/bash /inputs/task43_mpg_eval.sh || rc=$?
 (cd "$out" && find . -type f ! -name SHA256SUMS ! -name job.log -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
 echo "END $(date -u +%FT%TZ) rc=$rc"
