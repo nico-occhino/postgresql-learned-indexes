@@ -20,6 +20,43 @@ was read at commit 33140583f953eabedc52b626a0047a1a714c56a5.
 SHA-256 f19130bd42f1297c1e863d8555980df86e88293ad7fb1e5a3b4829e75b282589.
 This pins the document and its reported status, not new benchmark outcomes.
 
+## Released results, 7 December 2026
+
+Updated on 7 December 2026 with **released** results only (reported after their verification, from both engines);
+everything else is marked pending. Qdrant entries are copied from Qdrant's
+[evidence index](https://github.com/nico-occhino/qdrant/blob/b65ad2bc6a2a338b96ee57c47ad2f2072e6994a9/research/EVIDENCE_INDEX.md) at revision `b65ad2bc6a2a338b96ee57c47ad2f2072e6994a9` (SHA-256
+`3799f178db724bfa700bd2cff66e4a1aeee287e56f8a2044429af209f33c6830`), whose cited documents govern; verification
+levels are that index's (2A: preregistered with two-analyzer agreement; P: preregistered, single analysis; D:
+descriptive; E: engineering test). PostgreSQL entries cite this repository's released reports. The Q sections below
+keep their protocol text; where a status line there is older than this table, this table governs.
+
+| Study | PostgreSQL (released) | Qdrant (released) | State |
+|---|---|---|---|
+| Q1 multi-level penalty, 10M | E1/static 2.35 [1.88, 3.19] ([10.12M quality](DLI_10M_QUALITY_RESULTS.md)) | 2.40 [2.03, 2.79] | both released; penalty reproduces (Q1) |
+| Q2 retraining under drift, Shift MQ | +10.31 pp [10.05, 10.57] at 50K ([Shift MQ](R3_SHIFT_MQ_RESULTS.md)) | +11.44 pp | both released |
+| Shift IDS/OOD (descriptive) | IDS +7.36 pp [7.15, 7.56], OOD +7.15 pp [6.95, 7.36] at 50K ([IDS/OOD](r3_replication/R3_SHIFT_IDS_OOD_RESULTS.md)) | IDS +7.28 pp [7.09, 7.47], OOD +8.54 pp [8.32, 8.76] (as quoted there) | both released, descriptive |
+| Q3 Insert-only | all 21 snapshots within ±2 pp of Qdrant at 50K; W@0.90 E1 28,582 vs 29,102 ([Insert-only](R3_INSERT_ONLY_RESULTS.md)) | as quoted there | released |
+| Q3 Constant-R, E1 (descriptive) | mean Recall@30 at 50K 0.978854 vs Qdrant 0.979619, difference −0.000765 [−0.001305, −0.000224]; work +7.43 [−6.24, +21.09] ([Constant-R](r3_replication/R3_CONSTANT_R_RESULTS.md)) | E1 0.979619 / 35,333.50 (reference job 25859940) | released, descriptive; DLI-best Constant-R has no test-panel result (post-fix validation pilot 26077108 accepted, freeze inventory) |
+| Q4 snapshot parity | batch 11 gap 22.50 → 0.21 pp under matched topology ([replay](r3_replication/DLI_SHIFT_TOPOLOGY_REPLAY.md)) | shared routers: agreement ≤ 0.1 pp (Q4, D) | released; reciprocal logit check as in Q4 |
+| Q5 imbalance trigger, S2 | 39.4% of the E1R gain recovered; 50% rule unmet ([trigger](DLI_IMBALANCE_TRIGGER_RESULTS.md)) | 21.3%; rule unmet | both released |
+| Q6 maintenance under load | five pairs, unlocked writer p99 higher each time (planner branch, not merged) | 16d concurrency fixture | released; not paired across engines |
+| Q7 filtering, shared fixture | routed R@30 at 50K 90.31–100% ([fixture](FILTER_FIXTURE_PG_RESULTS.md)); warm timing: exact faster at every measured selectivity ([latency](Q7_WARM_FILTER_LATENCY.md)) | exploratory 300K run only | PostgreSQL released; matched Qdrant fixture run pending |
+| Q8 DLI-best vs E1, validation pilots | work ratio 0.9014 (Insert-only), 0.8815 / 0.7788 / 0.7066 (Shift MQ / IDS / OOD) ([pilot](DLI_BEST_NATIVE_PILOT_RESULTS.md)) | 0.614–0.909 over jointly attaining validation snapshots | released (validation only) |
+| CLI replication (seed 20261201 plans) | C-CLI/CLI work 0.392 (W1) … 0.610 (W2); CLI-I/CLI 0.728 (W3 ids), 0.862 (W3 mq) ([CLI replication](cli/CLI_PG_REPLICATION_RESULTS.md); [comparison](cli/CLI_PG_CROSS_ENGINE_COMPARISON.md)) | A8: CLI arms beat both DLI variants everywhere; C-CLI beats CLI in every cell (2A) | both released |
+| Final benchmark primary (Qdrant §1–§13) | not run on PostgreSQL (shared subset deferred) | DLI-best needs 7–35% less work than E1 at matched recall, 11 of 12 decisions supported (2A); 4–17× a per-batch rebuilt static LMI, 9–35× IVF, about 27× HNSW on insert-only (2A) | Qdrant released |
+| A9 cross-dataset | — | DLI-best's edge over E1 in 6 of 14 cells (2A) | Qdrant released |
+| A10.1 filtering / F-PG | **F-PG frozen; wave 1 queued** | DLI-best keeps its edge over E1 down to 10% selectivity; HNSW leads wherever decidable (2A) | Qdrant released; PostgreSQL pending |
+| A10.2 memory / M-PG | **builds running; capped evaluations await authorisation** | under a cap DLI-best 125–191× its in-memory latency, HNSW 12–14× (D, cross-checked) | Qdrant released; PostgreSQL pending |
+| A10.3 distribution / D-PG | **main runs running** | sharding multiplies DLI-best's work 2.2–2.6×; 4 nodes 35% faster than 1; HNSW 6–10× faster (2A; this repository was the second analyzer) | Qdrant released; PostgreSQL pending |
+| A11 production-path latency | — | HNSW 12–46× faster than every learned arm (D, 2A) | Qdrant released |
+| A12 secondaries | — | amortized break-even and footprints (2A; this repository was the second analyzer) | Qdrant released |
+| A14.1 / A14.2 / A14.4 (CLI arms) | — | A12 for CLI; memory: C-CLI degrades like DLI-best, CLI does not fit B + F at f = 1; F-CLI: C-CLI 0.24–0.51× DLI-best's work at s ≥ 0.1 (2A; this repository was the second analyzer) | Qdrant released; PostgreSQL F-PG-CLI pending |
+| A14.3 distributed CLI | — | — | pending (runs finishing) |
+| A15 crash injection | — | DLI-best 8/8, CLI 32/32, C-CLI 32/32 (E) | Qdrant released |
+| A16 snapshots and shard transfer | — | 8/8 after two defects fixed (E) | Qdrant released |
+| A13 100M | — | — | pending (data verified, jobs queued) |
+| Q10/Q11 shared scale designs | superseded by M-PG and D-PG | superseded by A10.2 and A10.3 | drafts, not run as written |
+
 ## Q1. Multi-level penalty at 10M
 
 **Shared protocol.** SISAP23 10,120,191 rows, matched validation rows
@@ -73,7 +110,7 @@ E1 in batches 0–9 and slower in 10–20. The Qdrant Insert-only E1R
 gain was +0.54 pp at 50K and its consolidation ratio was 0.841
 [0.831, 0.852]. For Constant-R, Qdrant E1V gained +1.20 pp
 [1.15, 1.24] at 50K and reduced selected dead share from 30.8% to
-7.0%, with 41 extra publications. PG Constant-R is held while the common exhaustive-work mismatch is diagnosed.
+7.0%, with 41 extra publications. PG Constant-R (E1, descriptive) is released: see the table above and [Constant-R results](r3_replication/R3_CONSTANT_R_RESULTS.md).
 Qdrant soft deletion and PG MVCC/index cleanup generate different
 physical posting histories. [Insert-only results](R3_INSERT_ONLY_RESULTS.md)
 
@@ -229,9 +266,8 @@ postings for 100,000 heap-live IDs. The Constant-R retry failed separately
 in DLI-best at batch 4. The controlled local replay reproduced
 135 retained dead TIDs from cleanup-lock contention. The post-fix
 runner adds a logged, bounded VACUUM follow-up before publication and
-keeps the original exhaustive gate. Post-fix job 26077108 is queued;
-neither its full delete result nor a frozen R3 Constant-R result is
-available. [TID audit](r3_replication/DLI_BEST_CONSTANT_R_TID_AUDIT.md)
+keeps the original exhaustive gate. Post-fix validation job 26077108 was accepted (freeze inventory);
+no DLI-best Constant-R test-panel result exists. [TID audit](r3_replication/DLI_BEST_CONSTANT_R_TID_AUDIT.md)
 Insert-only and Shift passed their gates.
 Work ratios versus E1 at 0.90 validation recall were 0.9014 on Insert-only
 and 0.8815 (MQ), 0.7788 (IDS), 0.7066 (OOD) on Shift. [PostgreSQL pilot results](DLI_BEST_NATIVE_PILOT_RESULTS.md) [Failure evidence](r3_replication/DLI_BEST_CONSTANT_R_FAILURE_26074468.md) Directional
@@ -248,8 +284,8 @@ query seed 20261203. It uses fresh corpus-row 1,000 test and 64
 validation cohorts and stored-representation/tie-aware gold. See the pinned final preregistration
 at Qdrant revision 34dbeffd7517c829f305c7887859a9544de7c867, SHA-256
 f55bf2117aa19538be046748ba5c8b485871b775228db153fa4bddce5350f1c6.
-Qdrant reports that its final campaign is running independently. There is no agreed final
-same-question estimate or verdict yet. The conditional native PostgreSQL
+Qdrant's final campaign has released its primary and A8–A12, A14.1/2/4, A15 and A16 (table above).
+There is no PostgreSQL run of the final primary and so no same-question estimate across engines. The conditional native PostgreSQL
 10.12M comparator has its own [protocol](dli_10m/PREREGISTRATION_DLI_10M_SAME_NODE.md)
 and [dated resource amendment](dli_10m/DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
 The [updated projection](dli_10m/DLI_10M_SAME_NODE_PROJECTION_1M.md) is 42.90 h
