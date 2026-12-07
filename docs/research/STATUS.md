@@ -2,6 +2,23 @@
 
 
 
+
+## M-PG 1M builds (3 of 6 finished) and the A13 100M md5 check, 7 December 2026
+
+**1M builds** (stage `mpg-build1m-0b1a2c6`): E1 26375533, DLI-best 26375534, HNSW 26375536 exit 0, every gate passed on
+the 1,000-query test panel at batch 20, clean stop, archives verified. F (bytes): E1 5,684,077,882; DLI-best
+6,278,718,778; HNSW 3,723,960,728. Knobs (C1 integer rule): E1 28,000 (0.9112), DLI-best 20,000 (0.9238), HNSW 30
+(0.9042, first grid point). Budgets ceil_MiB(B + f·F), B = 318,783,488 bytes (f = 1 / 1/2 / 1/4): E1 5,725 / 3,015 /
+1,660; DLI-best 6,292 / 3,298 / 1,801; HNSW 3,856 / 2,080 / 1,192 MiB. IVFFlat 26375535, CLI 26375537, C-CLI 26375538
+running. Capped evaluations need a separate authorisation.
+
+**A13 100M corpus.** David Procházka added the account to the `coda` project group. The SISAP 2024 file
+`/auto/projects-du-praha/coda/datasets/sisap24/laion2B-en-clip768v2-n=100M.h5` (156,893,510,429 bytes; the same inode
+as `sisap23/`) is readable; the group's records give md5 `9d8ee3347b1edf136b3ef38162ac05c3` (the A13.8 frozen value)
+and sha256 `cdbac6d2…cfe5`. A record is not a verification: author-authorised job **26376629** (1 CPU, 4 GB, 3 h)
+hashes the file in place and writes a receipt to `a10-20261202/a13-100m-md5/`. The A13 branch decision (A13.8,
+deadline 2026-12-13 23:59 CET) is recorded on the Qdrant side from that receipt.
+
 ## M-PG 1M builds submitted, 7 December 2026
 
 Author authorised. Source `0b1a2c6` (pushed); stage `$ROOT/a10-20261202/mpg-build1m-0b1a2c6/` (inputs verified; config
