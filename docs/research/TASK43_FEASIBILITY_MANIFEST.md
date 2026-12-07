@@ -299,3 +299,13 @@ fixed in `df99d30` / `7b8c617` (pushed). Author authorised the resubmission. Sta
 (knob 20,000; rerun of 26365956), DLI-best 26367090 (7,000; rerun of 26365957), HNSW 26367091 (30; rerun of
 26365958), CLI 26367092 (10,000; rerun of 26365959), C-CLI 26367093 (5,000; rerun of 26365960), IVFFlat 26367094
 (probes 8, recall 0.9526 at batch 20 of rebuild 26365951; first evaluation). B is read from these six.
+
+## M-PG cgroup recovery canary, 7 December 2026
+
+## M-PG recovery: E1 canary 26374185 submitted — other failed arms held
+
+Codex reconciled Claude's clean checkout and GitHub at 88d5e58, then isolated this repair on `fix/mpg-eval-recovery-20261207`. The active research branch, watcher and existing jobs remain untouched. Five archives (26367089/91/92/93/94) passed checksums; every failure was the same in-container missing-memory-cgroup exception after server startup, before measurement. Details: MPG_EVAL_RECOVERY_2026-12-07.md.
+
+Corrected E1 rerun 26374185 submitted from pushed b52f515ff0e427eaa9cdf9f22f797795b558f38b; stage `$ROOT/a10-20261202/mpg-eval-recovery-b52f515/`, input-manifest SHA-256 `8d7129140166c7868652a4f1ec7fc621d7bb5e153e7886dcb5f9c90362cebfcf`. Thirteen stage hashes passed. Same E1 snapshot/knob 20000; 8 CPUs, 96 GB, 100 GB scratch, 4 h. This is a documented rerun of 26367089, not a changed treatment. Outcome pending. Host cgroup resolution/read-only bind is checked by identity and exact memory/swap limits before startup. Native binaries remain unchanged.
+
+129 Task 4.3 tests passed, 9 skipped; real-image synthetic binding fixture passed. The other four failed arms await the E1 canary's binding, sampling, archive and three-pass query-consistency gates. DLI-best 26367090 remains queued and is not duplicated. No B value, memory caps or results released; no author action needed for the authorized recovery.
