@@ -18,7 +18,7 @@ sisap23_export_build_environment
 PY="$SISAP23_PYTHON_ENV/bin/python"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 "$PY" -c "import sys, numpy; print(sys.version.split()[0], 'numpy', numpy.__version__)" | tee "$out/toolchain.txt"
-"$PY" -m unittest -q test_a14_1_independent test_a14_4_independent > "$out/tests.log" 2>&1
+"$PY" -m unittest -q test_a14_1_independent test_a14_2_independent test_a14_4_independent > "$out/tests.log" 2>&1
 PARTS="${PARTS:-a14_1+a14_2+a14_4}"
 run() { [[ "+$PARTS+" == *"+$1+"* ]]; }
 rc=0

@@ -53,3 +53,8 @@ request). 130 values compared:
   check of A10.2 compared to display precision, where this difference would not show.
 - **Input note:** for C-CLI f = 1 (job 26347798) the job's two peak-RSS records differ: `memory_passes.json`
   1,703,880 KiB (used by the peer and equal here), `eval.maxrss.txt` 1,702,452 KiB (0.08%).
+
+**Author decision, 7 December 2026: the A10.2/A14.2 latency percentiles use Qdrant's convention**, the order statistic
+s[floor(p*n)] of the n sorted latencies (p50 = s[500], p95 = s[950] for 1,000 queries). The analyzer's percentile
+changed accordingly (`test_a14_2_independent.py`); A14.2 is rerun alone as attempt 3 under this decision. The dated
+note in Qdrant's `PREREGISTRATION.md` belongs to the Qdrant side (read-only here).

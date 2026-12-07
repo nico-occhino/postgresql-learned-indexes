@@ -5,8 +5,7 @@
 Per arm: the knob recomputed from the build's batch-20 rows (first grid point whose 1,000-query G1 hits satisfy C1);
 F recomputed from the kept snapshot (every file byte outside directories named `wal`), beside the build's footprint.
 Per evaluation job (f = 1, 0.5, 0.25): the expected limit ceil((B + f*F) / MiB) MiB with the frozen
-B = 314,380,288 bytes, against the job's recorded cgroup limit; per pass mean G1 recall, p50 and p95 latency (linear
-interpolation between order statistics), major faults; peak RSS from its two records (memory_passes.json and
+B = 314,380,288 bytes, against the job's recorded cgroup limit; per pass mean G1 recall, p50 and p95 latency (the order statistic s[floor(p*n)], author decision of 7 December 2026), major faults; peak RSS from its two records (memory_passes.json and
 /usr/bin/time); consistency = every pass's per-query recall30_g1 equals the build's timed replay at the knob.
 Every consumed file is checked against its archive's SHA256SUMS.
 """
@@ -46,11 +45,13 @@ def jsonl(archive, path, table):
 
 
 def percentile(values, p):
+    """The order statistic s[floor(p*n)] of the n sorted values (p50 = s[500], p95 = s[950] for n = 1,000).
+
+    Author decision of 7 December 2026: the A10.2/A14.2 latency percentiles use this convention (Qdrant's). Before
+    it, no frozen clause defined the estimator and this analyzer used linear interpolation (attempt 1).
+    """
     s = sorted(values)
-    h = (len(s) - 1) * p
-    lo = int(h)
-    hi = min(lo + 1, len(s) - 1)
-    return s[lo] + (h - lo) * (s[hi] - s[lo])
+    return s[min(len(s) - 1, int(p * len(s)))]
 
 
 def c1(hits, n):
