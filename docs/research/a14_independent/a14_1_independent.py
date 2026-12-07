@@ -89,6 +89,10 @@ def a12_1(run, root):
     W = run["workload"]
     schedule = range(0, 20) if W == "W3" else range(1, 21)
     panels = ("mq", "ids", "ood") if W == "W3" else ("test",)
+    if "panel" in run:  # the W3 CLI runs are split by panel: one run per panel
+        if run["panel"] not in panels:
+            raise ValueError("unknown panel " + run["panel"])
+        panels = (run["panel"],)
     acc = collections.defaultdict(lambda: [0, 0, 0, set()])
     for r in rows(d, d / "rows.jsonl", sums):
         if r["batch"] not in schedule or r["set"] not in panels or int(r["budget"]) <= 0:
