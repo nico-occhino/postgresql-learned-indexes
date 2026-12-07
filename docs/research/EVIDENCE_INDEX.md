@@ -1,0 +1,83 @@
+# Evidence index (PostgreSQL): what the thesis may claim, and where the evidence is
+
+**As of 7 December 2026.** One line per claim: the claim in short, the document that reports it, the protocol it was
+run under, and how it was verified. Numbers are copied from the cited documents, which govern. This file mirrors
+Qdrant's `research/EVIDENCE_INDEX.md` so that the thesis has one map per engine; it adds no result. Paths are relative
+to `docs/research/`.
+
+**Verification levels** (as Qdrant's index)
+- **2A:** preregistered, analysis agreed by two independent analyzers (1e-9 relative, identical decisions).
+- **P:** preregistered, single analysis (with an independent validator or checker where stated).
+- **D:** descriptive (no preregistered estimand), with its verification stated in the document.
+- **E:** engineering pass/fail test with a written protocol.
+- **H:** historical exploration (narrative only).
+
+## 1. Integration (supervisor Task 4.1)
+
+| Claim | Evidence | Protocol | Level |
+|---|---|---|---|
+| Static LMI (`lmi`), temporal DLI (`dli`) and the collection-level CLI are native PostgreSQL index access methods: WAL-logged, MVCC-visible, VACUUM-aware, with transactional publication | `native/lmi/README.md`, `native/dli/README.md`, `native/cli/README.md`; [architecture map](architecture/ARCHITECTURE_MAP.md); [correctness gate](architecture/POSTGRESQL_CORRECTNESS_GATE_2026-11.md) | `native/lmi/tests/run_wsl.sh --learned` (40 PASS on 7 Dec, [STATUS](STATUS.md)) and the suites listed there | E |
+| Crash and WAL-replay behaviour: committed buffers replayed, interrupted inserts and publications invisible, the prior generation queryable after interrupted REINDEX or publication | the native suite above; [DLI architecture](architecture/DLI_ARCHITECTURE.md) | the same suites | E |
+| A trained DLI-best publication survives an immediate stop (generation 2, exact top-30 after restart), on a disposable 6,000-vector fixture | [trained publication gate](task43/fpg/TASK43_TRAINED_PUBLICATION_GATE_2026-12-06.md) | that gate | E (local fixture only) |
+| Routers are importable across engines: exported LMI1 payloads, live IDs and publication hashes checked (Q4) | [router export](shared_questions/Q4_ROUTER_EXPORT.md) | Q4 | E |
+| **Planner:** on the research branch (the Task 4.3 build) DLI has no temporal cost estimator; experiments force and audit the named plan. A cost estimator chosen unforced at bounded budgets exists only on `engineering/dli-planner-20261124` (not merged) | [STATUS](STATUS.md) current state; `native/dli/README.md` | — | E (branch-scoped) |
+| **Space leak:** drained mutable buffers and stale metadata pages are not reused in the research build (2,039,405 unreachable pages at 10M); the fix exists only on the engineering branches | [audit](architecture/AUDIT_2026-11-22.md) §2; [re-measurement proposal](architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md) | audit census | E (open) |
+| **Not claimable:** sustained concurrent service on the research build, posting/directory corruption and mixed-generation fault injection, long-running writer contention, search during maintenance (`native/dli/README.md`), native distributed MVCC | — | — | — |
+
+## 2. Static learned index (November)
+
+| Claim | Evidence | Protocol | Level |
+|---|---|---|---|
+| The full 10.12M PostgreSQL static LMI run is complete with exact SQL ground truth over all stored vectors, independent Float64 rescoring and named-plan checks; static studies are frozen, not rerun | [gap decision](static/STATIC_EXPERIMENT_GAP_DECISION.md) | that decision | P/H |
+| Router identity with the accepted Qdrant generation is bit-exact; the paired Qdrant query archive comes from a different training | [comparability audit](static/STATIC_CROSS_ENGINE_COMPARABILITY.md); [audit](architecture/AUDIT_2026-11-22.md) §5 | audit | D |
+| Single-level DLI at 10.12M: build, append and drain completed (job 25794264) | [10.12M single level](dli_10m/DLI_10M_RESULTS.md) | [10M protocol](dli_10m/DYNAMIC_EXPERIMENT_PROTOCOL.md) | D |
+
+## 3. The dynamic learned index: replication of Qdrant's Phase 3 (R3) and related studies
+
+| Claim | Evidence | Protocol | Level |
+|---|---|---|---|
+| The multi-level penalty reproduces at 10.12M: PostgreSQL E1 needs 2.35× [1.88, 3.19] the work of the static LMI (Qdrant 2.40) | [10.12M quality](DLI_10M_QUALITY_RESULTS.md) | [temporal quality preregistration](PREREGISTRATION_TEMPORAL_QUALITY.md) | P |
+| Insert-only: E1 passes the ±2 pp cross-engine equivalence test at all 21 snapshots; on the same node HNSW reaches 0.90 with lower warm latency than E1 | [Insert-only](R3_INSERT_ONLY_RESULTS.md) | [R3 preregistration](r3_replication/PREREGISTRATION_R3_REPLICATION.md) | P (independent validation) |
+| Retraining under drift (Shift MQ): +10.31 pp [10.05, 10.57] at 50K, R3a supported (Qdrant +11.44 pp) | [Shift MQ](R3_SHIFT_MQ_RESULTS.md) | R3 | P |
+| Shift IDS/OOD: retraining gains +7.36 and +7.15 pp at 50K | [IDS/OOD](r3_replication/R3_SHIFT_IDS_OOD_RESULTS.md) | R3 | D (validator rerun matched byte for byte) |
+| Constant-R, E1: recall −0.000765 [−0.001305, −0.000224] against Qdrant, work +7.43 [−6.24, +21.09]; not an equivalence verdict | [Constant-R](r3_replication/R3_CONSTANT_R_RESULTS.md) | R3 | D (independent checker) |
+| Snapshot parity: under matched topology the batch-11 gap narrows from 22.50 to 0.21 pp | [topology replay](r3_replication/DLI_SHIFT_TOPOLOGY_REPLAY.md) | Q4 | D |
+| The imbalance trigger recovers 39.4% of the E1R gain with 12.1% of its trainer time; the 50% criterion is unmet | [trigger results](DLI_IMBALANCE_TRIGGER_RESULTS.md) | [trigger preregistration](trigger/PREREGISTRATION_DLI_IMBALANCE_TRIGGER.md) | P (negative) |
+| DLI-best against E1 on validation pilots: work ratio 0.9014 (Insert-only), 0.8815 / 0.7788 / 0.7066 (Shift MQ / IDS / OOD) | [DLI-best pilot](DLI_BEST_NATIVE_PILOT_RESULTS.md) | pilot gates | D (validation only) |
+| Maintenance under load: the unlocked worker has higher writer p99 in all five pairs (planner branch) | five-pair results at `578cf16` (cited in [synthesis](CROSS_ENGINE_SYNTHESIS.md) Q6) | its preregistration | P (branch-scoped) |
+| Filtering on the shared fixture: routed R@30 at 50K 90.31–100%; exact search faster at every measured selectivity when warm | [fixture](FILTER_FIXTURE_PG_RESULTS.md); [warm latency](Q7_WARM_FILTER_LATENCY.md) | [fixture spec](shared_questions/FILTER_FIXTURE_SPEC.md) | D |
+
+## 4. The collection-level CLI in PostgreSQL
+
+| Claim | Evidence | Protocol | Level |
+|---|---|---|---|
+| CLI replication on the seed-20261201 plans: C-CLI needs 0.39–0.61× CLI's work (exploratory); CLI-I lowers work on W3 ids and mq (0.728, 0.862) | [CLI replication](cli/CLI_PG_REPLICATION_RESULTS.md) | [CLI preregistration](CLI_PG_REPLICATION_PREREGISTRATION.md) | P |
+| Cross-engine CLI comparison: CLI-I lowers work in Shift MQ and IDS in both engines; Constant-R differs | [comparison](cli/CLI_PG_CROSS_ENGINE_COMPARISON.md); [addendum](cli/CLI_PG_CROSS_ENGINE_ADDENDUM.md) | frozen addendum | D |
+| C-CLI replay can publish different centroids when the FAISS CPU kernel dispatch changes | [replay diagnosis](cli/CLI_PG_CCLI_REPLAY_DIAGNOSIS.md) | — | D (limit) |
+
+## 5. Task 4.3: filters, memory, distribution (PostgreSQL)
+
+| Claim | Evidence | Protocol | Level |
+|---|---|---|---|
+| F-PG (filtering; families F-PG-A, -B, -IVF, -CLI) | [F-PG results skeleton](task43/fpg/FPG_RESULTS.md) | [Task 4.3 protocol](task43/PREREGISTRATION_TASK43_DRAFT.md), frozen 7 Dec | **running** (wave 1 queued) |
+| M-PG (memory budgets) | [M-PG results skeleton](task43/mpg/MPG_RESULTS.md); [B](task43/mpg/MPG_MEMORY_BASE_B_2026-12-07.md); [CLI memory note](task43/mpg/MPG_CLI_QUERY_MEMORY_NOTE_2026-12-07.md) | the same | **running** (builds) |
+| D-PG (distribution; Family D-PG) | [D-PG results skeleton](task43/dpg/DPG_RESULTS.md); [parts rehearsal](task43/dpg/DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md) | the same | **running** (main parts) |
+| Cross-check for all three | [cross-check request](task43/TASK43_CROSS_CHECK_REQUEST.md) | two-analyzer rule | pending |
+
+## 6. Independent checks of Qdrant results (this repository as second analyzer)
+
+| Check | Evidence | Outcome |
+|---|---|---|
+| A10.1 (filtering), A10.2 (memory table), A10.3 (distribution) | [A10 review](independent_checks/A10_INDEPENDENT_REVIEW_2026-12-04.md); [A10.3 readiness](independent_checks/A10_3_INDEPENDENT_READINESS_2026-12-06.md) | A10.1: all 65 R values and intervals and all 55 confirmatory decisions agree (≤ 3.7e-14); 20 Bonferroni endpoints of the descriptive correlated rows differ (family level, no decision); A10.3: agree |
+| A11, A12, C1 | [A11 review](independent_checks/A11_INDEPENDENT_REVIEW_2026-12-05.md); [A12 review](independent_checks/A12_INDEPENDENT_REVIEW_2026-12-04.md); [C1/A12](independent_checks/C1_A12_INDEPENDENT_2026-12-05.md) | A11: agree. A12: the first check failed on an exact-0.90 boundary, which this side found (the C1 correction); after C1: agree |
+| A14.1, A14.2, A14.4 | [A14 independent](a14_independent/README.md) | agreed (A14.2 after the author's percentile decision) |
+| A14.3 | the same | admission smoke passed on 10 of 40 runs; family pending |
+| A13 (100M) | [A13 independent](a13_independent/README.md) | analyzer hash committed before any output; run pending |
+
+## 7. Not yet claimable, and stated limits
+- Task 4.3 (F-PG, M-PG, D-PG): no result before two-analyzer agreement.
+- PostgreSQL did not run the final-benchmark primary (shared subset deferred); its comparisons with Qdrant's primary are
+  through Task 4.3 and R3 only.
+- The Task 4.3 build lacks the page-leak fix and the planner cost estimator (both on unmerged engineering branches).
+- HNSW builds are random in pgvector; split runs use independent builds (dated note in the Task 4.3 protocol).
+- Latency is compared within PostgreSQL only; no cross-engine latency ratio.

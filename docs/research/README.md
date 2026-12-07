@@ -11,7 +11,7 @@ records cited by path, and only markdown documents were reorganised.
 
 ## Top level
 
-`STATUS.md`, `CROSS_ENGINE_SYNTHESIS.md` and `FREEZE_RESULTS.md` are the entry points. The other eleven
+`STATUS.md`, `EVIDENCE_INDEX.md`, `CROSS_ENGINE_SYNTHESIS.md` and `FREEZE_RESULTS.md` are the entry points. The other eleven
 stay at the top because code or records name them by path: job scripts
 (`native/cli/experiments/prepare_primary_stages.py`, `run_replication.pbs`) and provenance columns in
 records (`thesis/postgresql/*.csv`, `metacentrum_temporal_quality10m_submission.json`). Records are
@@ -25,6 +25,7 @@ evidence and are not edited, so these documents keep their paths.
 | [DLI_BEST_NATIVE_PILOT_RESULTS.md](DLI_BEST_NATIVE_PILOT_RESULTS.md) | Native PostgreSQL DLI-best validation pilot | complete · pinned |
 | [DLI_FINAL_COMPARISON.md](DLI_FINAL_COMPARISON.md) | Comparison evidence status | complete · pinned |
 | [DLI_IMBALANCE_TRIGGER_RESULTS.md](DLI_IMBALANCE_TRIGGER_RESULTS.md) | Imbalance-triggered retraining on PostgreSQL S2 | complete · pinned |
+| [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md) | Evidence index: claim, document, protocol, verification level | current (the thesis map, mirrors Qdrant's) |
 | [FILTER_FIXTURE_PG_RESULTS.md](FILTER_FIXTURE_PG_RESULTS.md) | PostgreSQL results for the shared Q7 filtering fixture | complete · pinned |
 | [FREEZE_RESULTS.md](FREEZE_RESULTS.md) | PostgreSQL results freeze inventory — draft | current draft: results-freeze inventory |
 | [HNSW_DIAGNOSTIC_REHEARSAL_2026-12-06.md](HNSW_DIAGNOSTIC_REHEARSAL_2026-12-06.md) | HNSW validation diagnostic: local rehearsal, 6 December 2026 | record (F-PG engineering, 6 Dec) · pinned |
