@@ -19,6 +19,13 @@ and sha256 `cdbac6d2…cfe5`. A record is not a verification: author-authorised 
 hashes the file in place and writes a receipt to `a10-20261202/a13-100m-md5/`. The A13 branch decision (A13.8,
 deadline 2026-12-13 23:59 CET) is recorded on the Qdrant side from that receipt.
 
+**A13 100M md5: VERIFIED** (job 26376629, elmo2-3, 920 s, finished 2026-12-07T18:37:07Z). md5
+`9d8ee3347b1edf136b3ef38162ac05c3` = the A13.8 frozen value; sha256 `cdbac6d2cbc91cd0c78b01b0b869b58dce39aacced9767b57082c6e4ce63cfe5`
+= the group's record; 156,893,510,429 bytes read in full. Receipt `a10-20261202/a13-100m-md5/receipt-26376629*.json`,
+SHA-256 `18b92000d385d1411c843bf3916e273cac4b73a4243dd3ff474d98dae0c7a8d9`. The job's stderr shows "Cgroup memsw limit exceeded" (page-cache reclaim while streaming 157 GB under a
+4 GB limit); the job completed and the hashes cover every byte. By A13.8's rule the corpus is readable with its md5
+verified before 2026-12-13 23:59 CET; the branch is recorded once, on the Qdrant side.
+
 ## M-PG 1M builds submitted, 7 December 2026
 
 Author authorised. Source `0b1a2c6` (pushed); stage `$ROOT/a10-20261202/mpg-build1m-0b1a2c6/` (inputs verified; config
