@@ -115,7 +115,7 @@ Approved after the 100K validation rehearsal verdict (`FPG_REHEARSAL_VERDICT_202
    proves its named scan through its single native scan trace and its reconciled work counts.
    (b) An (arm, set) may be split into batch windows of <= 24 h: a window job replays the plan prefix without
    evaluating it, evaluates its batches, and stops; windows are merged per batch in the analysis.
-   (c) *Clarification of the registered text, not a third change (flagged to the author):* in the primary the
+   (c) *Clarification of the registered text, not a third change (flagged to the author; confirmed 7 December 2026):* in the primary the
    known-answer gate is the registered one: G1 recall 1.0 at the exhaustive knob for the
    exhaustive arms on the independent sets (the separate raw-coverage audit was the rehearsal's gate).
 
