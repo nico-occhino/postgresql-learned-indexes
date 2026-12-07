@@ -174,6 +174,7 @@ evidence and are not edited, so these documents keep their paths.
 
 | Document | Purpose | Status |
 |---|---|---|
+| [MPG_CLI_QUERY_MEMORY_NOTE_2026-12-07.md](task43/mpg/MPG_CLI_QUERY_MEMORY_NOTE_2026-12-07.md) | CLI and C-CLI query-time memory against B (pre-data note) | current (awaits the author before the capped evaluations) |
 | [MPG_DLI_BEST_LAUNCHER_FAILURE_26374549.md](task43/mpg/MPG_DLI_BEST_LAUNCHER_FAILURE_26374549.md) | DLI-best M-PG replacement: launcher failure, 7 December 2026 | record (failure, resolved) |
 | [MPG_EVAL_RECOVERY_2026-12-07.md](task43/mpg/MPG_EVAL_RECOVERY_2026-12-07.md) | M-PG evaluation startup recovery — 7 December 2026 | record (recovery, resolved) |
 | [MPG_MEMORY_BASE_B_2026-12-07.md](task43/mpg/MPG_MEMORY_BASE_B_2026-12-07.md) | M-PG memory base B and budgets — dated note, 7 December 2026 | current: B (author approved) and budgets |
