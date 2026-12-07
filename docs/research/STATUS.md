@@ -5,6 +5,18 @@
 
 
 
+
+## M-PG base results, IVFFlat rerun and full-memory evaluations, 7 December 2026
+
+Base builds 26364623–28: E1, DLI-best, HNSW, CLI, C-CLI passed (F and snapshots in
+`TASK43_MEMORY_DISTRIBUTED_CLI_ENGINEERING.md`); IVFFlat 26364625 stopped on the exhaustive G1 gate (cause: the
+operator class ranks by the negative inner product of normalised float16 vectors). Author decision: IVFFlat gated in
+its own measure. **Rerun:** 26365951 (IVFFlat, rerun of 26364625), stage `$ROOT/a10-20261202/mpg-1a143cb/` (source
+`1a143cb`, pushed; inputs verified). **Knobs** (batch 20, validation, C1 integer rule): E1 20,000 (0.9073), DLI-best
+7,000 (0.9036), HNSW 30 (0.9380, first grid point), CLI 10,000 (0.9271), C-CLI 5,000 (0.9234). **Full-memory
+evaluations** (authorised; 8 CPUs, 96 GB, 4 h; `task43_mpg_eval.pbs` from `mpg-1a143cb`): E1 26365956, DLI-best
+26365957, HNSW 26365958, CLI 26365959, C-CLI 26365960. IVFFlat's evaluation follows its rebuild. B is read from these.
+
 ## M-PG base builds submitted, 7 December 2026 (100K smoke plan, validation, full memory)
 
 Author authorised. Source `5b8dd22` (pushed); stage `$ROOT/a10-20261202/mpg-5b8dd22/` (`source.tar` SHA-256
