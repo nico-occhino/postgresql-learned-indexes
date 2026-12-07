@@ -1,0 +1,469 @@
+{
+  "B_bytes": 246415360,
+  "B_definition": "max sampled anonymous plus shared memory over all six arms and three passes; file cache excluded",
+  "B_source_arms": [
+    "dli_best"
+  ],
+  "F_definition": "sum of stopped snapshot regular-file bytes excluding pg_wal; snapshot bytes matched to evaluation",
+  "all_six_evaluations_admitted": true,
+  "budget_formula": "ceil_MiB(B + f*F), f in {1, 1/2, 1/4}",
+  "capped_jobs_authorized": false,
+  "feasibility_error": "base does not include the fixed shared buffers",
+  "frozen": false,
+  "input_manifest_sha256": "692bb891d3c8662ad7cc8060e83b5111591a63b3092a9f38cb60a3967a4c896b",
+  "limitations": [
+    "64 validation queries per pass, 100K base snapshot",
+    "10 Hz sampled peaks can miss short spikes; setup/restore phases are not B samples",
+    "hosts vary; within-arm cold/warm description, no cross-host latency superiority claim",
+    "separate peer cross-check and author freeze required before capped evaluation"
+  ],
+  "query_pass_results_checked": 1152,
+  "runs": [
+    {
+      "admission": {
+        "archive_manifest_sha256": "fc912696f6847ec058476450f69219c0119eb8cc87ffd98e54d8eb13fd48fa37",
+        "arm": "e1",
+        "binding_verified": true,
+        "files_checked": 12,
+        "inconsistent_rows": 0,
+        "knob": 20000,
+        "limit_bytes": 103079215104,
+        "memory_sampling_present": true,
+        "pass": true,
+        "passes": 3,
+        "passes_sha256": "3f0853097932b1dd1d5eb4800c80d54e157751711b1ca267372ad64d4d5bde7b",
+        "queries_checked": 192,
+        "rows_sha256": "f0a0c0828af8a82591e5a2bac3ad8f6e5f3cfa4961642803000092b348d4ff8a"
+      },
+      "arm": "e1",
+      "base_job": 26364623,
+      "cold_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 240525312,
+          "charged": 2404270080,
+          "page_cache": 2109874176,
+          "samples": 29
+        },
+        "mean_recall": 0.9072916666666667,
+        "p50_client_ms": 24.000824,
+        "p95_client_ms": 134.255959,
+        "pass": 1,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 180633600,
+        "wall_seconds": 2.998517552856356
+      },
+      "footprint": {
+        "base_manifest_sha256": "c209f25ce4f984d0cc8a913646fb59f74a09f108bb6ea4c0ae70e8301d61210c",
+        "bytes": 593241403,
+        "file_list_sha256": "e81c36983c318284a5bf728ae9808c72b6daa32b2a3568d696d4b3c39606d008",
+        "files": 1284,
+        "footprint_metadata_sha256": "a96d6f0e24c191d4e4825f93cf61f8251c6c7377fbc5418167bd0478f2c50bd6",
+        "snapshot_sha256": "2d3530340dd937121e23ab84f9a9f62ce096e7a9a84cd7d73371bbdd8fd26ce9"
+      },
+      "job": 26374185,
+      "knob": 20000,
+      "peak_anon_plus_shmem_bytes": 243548160,
+      "per_pass_peak_anon_plus_shmem_bytes": [
+        240525312,
+        243404800,
+        243548160
+      ],
+      "settings": {
+        "effective_cache_size": "1GB",
+        "jit": "off",
+        "maintenance_work_mem": "256MB",
+        "shared_buffers": "256MB",
+        "work_mem": "4MB"
+      },
+      "warm_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 243548160,
+          "charged": 2408763392,
+          "page_cache": 2111184896,
+          "samples": 12
+        },
+        "mean_recall": 0.9072916666666667,
+        "p50_client_ms": 17.481804,
+        "p95_client_ms": 20.32808,
+        "pass": 3,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 0,
+        "wall_seconds": 1.1593289591837674
+      }
+    },
+    {
+      "admission": {
+        "archive_manifest_sha256": "cd5dc3cf2944afd8876bda1d497a542888ab320db0e1bd915f2b0c2033fa7911",
+        "arm": "dli_best",
+        "binding_verified": true,
+        "files_checked": 12,
+        "inconsistent_rows": 0,
+        "knob": 7000,
+        "limit_bytes": 103079215104,
+        "memory_sampling_present": true,
+        "pass": true,
+        "passes": 3,
+        "passes_sha256": "a3087699a966ab2bade5ad1e52a0b81db1da9c4fd119aaaefb4c3138617e457d",
+        "queries_checked": 192,
+        "rows_sha256": "87b27c06cbc3c3e11bff67e5952f434bab95956354c3a0236fbb723ea2e15a9e"
+      },
+      "arm": "dli_best",
+      "base_job": 26364624,
+      "cold_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 246001664,
+          "charged": 3315376128,
+          "page_cache": 3013623808,
+          "samples": 157
+        },
+        "mean_recall": 0.9036458333333334,
+        "p50_client_ms": 27.366146,
+        "p95_client_ms": 160.678781,
+        "pass": 1,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 173899776,
+        "wall_seconds": 15.78630126081407
+      },
+      "footprint": {
+        "base_manifest_sha256": "4f742aeef004fa2450fafc3376dc2e9a8c915b90f49f250fcbfbefa6fed1065e",
+        "bytes": 651748668,
+        "file_list_sha256": "bb5d7e25fbf8e156d53ebfa32e4cd2e14f11d0abcc54dbd746533477b4b3b19f",
+        "files": 1284,
+        "footprint_metadata_sha256": "759d8c5b8606b9670b7411fa8a753c14c49c1bb7ea7a2c1cf7724b7b11c8e524",
+        "snapshot_sha256": "75e4edfed1bd5af6af50896f8eeecea59d20d6b17914ef11d7b6e8d4de4e84ff"
+      },
+      "job": 26375164,
+      "knob": 7000,
+      "peak_anon_plus_shmem_bytes": 246415360,
+      "per_pass_peak_anon_plus_shmem_bytes": [
+        246001664,
+        246415360,
+        246378496
+      ],
+      "settings": {
+        "effective_cache_size": "1GB",
+        "jit": "off",
+        "maintenance_work_mem": "256MB",
+        "shared_buffers": "256MB",
+        "work_mem": "4MB"
+      },
+      "warm_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 246378496,
+          "charged": 3315781632,
+          "page_cache": 3013746688,
+          "samples": 11
+        },
+        "mean_recall": 0.9036458333333334,
+        "p50_client_ms": 15.917574,
+        "p95_client_ms": 17.283883,
+        "pass": 3,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 0,
+        "wall_seconds": 1.1637307398486882
+      }
+    },
+    {
+      "admission": {
+        "archive_manifest_sha256": "a14cb071a75dc6f65b7dd74f1295dba5e0f6cb63d14f833c7f0d1d057087e256",
+        "arm": "hnsw",
+        "binding_verified": true,
+        "files_checked": 12,
+        "inconsistent_rows": 0,
+        "knob": 30,
+        "limit_bytes": 103079215104,
+        "memory_sampling_present": true,
+        "pass": true,
+        "passes": 3,
+        "passes_sha256": "547509182387b079d08eb7893df99f96827752298b0d8b50f55b0cdb74bbbd36",
+        "queries_checked": 192,
+        "rows_sha256": "09f9330d1564dead184688e94f5e4a77479e9b8b1d6f00f1e6571dd62f14df4e"
+      },
+      "arm": "hnsw",
+      "base_job": 26364626,
+      "cold_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 210071552,
+          "charged": 2045812736,
+          "page_cache": 1784496128,
+          "samples": 17
+        },
+        "mean_recall": 0.9380208333333333,
+        "p50_client_ms": 22.743456,
+        "p95_client_ms": 67.773131,
+        "pass": 1,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 218808320,
+        "wall_seconds": 1.7147158840671182
+      },
+      "footprint": {
+        "base_manifest_sha256": "234d762c06651e41e4fec9ce237e8dec497e9f5fb49965bf45b41b8dd4b5b759",
+        "bytes": 401605014,
+        "file_list_sha256": "5a1c678d9b1dfdf98ccaf507621e6992b81637c82b342458f7c441b57f99a7d2",
+        "files": 1284,
+        "footprint_metadata_sha256": "f70e41cdbb3e0a1207719d03c80694ef10590f6ac9f0e6e0a2c4e0a993606b7d",
+        "snapshot_sha256": "cddcab758a5eddbdd4975f989403bf9c0fcf969779f727c1d2d796dacd2e0397"
+      },
+      "job": 26374328,
+      "knob": 30,
+      "peak_anon_plus_shmem_bytes": 230330368,
+      "per_pass_peak_anon_plus_shmem_bytes": [
+        210071552,
+        230330368,
+        230330368
+      ],
+      "settings": {
+        "effective_cache_size": "1GB",
+        "jit": "off",
+        "maintenance_work_mem": "256MB",
+        "shared_buffers": "256MB",
+        "work_mem": "4MB"
+      },
+      "warm_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 230330368,
+          "charged": 2074296320,
+          "page_cache": 1792536576,
+          "samples": 2
+        },
+        "mean_recall": 0.9380208333333333,
+        "p50_client_ms": 2.324745,
+        "p95_client_ms": 2.633662,
+        "pass": 3,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 0,
+        "wall_seconds": 0.2122875340282917
+      }
+    },
+    {
+      "admission": {
+        "archive_manifest_sha256": "24ea457849e55cd73054bc45e6d67f14704b803c253d0305ae3a518c02b780fe",
+        "arm": "cli",
+        "binding_verified": true,
+        "files_checked": 12,
+        "inconsistent_rows": 0,
+        "knob": 10000,
+        "limit_bytes": 103079215104,
+        "memory_sampling_present": true,
+        "pass": true,
+        "passes": 3,
+        "passes_sha256": "e32a29453f8027b1066cf478bf831dac97c3bab44b07ee7163abe98738dc0a18",
+        "queries_checked": 192,
+        "rows_sha256": "b448db4ae07b64556e2529bbf688a94dd7789f98215c8172d58ff0c6189ec0de"
+      },
+      "arm": "cli",
+      "base_job": 26364627,
+      "cold_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 245559296,
+          "charged": 2200506368,
+          "page_cache": 1902612480,
+          "samples": 35
+        },
+        "mean_recall": 0.9270833333333334,
+        "p50_client_ms": 21.117512,
+        "p95_client_ms": 124.071669,
+        "pass": 1,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 164397056,
+        "wall_seconds": 3.6149715930223465
+      },
+      "footprint": {
+        "base_manifest_sha256": "5a5f0fdfca284fecba968e15354d5fcce72bca7c285057082f4cd52ac9d9bfb6",
+        "bytes": 240500909,
+        "file_list_sha256": "1c05f91a46c501622c40199d5d0ac7d7c456d622c6266d19f1433237424172e2",
+        "files": 1285,
+        "footprint_metadata_sha256": "317f5a133de5ec5ac5af052d171ef80ea32ccf9d2b2a14ae6cb04b883eee3e01",
+        "snapshot_sha256": "2e48e72c1c83899a798dc4e180e926782b61814266d0d70d95423defe9269e4f"
+      },
+      "job": 26374329,
+      "knob": 10000,
+      "peak_anon_plus_shmem_bytes": 245731328,
+      "per_pass_peak_anon_plus_shmem_bytes": [
+        245559296,
+        245719040,
+        245731328
+      ],
+      "settings": {
+        "effective_cache_size": "1GB",
+        "jit": "off",
+        "maintenance_work_mem": "256MB",
+        "shared_buffers": "256MB",
+        "work_mem": "4MB"
+      },
+      "warm_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 245731328,
+          "charged": 2200522752,
+          "page_cache": 1902657536,
+          "samples": 17
+        },
+        "mean_recall": 0.9270833333333334,
+        "p50_client_ms": 20.8887675,
+        "p95_client_ms": 49.925849,
+        "pass": 3,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 0,
+        "wall_seconds": 1.6585863176733255
+      }
+    },
+    {
+      "admission": {
+        "archive_manifest_sha256": "eae2e97795f69497f4c6641b3f01f3c691eff32017b14012f9914abde1eb2d9b",
+        "arm": "ccli",
+        "binding_verified": true,
+        "files_checked": 12,
+        "inconsistent_rows": 0,
+        "knob": 5000,
+        "limit_bytes": 103079215104,
+        "memory_sampling_present": true,
+        "pass": true,
+        "passes": 3,
+        "passes_sha256": "0f620c9097f5289ad680189f1005a03ec28acf42d3b9feb14e0ff2572fde2a23",
+        "queries_checked": 192,
+        "rows_sha256": "502eee18cfa73425446ff02e58dab41a57ab78cecb4ae43fbe8a21026aae248b"
+      },
+      "arm": "ccli",
+      "base_job": 26364628,
+      "cold_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 246140928,
+          "charged": 2392961024,
+          "page_cache": 2094628864,
+          "samples": 110
+        },
+        "mean_recall": 0.9234375,
+        "p50_client_ms": 16.1618885,
+        "p95_client_ms": 376.609468,
+        "pass": 1,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 164265984,
+        "wall_seconds": 11.057924556080252
+      },
+      "footprint": {
+        "base_manifest_sha256": "70a0c938c1d920adb2fa494b4886aad48e0d3936f097118067a81b3192fd1c1f",
+        "bytes": 253051053,
+        "file_list_sha256": "d7993d5f909cbd68addf54fdfad19ba330cf2cca84bf921155b7efe90d234f56",
+        "files": 1285,
+        "footprint_metadata_sha256": "8ff42b50015124e7a49f7dda9cc158f8ed288a9ac6288df0868c7f12dc66b43a",
+        "snapshot_sha256": "409fdfe008abd1417cd005b3bae1ec2f353d12beacc511f97d15fb48d50c7ffe"
+      },
+      "job": 26374330,
+      "knob": 5000,
+      "peak_anon_plus_shmem_bytes": 246169600,
+      "per_pass_peak_anon_plus_shmem_bytes": [
+        246140928,
+        246153216,
+        246169600
+      ],
+      "settings": {
+        "effective_cache_size": "1GB",
+        "jit": "off",
+        "maintenance_work_mem": "256MB",
+        "shared_buffers": "256MB",
+        "work_mem": "4MB"
+      },
+      "warm_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 246169600,
+          "charged": 2393182208,
+          "page_cache": 2094653440,
+          "samples": 10
+        },
+        "mean_recall": 0.9234375,
+        "p50_client_ms": 14.547086,
+        "p95_client_ms": 15.102876,
+        "pass": 3,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 0,
+        "wall_seconds": 1.0431340178474784
+      }
+    },
+    {
+      "admission": {
+        "archive_manifest_sha256": "b22fb80d3b5cc9c8849c6e99ee8ab65d66d1faebe8124696816e68e9944bd750",
+        "arm": "ivfflat",
+        "binding_verified": true,
+        "files_checked": 12,
+        "inconsistent_rows": 0,
+        "knob": 8,
+        "limit_bytes": 103079215104,
+        "memory_sampling_present": true,
+        "pass": true,
+        "passes": 3,
+        "passes_sha256": "3250de4df995c4668f1f71f0cd00ae2b696856bcbcfb0b29b227cb5d3adfdbb5",
+        "queries_checked": 192,
+        "rows_sha256": "f798e80ca8904190550041f7e351103ffbcfd58c9adfc68ed883eb497c23bf9e"
+      },
+      "arm": "ivfflat",
+      "base_job": 26365951,
+      "cold_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 176058368,
+          "charged": 2563928064,
+          "page_cache": 2335395840,
+          "samples": 191
+        },
+        "mean_recall": 0.9526041666666667,
+        "p50_client_ms": 24.0865295,
+        "p95_client_ms": 478.364753,
+        "pass": 1,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 178847744,
+        "wall_seconds": 19.33468848094344
+      },
+      "footprint": {
+        "base_manifest_sha256": "f579bb3624735c399a0341c0d9962419d3d87ca00230887447c39deaaf46c4a3",
+        "bytes": 361890198,
+        "file_list_sha256": "c30a8834721f4debd325faa4adc1d477f6453a1b7a0792f1db6e1a209fec2a3c",
+        "files": 1284,
+        "footprint_metadata_sha256": "c2f2ec3f7c78bf70d02d0b482646dba7846ff703bce7112e811d467ab990a280",
+        "snapshot_sha256": "c15a5c6013d1bb8da97819d2cbbca9e5c305fcfc18409734b69742fc96985602"
+      },
+      "job": 26374331,
+      "knob": 8,
+      "peak_anon_plus_shmem_bytes": 243740672,
+      "per_pass_peak_anon_plus_shmem_bytes": [
+        176058368,
+        238391296,
+        243740672
+      ],
+      "settings": {
+        "effective_cache_size": "1GB",
+        "jit": "off",
+        "maintenance_work_mem": "256MB",
+        "shared_buffers": "256MB",
+        "work_mem": "4MB"
+      },
+      "warm_pass": {
+        "cgroup_peak": {
+          "anon_plus_shmem": 243740672,
+          "charged": 2632962048,
+          "page_cache": 2336526336,
+          "samples": 8
+        },
+        "mean_recall": 0.9526041666666667,
+        "p50_client_ms": 10.605987,
+        "p95_client_ms": 13.692079,
+        "pass": 3,
+        "queries": 64,
+        "server_major_faults": 0,
+        "server_read_bytes": 0,
+        "wall_seconds": 0.7620585069525987
+      }
+    }
+  ],
+  "source_revision": "412dfa6b956177caaa36bd4447bebe44d467a0dd",
+  "status": "BLOCKED: registered budget feasibility rule"
+}

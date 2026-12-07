@@ -339,3 +339,15 @@ Combined small receipt: MPG_FULL_MEMORY_ADMISSIONS_PARTIAL_2026-12-07.json, SHA-
 Recorded infrastructure retry 26375164 submitted from pushed 2a171e8b103e510180e5261785addc209aeaa3cd, stage `$ROOT/a10-20261202/mpg-dli-alias-retry-2a171e8/`, input-manifest SHA-256 `1108efebc540f3891db490a14b9dad5d934b19ae7d33922a340f707b214b8d57`. All 13 input hashes passed. Same DLI-best snapshot, knob 7000 and 8 CPUs/96 GB/100 GB scratch/4 h. Launcher compares directory identity, reports its failing line, and PBS stdout/stderr have explicit storage destinations. No measurement policy or native binary changed. Outcome pending. Another failure stops this recovery for author review; no silent further rerun.
 
 Budget preparation is implemented and tested but not run without all six admitted evaluations: exact snapshot hash matching, checksum-verified F metadata and its file-size sum, registered settings, B=max sampled anonymous+shared memory, and exact ceil-MiB(B+fF). It preserves the feasibility stop if B/caps cannot accommodate fixed allocations; it never invents or pads B. No memory caps frozen or capped jobs submitted. Claude's research checkout remains untouched; work continues on the isolated repair branch.
+
+## Six-arm base admitted; measured budget review
+
+## AUTHOR ACTION: six M-PG bases admitted; feasibility-guard review required
+
+**Complete:** all six full-memory evaluations independently admitted, 1152/1152 consistent query-pass results. DLI-best retry 26375164 exited 0 after 00:02:14; its 12 archive hashes, host/container memory proof, sampling and shutdown passed. Failed launcher attempt 26374549 and cancelled original 26367090 remain disclosed. No further recovery job is needed.
+
+**Measured B:** 246415360 bytes = 235 MiB (DLI-best sampled anonymous+shared peak). All six footprint metadata sums/checksums and evaluated snapshot hashes verified. The operational budget helper blocks because B < configured shared_buffers (256 MiB). No padding or bypass applied. Arithmetic proposals from the unchanged formula are documented in MPG_MEMORY_BASE_REVIEW_2026-12-07.md; all complete caps exceed 256 MiB, minimum 293 MiB, but they are NOT approved caps. They describe the existing 100K validation snapshots, not a 1M result.
+
+**Author decision:** approve the proposed guard correction (check each complete cap against configured shared_buffers, retaining measured B and the formula), or request a bounded accounting diagnostic. Startup/client headroom and 10-Hz sampling limitations are explicit. M-PG freeze and submission authorization still precede capped evaluations; no capped job submitted. The first read-only budget-tool invocation failed on isolated Python imports before data reads; corrected entrypoint and rerun preserved the same inputs and arithmetic. See the report and derived JSONs for source revisions and hashes.
+
+Work remains isolated on fix/mpg-eval-recovery-20261207; Claude's active research checkout is unchanged. Raw results remain on MetaCentrum. Peer cross-check remains required before releasing memory-performance conclusions.

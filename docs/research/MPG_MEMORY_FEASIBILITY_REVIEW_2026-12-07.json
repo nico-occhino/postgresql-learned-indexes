@@ -1,0 +1,103 @@
+{
+  "B_bytes": 246415360,
+  "B_mib": 235.0,
+  "B_source_arms": [
+    "dli_best"
+  ],
+  "arithmetic_only_not_approved_caps": true,
+  "configured_shared_buffers_mib": 256,
+  "fraction_order": [
+    "1",
+    "1/2",
+    "1/4"
+  ],
+  "guard_changed": false,
+  "input_sha256": "1cd150da3e14de3a30b98500ec7ea4707c15c60f731d56df57373cd4cd391e1d",
+  "limitations": [
+    "no guarantee of safe startup from a shared_buffers-only lower bound",
+    "10 Hz samples and 64-query smoke can miss transient or larger-working-set requirements",
+    "per-component peak/backing evidence is not archived, so complete attribution of the gap is unavailable"
+  ],
+  "operational_guard_error": "base does not include the fixed shared buffers",
+  "proposal": "retain sampled B and formula; validate each complete cap against configured shared_buffers rather than requiring sampled B alone to equal configured capacity",
+  "rows": [
+    {
+      "F_bytes": 593241403,
+      "all_complete_caps_at_least_shared_buffers": true,
+      "arm": "e1",
+      "formula_caps_mib": [
+        801,
+        518,
+        377
+      ],
+      "job": 26374185,
+      "knob": 20000,
+      "peak_anon_plus_shmem_bytes": 243548160
+    },
+    {
+      "F_bytes": 651748668,
+      "all_complete_caps_at_least_shared_buffers": true,
+      "arm": "dli_best",
+      "formula_caps_mib": [
+        857,
+        546,
+        391
+      ],
+      "job": 26375164,
+      "knob": 7000,
+      "peak_anon_plus_shmem_bytes": 246415360
+    },
+    {
+      "F_bytes": 401605014,
+      "all_complete_caps_at_least_shared_buffers": true,
+      "arm": "hnsw",
+      "formula_caps_mib": [
+        619,
+        427,
+        331
+      ],
+      "job": 26374328,
+      "knob": 30,
+      "peak_anon_plus_shmem_bytes": 230330368
+    },
+    {
+      "F_bytes": 240500909,
+      "all_complete_caps_at_least_shared_buffers": true,
+      "arm": "cli",
+      "formula_caps_mib": [
+        465,
+        350,
+        293
+      ],
+      "job": 26374329,
+      "knob": 10000,
+      "peak_anon_plus_shmem_bytes": 245731328
+    },
+    {
+      "F_bytes": 253051053,
+      "all_complete_caps_at_least_shared_buffers": true,
+      "arm": "ccli",
+      "formula_caps_mib": [
+        477,
+        356,
+        296
+      ],
+      "job": 26374330,
+      "knob": 5000,
+      "peak_anon_plus_shmem_bytes": 246169600
+    },
+    {
+      "F_bytes": 361890198,
+      "all_complete_caps_at_least_shared_buffers": true,
+      "arm": "ivfflat",
+      "formula_caps_mib": [
+        581,
+        408,
+        322
+      ],
+      "job": 26374331,
+      "knob": 8,
+      "peak_anon_plus_shmem_bytes": 243740672
+    }
+  ]
+}

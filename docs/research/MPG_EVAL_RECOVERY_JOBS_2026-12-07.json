@@ -55,7 +55,16 @@
     "prior_disposition": "cancelled by author after explicit approval; superseded queued job",
     "retry": 26374549,
     "knob": 7000,
-    "state": "submitted",
+    "state": "failed launcher before measurement",
     "inputs_sha256": "13a1f1fffbb7460c4711ca2fc6e7ef1c766e3ed39b09959b19364f05d2b3f623"
+  },
+  "dli_best_infrastructure_retry": {
+    "prior": 26374549,
+    "retry": 26375164,
+    "knob": 7000,
+    "state": "passed independent admission",
+    "walltime": "00:02:14",
+    "source_commit": "2a171e8b103e510180e5261785addc209aeaa3cd",
+    "inputs_sha256": "1108efebc540f3891db490a14b9dad5d934b19ae7d33922a340f707b214b8d57"
   }
 }

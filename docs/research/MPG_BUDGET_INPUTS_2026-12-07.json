@@ -1,0 +1,12 @@
+{
+  "purpose": "read-only preparation after six complete M-PG full-memory admissions",
+  "source_revision": "277b8df472c3c43c2c958c70d7d3198b2f380be5",
+  "runs": [
+    {"arm": "e1", "job": 26374185, "knob": 20000, "base_job": 26364623},
+    {"arm": "dli_best", "job": 26375164, "knob": 7000, "base_job": 26364624},
+    {"arm": "hnsw", "job": 26374328, "knob": 30, "base_job": 26364626},
+    {"arm": "cli", "job": 26374329, "knob": 10000, "base_job": 26364627},
+    {"arm": "ccli", "job": 26374330, "knob": 5000, "base_job": 26364628},
+    {"arm": "ivfflat", "job": 26374331, "knob": 8, "base_job": 26365951}
+  ]
+}
