@@ -141,7 +141,7 @@ def a12_2(parts, root):
         d = Path(p["path"].replace("$ROOT", str(root)))
         archive = d.parent
         sums = manifest(archive)
-        lo, hi = (int(x) for x in p["queries"].split(":"))
+        lo, hi = (int(x) for x in p.get("queries", "0:1000").split(":"))  # no range: the whole panel
         covered.extend(range(lo, hi))
         upkeep = []
         for r in rows(archive, d / "batches.jsonl", sums):

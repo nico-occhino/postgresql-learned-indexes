@@ -58,3 +58,14 @@ request). 130 values compared:
 s[floor(p*n)] of the n sorted latencies (p50 = s[500], p95 = s[950] for 1,000 queries). The analyzer's percentile
 changed accordingly (`test_a14_2_independent.py`); A14.2 is rerun alone as attempt 3 under this decision. The dated
 note in Qdrant's `PREREGISTRATION.md` belongs to the Qdrant side (read-only here).
+
+## Attempt 2 (A14.1 only): job 26365505, source `192f556`
+
+Exit 1. The 24 A12.1 cells completed; A12.2 stopped at W1 HNSW: that A11 run covers the whole panel and has no
+`queries` key, which the analyzer required on every part. Fix: a part without `queries` covers 0:1000. A14.1 is rerun
+as attempt 4 (attempt 3 was A14.2).
+
+## Attempt 3 (A14.2 only, percentile convention of the author decision): job 26365876, source `552c8f1`
+
+Exit 0; the eight known-answer tests passed in the job. `a14_2_independent.json` SHA-256
+`2befd4d2237d4c1b0d4a663704e6f7bc85b38a23314c3e3f442b54d8bcd98bfe`, committed before this attempt's comparison.
