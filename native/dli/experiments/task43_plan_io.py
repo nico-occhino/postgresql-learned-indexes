@@ -44,9 +44,10 @@ class CheckedPlan:
             raise ValueError("bad payload metadata or length")
         return [v[0] for v in iter_unpack("<H", data)]
 
-    def gold(self, batch, set_name):
+    def gold(self, batch, set_name, k_eff=None):
         meta = self.plan["batches"][batch]["sets"][set_name]
-        n, k = meta["n"], meta["k_eff"]
+        # An unfiltered set has no k_eff in the plan; its caller states k = 30 explicitly.
+        n, k = meta["n"], (meta["k_eff"] if k_eff is None else k_eff)
         if not 0 <= k <= 30:
             raise ValueError("invalid effective k")
         gold = self.read(meta["stored_gold"])

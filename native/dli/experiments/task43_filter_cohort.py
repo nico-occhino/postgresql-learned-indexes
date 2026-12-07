@@ -9,12 +9,20 @@ from native.dli.experiments.task43_filter_policy import candidate_cap
 from native.dli.experiments.task43_g1 import require_eligible, recall_g1
 
 
-def load_cohort(checked, batch, name, live, *, primary=False):
+def load_cohort(checked, batch, name, live, *, primary=False, unfiltered_val=False):
     # The rehearsal reads validation panels only; the primary (author freeze) reads the test panels only.
-    prefixes = ("test_ind_", "test_cor_") if primary else ("val_ind_", "val_cor_")
-    if not name.startswith(prefixes):
-        raise ValueError("the rehearsal reads validation panels only; the primary reads test panels only")
-    meta = checked.plan["batches"][batch]["sets"][name]
+    # The 1M timing run reads the plan's unfiltered validation set "val" as s = 1: the shared predicate r < 10,000
+    # matches every row, so its G1 is the unfiltered G1 (k = 30).
+    if unfiltered_val:
+        if name != "val" or primary:
+            raise ValueError("the 1M timing run reads the unfiltered validation set only")
+        meta = dict(checked.plan["batches"][batch]["sets"]["val"], filter={"key": "r", "lt": 10000}, k_eff=30,
+                    live_matches=len(live), selectivity=1)
+    else:
+        prefixes = ("test_ind_", "test_cor_") if primary else ("val_ind_", "val_cor_")
+        if not name.startswith(prefixes):
+            raise ValueError("the rehearsal reads validation panels only; the primary reads test panels only")
+        meta = checked.plan["batches"][batch]["sets"][name]
     field, threshold = meta["filter"]["key"], meta["filter"]["lt"]
     payload = checked.payload(field)
     matches = sum(payload[i - 1] < threshold for i in live)
@@ -26,7 +34,7 @@ def load_cohort(checked, batch, name, live, *, primary=False):
     queries = queries.reshape(meta["n"], 768)
     if not np.isfinite(queries).all() or not np.any(queries != 0, axis=1).all():
         raise ValueError("invalid cosine query")
-    gold = checked.gold(batch, name)
+    gold = checked.gold(batch, name, k_eff=30) if unfiltered_val else checked.gold(batch, name)
     for row, ties in zip(gold["gold"], gold["ties"], strict=True):
         require_eligible(row[:gold["k_eff"]], live, payload, threshold)
         require_eligible(ties, live, payload, threshold)

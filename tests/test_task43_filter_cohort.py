@@ -33,6 +33,11 @@ class FilterCohortTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "test panels"):
             load_cohort(None, 0, "val_ind_1", set(), primary=True)
 
+    def test_timing_reads_only_the_unfiltered_val_set(self):
+        for name, primary in (("val_ind_1", False), ("test_ind_1", False), ("val", True)):
+            with self.assertRaisesRegex(ValueError, "unfiltered validation"):
+                load_cohort(None, 0, name, set(), primary=primary, unfiltered_val=True)
+
     def test_population_mismatch(self):
         with self.assertRaisesRegex(ValueError, "population"):
             load_cohort(CheckedFixture(), 0, "val_ind_1", {1})

@@ -27,6 +27,14 @@ class PrimaryConfig(unittest.TestCase):
         self.assertEqual(c["grids"]["ivfflat"][-1], 316)
         self.assertEqual(c["plans"]["W1"]["sha256"][:8], "11e06ea4")
 
+    def test_timing_1m(self):
+        p, c = run("W1", "hnsw", "val", "0", "20")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertTrue(c["timing_1m"])
+        self.assertNotIn("primary", c)
+        self.assertNotIn("sets", c)
+        self.assertNotEqual(run("W2", "hnsw", "val", "0", "20")[0].returncode, 0)
+
     def test_rejects(self):
         for args in (("W1", "e1", "val_ind_1", "0", "20"), ("W1", "e1", "test_ind_1,test_ind_0.3", "0", "20"),
                      ("W1", "e1", "test_ind_1", "5", "4"), ("W1", "e1", "test_ind_1", "0", "21"),

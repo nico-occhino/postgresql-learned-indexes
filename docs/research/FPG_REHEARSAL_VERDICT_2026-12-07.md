@@ -39,3 +39,15 @@ primary uses 1,000 test queries (15.6x) and about 2.7x the scored work per reque
 projects to roughly **2,400 node-hours** (before prefix replay in split windows); each (arm, set) needs about
 40–130 h, i.e. 2–6 windows of <= 24 h. The runner does not yet support evaluating a window of batches (it evaluates
 every batch it replays). The 1M filtered plans exist (`a10-20261202/plans/W1`, `W2`: payloads and all test sets).
+
+## Proposed 1M timing run (before the freeze; validation only)
+
+The projection above rests on assumptions about how scan and oracle costs scale from 100K to 1M; depending on them
+the total is about 2,000 to 9,000 node-hours, too wide to size the 24 h windows. The 1M filtered plans carry only the
+unfiltered validation set `val`; under the shared payload `r < 10,000` matches every row, so `val` is exactly the
+s = 1 condition. The timing run (`SETS=val` in `task43_filter_primary.pbs`, `timing_1m` in the driver) replays the
+1M W1 stream for one arm and evaluates the 64 validation queries at every batch with the primary's execution rules
+(plan audit on the first query, no raw-coverage audit, exhaustive known-answer gate). It measures per-batch
+maintenance at 1M and the time per scored vector at every live size; small-s cells are then scaled by the measured
+100K cost ratios between selectivities. W2 keeps 100,000 live points at 1M, so the rehearsal already measures it.
+Locally (100K plan presented as 1M): only `val` read, cap 1,000, plan audits on query 0 only, exhaustive gate passed.

@@ -1,6 +1,6 @@
 """F-PG primary config (test panels, after the author's F-PG freeze): pinned 1M plans, approved grids, one window.
 
-    make_fpg_primary_config.py ROOT OUTPUT WORKLOAD ARM SETS FIRST LAST
+    make_fpg_primary_config.py ROOT OUTPUT WORKLOAD ARM SETS FIRST LAST     (SETS=val: the 1M timing run, W1)
 SETS: "+"-separated test sets of the workload (e.g. test_ind_1+test_ind_0.3); FIRST..LAST: the evaluated batch window
 (amendment of 7 December 2026: the prefix is replayed without evaluation; windows are merged per batch in analysis).
 """
@@ -21,8 +21,11 @@ if workload not in PLANS or arm not in ("e1", "dli_best", "hnsw", "ivfflat", "cl
 if "," in raw_sets:
     raise SystemExit("SETS must be +-separated")
 sets = [x for x in raw_sets.split("+") if x]
-if not sets or any(not s.startswith(("test_ind_", "test_cor_")) for s in sets):
-    raise SystemExit("primary sets are test panels")
+timing = sets == ["val"]  # 1M timing (before the freeze): the unfiltered validation set as s = 1, W1 only
+if timing and workload != "W1":
+    raise SystemExit("the 1M timing run uses W1")
+if not timing and (not sets or any(not s.startswith(("test_ind_", "test_cor_")) for s in sets)):
+    raise SystemExit("primary sets are test panels (or SETS=val for the 1M timing run)")
 if not 0 <= first <= last <= 20:
     raise SystemExit("window must satisfy 0 <= FIRST <= LAST <= 20")
 probes, p = [], 1
@@ -30,11 +33,12 @@ while p < LISTS:
     probes.append(p)
     p *= 2
 config = {
-    "primary": True,
+    ("timing_1m" if timing else "primary"): True,
     "corpus": str(root / "results/sisap23-matched-final-20261028-01/corpus.f16le"),
     "corpus_sha256": "f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5",
     "plans": {workload: {"path": str(root / "a10-20261202/plans" / workload / "plan.json"), "sha256": PLANS[workload]}},
-    "workloads": [workload], "arms": [arm], "sets": sets, "eval_batches": list(range(first, last + 1)),
+    "workloads": [workload], "arms": [arm], **({} if timing else {"sets": sets}),
+    "eval_batches": list(range(first, last + 1)),
     "ivfflat_lists": LISTS,
     "grids": {"e1": DLI, "dli_best": DLI, "cli": DLI, "ccli": DLI, "hnsw": HNSW, "ivfflat": probes + [LISTS]},
 }
