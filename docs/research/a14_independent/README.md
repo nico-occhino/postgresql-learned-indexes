@@ -81,3 +81,24 @@ peak-RSS records stands.
 
 Exit 0; the known-answer tests passed in the job. `a14_1_independent.json` SHA-256
 `ce4569da37425139bf54172b699fe24f288128aa9b00be9d97d097eb64a9d6c6`, committed before the A14.1 comparison.
+
+**A14.1: AGREE.** Attempt 4 (`ce4569da…d6c6`) against the peer `A14_1.json` (job 26333985; its archive SHA256SUMS
+verified; SHA-256 `1b5e613c…7706` as in the request): 366 values — 24 A12.1 cells (batches; R@50K mean, min, max and
+kinds; batches attained; G1 and source-gold recall and scored work at the W@0.90 grid point), 8 production-path cells
+(SC, MC, parts and per-part MC, AC at the 7 QF values, QPS, IPS, DPS) and 12 break-even rows (QF* and reading; the peer
+writes "never cheaper" without the X name). Maximum relative difference **4.0e-15**, no mismatch. The peer's
+production cells also carry `mean_W`, which is not in the request's comparison list and is not computed here.
+
+## Report back (A14_CROSS_CHECK_REQUEST.md), 7 December 2026
+
+| Part | Verdict | Values checked | Max relative difference | Mismatches |
+|---|---|---:|---:|---|
+| A14.1 (A12 for CLI arms) | **AGREE** | 366 | 4.0e-15 | none |
+| A14.2 (memory) | **AGREE** (under the author's percentile decision) | 120 | 1.2e-16 | none; attempt 1 differed on 36 latencies by the percentile convention, since fixed |
+| A14.4 (Family F-CLI) | **AGREE** | 1,078 + 88 upper-bound lists | 3.1e-13 | none; identical decisions |
+| A14.3 (Family D-CLI) | pending | — | — | analyzer ready; awaits the 40 main runs and their input list |
+
+Attempts, all disclosed above: 1 (all three; A14.1 failed on per-panel W3 runs), 2 (A14.1; failed on whole-panel A11
+parts), 3 (A14.2; percentile convention per the author decision), 4 (A14.1). No correction changed a frozen rule:
+two were input-layout fixes in this analyzer, one followed the author's dated percentile decision. Input note: job
+26347798's two peak-RSS records differ by 0.08%.
