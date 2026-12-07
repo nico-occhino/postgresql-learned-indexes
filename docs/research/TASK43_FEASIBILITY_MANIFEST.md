@@ -405,3 +405,13 @@ deadline 2026-12-13 23:59 CET) is recorded on the Qdrant side from that receipt.
 SHA-256 `18b92000d385d1411c843bf3916e273cac4b73a4243dd3ff474d98dae0c7a8d9`. The job's stderr shows "Cgroup memsw limit exceeded" (page-cache reclaim while streaming 157 GB under a
 4 GB limit); the job completed and the hashes cover every byte. By A13.8's rule the corpus is readable with its md5
 verified before 2026-12-13 23:59 CET; the branch is recorded once, on the Qdrant side.
+
+## D-PG main staged, 7 December 2026 (not submitted)
+
+Author authorised the D-PG main runs; design amendment in `PREREGISTRATION_TASK43_DRAFT.md` (A10.3 mirror, query-range
+parts). Source `d221716` (main mode; 13 D-PG tests pass locally). Stage `$ROOT/a10-20261202/dpg-main-d221716/`:
+runtime 26336463, trainer and image hard-linked from `mpg-build1m-0b1a2c6` (byte-identical), `inputs.sha256`
+verified; config check on the frontend (dli_best, part 0-250): mode main, set test, batches 1-20, grid to 2,000,000,
+1M W1 plan (`b1521065…`) and corpus present; PBS syntax checked. Planned jobs (8 CPUs, 96 GB, 100 GB SSD per node,
+24 h): DLI-best S = 1 parts 0-250, 250-500, 500-750, 750-1000; DLI-best S = 2 and S = 4 parts of 125; HNSW S = 1 0-1000;
+HNSW S = 2 and S = 4 parts 0-500, 500-1000. 25 jobs. Submission waits for the push of `d221716`.
