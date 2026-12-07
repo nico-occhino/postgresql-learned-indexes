@@ -4,6 +4,16 @@
 
 
 
+
+## M-PG base builds submitted, 7 December 2026 (100K smoke plan, validation, full memory)
+
+Author authorised. Source `5b8dd22` (pushed); stage `$ROOT/a10-20261202/mpg-5b8dd22/` (`source.tar` SHA-256
+`b3ecb94a…`; runtime 26336463, trainer, image and admissions hard-linked; all inputs verified; the twelve D-PG/M-PG
+scripts equal their copies in the archive; config check on the frontend: mode mpg-base, set val, batch 20, plan
+exists). One node, 8 CPUs, 96 GB, 4 h each: E1 26364623, DLI-best 26364624, IVFFlat 26364625, HNSW 26364626,
+CLI 26364627, C-CLI 26364628 (`task43_dpg.pbs MODE=mpg-base S=1`). Next: each arm's knob from its build rows, then
+the six full-memory evaluations (`task43_mpg_eval.pbs`, authorised), from which B is read.
+
 ## F-PG 1M timing submitted, 7 December 2026 (validation only; before the freeze)
 
 Author authorised. Source `72b1224` (pushed); stage `$ROOT/a10-20261202/fpg-timing1m-72b1224/` (`source.tar`
