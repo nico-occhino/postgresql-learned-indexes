@@ -6,6 +6,16 @@
 
 
 
+
+## M-PG full-memory evaluations resubmitted, 7 December 2026
+
+26365956–60 failed at start-up (no measurement): the evaluation job did not bind the research storage at `/research`;
+fixed in `df99d30` / `7b8c617` (pushed). Author authorised the resubmission. Stage `$ROOT/a10-20261202/mpg-eval-7b8c617/`
+(inputs verified, the staged job binds `/research`, shell syntax checked). Jobs (8 CPUs, 96 GB, 4 h): E1 26367089
+(knob 20,000; rerun of 26365956), DLI-best 26367090 (7,000; rerun of 26365957), HNSW 26367091 (30; rerun of
+26365958), CLI 26367092 (10,000; rerun of 26365959), C-CLI 26367093 (5,000; rerun of 26365960), IVFFlat 26367094
+(probes 8, recall 0.9526 at batch 20 of rebuild 26365951; first evaluation). B is read from these six.
+
 ## M-PG base results, IVFFlat rerun and full-memory evaluations, 7 December 2026
 
 Base builds 26364623–28: E1, DLI-best, HNSW, CLI, C-CLI passed (F and snapshots in

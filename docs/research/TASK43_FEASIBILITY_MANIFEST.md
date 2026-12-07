@@ -290,3 +290,12 @@ its own measure. **Rerun:** 26365951 (IVFFlat, rerun of 26364625), stage `$ROOT/
 7,000 (0.9036), HNSW 30 (0.9380, first grid point), CLI 10,000 (0.9271), C-CLI 5,000 (0.9234). **Full-memory
 evaluations** (authorised; 8 CPUs, 96 GB, 4 h; `task43_mpg_eval.pbs` from `mpg-1a143cb`): E1 26365956, DLI-best
 26365957, HNSW 26365958, CLI 26365959, C-CLI 26365960. IVFFlat's evaluation follows its rebuild. B is read from these.
+
+## M-PG full-memory evaluations resubmitted, 7 December 2026
+
+26365956–60 failed at start-up (no measurement): the evaluation job did not bind the research storage at `/research`;
+fixed in `df99d30` / `7b8c617` (pushed). Author authorised the resubmission. Stage `$ROOT/a10-20261202/mpg-eval-7b8c617/`
+(inputs verified, the staged job binds `/research`, shell syntax checked). Jobs (8 CPUs, 96 GB, 4 h): E1 26367089
+(knob 20,000; rerun of 26365956), DLI-best 26367090 (7,000; rerun of 26365957), HNSW 26367091 (30; rerun of
+26365958), CLI 26367092 (10,000; rerun of 26365959), C-CLI 26367093 (5,000; rerun of 26365960), IVFFlat 26367094
+(probes 8, recall 0.9526 at batch 20 of rebuild 26365951; first evaluation). B is read from these six.
