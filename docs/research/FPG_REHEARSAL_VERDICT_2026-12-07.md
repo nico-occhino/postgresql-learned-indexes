@@ -37,8 +37,9 @@ Measured at batch 20 (100K live): mean time per request 55–135 ms; time per sc
 1.49 (E1), 1.43 (IVFFlat), 1.95 (CLI), 2.73 (C-CLI), 4.09 (HNSW). The rehearsal used 59.9 node-hours in all. The 1M
 primary uses 1,000 test queries (15.6x) and about 2.7x the scored work per request averaged over W1's growth, so it
 projects to roughly **2,400 node-hours** (before prefix replay in split windows); each (arm, set) needs about
-40–130 h, i.e. 2–6 windows of <= 24 h. The runner does not yet support evaluating a window of batches (it evaluates
-every batch it replays). The 1M filtered plans exist (`a10-20261202/plans/W1`, `W2`: payloads and all test sets).
+40–130 h, i.e. 2–6 windows of <= 24 h. (Batch windows were added to the runner the same day, commit `6f70afa`.)
+The 1M filtered plans exist (`a10-20261202/plans/W1`, `W2`: payloads and all test sets). The W2 plan keeps 100,000
+live points throughout, so this projection overstates W2, which scales from the rehearsal by the query count only.
 
 ## Proposed 1M timing run (before the freeze; validation only)
 
