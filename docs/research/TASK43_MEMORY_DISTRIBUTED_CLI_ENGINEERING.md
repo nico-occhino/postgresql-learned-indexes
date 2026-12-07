@@ -128,3 +128,22 @@ memory limits; B is read from the v1 counters.
   84.9 MB; capped at ceil_MiB(B + 0.25F) = 111,149,056 bytes: the limit verified, charged memory held under it, page
   cache 18–41 MB, recall identical. Major faults are 0 in both: PostgreSQL reads with `read()`, so read bytes, not
   faults, carry the I/O (both are reported).
+
+## M-PG base builds, 7 December 2026: five pass, IVFFlat stops on the exhaustive gate
+
+Jobs 26364623–28 (stage `mpg-5b8dd22`). **E1, DLI-best, HNSW, CLI, C-CLI: exit 0**, every gate exercised and passed
+(21 membership checks, 64 independent-oracle agreements, and for the exhaustive arms 64 merged and 64 per-shard
+known answers at batch 20), clean stop, F and snapshot written: F = 593,241,403 (E1), 651,748,668 (DLI-best),
+401,605,014 (HNSW), 240,500,909 (CLI), 253,051,053 (C-CLI) bytes; archives 1.67 GB, 1.73 GB, 0.82 GB, 0.46 GB,
+0.47 GB.
+
+**IVFFlat (26364625): stopped**, "exhaustive merged result misses the global G1": batch 20, validation query 1,
+probes 100 = lists, 100,000 index scores (every live row), 29 of 30. Reproduced locally on the same sealed runtime.
+**Cause, shown with PostgreSQL's own functions:** pgvector's IVFFlat `halfvec_cosine_ops` ranks by its support
+function 1, `halfvec_negative_inner_product`, between `l2_normalize`d halfvecs (stored normalised in float16, so a
+stored norm is off 1 by up to ~5e-4: 0.99952 for id 16690, 1.000029 for 57904). Under that measure 57904
+(−0.685966015) precedes 16690 (−0.685953319); under `<=>` on the raw halfvec (the PostgreSQL G1) 16690 (0.313855249)
+precedes 57904 (0.314019183), a gap of 1.6e-4, larger than the tie tolerance 4.58e-5. IVFFlat at probes = lists is
+exact in its own representation, not in the G1's. F-PG is unaffected: it reranks every candidate exactly before
+choosing the top 30. HNSW uses the same operator family but is not gated (never exhaustive). No setting was changed;
+the decision is the author's.
