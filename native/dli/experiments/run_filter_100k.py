@@ -183,7 +183,13 @@ def run_plan(path, digest, workload, corpus, config, output):
                 for name in sorted(panels):
                     cohort = load_cohort(checked, batch, name, live, primary=primary, unfiltered_val=timing)
                     queries = cohort["queries"][:1] if config.get("projection_only") else cohort["queries"]
-                    for qi, vector in enumerate(queries):
+                    # Amendment of 7 December 2026: a query-range part evaluates test queries [start, end) only; the
+                    # global query index is kept so parts merge per batch.
+                    first_q = config.get("query_start", 0)
+                    queries = queries[first_q:config.get("query_end", len(queries))]
+                    if len(queries) == 0:
+                        raise ValueError("empty query range")
+                    for qi, vector in enumerate(queries, start=first_q):
                         q = literal(vector)
                         base = {"workload": workload, "arm": arm, "batch": batch, "set": name, "query": qi}
                         field, threshold, cap = cohort["field"], cohort["threshold"], cohort["cap"]
@@ -203,7 +209,7 @@ def run_plan(path, digest, workload, corpus, config, output):
                                 raise ValueError("registered high-work candidate coverage failed")
                         for knob in config["grids"][arm]:
                             # Primary amendment (a): the named-plan audit runs on the first query of each (batch, knob).
-                            if not execution or qi == 0:
+                            if not execution or qi == first_q:
                                 named = audit_cap_plan(db, method, knob, index, q, field, threshold, cap)
                                 write(logs["plans"], {**base, "budget": knob, "plan": named})
                             request_cap(db, 0, method, knob, q, field, threshold, cap)  # untimed warm-up
