@@ -271,6 +271,12 @@ HNSW S = 2 and S = 4 therefore averages over two builds; build-to-build variatio
 interval. **Status:** a known property, recorded as Qdrant's A13.6a records it for its HNSW. It changes no
 comparison, estimand, threshold or decision rule of Family D-PG; it is disclosed with every HNSW D-PG row.
 
+**A13 (100M) in PostgreSQL — dated note, 8 December 2026 — AUTHOR DECIDED.** PostgreSQL does not run A13: the
+100M question is answered on Qdrant (A13), and PostgreSQL's scale evidence is its 10.12M studies (the temporal
+quality and single-level 10.12M results). PostgreSQL's role in A13 is the independent analysis, already prepared
+(`a13_independent/`, hash committed before any A13 output), run when Qdrant's A13 outputs exist. This is recorded as a
+scope limit, not a Task 4.3 family.
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.

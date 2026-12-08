@@ -30,6 +30,10 @@ independent analyzers, `recall_boundary`, `tools` and `native/dli/tests` 99 pass
 (LMI, CLI, DLI and temporal suites, crash and WAL-replay cases); the one `55P03` lock-timeout line is the expected
 error inside the CLI deferred-publication case, which then passes.
 
+**A13 (100M) in PostgreSQL: not run** (author, 8 December 2026). The 100M question is answered on Qdrant (A13);
+PostgreSQL's scale evidence is its 10.12M studies. PostgreSQL's role in A13 is the independent analysis
+([a13_independent](a13_independent/README.md)), run when Qdrant's A13 outputs exist.
+
 **Open engineering.**
 - **Drained-buffer page leak: open in the research build.** The fix exists on `engineering/dli-best-20261127` and
   `engineering/dli-planner-20261124` (b658474, c97983c, 9400b52), not on the research branch or in the Task 4.3
