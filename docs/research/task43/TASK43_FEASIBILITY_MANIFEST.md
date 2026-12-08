@@ -513,3 +513,27 @@ budgets were committed (`04aa3d7`); every cap holds B (smallest 902 MiB). Stage 
 job verifies its cgroup limit), 100 GB SSD, 24 h. 18 jobs, 26399722–26399739, in order E1, DLI-best, HNSW, IVFFlat,
 CLI, C-CLI, each at f = 1, ½, ¼; the list with arm, knob, f, MiB and bytes is
 `$ROOT/a10-20261202/mpg-capped-submissions.tsv`.
+
+## F-PG wave 1: eight W2 jobs failed their membership gate, 8 December 2026 — STOPPED (no rerun, no wave 2)
+
+Eight wave-1 jobs exited 1, all on **W2** (the delete workload), each at its in-job membership gate during replay,
+before its evaluated window was complete:
+
+| Job | Arm | Set | Window | Last ledger batch | Gate |
+|---|---|---|---|---:|---|
+| 26378915 | E1 | ind_1 | b0–20 | 8 | quiescent index postings differ from live heap IDs |
+| 26378928 | DLI-best | ind_1 | b0–19 | 4 | same |
+| 26378929 | DLI-best | ind_0.3 | b0–20 | 14 | same |
+| 26378930 | DLI-best | ind_0.1 | b0–20 | 4 | same |
+| 26378931 | DLI-best | ind_0.03 | b0–17 | 8 | same |
+| 26378932 | DLI-best | ind_0.01 | b0–10 | 8 | same |
+| 26378968 | CLI | ind_0.3 | b0–11 | 8 | unexpected protected or unmatched posting in the clean smoke |
+| 26378983 | C-CLI | ind_0.03 | b0–5 | 4 | same |
+
+**Mechanism (as R3 Constant-R, `r3_replication/DLI_BEST_CONSTANT_R_TID_AUDIT.md`):** after each batch's deletes the
+F-PG runner (`task43_temporal_batch.py`, and the CLI path) runs one `VACUUM (INDEX_CLEANUP ON)`; VACUUM skips pruning a
+heap page whose cleanup lock it cannot take, leaving index postings for deleted rows, and the gate (postings = live
+heap IDs) correctly stops. R3 fixed this with a logged, bounded VACUUM follow-up before publication (gate kept); the
+F-PG runner never received it, and the 100K F-PG rehearsal covered W1 only. The gates did their job: no wrong row was
+recorded. Every other wave-1 job that has ended exited 0; 48 are still running. **Stopped by the wave rule:** no
+rerun and no wave 2 until the author decides.
