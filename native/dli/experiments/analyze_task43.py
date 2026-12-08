@@ -287,10 +287,20 @@ def dpg(inputs, root, resamples):
 
 # ---------------------------------------------------------------- M-PG (descriptive)
 
-B_BYTES, MIB = 318_783_488, 1 << 20
+MIB = 1 << 20
 
 
 def mpg(inputs, root):
+    """M-PG descriptive tables. B (final, amendment of 8 December 2026) = max over the six full-memory runs of the peak
+    anonymous memory + max of the peak shared memory, recomputed from each run's passes.json (cgroup samples)."""
+    base = {}
+    for e in inputs["base"]:
+        d = resolve(e["dir"], root)
+        sums(d)  # the run's manifest must exist; its files were verified when the input list was built
+        passes = json.loads((d / "eval" / "passes.json").read_text())["passes"]
+        base[e["arm"]] = {"anonymous_peak": max(p["cgroup_peak"]["anonymous"] for p in passes),
+                          "shared_peak": max(p["cgroup_peak"]["shared"] for p in passes)}
+    B_BYTES = max(v["anonymous_peak"] for v in base.values()) + max(v["shared_peak"] for v in base.values())
     builds, evals = {}, []
     for b in inputs["builds"]:
         d = resolve(b["dir"], root)
@@ -308,20 +318,23 @@ def mpg(inputs, root):
                             "budgets_mib": {str(f): math.ceil((B_BYTES + f * F) / MIB) for f in (1, 0.5, 0.25)}}
     for e in inputs.get("evals", []):
         d = resolve(e["dir"], root)
+        expected = math.ceil((B_BYTES + e["f"] * builds[e["arm"]]["F_bytes"]) / MIB)
+        if e.get("budget_mib") is not None and e["budget_mib"] != expected:
+            raise ValueError(f"budget of {e['job']} differs from ceil_MiB(B + f*F) = {expected}")
         table = sums(d)
         rows = checked_jsonl(d, d / "eval" / "rows.jsonl", table)
         passes = json.loads((d / "eval" / "passes.json").read_text())
-        limit = (d / "memory-limit.txt").read_text().strip() if (d / "memory-limit.txt").exists() else None
+        limit = json.loads((d / "eval" / "passes.json").read_text()).get("cgroup_limit_bytes")
         for p in passes["passes"]:
             pr = [r for r in rows if int(r["pass"]) == p["pass"]]
             evals.append({"arm": e["arm"], "f": e["f"], "pass": p["pass"], "queries": len(pr),
                           "recall": sum(int(r["recall30_g1"]) for r in pr) / (30 * len(pr)),
                           "p50_ms": order_stat([r["client_ns"] for r in pr], 0.5) / 1e6,
                           "p95_ms": order_stat([r["client_ns"] for r in pr], 0.95) / 1e6,
-                          "consistent": all(r["consistent"] for r in pr),
+                          "consistent": all(r["consistent"] for r in pr), "budget_mib": e.get("budget_mib"),
                           "major_faults": p.get("server_major_faults"), "read_bytes": p.get("server_read_bytes"),
                           "cgroup_peak": p.get("cgroup_peak"), "limit": limit})
-    return {"study": "M-PG", "B_bytes": B_BYTES, "builds": builds, "evaluations": evals}
+    return {"study": "M-PG", "B_bytes": B_BYTES, "base_runs": base, "builds": builds, "evaluations": evals}
 
 
 def main():

@@ -551,3 +551,12 @@ has ended** (24 complete; the 8 gate-stopped W2 windows resume from their stoppi
 still running (22 projected to be cut at 24 h) are planned from their actual cut points when they end, after
 recovery with `tools/fpg_recover.py`. After the first resubmitted windows have run about 6 h, their measured per-batch
 times are compared with the plan (author's guard on the straight-line fit).
+
+## M-PG capped evaluations complete; first analysis output committed, 8 December 2026
+
+All 18 capped evaluations 26399722–739 **exit 0, SHA256SUMS verified, cgroup limit equal to the budget, consistency
+gate passed**; recall in every pass equals the uncapped recall at the knob (walltimes 5 min to 1 h 7 min). Input list
+`$ROOT/a10-20261202/task43-analysis-mpg/mpg_inputs.json` (SHA-256 `510f7f94…e3c5`; complete) and first-analyzer output
+`MPG.json` (SHA-256 `b64713bd…c713`), committed before the Qdrant side opens it. The analysis recomputes B =
+423,067,648 bytes from the six full-memory runs and confirms every capped budget equals ceil_MiB(B + f·F). No M-PG
+number is reported before the independent analyzer agrees.

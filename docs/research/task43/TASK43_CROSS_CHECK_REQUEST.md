@@ -136,7 +136,7 @@ Each final list's SHA-256 is added here.
 | Study | Input list (SHA-256) | PostgreSQL analysis output (SHA-256, committed before the Qdrant side opens it) |
 |---|---|---|
 | F-PG | pending (wave 1 queued) | pending |
-| M-PG | pending (5 of 6 builds; capped evaluations not authorised) | pending |
+| M-PG | `$A10/task43-analysis-mpg/mpg_inputs.json` `510f7f946b2a4e7d5d1cecbd2e61df6b4078c6a1d2537c7708184feb7468e3c5` (complete: 6 builds, 6 full-memory B runs, 18 capped evaluations) | `$A10/task43-analysis-mpg/MPG.json` `b64713bdd93cdb1646a46d08b8c8d60c8bb46928a061b8e24301c8954269c713` (analyzer `analyze_task43.py` `7d0057e5…b649`, input builder `task43_make_inputs.py` `83c8603d…5c59`) |
 | D-PG | pending (25 parts running or queued) | pending |
 
 ## Report back

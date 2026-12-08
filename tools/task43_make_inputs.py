@@ -61,6 +61,18 @@ def verify_sums(d):
     return None
 
 
+def mpg_eval_reason(d):
+    """None if an M-PG evaluation directory is complete: SHA256SUMS verified and its consistency gate passed."""
+    if not d or not d.is_dir():
+        return "no output directory"
+    reason = verify_sums(d)
+    if reason:
+        return reason
+    if not json.loads((d / "eval" / "gate.json").read_text()).get("pass"):
+        return "consistency gate failed"
+    return None
+
+
 def rel(d, root):
     return "$ROOT/" + str(d.relative_to(root))
 
@@ -132,10 +144,26 @@ def main():
         for arm, n in MPG_BUILDS.items():
             add({"kind": "build", "arm": arm, "job": f"{n}.pbs-m1.metacentrum.cz"},
                 one(a10, f"dpg-mpg-build-S1-{arm}-{n}.pbs-m1.metacentrum.cz"))
+        base, evals = [], []
+        for arm, n, knob in (("e1", 26396385, 28000), ("dli_best", 26396388, 20000), ("ivfflat", 26396391, 8),
+                             ("hnsw", 26396392, 30), ("cli", 26396393, 20000), ("ccli", 26396395, 7000)):
+            d = one(a10, f"mpg-eval-{arm}-k{knob}-{n}.pbs-m1.metacentrum.cz")
+            entry = {"kind": "base_full_memory", "arm": arm, "knob": knob, "job": f"{n}.pbs-m1.metacentrum.cz"}
+            reason = mpg_eval_reason(d)
+            (missing.append({**entry, "reason": reason}) if reason else
+             base.append({**entry, "dir": rel(d, root), "sha256sums_sha256": sha(d / "SHA256SUMS")}))
+        for line in (a10 / "mpg-capped-submissions.tsv").read_text().splitlines():
+            job, arm, knob, f, mib, limit = line.split("\t")
+            d = one(a10, f"mpg-eval-{arm}-k{knob}-cap{limit}-{job}")
+            entry = {"kind": "capped", "arm": arm, "knob": int(knob), "f": float(f), "budget_mib": int(mib),
+                     "budget_bytes": int(limit), "job": job}
+            reason = mpg_eval_reason(d)
+            (missing.append({**entry, "reason": reason}) if reason else
+             evals.append({**entry, "dir": rel(d, root), "sha256sums_sha256": sha(d / "SHA256SUMS")}))
     else:
         raise SystemExit("study must be fpg, dpg or mpg")
     out = {"study": study, "complete": not missing, "not_admitted": missing}
-    out.update({"builds": runs, "evals": []} if study == "mpg" else {"runs": runs})
+    out.update({"builds": runs, "base": base, "evals": evals} if study == "mpg" else {"runs": runs})
     with output.open("x") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
