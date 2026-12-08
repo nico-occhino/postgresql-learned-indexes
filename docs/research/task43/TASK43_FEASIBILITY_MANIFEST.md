@@ -595,3 +595,15 @@ binaries and inputs byte-identical to the previous stage). The rerun of 26399688
 - **Walltime check** (all F-PG windows running at 22:53 UTC; status `fpg-primary-plan/allstatus-20261208T2253.json`,
   per-batch fits over every window of a cell): 64 project within 24 h, including all 53 running continuation jobs;
   17 project beyond 24 h, all of them wave-1 windows already on the approved cut list, to be recovered and resumed.
+
+## Placement: zenon cluster excluded, 9 December 2026 (author's placement decision)
+
+The author asked to exclude only zenon12 and zenon7 (every instant exit with empty logs started there: 26375333 on
+zenon7, 26377809 and 26400002 on zenon12; jobs on zenon18/28/33/54 completed normally) with the narrowest exclusion
+PBS supports. MetaCentrum's documentation (PBS resources page) documents only cluster-level exclusion
+(`cl_NAME=False` or `cluster=^NAME`, "not possible to combine conditions" otherwise) and no single-node exclusion; the
+only vnode example is a positive selection. zenon12 and zenon7 are in cluster `zenon` (59 vnodes,
+`resources_available.cluster = zenon`). So the `zenon` cluster is excluded, as the author allowed, recorded as a
+placement choice: every new F-PG submission carries `cl_zenon=False`, and `qalter` added it to the 8 jobs still
+queued (26400018–26400022, 26406184, 26406185, page-leak 26407830); resources otherwise unchanged. Draft report to
+MetaCentrum support (not sent): `task43/METACENTRUM_SUPPORT_DRAFT_2026-12-09.md`.
