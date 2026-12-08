@@ -462,3 +462,18 @@ FAILED.json (walltimes 1 h 57 min to 10 h 6 min, all under 24 h). **26377809 (HN
 exit 1 after 18 s on head node zenon12 (nodes zenon12, zenon54, haldan14, haldan3), no output directory and empty
 PBS stdout/stderr, the signature of the undiagnosed early exits 26375333 and 26374549. No rerun has been submitted;
 a rerun needs the author's go and will be recorded as the rerun of 26377809.
+
+## D-PG rerun and M-PG B measurement at 1M submitted, 8 December 2026
+
+**D-PG rerun of 26377809** (HNSW, S = 4, queries 0–500; author: go): **26395824**, same stage `dpg-main-d221716`
+(inputs verified), `select=4:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False`, `place=scatter`,
+24 h, explicit `-o/-e` in `$ROOT/a10-20261202/dpg-main-rerun-logs/`. Reason: the instant failure on head node zenon12;
+the author excluded the zenon cluster as a placement choice (D-PG requires one AMD cluster, no CPU model). Cause not
+determined from the PBS records: `tracejob` does not reach the server logs from the frontend; 26377809 had empty
+stdout/stderr. Of the earlier instant exits, 26375333 ran on zenon7, while 26374549 ran on galdor12 (diagnosed then as
+the stage-path check under `/auto` vs `/storage`, fixed with `-ef` in the M-PG scripts).
+
+**M-PG B at 1M** (dated amendment of 8 December; author authorised the measurement): full-memory evaluations of the
+six 1M builds at their frozen knobs, 3 passes over the 1,000 test queries at batch 20, anonymous and shared memory at
+10 Hz, stage `mpg-bdiag-46e1008` (inputs verified), 8 CPUs, 96 GB, 4 h each: E1 26396385 (28,000), DLI-best 26396388
+(20,000), IVFFlat 26396391 (8), HNSW 26396392 (30), CLI 26396393 (20,000), C-CLI 26396395 (7,000).
