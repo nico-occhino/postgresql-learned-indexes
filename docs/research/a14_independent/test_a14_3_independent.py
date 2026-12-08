@@ -25,5 +25,21 @@ class Admission(unittest.TestCase):
             A.span("5:5")
 
 
+class BatchRanges(unittest.TestCase):
+    def test_batch_span_and_coverage(self):
+        self.assertEqual(M.batch_span(None), (0, 21))
+        self.assertEqual(M.batch_span("17:21"), (17, 21))
+        with self.assertRaises(ValueError):
+            M.batch_span("0:22")
+        a = {"arm": "CLI", "S": 2, "queries": "375:500", "batches": "0:17", "path": "/x/run"}
+        b = {"arm": "CLI", "S": 2, "queries": "375:500", "batches": "17:21", "path": "/y/run"}
+        cover = lambda batch: [e["path"] for e in (a, b)  # noqa: E731
+                               if M.batch_span(e["batches"])[0] <= batch < M.batch_span(e["batches"])[1]]
+        self.assertEqual(cover(16), ["/x/run"])
+        self.assertEqual(cover(17), ["/y/run"])
+        with self.assertRaises(ValueError):  # a batch with no part (and no other query parts) is rejected
+            M.load_cli_arm([{**a, "batches": "0:5"}], Path("/nonexistent"))
+
+
 if __name__ == "__main__":
     unittest.main()

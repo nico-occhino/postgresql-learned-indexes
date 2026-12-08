@@ -114,3 +114,14 @@ MetaCentrum: **all 10 pass**, each with 47,250 work rows and 2,625 known-answer 
 `$ROOT/a10-20261202/a14-3-independent-smoke/smoke.json` (SHA-256 `1b1150fcc97094258cc4b8eca60867010a4c94ff44909e2841a11736ee935c3f`).
 The full admission (`--inputs`) checks the 40-run design (CLI and C-CLI: 8, 8 and 4 parts at S = 1, 2, 4) and the query
 coverage; the family is computed only on the complete input list.
+
+## A14.6 batch-range parts and recovered runs, 8 December 2026 (no family value computed)
+
+Qdrant's A14.6 (`c6a38f171`) admits six S = 2 runs that hung in persist (post-hoc checksums, `RECOVERY.json`, kind
+"persist hang"), 26364119 for batches 0–16 only, and the resumed part 26394660 for batches 17–20; input entries
+carry `"batches": "lo:hi"`. This side now honours that: `a14_3_independent.load_cli_arm` reads, per batch, only the
+parts whose half-open batch range covers it, requires their query ranges to partition the panel, and never opens a
+batch outside a part's range (26364119's half-written batch 17 is not read); `a14_3_admit.py` checks only a part's
+batches, accepts `RECOVERY.json` in place of `COMPLETE.json` and records its kind, and checks the 40 + 1 design. The
+A10.3 estimator file is unchanged. Admission smoke on MetaCentrum over every finished run except 26364119 and the
+resumed part (not yet present): **39 of 39 pass** (33 complete, 6 recovered "persist hang").

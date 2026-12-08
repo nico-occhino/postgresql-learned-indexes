@@ -37,6 +37,79 @@ def schedule():
     return rows
 
 
+def batch_span(text):
+    """A part's evaluated batch range, half-open "lo:hi" (A14.6); absent means every batch."""
+    if text in (None, "all"):
+        return 0, 21
+    lo, hi = map(int, text.split(":"))
+    if not 0 <= lo < hi <= 21:
+        raise ValueError("bad batch range")
+    return lo, hi
+
+
+def load_cli_arm(entries, root):
+    """As D.load_arm, but each part contributes only its batch range (A14.6): per batch, the parts covering it must
+    cover the panel's queries exactly once; rows outside a part's batch range are never read."""
+    arm = entries[0]["arm"]
+    if any(e["arm"] != arm or e["S"] != entries[0]["S"] for e in entries):
+        raise ValueError("mixed arm or shard count")
+    data = {}
+    for batch in range(1, 21):
+        covering = [e for e in entries if batch_span(e.get("batches"))[0] <= batch < batch_span(e.get("batches"))[1]]
+        if not covering:
+            raise ValueError(f"batch {batch} has no part")
+        data[batch] = _load_batch(covering, root, batch)
+    return data
+
+
+def _load_batch(entries, root, batch):
+    """One batch of D.load_arm's merge, for the parts that cover it (same checks as D.load_arm)."""
+    import numpy as np
+    from pathlib import Path as _P
+    ranges = [D.span(e.get("queries")) for e in entries]
+    if sorted(q for lo, hi in ranges for q in range(lo, hi)) != list(range(D.N)):
+        raise ValueError(f"batch {batch}: query parts do not cover the panel exactly once")
+    arm = entries[0]["arm"]
+    tables = {"work": defaultdict(dict), "timed": defaultdict(dict)}
+    for e, (lo, hi) in zip(entries, ranges):
+        if e.get("admission") not in ("A10.3 gates passed", "A14.3 gates passed"):
+            raise ValueError("run not admitted")
+        run = _P(e["path"].replace("$ROOT", str(root)))
+        archive = run.parent
+        manifest = D.checksums(archive)
+        gate_path = archive / D.GATE_FILE
+        if D.digest(gate_path) != manifest.get(D.GATE_FILE) or not json.loads(gate_path.read_text())["pass"]:
+            raise ValueError("archive gate absent or failed")
+        for kind, filename in (("work", "rows.jsonl"), ("timed", "timed_rows.jsonl")):
+            for row in D.checked_jsonl(run / f"batch_{batch:02d}" / filename, archive, manifest):
+                if row["set"] != D.PANEL or row["policy"] != D.POLICY[arm]:
+                    continue
+                q, budget = int(row["query"]), int(row["budget"])
+                if not lo <= q < hi or budget <= 0:
+                    raise ValueError("row outside assigned query range or search grid")
+                table = tables[kind][budget]
+                if q in table:
+                    raise ValueError("duplicate row key")
+                if kind == "work":
+                    hits, scored = int(row["recall30_g1"]), int(row["scored_total"])
+                    if not 0 <= hits <= D.K or scored <= 0:
+                        raise ValueError("bad G1 or scored-vector count")
+                    table[q] = (hits, scored)
+                else:
+                    if int(row["elapsed_ns"]) < 0:
+                        raise ValueError("negative client latency")
+                    table[q] = int(row["elapsed_ns"])
+    knobs = sorted(tables["work"])
+    if not knobs or sorted(tables["timed"]) != knobs:
+        raise ValueError("missing or inconsistent timed grid")
+    if any(sorted(tables[kind][b]) != list(range(D.N)) for kind in tables for b in knobs):
+        raise ValueError("incomplete full-panel grid")
+    hits = np.asarray([[tables["work"][b][q][0] for q in range(D.N)] for b in knobs], dtype=np.int16)
+    work = np.asarray([[tables["work"][b][q][1] for q in range(D.N)] for b in knobs], dtype=np.float64)
+    timed = np.asarray([[tables["timed"][b][q] for q in range(D.N)] for b in knobs], dtype=np.float64)
+    return {"knobs": knobs, "hits": hits, "work": work, "timed": timed}
+
+
 def analyze(cli_inputs, a10_3_inputs, root, policies, resamples):
     D.FAMILY_SIZE = FAMILY_SIZE  # the Bonferroni level of the D-CLI family
     D.POLICY.update(policies)
@@ -48,7 +121,7 @@ def analyze(cli_inputs, a10_3_inputs, root, policies, resamples):
     for e in a10_3_inputs["runs"]:
         if e["arm"] == "HNSW":
             groups[("HNSW", int(e["S"]))].append(e)
-    arms = {k: D.load_arm(v, root) for k, v in groups.items()}
+    arms = {k: (load_cli_arm(v, root) if k[0] in ("CLI", "C-CLI") else D.load_arm(v, root)) for k, v in groups.items()}
     cpus = {k: sorted({e.get("cpu") for e in v}) for k, v in groups.items()}
     rows = []
     for xk, yk, metric in schedule():

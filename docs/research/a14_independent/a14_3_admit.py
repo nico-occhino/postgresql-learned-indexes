@@ -10,6 +10,9 @@ work row is a test row of the run's query range with k_eff = 30 and the arm's po
 holds every query once, with recall in [0, 30] and positive work; the exhaustive grid point (2,000,000) is a known
 answer (G1 hits = 30 for every query); timed rows form the same grid. CPU models are read from hardware.txt.
 --smoke checks single run directories (no input list, no design check) and computes no family value.
+A14.6: input entries may carry "batches": "lo:hi" (half-open); only those batches are read and checked, and per batch
+the parts covering it must partition the panel's queries. Runs that hung in persist after passing their gates are
+admitted with RECOVERY.json (post-hoc checksums) in place of COMPLETE.json; the kind is recorded.
 """
 import argparse
 from collections import defaultdict
@@ -21,6 +24,7 @@ import re
 POLICY = {"CLI": "server_cli", "C-CLI": "server_cli"}
 EXHAUSTIVE = 2_000_000
 EXPECTED = {(arm, s): n for arm in ("CLI", "C-CLI") for s, n in ((1, 8), (2, 8), (4, 4))}
+RESUMED = {("CLI", 2): 1}  # A14.6: 26394660 resumes 26364119 for batches 17-20
 
 
 def digest(path):
@@ -63,6 +67,16 @@ def span(value):
     return lo, hi
 
 
+def batch_span(value):
+    """Half-open evaluated batch range of a part (A14.6); absent means all 21 batches."""
+    if value in (None, "all"):
+        return 0, 21
+    lo, hi = map(int, value.split(":"))
+    if not 0 <= lo < hi <= 21:
+        raise ValueError("bad batch span")
+    return lo, hi
+
+
 def cpus(archive):
     text = (archive / "hardware.txt").read_text() if (archive / "hardware.txt").exists() else ""
     return sorted(set(m.strip() for m in re.findall(r"Model name:\s*(.+)", text)))
@@ -77,20 +91,29 @@ def validate(entry, root, plan):
         raise ValueError("run path escapes research root")
     archive = run.parent
     sums = checksums(archive)
+    b_lo, b_hi = batch_span(entry.get("batches"))
     gate = json.loads(checked(archive, sums, "gates.json").read_text())
-    if not gate.get("pass") or gate.get("batches_logged") != 21:
-        raise ValueError("archive gate failed or incomplete")
-    marker = json.loads((archive / "COMPLETE.json").read_text())
-    if marker.get("job") != entry["job"] or not marker.get("status", "").startswith("COMPLETED") or \
-            (archive / "FAILED.json").exists():
-        raise ValueError("completion marker missing or failed")
+    if not gate.get("pass") or gate.get("batches_logged", 0) < b_hi:
+        raise ValueError("archive gate failed or does not cover the part's batches")
+    # A14.6: a run that passed its gates but hung in persist is admitted with post-hoc checksums (RECOVERY.json).
+    if (archive / "COMPLETE.json").exists():
+        marker, completion = json.loads((archive / "COMPLETE.json").read_text()), "complete"
+        if marker.get("job") != entry["job"] or not marker.get("status", "").startswith("COMPLETED"):
+            raise ValueError("completion marker names another job or a failure")
+    elif (archive / "RECOVERY.json").exists():
+        marker = json.loads((archive / "RECOVERY.json").read_text())
+        completion = "recovered: " + str(marker.get("kind"))
+    else:
+        raise ValueError("no completion or recovery marker")
+    if (archive / "FAILED.json").exists() and completion == "complete":
+        raise ValueError("complete run has a failure marker")
     ledger = list(jsonl(checked(archive, sums, "run/batches.jsonl")))
-    if len(ledger) != 21:
-        raise ValueError("missing batch ledger")
+    if len(ledger) < b_hi:
+        raise ValueError("batch ledger does not reach the part's last batch")
     lo, hi = span(entry.get("queries"))
     wanted = set(range(lo, hi))
     work_rows = timed_rows = known = 0
-    for b in range(21):
+    for b in range(b_lo, b_hi):
         exp, obs = plan["batches"][b], ledger[b]
         if obs["batch"] != exp["index"] or obs["live"] != exp["live_count"] or obs["live_sha256"] != exp["live_sha256"]:
             raise ValueError(f"batch {b}: plan ledger mismatch")
@@ -126,7 +149,8 @@ def validate(entry, root, plan):
         if timed != grid:
             raise ValueError(f"batch {b}: timed grid differs from work grid")
     return {"job": entry["job"], "arm": arm, "S": int(entry["S"]), "queries": entry.get("queries", "all"),
-            "cpus": cpus(archive), "complete_marker_sha256": digest(archive / "COMPLETE.json"),
+            "batches": entry.get("batches", "all"), "completion": completion,
+            "cpus": cpus(archive),
             "sha256sums_sha256": digest(archive / "SHA256SUMS"), "work_rows": work_rows, "timed_rows": timed_rows,
             "known_answer_rows": known}
 
@@ -162,11 +186,13 @@ def main():
         groups = defaultdict(list)
         for e in entries:
             groups[(e["arm"], int(e["S"]))].append(e)
-        if {k: len(v) for k, v in groups.items()} != EXPECTED:
+        if {k: len(v) for k, v in groups.items()} != {k: n + RESUMED.get(k, 0) for k, n in EXPECTED.items()}:
             raise ValueError("wrong A14.3 design")
         for parts in groups.values():
-            if sorted(q for e in parts for q in range(*span(e.get("queries")))) != list(range(1000)):
-                raise ValueError("query parts do not cover the panel once")
+            for b in range(21):  # per batch, the covering parts' query ranges partition the panel
+                cover = [e for e in parts if batch_span(e.get("batches"))[0] <= b < batch_span(e.get("batches"))[1]]
+                if sorted(q for e in cover for q in range(*span(e.get("queries")))) != list(range(1000)):
+                    raise ValueError(f"batch {b}: query parts do not cover the panel once")
         design = "16 CLI/C-CLI groups as A14.3"
     records = []
     for e in entries:
