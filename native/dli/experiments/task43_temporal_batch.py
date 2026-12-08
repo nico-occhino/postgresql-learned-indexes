@@ -12,6 +12,7 @@ from io import StringIO
 from native.dli.experiments.r3_validation import id_digest
 from native.dli.experiments.run_native300k import compact
 from native.dli.experiments.task43_copy import copy_to_live
+from native.dli.experiments.task43_cleanup import reconcile_dli
 
 
 def posting_count(census):
@@ -48,6 +49,7 @@ class TemporalBatch:
         batch = self.replay.advance()
         publications = []
         vacuum_events = []
+        cleanup = None
         try:
             inserts = batch["insert_ids"]
             start = 0
@@ -84,6 +86,9 @@ class TemporalBatch:
                 if count != len(deletes):
                     raise ValueError("delete count differs from the frozen plan")
                 self.db.execute("VACUUM (INDEX_CLEANUP ON) live")
+                # Execution-only amendment of 8 December 2026 (R3 post-fix port): one bounded, logged VACUUM retry if
+                # the first VACUUM left postings of deleted rows (a pinned heap page); the gate below is unchanged.
+                cleanup = reconcile_dli(self.db, batch["live_count"])
                 if self.arm == "dli_best":
                     # The native threshold is fixed by the DLI-best switch.
                     # Iterate only while a new generation was actually
@@ -111,6 +116,6 @@ class TemporalBatch:
             raise
         return {"batch": batch["batch"], "live_count": len(rows),
                 "live_sha256_u32le": batch["live_sha256_u32le"],
-                "publications": publications, "vacuum": vacuum_events,
+                "publications": publications, "vacuum": vacuum_events, "cleanup": cleanup,
                 "trained_publications_total": self.trained_publications,
                 "census": census}

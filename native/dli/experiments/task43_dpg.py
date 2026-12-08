@@ -97,8 +97,12 @@ class CliShard:
                     n = self.db.execute("DELETE FROM live WHERE id = ANY(%s)", (batch["delete_ids"],)).rowcount
                     if n != len(batch["delete_ids"]):
                         raise ValueError("CLI shard delete count differs from the plan")
+            cleanup = None
             if batch["delete_ids"]:
                 self.db.execute("VACUUM (INDEX_CLEANUP ON, TRUNCATE OFF) live")
+                if self.built:  # execution-only amendment of 8 December 2026 (R3 post-fix port); gates unchanged
+                    from native.dli.experiments.task43_cleanup import reconcile_cli
+                    cleanup = reconcile_cli(self.db, INDEX[self.arm])
             ids = np.array(sorted(self.view.live), dtype=np.uint64)
             vectors = router_input(np.asarray(self.vectors[ids.astype(np.int64) - 1]))
             started = perf_counter()
@@ -147,7 +151,7 @@ class CliShard:
         keep = ("path", "publication", "training_wall_seconds", "initial_entropy", "bucket_ids", "recluster")
         return {"batch": batch["batch"], "live_count": len(ids), "live_sha256_u32le": batch["live_sha256_u32le"],
                 "generation": current["generation"], "model_sha256": sha256(current["model"]).hexdigest(),
-                **{k: trace.get(k) for k in keep}}
+                "cleanup": cleanup, **{k: trace.get(k) for k in keep}}
 
 
 def exact_top(db, query, limit=K):

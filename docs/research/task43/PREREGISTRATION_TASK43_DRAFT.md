@@ -277,6 +277,19 @@ quality and single-level 10.12M results). PostgreSQL's role in A13 is the indepe
 (`a13_independent/`, hash committed before any A13 output), run when Qdrant's A13 outputs exist. This is recorded as a
 scope limit, not a Task 4.3 family.
 
+**F-PG delete cleanup — execution-only amendment, 8 December 2026 — AUTHOR APPROVED (before any F-PG analysis).**
+Eight wave-1 W2 jobs stopped at their membership gate (manifest, "F-PG wave 1: eight W2 jobs failed"): E1 ind_1
+(26378915, batch 9), DLI-best ind_1 (26378928, batch 5), ind_0.3 (26378929, batch 15), ind_0.1 (26378930, batch 5),
+ind_0.03 (26378931, batch 9), ind_0.01 (26378932, batch 9), CLI ind_0.3 (26378968, batch 9) and C-CLI ind_0.03
+(26378983, batch 5) (the batch after the last ledger line). Cause: VACUUM skips pruning a heap page whose cleanup lock
+it cannot take (a buffer pin held elsewhere), so postings of deleted rows survive one ordinary VACUUM; the gate
+(postings = live heap IDs) correctly stops — the mechanism of R3 Constant-R. **Change:** the runner ports R3's
+post-fix (`75b2318`): after the ordinary VACUUM of a batch's deletes, if postings of deleted rows survive, exactly one
+more `VACUUM (INDEX_CLEANUP ON, VERBOSE)` runs, before any DLI maintenance, and its counts and VACUUM reports are
+recorded in the batch ledger (`task43_cleanup.py`; E1, DLI-best and the CLI path). The gate is unchanged and still
+stops the job if postings survive the retry. No arm, panel, grid, cap, gate, family or estimand changes. W2 windows
+that passed stay valid (the gate checks every batch). Local test: `native/dli/tests/run_task43_cleanup_pins.sh`.
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.
