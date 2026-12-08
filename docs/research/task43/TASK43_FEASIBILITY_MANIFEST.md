@@ -448,3 +448,17 @@ exhaustive global and shard 1,000 each in IVFFlat's own measure, named plans 10,
 verified. F = 3,332,448,664 bytes. Knob (C1 integer rule, batch 20, 1,000 test queries): probes 8 (mean G1 recall
 0.9395; 4 gives 0.8758). G1 recall at probes = lists (316) is 0.9983, recorded, not gated (author decision of
 7 December). Budgets ceil_MiB(B + f·F): 3,483 / 1,894 / 1,099 MiB. C-CLI 26375538 still running.
+
+## M-PG 1M builds complete (6 of 6) and D-PG main outcome, 8 December 2026
+
+**C-CLI 26375538** exit 0 (END 2026-12-08T00:05:24Z), every gate passed (membership 21, independent global oracle
+1,000, exhaustive global and shard 1,000 each, named plans 18, accounting 18,000), `SHA256SUMS` verified. F =
+2,280,186,031 bytes. Knob (C1 integer rule, batch 20): 7,000 (mean G1 recall 0.9270; 5,000 gives 0.8998). Budgets
+ceil_MiB(B + f·F): 2,479 / 1,392 / 848 MiB. All six 1M builds have passed; the 18 capped evaluations await the
+author (and the B question of `mpg/MPG_CLI_QUERY_MEMORY_NOTE_2026-12-07.md`).
+
+**D-PG main parts: 24 of 25 passed.** Every part 26377786–808 and 26377810 exit 0 with `gates.json` pass and no
+FAILED.json (walltimes 1 h 57 min to 10 h 6 min, all under 24 h). **26377809 (HNSW, S = 4, queries 0–500) failed:**
+exit 1 after 18 s on head node zenon12 (nodes zenon12, zenon54, haldan14, haldan3), no output directory and empty
+PBS stdout/stderr, the signature of the undiagnosed early exits 26375333 and 26374549. No rerun has been submitted;
+a rerun needs the author's go and will be recorded as the rerun of 26377809.
