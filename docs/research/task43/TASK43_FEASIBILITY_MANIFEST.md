@@ -569,3 +569,14 @@ stops. Batches 0–8 are complete (9 evaluated runtime lines, SHA256SUMS written
 approved rule it is admitted for batches 0–8 and resumed from batch 9 on the fixed runner (stage
 `fpg-primary-74f4330`), a recorded resume of 26378980: **26406184** (batches 9–17, projected 15.4 h) and **26406185**
 (18–20, 10.0 h), plan `fpg-primary-plan/replan-20261208T1759.json`; list `fpg-primary-cont2-submissions.tsv`.
+
+## Page-leak job 26399688 failed at start; fix staged, rerun pending the push, 8 December 2026
+
+26399688 exited 1 after 1 s on elmu1-9 (`pg-dli-pageleak.o26399688`: "line 37: allocator: unbound variable"): the
+recycle-drained gate check added in `f56c217` read `$allocator` before the script set it, under `set -u`. No output
+directory, no data. Fix `778b276` on `engineering/page-leak-remeasure-20261208` sets the allocator first; the
+preamble was run locally under `set -euo pipefail` with the job's variables (recycle-drained passes; the append and
+recycle modes still require their gate), and the resource-evidence block was run on its own. New stage
+`stage-page-leak-778b276.yR25wa4x` (`DEPLOYMENT.SHA256` `6b6e7d42f75f60b43b53240c63d9b7ccea7bb7b56931652f6d5a21ea0b608fe8`;
+binaries and inputs byte-identical to the previous stage). The rerun of 26399688 is submitted after the push of
+`778b276`.
