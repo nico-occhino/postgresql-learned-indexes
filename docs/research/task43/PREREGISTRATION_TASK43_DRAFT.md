@@ -179,6 +179,19 @@ shared_buffers (256 MiB)**, with the anonymous and shared components sampled sep
 `total_shmem`, 10 Hz). The cap formula ceil_MiB(B + f·F), the 100K base snapshots, knobs and all gates are unchanged;
 a cap that cannot hold B and the server's operation is reported and stopped, never enlarged after observation.
 
+**M-PG B measured at 1M — amendment, 8 December 2026 — AUTHOR DECIDED (before any capped evaluation).** Reason:
+Qdrant's A14.2 found that its MLP-routed CLI did not fit B + F even at f = 1, because B, measured as a process base,
+missed the model's query-time memory; the dated note `MPG_CLI_QUERY_MEMORY_NOTE_2026-12-07.md` estimated that the
+1M CLI and C-CLI models exceed the 100K-measured B by about 3 and 19 MB. The author chose to amend rather than wait for
+a fault. **B = max over the six arms of the peak anonymous memory measured on the 1M builds during the three
+full-memory passes at each arm's frozen knob (E1 28,000; DLI-best 20,000; HNSW 30; IVFFlat 8; CLI 20,000; C-CLI
+7,000; the 1,000-query test panel at batch 20) + the configured shared_buffers (256 MiB)**, anonymous and shared
+memory sampled separately (cgroup v1 `total_rss`, `total_shmem`, 10 Hz), standard 96 GB request, no cap. Only the
+scale changes from 100K to 1M. The cap formula ceil_MiB(B + f·F), the 1M snapshots, knobs and gates are unchanged.
+The 18 capped evaluations run only after the measured B and its budgets are committed, and only if every cap holds B
+and safe server operation; a cap that cannot is reported and stopped, never enlarged after observation. This
+supersedes the 7 December value of B (318,783,488 bytes), which stays recorded.
+
 ## Distributed scale — D-PG
 
 A research coordinator talks to one independent PostgreSQL server per PBS node: this is not native PostgreSQL distributed MVCC. Run S=1,2,4, each in its own multi-node PBS job with the same coordinator and client, for DLI-best and pgvector HNSW. IVFFlat is optional and separate. S=1 is not borrowed from another study. Request `select=S:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd` and `place=scatter`, **without** whole-node exclusivity or a same-model requirement; require all allocated nodes to be in one AMD cluster. The request is S × 8 CPUs and S × 96 GiB per job, as the author confirmed on 5 December; it is a per-node scaling experiment. Record each node's CPU model, cluster and hardware, and interpret latency with co-location and host heterogeneity in view. Each feasibility or main submission requires separate authorisation.
