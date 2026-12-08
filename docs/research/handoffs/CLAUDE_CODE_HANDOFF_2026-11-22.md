@@ -7,7 +7,7 @@
 
 This checkpoint supersedes the earlier handoff below. Work continues on
 feature/native-dli. The active WSL SSH socket was
-/home/nicoo/.ssh/metacentrum-control (master PID 501 when verified).
+~/.ssh/metacentrum-control (master PID 501 when verified).
 PBS job 25828252 passed its 5.5M gate. PBS job 25828450 returned Exit 2
 after successful ingestion and shutdown because the published validator
 rejected 10,120,191 as a command-line argument. The corrected local validator
@@ -23,7 +23,7 @@ is retained as historical context and its job states have been superseded.
 
 **Prepared:** 2026-11-22 (Europe/Rome)
 
-**Repository:** `C:\Users\nicoo\Workspace\Learning stuff\PostgreSQL-Learned-Indexes`
+**Repository:** `<Windows checkout>`
 
 **Branch:** `feature/native-dli`
 
@@ -44,13 +44,13 @@ The previous SSH ControlMaster stopped responding on 2026-11-22. A read-only sta
 From PowerShell, open a fresh interactive WSL SSH master and renew Kerberos at the remote prompt if requested. Enter credentials only in the terminal, never in chat or files:
 
 ```powershell
-wsl.exe -d Ubuntu -- ssh -F /dev/null -M -S /home/nicoo/.ssh/metacentrum-control-20261122 -o ControlPersist=8h -o ServerAliveInterval=30 nico@perian.metacentrum.cz
+wsl.exe -d Ubuntu -- ssh -F /dev/null -M -S ~/.ssh/metacentrum-control-20261122 -o ControlPersist=8h -o ServerAliveInterval=30 $USER@perian.metacentrum.cz
 ```
 
 At the remote shell, run `kinit` if needed, then `exit`. Confirm a noninteractive connection works before making remote changes:
 
 ```powershell
-wsl.exe -d Ubuntu -- ssh -F /dev/null -S /home/nicoo/.ssh/metacentrum-control-20261122 -o BatchMode=yes -o StrictHostKeyChecking=yes nico@perian.metacentrum.cz 'hostname -f'
+wsl.exe -d Ubuntu -- ssh -F /dev/null -S ~/.ssh/metacentrum-control-20261122 -o BatchMode=yes -o StrictHostKeyChecking=yes $USER@perian.metacentrum.cz 'hostname -f'
 ```
 
 Inspect only the named jobs. Avoid `qstat -f` without a job ID; it can dump the entire cluster queue.
@@ -63,7 +63,7 @@ qstat -xf 25828450.pbs-m1.metacentrum.cz
 Capture `job_state`, `Exit_status`, `resources_used.mem`, `resources_used.vmem`, `resources_used.walltime`, `exec_host`, `comment`, `depend`, and the PBS `Error_Path`/`Output_Path`. Then inspect the failed gate archive:
 
 ```bash
-gate=/storage/budejovice1/home/nico/lmi-metacentrum/postgresql-native-temporal-dli-20261121/runs/25828252.pbs-m1.metacentrum.cz
+gate=$ROOT/postgresql-native-temporal-dli-20261121/runs/25828252.pbs-m1.metacentrum.cz
 ls -lah "$gate"
 tail -200 "$gate/job.log"
 tail -100 "$gate/server.log" 2>/dev/null || true
@@ -92,14 +92,14 @@ The 10M job is intended to start only if the gate job exits successfully **and**
 
 ## Immutable staged inputs
 
-- Gate deployment: `/storage/budejovice1/home/nico/lmi-metacentrum/postgresql-native-temporal-dli-20261121/stage-recycle-level4.FuqsxuxZ`
+- Gate deployment: `$ROOT/postgresql-native-temporal-dli-20261121/stage-recycle-level4.FuqsxuxZ`
 - Gate deployment manifest SHA-256: `878e3bf5c179743f08b5f7f5a62cd09a5c8a23279d8dadf46bcb98c394e7bff9`
-- Full deployment: `/storage/budejovice1/home/nico/lmi-metacentrum/postgresql-native-temporal-dli-20261121/stage-temporal-full10m-c31eb20`
+- Full deployment: `$ROOT/postgresql-native-temporal-dli-20261121/stage-temporal-full10m-c31eb20`
 - Full deployment manifest SHA-256: `dc19e174b9ff0a0eda87feb76815b3cdde69e0ed9c047c905a4d4a21a3b15e24`
 - Full source archive SHA-256: `b964b83886e5efb51f10216d613f12238961d31e155d49621befcf84d24deb96`
 - Full PBS script SHA-256: `6b98eea94579c83236468c75bbb84ef8cfef3230db6a14fdaeac8d185eebf566`
 - Full job source revision: `c31eb20a002eab6eb247997b05c95052d416c77c`
-- Corpus: `/storage/budejovice1/home/nico/lmi-metacentrum/results/sisap23-matched-final-20261028-01/corpus.f16le`
+- Corpus: `$ROOT/results/sisap23-matched-final-20261028-01/corpus.f16le`
 - Corpus SHA-256: `f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5`
 - Canonical format: 10,120,191 vectors, 768 dimensions, Float16 source (`halfvec` in PostgreSQL).
 

@@ -1,5 +1,5 @@
 import json, hashlib, pathlib
-root=pathlib.Path('/storage/budejovice1/home/nico/lmi-metacentrum')
+root=pathlib.Path(__import__('os').environ['ROOT'])  # research storage root
 manifest=pathlib.Path('/tmp/a9_review_inputs.json')
 assert hashlib.sha256(manifest.read_bytes()).hexdigest()=='78acc0832519d8cc5672d90495d71ae5a8f2dcfdc9c5c9cabbb523b64984ba8c'
 inputs=json.loads(manifest.read_text())['inputs']

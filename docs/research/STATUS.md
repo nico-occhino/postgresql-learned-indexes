@@ -4,24 +4,28 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
-## Current state — 7 December 2026, evening
+## Current state — 8 December 2026, 20:00 UTC
 
 **Task 4.3 (PostgreSQL).** No result exists yet; none is reported before the independent analyzer agrees.
-- **F-PG (filtering): frozen 7 December** on the [window plan](task43/fpg/FPG_1M_WINDOW_PLAN_2026-12-07.md)
-  (250 jobs, about 3,070 node-hours), with the dated notes on latency (`elapsed_ns`, s[⌊n/2⌋]) and Family F-PG-CLI.
-  **Wave 1 submitted:** 78 jobs (first window of every cell), 26378907–26378984; wave 2 (172 jobs) waits for every
-  wave-1 gate and a timing check.
-- **M-PG (memory):** B = 318,783,488 bytes (author approved). 1M builds passed: E1 26375533, DLI-best 26375534,
-  HNSW 26375536, CLI 26375537; IVFFlat 26375535 and C-CLI 26375538 running. The 18 capped evaluations need the
-  author's authorisation.
-- **D-PG (distributed):** two-node gate passed (26348226). **Main runs submitted:** 25 query-range parts,
-  26377786–810 (DLI-best and HNSW at S = 1, 2, 4), running; HNSW build nondeterminism recorded in a dated note.
-- **Analysis:** first analyzer `native/dli/experiments/analyze_task43.py` (tests pass; M-PG format check reproduces
-  the recorded builds); [cross-check request](task43/TASK43_CROSS_CHECK_REQUEST.md) for the second analyzer; results
-  skeletons in `task43/{fpg,mpg,dpg}/*_RESULTS.md`.
+- **F-PG (filtering): frozen 7 December.** Wave 1 (78 jobs, 26378907–984): 41 windows passed, 28 still running
+  (22 projected to reach 24 h; admitted for their completed batches under the partial-window note), and **9 W2
+  windows stopped at the delete-cleanup membership gate**. Fix: a bounded, logged VACUUM retry (port of R3's post-fix,
+  `4ad1602`; gates unchanged); the 9 are admitted up to their stop and resumed on the fixed runner. The windows were
+  re-planned from wave 1's measured per-batch times ([re-plan](task43/fpg/FPG_REPLAN_2026-12-08.md), author approved):
+  362 jobs, about 4,200 node-hours (×1). Continuation 1 (64 jobs, 26399958–26400022) and the ninth resume
+  (26406184–85) are submitted from stage `fpg-primary-74f4330`; the cut windows' remainder is planned from their
+  actual cut points when they end. Projected finish about 13–18 December.
+- **M-PG (memory): capped evaluations done.** Final B = 423,067,648 bytes (peak anonymous + peak shared memory at 1M;
+  amendment of 8 December, B final), budgets in [the B note](task43/mpg/MPG_MEMORY_BASE_B_1M_2026-12-08.md). All 18
+  capped evaluations 26399722–739 passed (limit verified, consistency gate passed). First-analysis output committed
+  before the cross-check (`MPG.json`, hash in the [request](task43/TASK43_CROSS_CHECK_REQUEST.md)).
+- **D-PG (distributed): 24 of 25 main parts passed.** The failed part 26377809 (HNSW, S = 4, queries 0–500; instant
+  exit, no logs) is being rerun as 26395824 (zenon excluded), running.
+- **Analysis:** first analyzer `native/dli/experiments/analyze_task43.py`; input lists `tools/task43_make_inputs.py`
+  (batch ranges for partial windows); results skeletons in `task43/{fpg,mpg,dpg}/*_RESULTS.md`.
 
 **Cross-checks of Qdrant results.** A14.1, A14.2 and A14.4 agree ([a14_independent/README.md](a14_independent/README.md));
-A14.3 waits for Qdrant's analysis. The independent A13 (100M) analyzer is written and its hash committed before any
+A14.3: admission smoke passed on 39 runs, the check waits for Qdrant's input list (resumed part 26394660 queued). The independent A13 (100M) analyzer is written and its hash committed before any
 A13 output ([a13_independent/README.md](a13_independent/README.md)); its run needs the author's go.
 
 **Local regression, 7 December 2026 (research branch at `5c343af`).** Python: `tests/` 238 passed (13 skipped);
@@ -35,10 +39,10 @@ PostgreSQL's scale evidence is its 10.12M studies. PostgreSQL's role in A13 is t
 ([a13_independent](a13_independent/README.md)), run when Qdrant's A13 outputs exist.
 
 **Open engineering.**
-- **Drained-buffer page leak: open in the research build.** The fix exists on `engineering/dli-best-20261127` and
-  `engineering/dli-planner-20261124` (b658474, c97983c, 9400b52), not on the research branch or in the Task 4.3
-  runtime. The only 10M count is 2,039,405 unreachable pages, before the fix. Re-measurement
-  [proposal](architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md) awaits the author.
+- **Drained-buffer page leak: open in the research build; re-measurement approved.** The fix exists only on the
+  engineering branches (b658474, c97983c, 9400b52), not in the Task 4.3 runtime. Local test (100K, 20 publications):
+  19,106 unreachable pages without the fix, 0 with it. The 10M job 26399688 failed at start on a script bug (unbound
+  variable, fixed in `778b276`); its rerun waits for the push. The only 10M count is still 2,039,405, before the fix.
 - **Planner:** the default PostgreSQL planner does not choose the DLI index by itself; experiments force the named index
   plan and audit it (named-plan audits in every run). Planner work is on `engineering/dli-planner-20261124` (578cf16), not
   merged into the research branch.

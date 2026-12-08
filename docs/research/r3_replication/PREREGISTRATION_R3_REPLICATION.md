@@ -1,5 +1,8 @@
 # R3 preregistration — PostgreSQL replication of Qdrant Phase 3
 
+> Paths: `$ROOT` is the MetaCentrum research storage root (the absolute path with the account name was replaced on
+> 8 December 2026 for privacy; no protocol text changed).
+
 **Status: FROZEN at 2026-11-24 10:18:41 UTC.** The author approved the scientific rules on
 2026-11-23 and approved §7 as written, including all proposed windows and
 the Shift IVFFlat exclusion, in the 2026-11-24 standing authorization.
@@ -46,7 +49,7 @@ from bucket ranking.
 ## 2. Input parity and gold
 
 Use the first 1,000,000 rows of the SISAP23 CLIP-768 Float16 corpus at
-`/storage/budejovice1/home/nico/lmi-metacentrum/results/sisap23-matched-final-20261028-01/corpus.f16le`.
+`$ROOT/results/sisap23-matched-final-20261028-01/corpus.f16le`.
 Verify the full corpus SHA-256 in-job
 `f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5`.
 Generate the three primary plans with seed 20261121, planner argument `--batches 20`
@@ -54,7 +57,7 @@ and 1,000 test queries. Pin the archived Float32 input queries for uniform workl
 Record the NumPy, BLAS and thread environment, as hash parity can depend on it.
 
 The plan root is
-`/storage/budejovice1/home/nico/lmi-metacentrum/dli-emma-path-20261120/results/`,
+`$ROOT/dli-emma-path-20261120/results/`,
 under `phase3-primary-<scenario>-<job>.pbs-m1.metacentrum.cz/plans/<scenario>/plan.json`.
 The following archived manifests were read and hashed during drafting.
 

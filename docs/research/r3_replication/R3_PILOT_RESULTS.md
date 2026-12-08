@@ -159,7 +159,7 @@ Constant-R was kept as completed evidence.
 
 The three accepted archives have PBS Exit 0 and completion markers. They
 and the prior failed Shift and Insert-only archives were copied to
-`C:/Users/nicoo/Workspace/Research-Results/2026-11-23-pg-r3/`. All five
+`<local results folder>/2026-11-23-pg-r3/`. All five
 archived checksum manifests verified after transfer. The regenerated plan
 manifests matched the archived file-hash maps and batch ledgers (205 Shift,
 130 Insert-only, and 86 Constant-R files). Local replay reproduced all four

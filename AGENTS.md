@@ -5,8 +5,8 @@ Codex owns implementation. Claude Code may independently review committed change
 ## Development environment
 
 WSL is the canonical development environment. Codex owns PostgreSQL at
-`/home/nicoo/work/postgresql-learned-indexes`. Claude Code owns Qdrant at
-`/home/nicoo/work/qdrant`. GitHub stores shared committed source. Use temporary Git
+`~/work/postgresql-learned-indexes`. Claude Code owns Qdrant at
+`~/work/qdrant`. GitHub stores shared committed source. Use temporary Git
 worktrees for isolated tasks and keep one long-lived clone per project. Run Windows
 compatibility checks in CI or a temporary checkout.
 

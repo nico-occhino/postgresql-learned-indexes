@@ -1,6 +1,6 @@
 import json,re,statistics
 from pathlib import Path
-base=Path('/home/nicoo/work/postgresql-cli-20261128/docs/research/a9_independent/plain_tail_audit_result.json')
+base=Path(__file__).with_name('plain_tail_audit_result.json')
 audit=json.loads(base.read_text())['rows']
 reference=json.loads(Path('/tmp/a9plain_current.json').read_text())['runs']
 doc=Path('/tmp/a9review_current.md').read_text().splitlines()

@@ -12,7 +12,7 @@ generate_plan() {
     local scenario=$1 rows=$2 batches=$3 test_queries=$4
     # Use the archived Qdrant planner's Python/NumPy pair. Its Rust build
     # preflight also requires protoc, which this pure Python step never uses.
-    local planner_python=/storage/budejovice1/home/nico/lmi-metacentrum/envs/py312-torch251/bin/python
+    local planner_python=${R3_PLANNER_PYTHON:?the py312-torch251 planner python under the research root}
     "$planner_python" -I - <<'PYTHON'
 import sys
 import numpy as np

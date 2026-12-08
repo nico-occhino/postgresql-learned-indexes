@@ -6,7 +6,7 @@
 #   qsub -v IN=<stage>[,PARTS=a14_1+a14_2+a14_4] A14_INDEPENDENT.pbs   (default: all three parts)
 set -eo pipefail
 : "${IN:?stage}" "${PBS_JOBID:?}"
-ROOT=/storage/budejovice1/home/nico/lmi-metacentrum
+ROOT=${ROOT:?research storage root, qsub -v ROOT=...}
 cd "$IN"
 test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
 sha256sum -c inputs.sha256

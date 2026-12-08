@@ -10,7 +10,7 @@ fail closed, and report negative or inconclusive outcomes exactly as measured.
 
 ## 1. Where things are
 
-- **Canonical worktree:** `/home/nicoo/work/postgresql-learned-indexes` (WSL), branch `feature/native-dli`.
+- **Canonical worktree:** `~/work/postgresql-learned-indexes` (WSL), branch `feature/native-dli`.
 - **Pushed engineering checkpoint:** `e99614a4f585cb61f091513e5494a12f48b78883`.
   The handoff update follows that checkpoint. At pickup, check
   `git status -sb` and `git rev-parse HEAD` in the canonical worktree.
@@ -86,7 +86,7 @@ then Qdrant `SHIFT_MECHANISM.md` and `DLI_BEST_RULE.md`.
    `~/work/research-results/postgresql/` (a new dated folder) and to the canonical
    repo's ignored `results/`, then verify checksums after transfer. Keep failed
    archives. Earlier external archives remain under
-   `/mnt/c/Users/nicoo/Workspace/Research-Results/`.
+   `<local results folder>/`.
 5. **Local first.** Any new code path is rehearsed locally through the same inner runner
    the container uses before it is staged.
 
@@ -119,7 +119,7 @@ then Qdrant `SHIFT_MECHANISM.md` and `DLI_BEST_RULE.md`.
   at `b8fcd24` contains opt-in training outside the write-blocking
   transaction. Keep this worker separate from R3's pinned code. The
   lock attribution and local evaluation are in
-  [the engineering report](DLI_RELATIONAL_INTEGRATION.md) on that branch.
+  [the engineering report](https://github.com/nico-occhino/postgresql-learned-indexes/blob/b8fcd242057ec51f010f9846e5f874fec02bc78d/docs/research/DLI_RELATIONAL_INTEGRATION.md) on that branch.
 
 ### Task 4 — Analysis
 
