@@ -45,8 +45,9 @@ the 1M timing runs (training included for CLI and C-CLI); a batch that cannot fi
 | **Total** | **363** | **4,227 (6,340 with the 1.5 factor)** |
 
 No window projects above 16.0 h (so ≤ 24 h after the 1.5 factor); 54 windows are split into 2 or 3 query parts; no
-cell is infeasible. Wave 1 itself costs about 1,500 node-hours, so **F-PG in total ≈ 5,700 node-hours (×1), about
-7,800 with the factor** — above the 7 December estimate of ~3,070 but well below 9,000–14,000.
+cell is infeasible. Wave 1 itself costs at most 1,396 node-hours (244 used by finished jobs; each of the 48 running
+counted at its 24 h limit), so **F-PG in total ≈ 5,600 node-hours (×1), about 7,700 with the factor** — above the
+7 December estimate of ~3,070 but well below 9,000–14,000.
 
 ## Dates (projection)
 Wave 1 ran about 50 jobs concurrently. At 30–50 concurrent jobs, 4,227–6,340 node-hours take about 4–9 days of
