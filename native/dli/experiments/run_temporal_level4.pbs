@@ -34,10 +34,10 @@ case "$rows" in
     5500000|10120191) ;;
     *) echo "DLI_TEMPORAL_ROWS must be 5500000 or 10120191" >&2; exit 2 ;;
 esac
+allocator=${DLI_LEVEL4_ALLOCATOR:-append}
 if [[ "$rows" == 10120191 && "$allocator" != recycle-drained ]]; then
     : "${DLI_RESOURCE_GATE_DIR:?}" "${DLI_RESOURCE_GATE_JOB:?}"
 fi
-allocator=${DLI_LEVEL4_ALLOCATOR:-append}
 # Optional preregistered query-quality phase (PREREGISTRATION_TEMPORAL_QUALITY.md).
 quality=${DLI_TEMPORAL_QUALITY:-0}
 case "$quality" in
