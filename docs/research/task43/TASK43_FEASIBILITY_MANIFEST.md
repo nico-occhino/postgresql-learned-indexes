@@ -560,3 +560,12 @@ gate passed**; recall in every pass equals the uncapped recall at the knob (wall
 `MPG.json` (SHA-256 `b64713bd…c713`), committed before the Qdrant side opens it. The analysis recomputes B =
 423,067,648 bytes from the six full-memory runs and confirms every capped budget equals ceil_MiB(B + f·F). No M-PG
 number is reported before the independent analyzer agrees.
+
+## F-PG wave 1: a ninth W2 gate stop, resumed, 8 December 2026
+
+**26378980** (C-CLI, W2, `test_ind_1`, window b0–9) exited 1 after 12 h 27 min with the CLI membership check
+("unexpected protected or unmatched posting in the clean smoke"), the same delete-cleanup mechanism as the eight W2
+stops. Batches 0–8 are complete (9 evaluated runtime lines, SHA256SUMS written); batch 9 wrote no row. Under the
+approved rule it is admitted for batches 0–8 and resumed from batch 9 on the fixed runner (stage
+`fpg-primary-74f4330`), a recorded resume of 26378980: **26406184** (batches 9–17, projected 15.4 h) and **26406185**
+(18–20, 10.0 h), plan `fpg-primary-plan/replan-20261208T1759.json`; list `fpg-primary-cont2-submissions.tsv`.

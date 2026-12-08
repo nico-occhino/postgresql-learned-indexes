@@ -281,7 +281,8 @@ scope limit, not a Task 4.3 family.
 Eight wave-1 W2 jobs stopped at their membership gate (manifest, "F-PG wave 1: eight W2 jobs failed"): E1 ind_1
 (26378915, batch 9), DLI-best ind_1 (26378928, batch 5), ind_0.3 (26378929, batch 15), ind_0.1 (26378930, batch 5),
 ind_0.03 (26378931, batch 9), ind_0.01 (26378932, batch 9), CLI ind_0.3 (26378968, batch 9) and C-CLI ind_0.03
-(26378983, batch 5) (the batch after the last ledger line). Cause: VACUUM skips pruning a heap page whose cleanup lock
+(26378983, batch 5) (the batch after the last ledger line); a ninth, C-CLI ind_1 (26378980, batch 9), stopped later the
+same way (manifest). Cause: VACUUM skips pruning a heap page whose cleanup lock
 it cannot take (a buffer pin held elsewhere), so postings of deleted rows survive one ordinary VACUUM; the gate
 (postings = live heap IDs) correctly stops — the mechanism of R3 Constant-R. **Change:** the runner ports R3's
 post-fix (`75b2318`): after the ordinary VACUUM of a batch's deletes, if postings of deleted rows survive, exactly one
