@@ -581,3 +581,17 @@ recycle modes still require their gate), and the resource-evidence block was run
 binaries and inputs byte-identical to the previous stage). The rerun of 26399688 is submitted after the push of
 `778b276`. **Submitted 8 December 21:36 UTC** (author: "push and submit"): **26407830**, the recorded rerun of
 26399688, same resources (8 CPUs, 96 GB, 400 GB SSD, 24 h), output `runs/26407830.pbs-m1.metacentrum.cz/`.
+
+## F-PG: first walltime recovery, one instant failure rerun, walltime check, 8 December 2026 (22:53 UTC)
+
+- **Recovery:** wave-1 window 26378907 (W1 E1 `test_ind_1`, b0–18) was killed at 24 h (exit −29), as projected.
+  `tools/fpg_recover.py`: batches 0–17 admitted, batch 18 half-written and excluded; RECOVERY.json SHA-256
+  `00e1c717…c4dc`, post-hoc SHA256SUMS `55b0d7d7…ed91` (verified). Its remainder (from batch 18) enters the re-plan
+  with the other cut windows.
+- **Instant failure:** continuation job 26400002 (W1 HNSW `test_cor_0.01`, b11–13) exited 1 after 1 s on zenon12,
+  with no output directory and no PBS stdout/stderr, the same node and signature as D-PG 26377809. **Rerun 26408827**
+  (recorded rerun of 26400002) with `cl_zenon=False` and explicit `-o/-e` in `fpg-rerun-logs/`, as the author's
+  remedy for 26377809; list `fpg-primary-rerun1-submissions.tsv`. Cause not determined (no logs on that node).
+- **Walltime check** (all F-PG windows running at 22:53 UTC; status `fpg-primary-plan/allstatus-20261208T2253.json`,
+  per-batch fits over every window of a cell): 64 project within 24 h, including all 53 running continuation jobs;
+  17 project beyond 24 h, all of them wave-1 windows already on the approved cut list, to be recovered and resumed.
