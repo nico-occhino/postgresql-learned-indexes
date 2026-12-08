@@ -579,4 +579,5 @@ preamble was run locally under `set -euo pipefail` with the job's variables (rec
 recycle modes still require their gate), and the resource-evidence block was run on its own. New stage
 `stage-page-leak-778b276.yR25wa4x` (`DEPLOYMENT.SHA256` `6b6e7d42f75f60b43b53240c63d9b7ccea7bb7b56931652f6d5a21ea0b608fe8`;
 binaries and inputs byte-identical to the previous stage). The rerun of 26399688 is submitted after the push of
-`778b276`.
+`778b276`. **Submitted 8 December 21:36 UTC** (author: "push and submit"): **26407830**, the recorded rerun of
+26399688, same resources (8 CPUs, 96 GB, 400 GB SSD, 24 h), output `runs/26407830.pbs-m1.metacentrum.cz/`.
