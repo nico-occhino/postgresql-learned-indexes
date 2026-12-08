@@ -504,3 +504,12 @@ No Task 4.3 binary, stage or job is touched.
 96 GB, 400 GB SSD, 24 h, q_1d), from `postgresql-native-temporal-dli-20261121/` with the stage above, canonical
 corpus `results/sisap23-matched-final-20261028-01/corpus.f16le` (15,544,613,376 bytes; pinned by the driver),
 `DLI_TEMPORAL_ROWS=10120191`, `DLI_LEVEL4_ALLOCATOR=recycle-drained`. Output `runs/26399688.pbs-m1.metacentrum.cz/`.
+
+## M-PG capped evaluations submitted, 8 December 2026
+
+Authorised by the author once the final B (423,067,648 bytes; `mpg/MPG_MEMORY_BASE_B_1M_2026-12-08.md`) and its
+budgets were committed (`04aa3d7`); every cap holds B (smallest 902 MiB). Stage `mpg-bdiag-46e1008` (inputs verified),
+8 CPUs, memory request = the budget in MiB (the author's exception to 96 GB), `EXPECT_LIMIT` = the budget in bytes (the
+job verifies its cgroup limit), 100 GB SSD, 24 h. 18 jobs, 26399722–26399739, in order E1, DLI-best, HNSW, IVFFlat,
+CLI, C-CLI, each at f = 1, ½, ¼; the list with arm, knob, f, MiB and bytes is
+`$ROOT/a10-20261202/mpg-capped-submissions.tsv`.
