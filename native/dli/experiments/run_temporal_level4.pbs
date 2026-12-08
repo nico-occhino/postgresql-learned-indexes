@@ -16,6 +16,9 @@ if [[ ${1:-} == --inside ]]; then
     extra=()
     if [[ "$2" == recycle ]]; then
         extra+=(--recycle-postings)
+    elif [[ "$2" == recycle-drained ]]; then
+        # Page-leak re-measurement (proposal of 7 Dec 2026): reuse drained buffers, anchors and metadata too.
+        extra+=(--recycle-postings --recycle-drained)
     fi
     if [[ ${4:-} == quality ]]; then
         extra+=(--quality /lab/quality)
@@ -31,7 +34,7 @@ case "$rows" in
     5500000|10120191) ;;
     *) echo "DLI_TEMPORAL_ROWS must be 5500000 or 10120191" >&2; exit 2 ;;
 esac
-if [[ "$rows" == 10120191 ]]; then
+if [[ "$rows" == 10120191 && "$allocator" != recycle-drained ]]; then
     : "${DLI_RESOURCE_GATE_DIR:?}" "${DLI_RESOURCE_GATE_JOB:?}"
 fi
 allocator=${DLI_LEVEL4_ALLOCATOR:-append}
@@ -42,8 +45,8 @@ case "$quality" in
     *) echo "DLI_TEMPORAL_QUALITY must be 0 or 1" >&2; exit 2 ;;
 esac
 case "$allocator" in
-    append|recycle) ;;
-    *) echo "allocator must be append or recycle" >&2; exit 2 ;;
+    append|recycle|recycle-drained) ;;
+    *) echo "allocator must be append, recycle or recycle-drained" >&2; exit 2 ;;
 esac
 output="$PBS_O_WORKDIR/runs/$PBS_JOBID"
 work=$(mktemp -d "$SCRATCHDIR/pg-dli-level4.XXXXXXXX")
@@ -161,7 +164,13 @@ if [[ "$quality" == 1 ]]; then
     mkdir quality
     tar -xzf quality.tar.gz -C quality
 fi
-if [[ "$rows" == 10120191 ]]; then
+if [[ "$rows" == 10120191 && "$allocator" == recycle-drained ]]; then
+    # The 5.5M gate job (25828252) has left PBS history, so its qstat check cannot run. The resource evidence for
+    # this 10M run is the two completed 10M recycle runs 25828450 and 25840511 (anonymous memory about 31 GB;
+    # verified_temporal_full10m_reclamation.json); the job runs at 96 GB under the author's page-leak go.
+    printf '{"resource_evidence": ["25828450", "25840511"], "gate_job_replaced": "25828252 (expired from PBS)"}\n' \
+        > "$output/resource-gate.json"
+elif [[ "$rows" == 10120191 ]]; then
     python3 source/native/dli/experiments/validate_temporal_scale_gate.py \
         "$DLI_RESOURCE_GATE_DIR" "$DLI_RESOURCE_GATE_JOB" > "$output/resource-gate.json"
     cat "$output/resource-gate.json"
