@@ -290,6 +290,19 @@ recorded in the batch ledger (`task43_cleanup.py`; E1, DLI-best and the CLI path
 stops the job if postings survive the retry. No arm, panel, grid, cap, gate, family or estimand changes. W2 windows
 that passed stay valid (the gate checks every batch). Local test: `native/dli/tests/run_task43_cleanup_pins.sh`.
 
+**F-PG partial windows — execution-only note, 8 December 2026 (before any F-PG analysis; as Qdrant A14.6).**
+The runner flushes every row and writes a batch's evaluated `runtime.jsonl` line only after all its rows, so a window
+that ends early keeps its completed batches. (1) **Walltime cut:** a window killed at 24 h is admitted for its
+completed batches (`tools/fpg_recover.py`: post-hoc SHA256SUMS and RECOVERY.json, kind "walltime"); a batch with rows
+but no runtime line is half-written and excluded. (2) **Gate stop:** the eight W2 windows stopped by the membership
+gate are admitted for their batches before the stop (0–4, 0–8 or 0–14): each of those batches passed the strict gate
+(postings = live heap IDs) right after its single ordinary VACUUM, so no deleted-row posting survived there and the
+fixed runner (which only adds a retry when one survives) would have produced the same state; the stopping batch wrote
+no row. (3) **Resumed windows** replay the prefix without evaluating and evaluate from the next batch, on the fixed
+runner. Windows are merged per (set, batch, query); each contributes only its admitted batch range (input entries
+carry `"batches": "lo:hi"`, half-open; `tools/task43_make_inputs.py`, `analyze_task43.py`). No arm, panel, grid, cap,
+gate, family or estimand changes.
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.

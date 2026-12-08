@@ -202,7 +202,15 @@ def load_fpg(runs, root):
     for run in runs:
         d = resolve(run["dir"], root)
         table = sums(d)
+        # Execution-only note of 8 December 2026: a window contributes only its admitted batch range ("lo:hi",
+        # half-open): batches completed before a walltime cut or a gate stop; a half-written batch is never read.
+        lo, hi = (int(x) for x in run.get("batches", "0:21").split(":"))
+        qlo, qhi = (int(x) for x in run["queries"].split(":")) if run.get("queries", "all") != "all" else (0, 10 ** 9)
         for r in checked_jsonl(d, d / "run" / run["workload"] / "rows.jsonl", table):
+            if not lo <= int(r["batch"]) < hi:
+                continue
+            if not qlo <= int(r["query"]) < qhi:
+                raise ValueError("row outside the window's query range")
             put(data[(run["workload"], run["arm"])], (r["set"], int(r["batch"])), int(r["budget"]), int(r["query"]),
                 r, "F-PG")
     return data

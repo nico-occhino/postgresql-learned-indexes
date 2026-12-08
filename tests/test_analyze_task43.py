@@ -106,6 +106,17 @@ class FPG(unittest.TestCase):
             self.assertIn("NOT FOR REPORTING", md)
             self.assertIn("| F-PG-A | DLI-best / E1 | W1 ind_1 | work | 0.500 |", md)
 
+    def test_batch_range_excludes_half_written(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            a = fpg_run(root, "a", "W1", ["test_ind_1"], [1, 2, 3], [24, 28, 30], [1, 2, 3], [1, 2, 3])
+            b = fpg_run(root, "b", "W1", ["test_ind_1"], [3], [24, 28, 30], [1, 2, 3], [1, 2, 3])
+            # window a was cut during batch 3 (admitted 1:3); batch 3 comes from the resumed window b only
+            data = T.load_fpg([{**a, "arm": "e1", "batches": "1:3"}, {**b, "arm": "e1", "batches": "3:4"}], root)
+            self.assertEqual(sorted(k[1] for k in data[("W1", "e1")]), [1, 2, 3])
+            with self.assertRaises(ValueError):  # without the range the half-written batch would duplicate
+                T.load_fpg([{**a, "arm": "e1"}, {**b, "arm": "e1"}], root)
+
     def test_duplicate_rows_rejected(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)

@@ -49,6 +49,18 @@ def verify(d):
     return None
 
 
+def verify_sums(d):
+    sums = d / "SHA256SUMS"
+    if not sums.exists():
+        return "no SHA256SUMS"
+    for line in sums.read_text().splitlines():
+        digest, name = line.split(maxsplit=1)
+        f = d / name.strip().lstrip("*").removeprefix("./")
+        if not f.exists() or sha(f) != digest:
+            return "checksum mismatch: " + name
+    return None
+
+
 def rel(d, root):
     return "$ROOT/" + str(d.relative_to(root))
 
@@ -70,14 +82,47 @@ def main():
         else:
             runs.append({**entry, "dir": rel(d, root), "sha256sums_sha256": sha(d / "SHA256SUMS")})
 
+    def fpg_batches(d, first, last):
+        """(batch range "lo:hi", kind) admitted for an F-PG window, or (None, reason)."""
+        if not d or not d.is_dir():
+            return None, "no output directory"
+        runs = [p for p in (d / "run").iterdir() if p.is_dir()] if (d / "run").is_dir() else []
+        evaluated = sorted(json.loads(l)["batch"] for r in runs for l in (r / "runtime.jsonl").open()
+                           if not json.loads(l).get("replay_only")) if runs else []
+        if list(d.rglob("driver_complete.json")):
+            kind = "complete"
+        elif (d / "RECOVERY.json").exists():
+            kind = "walltime (recovered)"
+            if json.loads((d / "RECOVERY.json").read_text())["admitted_batches"] != evaluated:
+                return None, "recovery record differs from the runtime ledger"
+        elif list(d.rglob("FAILED.json")):
+            kind = "gate-stopped (batches before the stop)"
+        else:
+            return None, "not complete"
+        if not evaluated:
+            return None, kind + ", no completed batch"
+        if evaluated != list(range(first, evaluated[-1] + 1)) or evaluated[-1] > last:
+            return None, "completed batches are not the window's prefix"
+        return f"{first}:{evaluated[-1] + 1}", kind
+
     if study == "fpg":
         for tsv in sorted(a10.glob("fpg-primary-wave*-submissions.tsv")):
             for line in tsv.read_text().splitlines():
                 job, wl, arm, sets, first, last, q = line.split("\t")
                 q = "" if q == "-" else q
                 d = one(a10, f"fpg-primary-{wl}-{arm}-{sets}-b{first}-{last}{'-q' + q if q else ''}-{job}")
-                add({"workload": wl, "arm": arm, "sets": sets.split("+"), "first": int(first), "last": int(last),
-                     "queries": q.replace("-", ":") if q else "all", "job": job}, d)
+                entry = {"workload": wl, "arm": arm, "sets": sets.split("+"), "first": int(first), "last": int(last),
+                         "queries": q.replace("-", ":") if q else "all", "job": job}
+                span, kind = fpg_batches(d, int(first), int(last))
+                if span is None:
+                    missing.append({**entry, "reason": kind})
+                    continue
+                sums_reason = verify_sums(d)
+                if sums_reason:
+                    missing.append({**entry, "reason": sums_reason})
+                    continue
+                runs.append({**entry, "batches": span, "completion": kind, "dir": rel(d, root),
+                             "sha256sums_sha256": sha(d / "SHA256SUMS")})
     elif study == "dpg":
         for i, (arm, S, q) in enumerate(DPG_PARTS):
             job = f"{DPG_FIRST_JOB + i}.pbs-m1.metacentrum.cz"
