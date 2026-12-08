@@ -499,3 +499,8 @@ queries byte-identical to the 10M stage of 25840511, vector.so to the post-fix s
 rows, allocator `recycle-drained`, 8 CPUs, 96 GB, 400 GB SSD, 24 h. Pass: unclassified unreachable pages = 0 with the
 1,002 build-time fallback pages protected (census reconciled by the validator), against 2,039,405 before the fix.
 No Task 4.3 binary, stage or job is touched.
+
+**Submitted 8 December 2026** after the push of `f56c217` (author: "push"): **26399688** (`pg-dli-pageleak`, 8 CPUs,
+96 GB, 400 GB SSD, 24 h, q_1d), from `postgresql-native-temporal-dli-20261121/` with the stage above, canonical
+corpus `results/sisap23-matched-final-20261028-01/corpus.f16le` (15,544,613,376 bytes; pinned by the driver),
+`DLI_TEMPORAL_ROWS=10120191`, `DLI_LEVEL4_ALLOCATOR=recycle-drained`. Output `runs/26399688.pbs-m1.metacentrum.cz/`.
