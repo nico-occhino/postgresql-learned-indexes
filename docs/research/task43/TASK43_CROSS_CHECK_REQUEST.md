@@ -81,7 +81,8 @@ file with their hashes when the runs complete. Analyzer code can be written and 
   memory measured on the **1M builds** during three full-memory passes at each arm's frozen knob (1,000 test queries,
   batch 20) + 256 MiB shared_buffers (protocol, "M-PG B measured at 1M"). Jobs 26396385 (E1), 26396388 (DLI-best),
   26396391 (IVFFlat), 26396392 (HNSW), 26396393 (CLI), 26396395 (C-CLI); the measured B, per-arm peaks and budgets
-  are added here when committed. The 7 December B (318,783,488 bytes, 100K) is superseded.
+  are in `task43/mpg/MPG_MEMORY_BASE_B_1M_2026-12-08.md`: **B = 401,018,880 bytes** (C-CLI peak anonymous
+  132,583,424 + 268,435,456), budgets there. The 7 December B (318,783,488 bytes, 100K) is superseded.
 - **Pre-data notes.** `task43/mpg/MPG_MEMORY_BASE_B_2026-12-07.md` (B at 100K, superseded) and
   `task43/mpg/MPG_CLI_QUERY_MEMORY_NOTE_2026-12-07.md` (CLI and C-CLI query-time memory against B; no budget change).
   Every capped evaluation records the anonymous and shared peaks per pass (cgroup v1 `total_rss`, `total_shmem`, 10 Hz);
