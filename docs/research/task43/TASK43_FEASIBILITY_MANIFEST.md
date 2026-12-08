@@ -477,3 +477,25 @@ the stage-path check under `/auto` vs `/storage`, fixed with `-ef` in the M-PG s
 six 1M builds at their frozen knobs, 3 passes over the 1,000 test queries at batch 20, anonymous and shared memory at
 10 Hz, stage `mpg-bdiag-46e1008` (inputs verified), 8 CPUs, 96 GB, 4 h each: E1 26396385 (28,000), DLI-best 26396388
 (20,000), IVFFlat 26396391 (8), HNSW 26396392 (30), CLI 26396393 (20,000), C-CLI 26396395 (7,000).
+
+## Page-leak re-measurement prepared, 8 December 2026 (author: go; not a Task 4.3 job)
+
+**Build: no new build needed.** The verified `vector.so` SHA-256 `942be0a8b9466b334d2291baf2aaa3656b4fd8d3b607d658298eb7fe850f3400`
+(stage `stage-pg-best-const-postfix`, revision `75b2318`, the accepted post-fix pilot binary) was built from this
+branch's lineage: `f363072` contains the three fix commits (b658474, c97983c, 9400b52), native code is identical
+between `f363072` and `75b2318`, and the binary carries the options `recycle_drained_buffer`,
+`recycle_buffer_anchors` and `recycle_metadata`. Rebuilding would reproduce it; the 1 h build job was not submitted.
+
+**Driver:** branch `engineering/page-leak-remeasure-20261208` (from `engineering/dli-best-20261127`), commit
+`f56c217`: `--recycle-drained` and allocator `recycle-drained` in `run_temporal_level4.pbs`; the 5.5M gate job
+25828252 has left PBS history, so this mode records the completed 10M runs 25828450 and 25840511 as its resource
+evidence. **Local test** (100K synthetic stream, 20 publications, the stage's runtime and binary, `--unpinned-fixture`,
+not evidence): postings-only 19,106 unclassified unreachable pages (the audit's 100K count), with drained reuse 0,
+fallback 1,002 protected, index 395 → 264 MB; driver and independent validators pass for both.
+
+**Stage:** `postgresql-native-temporal-dli-20261121/stage-page-leak-f56c217.T9BIi3Zx` (`DEPLOYMENT.SHA256`
+`9ffe8049cc930b04d002b49320dc3f4c3787e71e6a5af27b8db6c4bf86607b55`; SIF, PostgreSQL runtime, Python, wheels and
+queries byte-identical to the 10M stage of 25840511, vector.so to the post-fix stage). Job, not yet submitted: 10.12M
+rows, allocator `recycle-drained`, 8 CPUs, 96 GB, 400 GB SSD, 24 h. Pass: unclassified unreachable pages = 0 with the
+1,002 build-time fallback pages protected (census reconciled by the validator), against 2,039,405 before the fix.
+No Task 4.3 binary, stage or job is touched.
