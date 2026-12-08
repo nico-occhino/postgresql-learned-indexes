@@ -537,3 +537,17 @@ heap IDs) correctly stops. R3 fixed this with a logged, bounded VACUUM follow-up
 F-PG runner never received it, and the 100K F-PG rehearsal covered W1 only. The gates did their job: no wrong row was
 recorded. Every other wave-1 job that has ended exited 0; 48 are still running. **Stopped by the wave rule:** no
 rerun and no wave 2 until the author decides.
+
+## F-PG continuation 1 submitted, 8 December 2026 (re-plan approved; fixed runner)
+
+Author: push and the re-plan (`fpg/FPG_REPLAN_2026-12-08.md`) approved. Stage `$ROOT/a10-20261202/fpg-primary-74f4330/`
+(source `74f4330`, pushed: the delete-cleanup retry; runtime 26336463, trainer, image and admissions hard-linked from
+`fpg-primary-834d2c8`; `inputs.sha256` verified). Plan regenerated at 13:24 UTC from wave 1's status
+(`fpg-primary-plan/w1status-20261208T1324.json`, `replan-20261208T1324.json`, `tools/fpg_wave_status.py`,
+`tools/fpg_replan.py`): 362 jobs, 4,213 node-hours. **Submitted now: the remainder of the 32 cells whose first window
+has ended** (24 complete; the 8 gate-stopped W2 windows resume from their stopping batch, a recorded resume of
+26378915, 26378928–32, 26378968 and 26378983): **64 jobs, 26399958–26400022**, 734 projected node-hours, longest window
+16.0 h; list with cell, window and query range in `$ROOT/a10-20261202/fpg-primary-cont1-submissions.tsv`. The 46 cells
+still running (22 projected to be cut at 24 h) are planned from their actual cut points when they end, after
+recovery with `tools/fpg_recover.py`. After the first resubmitted windows have run about 6 h, their measured per-batch
+times are compared with the plan (author's guard on the straight-line fit).
