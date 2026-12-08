@@ -607,3 +607,10 @@ only vnode example is a positive selection. zenon12 and zenon7 are in cluster `z
 placement choice: every new F-PG submission carries `cl_zenon=False`, and `qalter` added it to the 8 jobs still
 queued (26400018–26400022, 26406184, 26406185, page-leak 26407830); resources otherwise unchanged. Draft report to
 MetaCentrum support (not sent): `task43/METACENTRUM_SUPPORT_DRAFT_2026-12-09.md`.
+
+## F-PG walltime recoveries, 8 December 2026 (overnight monitor)
+
+`tools/fpg_tick.sh` runs every 30 min (states, recoveries, new failures; handled failures listed in
+`fpg-primary-plan/handled-failures.txt`). Recovered with `tools/fpg_recover.py` at 23:53 UTC:
+- **26378921** (W1 DLI-best `test_ind_0.3`, b0–20): batches 0–18 admitted, 19 half-written and excluded.
+- **26378922** (W1 DLI-best `test_ind_0.1`, b0–20): batches 0–13 admitted, 14 excluded.
