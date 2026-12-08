@@ -192,6 +192,16 @@ The 18 capped evaluations run only after the measured B and its budgets are comm
 and safe server operation; a cap that cannot is reported and stopped, never enlarged after observation. This
 supersedes the 7 December value of B (318,783,488 bytes), which stays recorded.
 
+**M-PG B final — amendment, 8 December 2026 — AUTHOR DECIDED (before any capped evaluation).** The 1M measurement
+(`MPG_MEMORY_BASE_B_1M_2026-12-08.md`) showed shared memory peaking at 290,484,224 bytes, 22.0 MB above the configured
+shared_buffers that the previous definition counted (PostgreSQL's other shared segments). **B = the peak anonymous
+working memory + the peak shared memory, both measured at 1M in the six full-memory runs = 132,583,424 (C-CLI) +
+290,484,224 = 423,067,648 bytes (403.469 MiB).** Budgets ceil_MiB(B + f·F) are recomputed with it. **B is final:** both
+components are measured at the scale of the capped runs; any later difference between B and actual use is reported as
+a limitation, not amended. The cap formula, snapshots, knobs and gates are unchanged. Qdrant's A10.2/A14.2 B is a
+process base measured at 100K and frozen with data, so "B" differs in definition between the engines; neither M-PG
+nor A10.2 is a cross-engine comparison.
+
 ## Distributed scale — D-PG
 
 A research coordinator talks to one independent PostgreSQL server per PBS node: this is not native PostgreSQL distributed MVCC. Run S=1,2,4, each in its own multi-node PBS job with the same coordinator and client, for DLI-best and pgvector HNSW. IVFFlat is optional and separate. S=1 is not borrowed from another study. Request `select=S:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd` and `place=scatter`, **without** whole-node exclusivity or a same-model requirement; require all allocated nodes to be in one AMD cluster. The request is S × 8 CPUs and S × 96 GiB per job, as the author confirmed on 5 December; it is a per-node scaling experiment. Record each node's CPU model, cluster and hardware, and interpret latency with co-location and host heterogeneity in view. Each feasibility or main submission requires separate authorisation.

@@ -23,4 +23,7 @@ independent check agrees ([cross-check request](../TASK43_CROSS_CHECK_REQUEST.md
 *Pending.*
 
 ## 4. Limits
+- B is final (amendment of 8 December 2026): peak anonymous + peak shared memory measured at 1M (423,067,648 bytes).
+  Qdrant's A10.2/A14.2 B is a process base measured at 100K and frozen with data, so "B" differs in definition between
+  the engines; neither study is a cross-engine comparison.
 - The cgroup is v1 with memory = memsw; page cache is charged. One snapshot per arm, one seed.
