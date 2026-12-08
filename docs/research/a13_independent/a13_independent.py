@@ -3,10 +3,13 @@ A3.3, A14.5 and C1), never from the peer analysis code.
 
     a13_independent.py --root ROOT --inputs INPUTS.json --output OUT.json [--resamples N] [--batches 5,10,15,20]
 
-INPUTS: {"runs": [{"arm": "E1"|"DLI-best"|"HNSW"|"IVF/5"|"CLI"|"C-CLI", "dirs": ["$ROOT/.../run", ...],
-          ["policy": override], ["set": "test"]}]}. An arm may span several window directories (E-2); every evaluated
-batch must come from exactly one of them. A run directory's archive is its parent, whose SHA256SUMS must list each
-rows file read (path relative to the archive).
+INPUTS (published by Qdrant): {"runs": [{"arm": "E1"|"DLI-best"|"HNSW"|"IVF5"|"CLI"|"C-CLI", "path": "$ROOT/.../run",
+"batches": "lo:hi", "cpu": ..., "admission": "A13 gates passed"}]}, one entry per admitted window part. An arm's parts
+must partition batches 0:21 (half-open; any gap or overlap is rejected); each part contributes only its range. A part's
+archive is the run directory's parent, whose SHA256SUMS must list every file read. Per part: the ledger
+(run/batches.jsonl: batch, live, live_sha256) must match the plan for every batch in its range, and a part with lo > 0
+must have logged `RESUME_OK after_batch=<lo-1>` (searched in the archive's *.log / *.txt). "IVF/5" is accepted as an
+alias of IVF5. Updated 8 December 2026 for this format (the 7 December version took "dirs" per arm).
 
 Estimands (frozen). Per (arm, batch): per-query G1 recall = recall30_g1 / k (k = 30, or k_eff if present). W@0.90
 under C1: first grid point with 10*S >= 9*n*k (S = summed hits); W interpolates the mean work linearly from the
@@ -18,12 +21,12 @@ Bootstrap: paired, batch-stratified query bootstrap, 10,000 resamples, seed 2026
 the same query draw for both arms; a resample in which a used batch is not attained by either arm is discarded whole.
 95% interval: percentiles 2.5 / 97.5; Bonferroni interval at 0.05 / family size, reported.
 Decisions. Family A-100M (size 1): R(DLI-best, E1) on work, "supported" if R <= 0.90 and the upper 95% bound < 1, else
-"not supported" (§5.1). Family B-100M (size 4): R(DLI-best, HNSW) and R(DLI-best, IVF/5) on work and latency, §5.2:
+"not supported" (§5.1). Family B-100M (size 4): R(DLI-best, HNSW) and R(DLI-best, IVF5) on work and latency, §5.2:
 better (CI < 0.95), worse (CI > 1.05), equivalent (CI inside [0.95, 1.05]), else inconclusive. Family CLI-100M
-(size 4): R(CLI, Y) on work for Y in E1, DLI-best, IVF/5, HNSW, verdicts as Family B. A2: an upper bound on X only
+(size 4): R(CLI, Y) on work for Y in E1, DLI-best, IVF5, HNSW, verdicts as Family B. A2: an upper bound on X only
 keeps only "better"/"supported", on Y only keeps only "worse"/"not supported", on both keeps none; otherwise "not
-decidable (upper bound)". §5.3: attainment share below 80% of eligible batches gives "descriptive". Exploratory:
-R(C-CLI, CLI) on work, interval only, no decision.
+decidable (upper bound)". §5.3: attainment share below 80% of eligible batches gives "descriptive". Exploratory
+(interval only, no decision): R(C-CLI, CLI) on work and latency, and R(CLI, Y) on latency for each Y.
 Gates re-checked from the rows (§6, A13.6): completeness (every grid point x query, one grid and query set per batch,
 timed rows matching work rows in recall), known answer at the exhaustive grid point (mean G1 recall >= 0.999; HNSW via
 its exact rows), native equals control for DLI-best (proportional_native work == proportional work, where present),
@@ -32,13 +35,14 @@ monotone work in the knob with the A3.3 widening restart for IVF (step n -> min(
 import argparse
 import hashlib
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
 SEED = 20261204
-POLICY = {"E1": "mdn_code", "DLI-best": "proportional_native", "HNSW": "hnsw_ef", "IVF/5": "static_nprobe",
+POLICY = {"E1": "mdn_code", "DLI-best": "proportional_native", "HNSW": "hnsw_ef", "IVF5": "static_nprobe",
           "CLI": "cli_budget", "C-CLI": "cli_budget"}
 EVALUATED = (0, 5, 10, 15, 20)
 ESTIMAND = [5, 10, 15, 20]
@@ -75,42 +79,79 @@ def checked_rows(archive, path, sums):
     return out
 
 
-def load_arm(entry, root, batches=EVALUATED):
-    """{batch: {"work": {policy: {budget: {q: row}}}, "timed": {budget: {q: ns}}}}; each batch from one directory."""
-    policy, panel = entry.get("policy", POLICY[entry["arm"]]), entry.get("set", "test")
-    data, source = {}, {}
-    for raw in entry["dirs"]:
-        d = Path(raw.replace("$ROOT", str(root)))
-        archive = d.parent
+ALIASES = {"IVF/5": "IVF5"}
+ADMISSION = "A13 gates passed"
+
+
+def span(text):
+    lo, hi = (int(x) for x in text.split(":"))
+    if not 0 <= lo < hi <= 21:
+        raise ValueError("bad batch range " + text)
+    return lo, hi
+
+
+def resume_logged(archive, after):
+    """A part that starts after batch 0 must have logged RESUME_OK after_batch=<lo-1> (reopen digest gate, A13.6)."""
+    pattern = re.compile(rf"RESUME_OK\b.*\bafter_batch={after}\b")
+    for f in sorted(archive.rglob("*.log")) + sorted(archive.rglob("*.txt")):
+        try:
+            if pattern.search(f.read_text(errors="replace")):
+                return str(f.relative_to(archive))
+        except OSError:
+            continue
+    return None
+
+
+def load_parts(arm, parts, root, plan, batches=EVALUATED):
+    """Merge an arm's window parts (A13.6 E-2): their batch ranges must partition 0:21 (no gap, no overlap); each part
+    contributes only its range. Per part: admission, checksums, ledger against the plan, RESUME_OK for lo > 0."""
+    ranges = sorted((span(p["batches"]), i) for i, p in enumerate(parts))
+    expect = 0
+    for (lo, hi), _ in ranges:
+        if lo != expect:
+            raise ValueError(f"{arm}: batch ranges have a {'gap' if lo > expect else 'overlap'} at {min(lo, expect)}")
+        expect = hi
+    if expect != 21:
+        raise ValueError(f"{arm}: batch ranges end at {expect}, not 21")
+    policy, panel = POLICY[arm], "test"
+    data, source, part_gates = {}, {}, []
+    for (lo, hi), i in ranges:
+        e = parts[i]
+        if e.get("admission") != ADMISSION:
+            raise ValueError(f"{arm}: part {e['path']} not admitted")
+        run = Path(e["path"].replace("$ROOT", str(root)))
+        archive = run.parent
         sums = manifest(archive)
-        for b in batches:
-            rows_path = d / f"batch_{b:02d}" / "rows.jsonl"
-            if not rows_path.exists():
-                continue
-            if b in source:
-                raise ValueError(f"batch {b} of {entry['arm']} in two directories")
-            source[b] = str(d)
+        g = {"path": e["path"], "batches": e["batches"], "cpu": e.get("cpu"), "ledger": [], "resume": None}
+        ledger = {int(r["batch"]): r for r in checked_rows(archive, run / "batches.jsonl", sums)}
+        for b in range(lo, hi):
+            r, want = ledger.get(b), plan["batches"][b]
+            if r is None or r.get("live") != want["live_count"] or r.get("live_sha256") != want["live_sha256"]:
+                g["ledger"].append(b)
+        if lo > 0:
+            g["resume"] = resume_logged(archive, lo - 1)
+        part_gates.append(g)
+        for b in (x for x in batches if lo <= x < hi):
+            source[b] = e["path"]
             work = defaultdict(lambda: defaultdict(dict))
-            for r in checked_rows(archive, rows_path, sums):
+            for r in checked_rows(archive, run / f"batch_{b:02d}" / "rows.jsonl", sums):
                 if r.get("set", panel) != panel:
                     continue
                 cell = work[r["policy"]][int(r["budget"])]
                 q = int(r["query"])
                 if q in cell:
-                    raise ValueError(f"duplicate row: {entry['arm']} batch {b} {r['policy']} {r['budget']} {q}")
+                    raise ValueError(f"duplicate row: {arm} batch {b} {r['policy']} {r['budget']} {q}")
                 cell[q] = r
             timed = defaultdict(dict)
-            timed_path = d / f"batch_{b:02d}" / "timed_rows.jsonl"
-            if timed_path.exists():
-                for r in checked_rows(archive, timed_path, sums):
-                    if r.get("set", panel) != panel or r["policy"] != policy:
-                        continue
-                    q = int(r["query"])
-                    if q in timed[int(r["budget"])]:
-                        raise ValueError("duplicate timed row")
-                    timed[int(r["budget"])][q] = r
+            for r in checked_rows(archive, run / f"batch_{b:02d}" / "timed_rows.jsonl", sums):
+                if r.get("set", panel) != panel or r["policy"] != policy:
+                    continue
+                q = int(r["query"])
+                if q in timed[int(r["budget"])]:
+                    raise ValueError("duplicate timed row")
+                timed[int(r["budget"])][q] = r
             data[b] = {"work": work, "timed": timed}
-    return data, source, policy
+    return data, source, policy, part_gates
 
 
 def observe(arm, data, policy):
@@ -160,7 +201,7 @@ def observe(arm, data, policy):
             if means[i + 1] >= means[i]:
                 continue
             falling = work[i] - work[i + 1]
-            restart = (arm == "IVF/5" and knobs[i + 1] == min(2 * knobs[i], knobs[-1])
+            restart = (arm == "IVF5" and knobs[i + 1] == min(2 * knobs[i], knobs[-1])
                        and bool(np.all(falling[falling > 0] < 30)))
             (gates["widening_restarts"] if restart else gates["monotone"]).append([b, knobs[i], knobs[i + 1]])
         # Timed rows match the work rows (A13.6 "timed = work rows").
@@ -278,22 +319,37 @@ COMPARISONS = [  # (family, size, rule, X, Y, metric)
     ("A-100M", 1, "A", "DLI-best", "E1", "work"),
     ("B-100M", 4, "B", "DLI-best", "HNSW", "work"),
     ("B-100M", 4, "B", "DLI-best", "HNSW", "latency"),
-    ("B-100M", 4, "B", "DLI-best", "IVF/5", "work"),
-    ("B-100M", 4, "B", "DLI-best", "IVF/5", "latency"),
+    ("B-100M", 4, "B", "DLI-best", "IVF5", "work"),
+    ("B-100M", 4, "B", "DLI-best", "IVF5", "latency"),
     ("CLI-100M", 4, "B", "CLI", "E1", "work"),
     ("CLI-100M", 4, "B", "CLI", "DLI-best", "work"),
-    ("CLI-100M", 4, "B", "CLI", "IVF/5", "work"),
+    ("CLI-100M", 4, "B", "CLI", "IVF5", "work"),
     ("CLI-100M", 4, "B", "CLI", "HNSW", "work"),
     ("exploratory", 1, None, "C-CLI", "CLI", "work"),
+    ("exploratory", 1, None, "C-CLI", "CLI", "latency"),
+    ("exploratory", 1, None, "CLI", "E1", "latency"),
+    ("exploratory", 1, None, "CLI", "DLI-best", "latency"),
+    ("exploratory", 1, None, "CLI", "IVF5", "latency"),
+    ("exploratory", 1, None, "CLI", "HNSW", "latency"),
 ]
 
 
-def analyze(inputs, root, resamples, batches=ESTIMAND):
+def analyze(inputs, root, resamples, batches=ESTIMAND, plan=None):
+    """inputs["runs"]: one entry per admitted window part {arm, path, batches "lo:hi", cpu, admission}."""
     obs, gates, sources = {}, {}, {}
-    for entry in inputs["runs"]:
-        data, source, policy = load_arm(entry, root, tuple(sorted({0, *batches})))
-        obs[entry["arm"]], gates[entry["arm"]] = observe(entry["arm"], data, policy)
-        sources[entry["arm"]] = {str(b): s for b, s in sorted(source.items())}
+    groups = defaultdict(list)
+    for e in inputs["runs"]:
+        groups[ALIASES.get(e["arm"], e["arm"])].append(e)
+    for arm, parts in groups.items():
+        if arm not in POLICY:
+            raise ValueError("unknown arm " + arm)
+        data, source, policy, part_gates = load_parts(arm, parts, root, plan, tuple(sorted({0, *batches})))
+        obs[arm], gates[arm] = observe(arm, data, policy)
+        failures = [g for g in part_gates if g["ledger"] or (g["batches"].split(":")[0] != "0" and not g["resume"])]
+        gates[arm]["parts"] = part_gates
+        gates[arm]["counts"]["part_ledger_or_resume"] = len(failures)
+        gates[arm]["pass"] = gates[arm]["pass"] and not failures
+        sources[arm] = {str(b): s for b, s in sorted(source.items())}
     rows = []
     for family, size, rule, X, Y, metric in COMPARISONS:
         if X not in obs or Y not in obs:
@@ -320,11 +376,16 @@ def main():
     ap.add_argument("--batches", default=",".join(map(str, ESTIMAND)),
                     help="estimand batches (A13: 5,10,15,20; the 1M format check uses 1..20)")
     ap.add_argument("--expect-inputs-sha256", default=None)
+    ap.add_argument("--plan", type=Path, required=True, help="the W1-100M plan.json (ledger gate)")
+    ap.add_argument("--plan-sha256", required=True)
     a = ap.parse_args()
     if a.expect_inputs_sha256 and sha256(a.inputs) != a.expect_inputs_sha256:
         raise ValueError("input list hash differs from the request")
     batches = [int(x) for x in a.batches.split(",")]
-    out = analyze(json.loads(a.inputs.read_text()), a.root.resolve(), a.resamples, batches)
+    if sha256(a.plan) != a.plan_sha256:
+        raise ValueError("plan hash differs")
+    out = analyze(json.loads(a.inputs.read_text()), a.root.resolve(), a.resamples, batches,
+                  json.loads(a.plan.read_text()))
     out["inputs_sha256"] = sha256(a.inputs)
     with a.output.open("x") as f:
         json.dump(out, f, indent=1, allow_nan=False)

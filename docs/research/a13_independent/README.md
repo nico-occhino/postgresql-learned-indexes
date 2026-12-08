@@ -51,3 +51,22 @@ python3 -I a13_independent.py --root $ROOT --inputs a13_inputs.json --output A13
 ```
 The run uses 10,000 resamples and belongs in a PBS job (memory scales with the rows loaded); its submission needs the
 author's authorisation. Agreement: every value within 1e-9 relative and identical decisions (A9.6d / C1 rule).
+
+## Update, 8 December 2026: the published input format (before any A13 input exists)
+
+At the author's request (via the Qdrant session) the analyzer now takes Qdrant's announced `a13_inputs.json`: one entry
+per admitted window part `{arm, path, batches "lo:hi", cpu, admission "A13 gates passed"}`; an arm's parts must
+partition batches 0:21 (gaps and overlaps rejected) and each part contributes only its range. New per-part gates: the
+ledger (`run/batches.jsonl`) against the plan's live count and live-set SHA-256 (`--plan`, `--plan-sha256`), and
+`RESUME_OK after_batch=<lo-1>` for a part with lo > 0. The arm is `IVF5` (`IVF/5` accepted). Exploratory rows added:
+R(C-CLI, CLI) on latency and R(CLI, Y) on latency for each Y (no decision). The estimator, families, bootstrap and
+decision rules are unchanged. Again written from `PREREGISTRATION.md` (§A13, A13.6a, A13.10, §5–§6) and the input
+description only; Qdrant's `a13/a13_analyze.py` was not read.
+
+| File | SHA-256 (8 December, supersedes the 7 December hashes above) |
+|---|---|
+| `a13_independent.py` | `5b8ea4dd3aaba8e5b200227ceffbd5d19f9d03eb3dbb0e8c76d1c1bf34d3dad6` |
+| `test_a13_independent.py` | `8abfb124248fc3acb6d80697b39e4671fa4497ae6994a1aff34a92183887c210` |
+
+Tests: 8 pass, including the part partition (gap, overlap, short coverage rejected), the resume log, the ledger
+mismatch and admission. These hashes are committed before any A13 input or output exists.
