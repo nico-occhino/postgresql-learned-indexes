@@ -292,3 +292,60 @@ MQ queries per batch. The Qdrant job 25859944 reference archive reproduced
 preregistered seed and resample count. The shared-query-index sensitivity
 interval was [10.9628, 11.9110] pp. These are Qdrant checks of the
 analysis code. No PostgreSQL primary measurements enter them.
+
+## Temporal planner costing in the isolated engineering branch
+
+The 300K serial and parallel controls both switched to the named DLI
+index at the tested 2K and 32K budgets and retained sequential search
+at 200K and exhaustive effort. Forced ordered IDs and scores were
+unchanged. Native, recovery and offline suites passed. The frozen R3
+implementation is separate. See [the planner milestone](DLI_PLANNER_MILESTONE.md).
+
+The filter probe verified underfill and recall loss against a Float64
+heap oracle, so the new estimator keeps the previous costing for
+residual predicates. The 25K plain IVFFlat parallel build failure
+reproduced with two workers. Initializing the overlay's model pointer
+in shared build state fixed that reproducer and the native regression.
+See [the planner milestone](DLI_PLANNER_MILESTONE.md).
+
+## Drained buffer posting-chain reuse
+
+The opt-in engineering change grants drained buffer posting chains at
+selector commit and preserves their anchors and the protected fallback.
+The focused crash-after-WAL test and both recycling suites passed. The
+paired 60K fixture saved 9,000 physical blocks while maintaining the same
+active and protected pages. See [the ownership proof and measurement](DLI_DRAINED_BUFFER_REUSE.md).
+
+## Typed drained buffer anchor grants
+
+Extension 0.9 adds opt-in, one-block grants that authorize reuse of
+an obsolete anchor as a sealed posting page. Legacy grants and the
+protected fallback survived the upgrade and fault suites. The 60K
+paired storage fixture saved another nine blocks. See [the ownership
+and measurement report](DLI_DRAINED_BUFFER_REUSE.md).
+
+## Filtered reranking and larger drained-buffer fixture, 26 November 2026
+
+The bounded reranking and exact fallback fixture passed, including
+96 query captures and four custom/generic plan captures. A 150K paired
+replay reused 20,000 drained-buffer pages and reduced physical index size
+27.25% with matching exact-search checks. See
+[DLI_FILTERED_SEARCH_DESIGN.md](DLI_FILTERED_SEARCH_DESIGN.md).
+
+## Sustained maintenance evidence race, 26 November 2026
+
+Job 26000119 completed both database workloads but failed archive
+validation because termination raced the unlocked worker's committed
+publication log. Local fault injection reproduced the original failure.
+Waiting for the relay's generation acknowledgement preserved the
+event in both arms and passed the independent recovery validator.
+The failure diagnostics and after-data correction are recorded in
+[the sustained protocol](PREREGISTRATION_DLI_SUSTAINED_MAINTENANCE.md).
+
+## Sustained maintenance repeat, 26 November 2026
+
+Job 26001647 passed archive validation and the independent exact,
+restart and recovery checks. The unlocked worker did not lower writer
+service p99 in this pair. It reached 56,000 sampled buffer entries and
+discarded 75 fits, accounting for 152.52 seconds of trainer walltime.
+See [the locked-first results](DLI_SUSTAINED_MAINTENANCE_RESULTS.md).

@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# Reproduce one frozen validation-only DLI-best workload.
+#PBS -N pg-dli-best
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd
+#PBS -l walltime=24:00:00
+#PBS -j oe
+#PBS -S /bin/bash
+set -euo pipefail
+umask 077
+
+generate_plan() {
+    local scenario=$1 rows=$2 batches=$3 test_queries=$4
+    # Use the archived Qdrant planner's Python/NumPy pair. Its Rust build
+    # preflight also requires protoc, which this pure Python step never uses.
+    local planner_python=/storage/budejovice1/home/nico/lmi-metacentrum/envs/py312-torch251/bin/python
+    "$planner_python" -I - <<'PYTHON'
+import sys
+import numpy as np
+
+if sys.version_info[:3] != (3, 12, 15) or np.__version__ != "1.26.4":
+    raise SystemExit(f"unexpected planner runtime: Python {sys.version}, NumPy {np.__version__}")
+print(f"planner Python {sys.version.split()[0]}, NumPy {np.__version__}")
+np.show_config()
+PYTHON
+    "$planner_python" -I phase3_plan.py --corpus corpus.f16le --queries queries.f32 \
+        --rows "$rows" --scenario "$scenario" --seed 20261121 --batches "$batches" \
+        --test-queries "$test_queries" --out plan
+}
+
+if [[ ${1:-} == --inside ]]; then
+    cd /lab
+    scenario=$2
+    python/bin/python3.12 -m venv venv
+    venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps wheels/*.whl
+    venv/bin/python -m pip check
+    export LD_LIBRARY_PATH="/lab/runtime/extra-libs:/lab/runtime/usr/lib/x86_64-linux-gnu"
+    export PGHOST=/lab/socket PGDATABASE=postgres
+    export PYTHONPATH=/lab/source OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+    mkdir -m 700 "$PGHOST"
+    bin=/lab/runtime/usr/lib/postgresql/18/bin
+    "$bin/initdb" -D db -L /lab/runtime/usr/share/postgresql/18 --no-locale --encoding=UTF8 \
+        --auth-local=trust --auth-host=reject > initdb.log
+    "$bin/pg_ctl" -D db -l /lab/server.log -o "-h '' -k $PGHOST -c autovacuum=off" -w start
+    trap '"$bin/pg_ctl" -D db -m fast -w stop' EXIT
+    venv/bin/python -m native.dli.experiments.run_dli_best_pilot plan corpus.f16le replay \
+        --reference "$scenario.reference.json"
+    venv/bin/python -m native.dli.experiments.validate_dli_best_pilot replay plan/plan.json | tee validation.json
+    exit
+fi
+
+: "${PBS_JOBID:?}" "${PBS_O_WORKDIR:?}" "${SCRATCHDIR:?}" "${BEST_STAGE:?}" "${BEST_CORPUS:?}" "${BEST_SCENARIO:?}"
+case "$BEST_SCENARIO" in shift|insert_only|constant_r) ;; *) exit 2 ;; esac
+output="$PBS_O_WORKDIR/runs/$PBS_JOBID"
+work=$(mktemp -d "$SCRATCHDIR/pg-dli-best.XXXXXXXX")
+mkdir "$output"
+exec > >(tee "$output/job.log") 2>&1
+persist() {
+    local rc=$? file
+    trap - EXIT
+    set +e
+    for file in plan "$BEST_SCENARIO.reference.json" DEPLOYMENT.SHA256 revision.txt \
+                preregistration.txt host.txt planner.log initdb.log server.log validation.json request.tsv replay; do
+        if [[ -e "$work/$file" ]]; then
+            cp -r "$work/$file" "$output/" || rc=1
+        fi
+    done
+    if (( rc == 0 )); then
+        printf '%s\n' "$PBS_JOBID" > "$output/COMPLETE" || rc=1
+    else
+        printf '%s\n' "$rc" > "$output/FAILED"
+    fi
+    (
+        cd "$output" || exit 1
+        find . -type f ! -name ARTIFACTS.SHA256 ! -name job.log -print0 \
+          | sort -z | xargs -0 -r sha256sum > ARTIFACTS.SHA256 &&
+        sha256sum --quiet -c ARTIFACTS.SHA256
+    ) || rc=1
+    if (( rc != 0 )) && [[ -e "$output/COMPLETE" ]]; then
+        mv "$output/COMPLETE" "$output/UNVERIFIED"
+        printf '%s\n' "$rc" > "$output/FAILED"
+    fi
+    exit "$rc"
+}
+trap persist EXIT
+trap 'exit 143' TERM INT
+printf '%s\t%s\n' "$PBS_JOBID" "$BEST_SCENARIO" > "$work/request.tsv"
+{ hostname -f; date -u +%FT%TZ; lscpu; df -PB1 "$SCRATCHDIR"; } | tee "$work/host.txt"
+case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in nfs*|cifs|fuse*|"") exit 1 ;; esac
+df -PB1 "$SCRATCHDIR" | awk 'NR==2 {exit !($4 >= 90*1024^3)}'
+grep -Eq '^Vendor ID:[[:space:]]+AuthenticAMD$' "$work/host.txt"
+cp "$BEST_STAGE/"{ubuntu-26.04.sif,postgres18-pgvector087.tar.gz,python.tar.gz,wheels.tar.gz,vector.so,source.tar.gz,phase3_plan.py,queries.f32,*.reference.json,run_dli_best_pilot.pbs,revision.txt,preregistration.txt,DEPLOYMENT.SHA256} "$work/"
+cd "$work"
+sha256sum -c DEPLOYMENT.SHA256
+cp "$BEST_CORPUS" corpus.f16le
+printf '%s  %s\n' f5868d6e002a6e73aea47491ee040a70a151406fe9e4552292428e2bfe0616e5 corpus.f16le | sha256sum -c
+
+# The PostgreSQL replay refuses regenerated plans that differ from the archive.
+generate_plan "$BEST_SCENARIO" 1000000 20 1000 2>&1 | tee planner.log
+
+mkdir runtime python wheels source
+tar -xzf postgres18-pgvector087.tar.gz -C runtime
+tar -xzf python.tar.gz -C python
+tar -xzf wheels.tar.gz -C wheels
+tar -xzf source.tar.gz -C source
+cp vector.so runtime/usr/lib/postgresql/18/lib/
+cp source/native/dli/extension/*.sql source/native/dli/extension/dli.control runtime/usr/share/postgresql/18/extension/
+singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
+    /bin/bash /lab/run_dli_best_pilot.pbs --inside "$BEST_SCENARIO"

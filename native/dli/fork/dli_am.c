@@ -1,8 +1,11 @@
 /* Opt-in WAL-logged temporal layout. Build starts with its insertion buffer. */
 #include "postgres.h"
 
+#include <math.h>
+
 #include "access/generic_xlog.h"
 #include "access/genam.h"
+#include "access/stratnum.h"
 #include "access/table.h"
 #include "access/xact.h"
 #include "access/xlog.h"
@@ -11,8 +14,13 @@
 #include "catalog/pg_class_d.h"
 #include "catalog/pg_type_d.h"
 #include "miscadmin.h"
+#include "optimizer/cost.h"
+#include "optimizer/optimizer.h"
 #include "executor/tuptable.h"
 #include "utils/acl.h"
+#include "utils/fmgroids.h"
+#include "utils/relcache.h"
+#include "utils/spccache.h"
 #include "utils/lsyscache.h"
 #include "utils/memutils.h"
 #include "utils/snapmgr.h"
@@ -138,6 +146,130 @@ ReadCurrent(Relation index)
     }
     return meta;
 }
+
+/* Planning must not walk the selector heap. Resolve the maintained primary
+ * key and look up exactly the relation/file pair under the serving snapshot. */
+static bool
+ReadPlannerMeta(Relation index, DliServingMeta *meta)
+{
+    Oid catalogOid = SelectorRelation();
+    Relation catalog;
+    Relation primary;
+    Oid primaryOid;
+    ScanKeyData keys[2];
+    IndexScanDesc scan;
+    TupleTableSlot *slot;
+
+    *meta = ReadMeta(index);
+    if (!OidIsValid(catalogOid))
+        return true;
+    catalog = table_open(catalogOid, AccessShareLock);
+    primaryOid = RelationGetPrimaryKeyIndex(catalog, false);
+    primary = OidIsValid(primaryOid) ? try_index_open(primaryOid, AccessShareLock) : NULL;
+    if (primary == NULL || !primary->rd_index->indisvalid)
+    {
+        if (primary != NULL)
+            index_close(primary, AccessShareLock);
+        table_close(catalog, AccessShareLock);
+        return false;
+    }
+
+    ScanKeyInit(&keys[0], 1, BTEqualStrategyNumber, F_OIDEQ,
+                ObjectIdGetDatum(RelationGetRelid(index)));
+    ScanKeyInit(&keys[1], 2, BTEqualStrategyNumber, F_OIDEQ,
+                ObjectIdGetDatum(index->rd_locator.relNumber));
+    slot = table_slot_create(catalog, NULL);
+    scan = index_beginscan(catalog, primary, SnapshotSelf, NULL, 2, 0);
+    index_rescan(scan, keys, 2, NULL, 0);
+    if (index_getnext_slot(scan, ForwardScanDirection, slot))
+    {
+        bool isnull;
+        int64 block;
+
+        meta->generation = DatumGetInt64(slot_getattr(slot, 3, &isnull));
+        block = DatumGetInt64(slot_getattr(slot, 4, &isnull));
+        if (isnull || meta->generation <= 1 || block <= 0 || block >= InvalidBlockNumber)
+            elog(ERROR, "invalid temporal DLI planner selector");
+        meta->root = (BlockNumber) block;
+    }
+    index_endscan(scan);
+    ExecDropSingleTupleTableSlot(slot);
+    index_close(primary, AccessShareLock);
+    table_close(catalog, AccessShareLock);
+    return true;
+}
+
+bool
+DliEstimateTemporalCost(Relation index, PlannerInfo *root, IndexPath *path,
+                        Cost *startup, Cost *total, double *pages)
+{
+    DliServingMeta meta;
+    DliLevelRoot *levels;
+    DliBufferRoot buffer;
+    int nlevels;
+    int64 bufferSlots;
+    double slots, target, avgBucket = 0, buckets = 0;
+    double metadataPages = 2;
+    double weights = 0;
+    double randomCost;
+    Cost inputCost;
+    Path sortPath = {0};
+    QualCost distanceCost;
+
+    /* Residual predicates can exhaust the fixed candidate set before LIMIT.
+     * Preserve the existing estimate until the AM models that behavior. */
+    if (path->indexinfo->indrestrictinfo != NIL || path->path.param_info != NULL)
+        return false;
+    if (!ReadPlannerMeta(index, &meta))
+        return false;
+    levels = DliReadHierarchy(index, meta.root, meta.generation, meta.dimensions,
+                              &nlevels, &buffer);
+    bufferSlots = DliMutablePostingSlots(index, &buffer, meta.dimensions);
+    metadataPages += buffer.root != 0;
+    slots = bufferSlots;
+    for (int i = 0; i < nlevels; i++)
+    {
+        int bytes;
+
+        metadataPages += DliEstimateRouterIO(index, meta.dimensions, &levels[i], &bytes);
+        weights += (bytes - 16) / sizeof(float);
+        slots += levels[i].rows;
+        buckets += levels[i].buckets;
+        avgBucket = Max(avgBucket, (double) levels[i].rows / levels[i].buckets);
+    }
+    pfree(levels);
+
+    /* Budget counts physical slots. A whole buffer or bucket can overshoot
+     * the target. Use the largest level mean as an estimate for the final
+     * bucket, since the plan has no query-specific bucket distribution. */
+    target = Min(slots, (double) dli_temporal_budget + Max(bufferSlots, avgBucket));
+    if (target > PG_INT64_MAX / 2)
+        return false;
+    *pages = metadataPages + DliPostingPagesNeeded(meta.dimensions, (int64) ceil(target));
+    if (slots > bufferSlots)
+    {
+        /* Charge for one partial tail page per estimated selected bucket. */
+        const double average = (slots - bufferSlots) / buckets;
+
+        *pages += Min(buckets, ceil(target / average));
+    }
+
+    get_tablespace_page_costs(path->indexinfo->reltablespace, &randomCost, NULL);
+    cost_qual_eval(&distanceCost, path->indexorderbys, root);
+    inputCost = *pages * randomCost + distanceCost.startup +
+        target * (cpu_index_tuple_cost + distanceCost.per_tuple) +
+        (weights + buckets) * cpu_operator_cost;
+
+    /* Temporal DLI visits and sorts the whole candidate set before it emits
+     * a TID. Use the core unbounded sort estimate, including work_mem spill,
+     * even for LIMIT. The core planner adds heap fetch and residual-qual cost. */
+    cost_sort(&sortPath, root, NIL, 0, inputCost, target,
+              sizeof(float8) + sizeof(ItemPointerData), 0, work_mem, -1);
+    *startup = sortPath.startup_cost;
+    *total = sortPath.total_cost;
+    return true;
+}
+
 
 static void
 Initialize(Relation index, DliBuildState *build)
@@ -316,7 +448,8 @@ DliBulkDelete(IndexVacuumInfo *info, IndexBulkDeleteResult *stats,
     for (int i = 0; i < nlevels; i++)
     {
         DliLevelRoot *level = &levels[i];
-        DliBucketRoot *buckets = DliReadLevelDirectory(index, meta.dimensions, level);
+        int64 live;
+        DliBucketRoot *buckets = DliReadTrackedLevelDirectory(index, meta.dimensions, level, &live);
         DliPostingKey key = {0};
 
         key.component = level->component;
@@ -325,7 +458,7 @@ DliBulkDelete(IndexVacuumInfo *info, IndexBulkDeleteResult *stats,
         {
             key.bucket = b;
             pruned = DliPrunePostings(index, &key, buckets[b].root, meta.dimensions,
-                                      callback, context);
+                                      live >= 0 ? level : NULL, callback, context);
             stats->tuples_removed += pruned.removed;
             stats->num_index_tuples += pruned.live;
         }
@@ -612,8 +745,92 @@ EndPhase(instr_time *started)
     return INSTR_TIME_GET_MILLISEC(elapsed);
 }
 
+static void
+RememberOldDirectory(BlockNumber block, void *context)
+{
+    DliRememberRetiredMetadata(block, context, DLI_LEVEL_DIRECTORY);
+}
+
+static void
+RememberOldModel(BlockNumber block, void *context)
+{
+    DliRememberRetiredMetadata(block, context, DLI_LEVEL_MODEL);
+}
+
+/* Compare active roots while publication holds both relation locks. The
+ * checked generation-one fallback has no learned directory or model. */
+static void
+RememberObsoleteMetadata(Relation index, const DliServingMeta *before,
+                         const DliLevelRoot *old, int oldCount,
+                         const DliLevelRoot *next, int nextCount, DliRecycle *pool)
+{
+    if (before->generation == 1)
+        return;
+    pool->sourceComponent = before->generation;
+    DliRememberRetiredMetadata(before->root, pool, DLI_HIERARCHY);
+    for (int i = 0; i < oldCount; i++)
+    {
+        bool keepDirectory = false;
+        bool keepModel = false;
+
+        for (int j = 0; j < nextCount; j++)
+        {
+            keepDirectory |= old[i].directory == next[j].directory;
+            keepModel |= old[i].modelRoot == next[j].modelRoot;
+        }
+        for (int j = 0; j < i; j++)
+            keepModel |= old[i].modelRoot == old[j].modelRoot;
+        if (!keepDirectory)
+        {
+            pool->sourceComponent = old[i].component;
+            pfree(DliReadLevelDirectoryWithPages(index, before->dimensions, &old[i],
+                                                 RememberOldDirectory, pool));
+        }
+        if (!keepModel)
+        {
+            pool->sourceComponent = old[i].modelComponent;
+            pfree(DliReadLevelModelWithPages(index, before->dimensions, &old[i],
+                                             RememberOldModel, pool));
+        }
+    }
+}
+
+/* Decide from VACUUM-approved live slots while publication holds the heap
+ * and index locks. The default output already includes every shallower
+ * level through the original destination. */
+static int
+ConsolidationTarget(Relation index, const DliServingMeta *meta,
+                    const DliLevelRoot *levels, int nlevels, int position,
+                    int64 ordinaryRows, int64 *sources, int64 *retained)
+{
+    int deepest = nlevels - 1;
+    int64 live = 0;
+    int64 merged = ordinaryRows;
+
+    while (deepest >= 0 && levels[deepest].position > position)
+    {
+        VisitLevel(index, &levels[deepest], meta->dimensions, CountLive, &live, false, NULL);
+        if (live > 0)
+            break;
+        deepest--;
+    }
+    /* ordinaryRows * 4 > live, expressed without multiplication overflow. */
+    if (live == 0 || ordinaryRows <= live / 4)
+        return -1;
+    for (int i = 0; i < deepest; i++)
+    {
+        if (levels[i].position > position)
+            VisitLevel(index, &levels[i], meta->dimensions, CountLive, &merged, false, NULL);
+    }
+    if (merged > (int64) DLI_BUFFER_CAPACITY * levels[deepest].buckets - live)
+        return -1;
+    *sources = merged;
+    *retained = live;
+    return deepest;
+}
+
 static Datum
-MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream)
+MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream, bool vacuum)
 {
     Oid indexOid;
     Oid heapOid;
@@ -645,7 +862,7 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
     const int retrainArg = export ? 1 : 2;
     instr_time stage;
     double lockMs, hierarchyMs, countMs, modelMs, assignMs, sealMs, metadataMs, selectorMs;
-    bool retrain = !PG_ARGISNULL(retrainArg) && PG_GETARG_BOOL(retrainArg);
+    bool retrain = !vacuum && !PG_ARGISNULL(retrainArg) && PG_GETARG_BOOL(retrainArg);
     BlockNumber root;
     char modelHash[2 * PG_SHA256_DIGEST_LENGTH + 1];
 
@@ -673,33 +890,74 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
     meta = ReadCurrent(index);
     levels = DliReadHierarchy(index, meta.root, meta.generation, meta.dimensions, &nlevels, &buffer);
     hierarchyMs = EndPhase(&stage);
-    DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, CountLive, &incoming);
-    if (incoming < DLI_BUFFER_CAPACITY)
+    if (vacuum)
     {
-        index_close(index, AccessExclusiveLock);
-        table_close(heap, ShareLock);
-        if (export)
-            PG_RETURN_BYTEA_P((bytea *) cstring_to_text(""));
-        PG_RETURN_DATUM(DirectFunctionCall1(jsonb_in,
-            CStringGetDatum(psprintf("{\"published\":false,\"buffer\":%lld}", (long long) incoming))));
-    }
+        /* Index VACUUM has already marked safely removable TIDs. Rewrite
+         * one learned component while retaining the live insertion buffer. */
+        for (existing = nlevels - 1; existing >= 0; existing--)
+        {
+            const DliLevelRoot *level = &levels[existing];
 
-    /* Descend until the buffer and each shallower level fit in the target.
-     * Stored counts include retired slots, so count valid TIDs for planning. */
-    for (;; position++)
+            retained = 0;
+            VisitLevel(index, level, meta.dimensions, CountLive, &retained, false, NULL);
+            /* dead/physical > 1/5, using an exact division boundary. */
+            if (retained > 0 && level->rows - retained > level->rows / 5)
+            {
+                position = level->position;
+                buckets = level->buckets;
+                break;
+            }
+        }
+        if (existing < 0)
+        {
+            index_close(index, AccessExclusiveLock);
+            table_close(heap, ShareLock);
+            PG_RETURN_DATUM(DirectFunctionCall1(jsonb_in,
+                CStringGetDatum("{\"published\":false,\"reason\":\"vacuum_threshold\"}")));
+        }
+    }
+    else
     {
-        retained = 0;
-        if (buckets > IVFFLAT_MAX_LISTS / DLI_ARITY)
-            elog(ERROR, "temporal DLI compaction exceeds the native router bucket limit");
-        buckets *= DLI_ARITY;
-        capacity *= DLI_ARITY;
-        if (existing < nlevels && levels[existing].position == position)
-            VisitLevel(index, &levels[existing], meta.dimensions, CountLive, &retained, false, NULL);
-        if (incoming <= capacity - retained)
-            break;
-        incoming += retained;
-        if (existing < nlevels && levels[existing].position == position)
-            existing++;
+        DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, CountLive, &incoming);
+        if (incoming < DLI_BUFFER_CAPACITY)
+        {
+            index_close(index, AccessExclusiveLock);
+            table_close(heap, ShareLock);
+            if (export)
+                PG_RETURN_BYTEA_P((bytea *) cstring_to_text(""));
+            PG_RETURN_DATUM(DirectFunctionCall1(jsonb_in,
+                CStringGetDatum(psprintf("{\"published\":false,\"buffer\":%lld}", (long long) incoming))));
+        }
+
+        /* Descend until the buffer and each shallower level fit in the target.
+         * Stored counts include retired slots, so count valid TIDs for planning. */
+        for (;; position++)
+        {
+            retained = 0;
+            if (buckets > IVFFLAT_MAX_LISTS / DLI_ARITY)
+                elog(ERROR, "temporal DLI compaction exceeds the native router bucket limit");
+            buckets *= DLI_ARITY;
+            capacity *= DLI_ARITY;
+            if (existing < nlevels && levels[existing].position == position)
+                VisitLevel(index, &levels[existing], meta.dimensions, CountLive, &retained, false, NULL);
+            if (incoming <= capacity - retained)
+                break;
+            incoming += retained;
+            if (existing < nlevels && levels[existing].position == position)
+                existing++;
+        }
+        if (dli_temporal_consolidate)
+        {
+            int target = ConsolidationTarget(index, &meta, levels, nlevels, position,
+                                             incoming + retained, &incoming, &retained);
+
+            if (target >= 0)
+            {
+                existing = target;
+                position = levels[target].position;
+                buckets = levels[target].buckets;
+            }
+        }
     }
     countMs = EndPhase(&stage);
     reuse = retained > 0 && !retrain;
@@ -765,7 +1023,7 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         table_close(heap, NoLock);
         PG_RETURN_BYTEA_P(bytes);
     }
-    if (reuse && !PG_ARGISNULL(1))
+    if (!vacuum && reuse && !PG_ARGISNULL(1))
         elog(ERROR, "occupied temporal DLI destination reuses its installed router");
     if (!reuse && PG_ARGISNULL(1))
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
@@ -787,11 +1045,12 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
          * Refuse to infer eligibility if that invariant ever changes. */
         pfree(DliReadHierarchy(index, fallback.root, fallback.generation,
                               fallback.dimensions, &fallbackLevels, &fallbackBuffer));
-        if (fallbackLevels != 0)
+        if (fallbackLevels != 0 || fallbackBuffer.component != 1)
             elog(ERROR, "temporal DLI posting recycling found a learned fallback");
         destination.component = DliNewRecycleComponent();
         pool.active = levels;
         pool.nactive = nlevels;
+        pool.activeBuffer = buffer.component;
         merge.pool = &pool;
     }
     else
@@ -818,13 +1077,17 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
     modelMs = EndPhase(&stage);
     merge.buckets = palloc0_array(DliBucketBuild, buckets);
     merge.retainedBucket = -1;
-    DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, StoreMerged, &merge);
-    for (int i = 0; i < nlevels && levels[i].position <= position; i++)
+    if (!vacuum)
+        DliVisitMutableBuffer(index, buffer.root, buffer.component, meta.dimensions, StoreMerged, &merge);
+    for (int i = vacuum ? existing : 0; i < nlevels && levels[i].position <= position; i++)
     {
         pool.sourceComponent = levels[i].component;
         VisitLevel(index, &levels[i], meta.dimensions, StoreMerged, &merge,
                    reuse && levels[i].position == position, recycle ? RememberReplacedPage : NULL);
     }
+
+    if (!vacuum && recycle && ((IvfflatOptions *) index->rd_options)->recycle_drained_buffer)
+        DliRememberDrainedBuffer(index, &buffer, meta.dimensions, meta.generation, &pool);
 
     assignMs = EndPhase(&stage);
     if (recycle)
@@ -837,6 +1100,14 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         DliRecycleFault("before_reservation");
         wal = GetXLogInsertRecPtr();
         DliReservePostingPages(index, meta.generation, needed, &pool);
+        if (!vacuum && meta.generation > 1 &&
+            ((IvfflatOptions *) index->rd_options)->recycle_buffer_anchors)
+        {
+            /* The drained chain and anchor were validated under the same
+             * publication locks. Record a separate single-block grant. */
+            pool.sourceComponent = buffer.component;
+            DliRememberRetiredAnchor(buffer.root, &pool);
+        }
         reserveWal = GetXLogInsertRecPtr() - wal;
         DliRecycleFault("after_reservation");
         reserveMs = EndPhase(&stage);
@@ -854,12 +1125,20 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
     }
     sealMs = EndPhase(&stage);
     destination.directory = DliWriteLevelDirectory(index, meta.dimensions, &destination, roots);
+    if (vacuum)
+        for (int i = 0; i < existing; i++)
+            output[outCount++] = levels[i];
     output[outCount++] = destination;
     for (int i = 0; i < nlevels; i++)
         if (levels[i].position > position)
             output[outCount++] = levels[i];
-    buffer.component = 2 * generation + 1;
-    buffer.root = DliCreateMutableBuffer(index, buffer.component, meta.dimensions);
+    if (recycle && ((IvfflatOptions *) index->rd_options)->recycle_metadata)
+        RememberObsoleteMetadata(index, &meta, levels, nlevels, output, outCount, &pool);
+    if (!vacuum)
+    {
+        buffer.component = 2 * generation + 1;
+        buffer.root = DliCreateMutableBuffer(index, buffer.component, meta.dimensions);
+    }
     root = DliWriteHierarchy(index, generation, meta.dimensions, output, outCount, &buffer);
     metadataMs = EndPhase(&stage);
     if (recycle)
@@ -892,29 +1171,39 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         "\"entries\":%lld,\"assigned\":%lld,\"model_reused\":%s,\"model_root\":%u,"
         "\"model_sha256\":\"%s\",\"new_pages\":%lld,\"retained_levels\":%d,"
         "\"retained_entries_copied\":%lld,\"posting_pages_reused\":%lld,\"posting_pages_retired\":%d,"
-        "\"posting_pool_wal_bytes\":%llu,\"native_wall_ms\":{\"reserve_postings\":%.6f,\"record_retirement\":%.6f,"
+        "\"buffer_posting_pages_reused\":%lld,\"buffer_anchor_pages_reused\":%lld,\"metadata_pages_reused\":%lld,\"posting_pool_wal_bytes\":%llu,\"native_wall_ms\":{\"reserve_postings\":%.6f,\"record_retirement\":%.6f,"
         "\"lock_acquire\":%.6f,\"hierarchy\":%.6f,\"source_count\":%.6f,\"model_write_load\":%.6f,"
         "\"routing_and_collect\":%.6f,\"seal_with_wal\":%.6f,\"directory_and_hierarchy\":%.6f,"
         "\"selector\":%.6f}}", (long long) generation, position + 1, buckets,
         (long long) destination.rows, (long long) merge.assigned, reuse ? "true" : "false",
         destination.modelRoot, modelHash, (long long) before, outCount - 1,
         (long long) (destination.rows - merge.assigned), (long long) pool.used, pool.nretired,
+        (long long) pool.bufferUsed, (long long) pool.anchorUsed, (long long) pool.metadataUsed,
         (unsigned long long) (reserveWal + retirementWal), reserveMs, retirementMs, lockMs, hierarchyMs, countMs,
         modelMs, assignMs, sealMs, metadataMs, selectorMs))));
+}
+
+/* The scheduler opts into threshold rebuild explicitly. Ordinary VACUUM
+ * retains its current AM callback and does not acquire publication locks. */
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_vacuum_temporal);
+Datum
+dli_vacuum_temporal(PG_FUNCTION_ARGS)
+{
+    return MaintainTemporal(fcinfo, false, NULL, true);
 }
 
 FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_compact_temporal);
 Datum
 dli_compact_temporal(PG_FUNCTION_ARGS)
 {
-    return MaintainTemporal(fcinfo, false, NULL);
+    return MaintainTemporal(fcinfo, false, NULL, false);
 }
 
 FUNCTION_PREFIX PG_FUNCTION_INFO_V1(dli_temporal_training);
 Datum
 dli_temporal_training(PG_FUNCTION_ARGS)
 {
-    return MaintainTemporal(fcinfo, true, NULL);
+    return MaintainTemporal(fcinfo, true, NULL, false);
 }
 
 /* The target-list form uses ValuePerCall via ProjectSet. Avoid a FROM
@@ -938,7 +1227,7 @@ dli_temporal_training_stream(PG_FUNCTION_ARGS)
         stream->context = call->multi_call_memory_ctx;
         call->user_fctx = stream;
         MemoryContextSwitchTo(old);
-        (void) MaintainTemporal(fcinfo, true, stream);
+        (void) MaintainTemporal(fcinfo, true, stream, false);
         fcinfo->isnull = false;
     }
     call = SRF_PERCALL_SETUP();
@@ -1193,9 +1482,11 @@ dli_temporal_bucket_census(PG_FUNCTION_ARGS)
     for (int i = 0; i < nlevels; i++)
     {
         const DliLevelRoot *level = &levels[i];
-        DliBucketRoot *buckets = DliReadLevelDirectory(index, meta.dimensions, level);
+        int64 trackedLive;
+        DliBucketRoot *buckets = DliReadTrackedLevelDirectory(index, meta.dimensions, level, &trackedLive);
         DliPostingKey key = {0};
         int64 totalSlots = 0;
+        int64 totalLive = 0;
 
         key.component = level->component;
         memcpy(key.model, level->modelDigest, sizeof(key.model));
@@ -1218,11 +1509,12 @@ dli_temporal_bucket_census(PG_FUNCTION_ARGS)
             if (slots != buckets[b].rows)
                 elog(ERROR, "temporal DLI bucket census disagrees with directory");
             totalSlots += slots;
+            totalLive += live;
             appendStringInfo(&report, "%s{\"bucket\":%d,\"root\":%u,\"slots\":"
                              INT64_FORMAT ",\"live\":" INT64_FORMAT "}",
                              b == 0 ? "" : ",", b, buckets[b].root, slots, live);
         }
-        if (totalSlots != level->rows)
+        if (totalSlots != level->rows || (trackedLive >= 0 && trackedLive != totalLive))
             elog(ERROR, "temporal DLI bucket census disagrees with level population");
         appendStringInfoString(&report, "]}");
         pfree(buckets);

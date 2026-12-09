@@ -7,6 +7,9 @@ CREATE TABLE recycle_heap(id integer PRIMARY KEY, v halfvec(3) NOT NULL, marker 
 WITH (fillfactor=80, autovacuum_enabled=false);
 CREATE INDEX recycle_index ON recycle_heap USING dli(v dli_research.dli_halfvec_cosine_ops)
 WITH (temporal=true, recycle_postings=true);
+\if :drained_buffer
+ALTER INDEX recycle_index SET (recycle_drained_buffer=true);
+\endif
 CREATE TABLE recycle_flush(id integer);
 CREATE TABLE recycle_events(event jsonb);
 
@@ -63,6 +66,16 @@ BEGIN
     RETURN census;
 END $$;
 
+\if :buffer_anchors
+ALTER EXTENSION dli UPDATE TO '0.9';
+ALTER INDEX recycle_index SET (recycle_buffer_anchors=true);
+\endif
+
+\if :metadata
+ALTER EXTENSION dli UPDATE TO '0.10';
+ALTER INDEX recycle_index SET (recycle_metadata=true);
+\endif
+
 -- All source rows route to a single deterministic bucket. Actual training
 -- parity is tested on the separately pinned real-data workload.
 SELECT recycle_insert(1);
@@ -89,6 +102,26 @@ SELECT recycle_insert(10001);
 SELECT 1 / ((dli_research.compact_temporal('recycle_index')->>'posting_pages_reused')::int = 0)::int;
 ROLLBACK TO further_publication;
 COMMIT;
+\if :drained_buffer
+-- Generation 2's drained chain has component 5. Its anchor and the
+-- entire generation-one fallback must remain outside the reusable pool.
+SELECT 1 / (EXISTS (
+    SELECT FROM dli_research.temporal_posting_pool
+    WHERE retired_component=5 AND retired_generation=3
+) AND NOT EXISTS (
+    SELECT FROM dli_research.temporal_posting_pool WHERE retired_component=1
+))::int;
+\endif
+\if :buffer_anchors
+SELECT 1 / ((SELECT count(*) FROM dli_research.temporal_posting_pool
+    WHERE buffer_anchor AND retired_component=5 AND retired_generation=3)=1)::int;
+\endif
+\if :metadata
+SELECT 1 / ((SELECT count(*) FROM dli_research.temporal_posting_pool
+    WHERE metadata_kind IN (1,2) AND retired_generation=3)=2)::int;
+-- The occupied level's reused model is still reachable.
+SELECT 1 / (NOT EXISTS(SELECT FROM dli_research.temporal_posting_pool WHERE metadata_kind=3))::int;
+\endif
 VACUUM (INDEX_CLEANUP ON) recycle_heap;
 SELECT recycle_insert(10001);
 CREATE TABLE recycle_prior AS SELECT recycle_check(3,15000) AS census;
