@@ -698,3 +698,10 @@ side opens them.
   remainder ends; the Qdrant side's output is opened only after it has committed its own hash.
 - **A13 queue:** if the scheduler keeps starting these 8-CPU jobs ahead of Qdrant's 16-CPU A13 pilots for more than
   about a day, tell the author (holding some of these jobs only on his say-so).
+
+## D-PG first analysis complete, 9 December 2026
+
+Job 26415851 exit 0 (5 min 48 s): input list complete (25 of 25 parts admitted), output `DPG.json` (18 rows of Family
+D-PG; the 6 S = 8 rows "not run" by design). Input-list SHA-256 `7eeb42fa…1b09`, output `8d9e4bbb…7d6f`, in
+`$ROOT/a10-20261202/task43-analysis-dpg-43837e259613-26415851.pbs-m1.metacentrum.cz/`; both in the cross-check request
+before the Qdrant side opens them. No D-PG number is reported before the independent analyzer agrees.
