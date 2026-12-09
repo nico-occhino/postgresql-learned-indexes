@@ -96,7 +96,7 @@ production cells also carry `mean_W`, which is not in the request's comparison l
 | A14.1 (A12 for CLI arms) | **AGREE** | 366 | 4.0e-15 | none |
 | A14.2 (memory) | **AGREE** (under the author's percentile decision) | 120 | 1.2e-16 | none; attempt 1 differed on 36 latencies by the percentile convention, since fixed |
 | A14.4 (Family F-CLI) | **AGREE** | 1,078 + 88 upper-bound lists | 3.1e-13 | none; identical decisions |
-| A14.3 (Family D-CLI) | pending | — | — | analyzer and admission ready; admission smoke passed on 10 of 40 runs (no family value); awaits all runs, the input list and Qdrant's output hash |
+| A14.3 (Family D-CLI) | **AGREE** | 720 values, 688 labels | 4.0e-14 | independent job 26413368; peer A14_3.json `afce003c…22bd` (job 26412201); every decision identical |
 
 Attempts, all disclosed above: 1 (all three; A14.1 failed on per-panel W3 runs), 2 (A14.1; failed on whole-panel A11
 parts), 3 (A14.2; percentile convention per the author decision), 4 (A14.1). No correction changed a frozen rule:
@@ -143,3 +143,11 @@ Admission: 41 of 41 runs pass (A14.6 recoveries and the 26364119 / 26394660 batc
 |---|---|
 | `a14_3_admission.json` | `edfc0c75f38f5c76827549a8eac01cc1b4e4e8d5cede1e5c3b5919cd44b8b877` |
 | `a14_3_independent.json` | `7da279efa30d13b9298b4c170c614b13240473a9212fc0fdce69591634603071` |
+
+**A14.3 comparison, 9 December 2026: AGREE.** After the output hashes above were committed, Qdrant's `A14_3.json`
+(`$ROOT/a10-20261202/analysis/a14-3-37ff3729ca47-26412201.pbs-m1.metacentrum.cz/`, SHA-256 verified as announced,
+`afce003c44b46df78ce36dd47107ba65fb43c99737c7fb5d2e965be93d7022bd`) was compared with `compare_a14_3.py`: 16 of 16
+rows; 720 numeric values (R, ordinary and Bonferroni interval endpoints, per-batch X and Y) agree within 1e-9 relative,
+largest difference 4.0e-14; 688 labels (per-batch value kinds, batches, attained counts, decisions) identical; no
+mismatch. Comparison output `a14-independent/a14_3_compare.json` (SHA-256
+`a7c19d5c04741b17779a66822a6fb66ca8bb495865776213ed9d93789dbd36f3`). One attempt.
