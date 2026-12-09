@@ -1,0 +1,32 @@
+#!/bin/bash
+#PBS -N a14-3-independent
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=10gb:cl_zenon=False
+#PBS -l walltime=12:00:00
+# Independent A14.3 (Family D-CLI): admission (a14_3_admit.py) and the family (a14_3_independent.py, estimator of
+# ../a10_3_independent/analyze.py) from the kept rows; Qdrant's A14_3.json is not read.
+#   qsub -v IN=<stage>,ROOT=<research root> A14_3_INDEPENDENT.pbs     (stage holds a14_independent/ and a10_3_independent/)
+set -eo pipefail
+: "${IN:?stage}" "${ROOT:?research storage root}" "${PBS_JOBID:?}"
+cd "$IN"
+test "$PBS_O_WORKDIR" -ef "$IN"
+sha256sum -c inputs.sha256
+out="$ROOT/a10-20261202/a14-independent/a14-3-$(cut -c1-12 source_commit.txt)-$PBS_JOBID"
+mkdir -p "$(dirname "$out")"; mkdir "$out"
+exec > >(tee "$out/job.log") 2>&1
+source "$ROOT/development-search-timeout-24900597-20261026/sisap23-build-environment-v1.sh"
+sisap23_export_build_environment
+PY="$SISAP23_PYTHON_ENV/bin/python"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+"$PY" -c "import sys, numpy; print(sys.version.split()[0], 'numpy', numpy.__version__)" | tee "$out/toolchain.txt"
+cd a14_independent
+"$PY" -m unittest -q test_a14_3_independent > "$out/tests.log" 2>&1
+rc=0
+"$PY" a14_3_admit.py --inputs ../a14_3_inputs.json --inputs-sha256 "$(cat ../a14_3_inputs.sha256)" --root "$ROOT" \
+  --plan "$ROOT/final-benchmark-20261126/plans/W1-20261201/plan.json" \
+  --plan-sha256 b152106545873b531529d951847a6a6b85cda5afa8148c2f8e2fdfbe0a5d34a6 \
+  --out "$out/a14_3_admission.json" > "$out/admission.log" 2>&1 || rc=1
+"$PY" a14_3_independent.py --inputs ../a14_3_inputs.json --a10-3 ../a10_3_inputs.json --root "$ROOT" \
+  --policy CLI=server_cli --policy C-CLI=server_cli --out "$out/a14_3_independent.json" > "$out/a14_3.log" 2>&1 || rc=1
+(cd "$out" && sha256sum *.json > OUTPUT_SHA256SUMS) || rc=1
+echo "END rc=$rc $(date -u +%FT%TZ)"
+exit "$rc"
