@@ -134,3 +134,12 @@ verified on this side) and its analysis 26412201 (output hash `afce003c…22bd`,
 estimator; HNSW from `a10_3_inputs.json` `fa2f5e2a…1484`; policies `server_cli`), stage
 `$ROOT/a10-20261202/a14-3-independent-<commit>`. Its output hash is committed here before Qdrant's A14_3.json is
 opened.
+
+**A14.3 independent output (job 26413368, exit 0, 08:18 UTC 9 December; committed before Qdrant's A14_3.json is
+opened).** Directory `$ROOT/a10-20261202/a14-independent/a14-3-ec38483434aa-26413368.pbs-m1.metacentrum.cz/`; tests OK.
+Admission: 41 of 41 runs pass (A14.6 recoveries and the 26364119 / 26394660 batch split included).
+
+| File | SHA-256 |
+|---|---|
+| `a14_3_admission.json` | `edfc0c75f38f5c76827549a8eac01cc1b4e4e8d5cede1e5c3b5919cd44b8b877` |
+| `a14_3_independent.json` | `7da279efa30d13b9298b4c170c614b13240473a9212fc0fdce69591634603071` |
