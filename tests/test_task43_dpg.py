@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -106,11 +107,48 @@ class LaunchTests(unittest.TestCase):
             (nodes / "b.failed").unlink()
             (nodes / "b.ready").touch()
             launch.wait_ready(nodes, shards, [Proc(), Proc()], timeout=1, poll=0.05)
-            self.assertFalse(launch.stop_all(out, nodes, shards, [Proc(), Proc()], timeout=1))
+            self.assertFalse(launch.stop_all(out, nodes, shards, [Proc(), Proc()], timeout=1, poll=0.05, settle=0.01))
             self.assertTrue((out / "STOP").exists())
             (nodes / "a.stopped").touch()
             (nodes / "b.stopped").touch()
-            self.assertTrue(launch.stop_all(out, nodes, shards, [Proc(), Proc()], timeout=1))
+            self.assertTrue(launch.stop_all(out, nodes, shards, [Proc(), Proc()], timeout=1, poll=0.05, settle=0.01))
+
+    def test_stop_succeeds_when_workers_hang_and_markers_are_late(self):
+        import threading
+
+        class Hung:
+            def __init__(self):
+                self.terminated = False
+
+            def poll(self):
+                return None
+
+            def wait(self, timeout):
+                time.sleep(min(timeout, 0.05))
+                raise subprocess.TimeoutExpired("pbsdsh", timeout)
+
+            def terminate(self):
+                self.terminated = True
+
+        shards = [{"host": "a"}, {"host": "b"}]
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            nodes = out / "nodes"
+            nodes.mkdir()
+            (nodes / "a.stopped").touch()
+            threading.Timer(0.3, lambda: (nodes / "b.stopped").touch()).start()  # a late marker
+            procs = [Hung(), Hung()]
+            self.assertTrue(launch.stop_all(out, nodes, shards, procs, timeout=5, poll=0.05, grace=0.1, settle=0.01))
+            record = json.loads((nodes / "stop_record.json").read_text())
+            self.assertEqual((record["ok"], record["missing"], record["workers_terminated"]), (True, [], [0, 1]))
+            self.assertIn("b", record["late"])
+            self.assertTrue(all(p.terminated for p in procs))
+            # a marker that never appears still fails, within the bounded timeout
+            (nodes / "b.stopped").unlink()
+            started = time.monotonic()
+            self.assertFalse(launch.stop_all(out, nodes, shards, [Hung(), Hung()], timeout=0.5, poll=0.05,
+                                             grace=0.1, settle=0.01))
+            self.assertLess(time.monotonic() - started, 3)
 
 
 class ConfigTests(unittest.TestCase):

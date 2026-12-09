@@ -670,3 +670,13 @@ independent validators `passed` (10,120,191 rows, 2,024 publications). Final cen
 bytes (before: 40,183,824,384 peak). PBS memory used 93.4 GiB of the 96 GB request (the earlier runs requested 192 GB).
 validation.json SHA-256 `3c63fd9d…3402`, independent-validation.json `183146f1…a8f`, ARTIFACTS.SHA256 `9fcdc537…bc7`.
 Engineering measurement (level E); it touches no Task 4.3 binary or result.
+
+## 9 December 2026, morning: author decisions recorded
+
+- **D-PG 26395824 admitted** under the dated stop-check admission note (protocol); not resubmitted. Launcher stop check
+  made robust (polls markers with fresh listings, settles, terminates hung pbsdsh workers, `nodes/stop_record.json`);
+  14 D-PG tests pass. All 25 D-PG main parts are now admissible.
+- **Page-leak 26407830** reported as a pass with the memory caveat: PBS peak 93.4 GiB of the 96 GiB request. Any rerun,
+  or use at 100M scale, needs a larger memory request, recorded as a deviation.
+- **A14.3 independent job 26413368**: submitted with 8 CPUs before the author's message set "4 CPUs, ≤ 12 h"; reduced
+  with `qalter` to 4 CPUs while still queued (96 GB, 12 h).

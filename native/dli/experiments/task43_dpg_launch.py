@@ -10,6 +10,7 @@
 """
 import argparse
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -48,18 +49,52 @@ def wait_ready(nodes_dir, shards, procs, timeout=READY_TIMEOUT, poll=5):
     raise TimeoutError("node servers not ready in time")
 
 
-def stop_all(out, nodes_dir, shards, procs, timeout=STOP_TIMEOUT):
+def stopped_hosts(nodes_dir):
+    """Hosts with a stop marker, from a fresh directory listing (no cached per-file attributes)."""
+    return {name[:-len(".stopped")] for name in os.listdir(nodes_dir) if name.endswith(".stopped")}
+
+
+def stop_all(out, nodes_dir, shards, procs, timeout=STOP_TIMEOUT, poll=5.0, grace=60.0, settle=2.0):
+    """Signal STOP and succeed once every node has recorded a clean stop (amended 9 December 2026).
+
+    The stop markers are polled with fresh directory listings until all are present or the bounded timeout passes,
+    then re-read once after a short settle. Success depends on the markers, not on the per-node worker processes:
+    a worker that does not exit within `grace` after every marker is present is terminated and recorded (26395824's
+    pbsdsh workers did not return although every server had stopped). The outcome, marker times and any late
+    marker or hung worker are written to nodes/stop_record.json.
+    """
     (out / "STOP").touch()
-    deadline = time.monotonic() + timeout
-    ok = True
-    for p in procs:
+    start = time.monotonic()
+    deadline = start + timeout
+    want = {s["host"] for s in shards}
+    seen = {}
+    while True:
+        for host in stopped_hosts(nodes_dir) & want:
+            seen.setdefault(host, round(time.monotonic() - start, 1))
+        if want <= set(seen) or time.monotonic() >= deadline:
+            break
+        if all(p.poll() is not None for p in procs) and not want <= set(seen):
+            time.sleep(settle)  # every worker exited: allow the storage view one settle, then decide
+            for host in stopped_hosts(nodes_dir) & want:
+                seen.setdefault(host, round(time.monotonic() - start, 1))
+            break
+        time.sleep(poll)
+    if not want <= set(seen):  # one more read after a short sync before declaring a missing marker
+        time.sleep(settle)
+        for host in stopped_hosts(nodes_dir) & want:
+            seen.setdefault(host, round(time.monotonic() - start, 1))
+    ok = want <= set(seen)
+    hung = []
+    end = time.monotonic() + (grace if ok else max(1.0, deadline - time.monotonic()))
+    for i, p in enumerate(procs):
         try:
-            p.wait(timeout=max(1, deadline - time.monotonic()))
+            p.wait(timeout=max(0.1, end - time.monotonic()))
         except subprocess.TimeoutExpired:
-            ok = False
-    for s in shards:
-        if not (nodes_dir / (s["host"] + ".stopped")).exists():
-            ok = False
+            hung.append(i)
+            p.terminate()
+    record = {"ok": ok, "stopped_after_seconds": seen, "missing": sorted(want - set(seen)),
+              "late": sorted(h for h, t in seen.items() if t > poll * 2), "workers_terminated": hung}
+    (nodes_dir / "stop_record.json").write_text(json.dumps(record, indent=1) + "\n")
     return ok
 
 

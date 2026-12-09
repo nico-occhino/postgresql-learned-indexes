@@ -304,6 +304,20 @@ runner. Windows are merged per (set, batch, query); each contributes only its ad
 carry `"batches": "lo:hi"`, half-open; `tools/task43_make_inputs.py`, `analyze_task43.py`). No arm, panel, grid, cap,
 gate, family or estimand changes.
 
+**D-PG stop-check admission — dated note, 9 December 2026 — AUTHOR DECIDED (before any D-PG analysis; as Qdrant
+A14.6).** A D-PG part whose driver completed every batch (`driver_complete.json`), whose gates passed and whose
+SHA256SUMS verify is admitted even if the job exited non-zero in the final server-stop check, provided every node
+recorded a clean stop. **26395824** (rerun of 26377809; HNSW, S = 4, queries 0–500; luna203, fobos6, adan20, adan26):
+`hnsw/driver_complete.json` present; gates pass (membership 84, independent global oracle 10,000, named plans 880,
+accounting 110,000); SHA256SUMS verifies; 110,000 rows (500 queries × 11 ef × 20 batches); STOP written 02:13:46 UTC
+on 9 December and the four `.stopped` markers at 02:13:48 (luna203), 02:14:41 (adan20), 02:14:44 (adan26) and
+02:14:45 (fobos6); the launcher waited for its per-node pbsdsh workers, which did not return, until its 1,800 s
+timeout and exited 1 at 02:43:54. **Admitted.** Not resubmitted. Engineering fix for later runs (`task43_dpg_launch.py`,
+9 December): the stop check polls the markers with fresh directory listings, re-reads them after a short settle,
+succeeds when every node has stopped, terminates workers that do not exit within a grace period, and records marker
+times, late markers and terminated workers in `nodes/stop_record.json`; tested locally (hung workers and a late
+marker succeed; a missing marker still fails within the bounded timeout).
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.
