@@ -18,6 +18,9 @@ DPG_PARTS = ([("dli_best", 1, q) for q in ("0-250", "250-500", "500-750", "750-1
              [("dli_best", s, f"{i * 125}-{i * 125 + 125}") for s in (2, 4) for i in range(8)] +
              [("hnsw", 1, "0-1000")] + [("hnsw", s, q) for s in (2, 4) for q in ("0-500", "500-1000")])
 DPG_FIRST_JOB = 26377786
+# Recorded reruns that replace a part (26377809 failed at start on zenon12; 26395824 admitted under the dated
+# stop-check note of 9 December 2026).
+DPG_REPLACED = {26377809: 26395824}
 MPG_BUILDS = {"e1": 26375533, "dli_best": 26375534, "ivfflat": 26375535, "hnsw": 26375536, "cli": 26375537,
               "ccli": 26375538}
 
@@ -137,7 +140,7 @@ def main():
                              "sha256sums_sha256": sha(d / "SHA256SUMS")})
     elif study == "dpg":
         for i, (arm, S, q) in enumerate(DPG_PARTS):
-            job = f"{DPG_FIRST_JOB + i}.pbs-m1.metacentrum.cz"
+            job = f"{DPG_REPLACED.get(DPG_FIRST_JOB + i, DPG_FIRST_JOB + i)}.pbs-m1.metacentrum.cz"
             d = one(a10, f"dpg-main-S{S}-{arm}-q{q}-{job}")
             add({"arm": arm, "S": S, "queries": q.replace("-", ":"), "job": job}, d)
     elif study == "mpg":

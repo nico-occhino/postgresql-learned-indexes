@@ -1,0 +1,26 @@
+#!/bin/bash
+#PBS -N task43-analyze
+#PBS -l select=1:ncpus=4:mem=96gb:scratch_ssd=10gb:cl_zenon=False
+#PBS -l walltime=12:00:00
+# Task 4.3 first analysis on MetaCentrum: build the input list, then analyze_task43.py.
+#   qsub -v IN=<stage>,ROOT=<research root>,STUDY=dpg|fpg|mpg task43_analyze.pbs
+set -eo pipefail
+: "${IN:?stage}" "${ROOT:?research root}" "${STUDY:?dpg|fpg|mpg}" "${PBS_JOBID:?}"
+cd "$IN"
+test "$PBS_O_WORKDIR" -ef "$IN"
+sha256sum -c inputs.sha256
+out="$ROOT/a10-20261202/task43-analysis-$STUDY-$(cut -c1-12 source_commit.txt)-$PBS_JOBID"
+mkdir "$out"
+exec > >(tee "$out/job.log") 2>&1
+source "$ROOT/development-search-timeout-24900597-20261026/sisap23-build-environment-v1.sh"
+sisap23_export_build_environment
+PY="$SISAP23_PYTHON_ENV/bin/python"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+"$PY" -c "import sys, numpy; print(sys.version.split()[0], 'numpy', numpy.__version__)" | tee "$out/toolchain.txt"
+"$PY" -I tools/task43_make_inputs.py "$STUDY" "$ROOT/a10-20261202" "$out/${STUDY}_inputs.json"
+"$PY" -c "import json,sys; o=json.load(open(sys.argv[1])); sys.exit(0 if o['complete'] else 3)" "$out/${STUDY}_inputs.json" \
+  || { echo "input list not complete"; exit 3; }
+"$PY" -I native/dli/experiments/analyze_task43.py "$STUDY" --root "$ROOT" --inputs "$out/${STUDY}_inputs.json" \
+  --output "$out/$(echo "$STUDY" | tr a-z A-Z).json"
+(cd "$out" && sha256sum *.json > OUTPUT_SHA256SUMS)
+echo "END rc=0 $(date -u +%FT%TZ)"
