@@ -646,3 +646,27 @@ least two of their own batches) or, with fewer, from its cell's fit: **50 within
 the window projects to about 24.4 h and will be cut near batch 19–20. It is the cell's only remaining window, so
 nothing remains to re-split before it; it is recovered at its cut and its remainder resumed (never extended). Cause
 of the 2× slower batch (node or batch) not determined.
+- Recovered 07:13 UTC 9 Dec: **26378972** (W1 C-CLI `test_ind_1`) batches 0–7, 8 excluded; **26378973** (W1 C-CLI
+  `test_ind_0.3`) 0–7, 8 excluded; **26378976** (W1 C-CLI `test_ind_0.01`) 0–6, 7 excluded; **26378978** (W1 C-CLI
+  `test_cor_0.1`) 0–6, 7 excluded. Every wave-1 window has now ended: 47 complete, 18 cut at walltime (all recovered),
+  9 gate-stopped (all resumed), 4 of them aged out of PBS history.
+
+## F-PG continuation 3 submitted, 9 December 2026 (07:17 UTC; re-plan approved)
+
+Plan regenerated from wave 1's final state (`fpg-primary-plan/w1status-20261209T0717.json`,
+`replan-20261209T0717.json`): 285 jobs, 3,345 node-hours for all cells; the 39 cells not already covered by
+continuations 1 and 2 (the cut cells and the cells whose wave-1 window finished after the 13:24 plan) need **219 jobs,
+2,586 projected node-hours, longest window 16.0 h**. The 9 cells whose wave-1 jobs aged out of PBS history are all
+covered by continuation 1 (checked). **Submitted: 26413146–26413365** (219 jobs; 8 CPUs, 96 GB, 100 GB SSD, 24 h,
+`cl_zenon=False`) from stage `fpg-primary-74f4330`; list `fpg-primary-cont3-submissions.tsv`.
+
+## Page-leak re-measurement at 10M: PASS, 9 December 2026
+
+**26407830** (rerun of 26399688; branch `engineering/page-leak-remeasure-20261208` `778b276`, fix binary
+`942be0a8…`, allocator recycle-drained) exit 0 in 2 h 42 min; COMPLETE written; ARTIFACTS.SHA256 verified; driver and
+independent validators `passed` (10,120,191 rows, 2,024 publications). Final census (generation 2,025):
+**unclassified unreachable pages 0** (pass criterion; before the fix 2,039,405), fallback 1,002 protected, main pages
+3,138,110 (before: 4,905,252), reusable 1,107,663, active postings 2,028,519, pending retired 0; index 25,707,397,120
+bytes (before: 40,183,824,384 peak). PBS memory used 93.4 GiB of the 96 GB request (the earlier runs requested 192 GB).
+validation.json SHA-256 `3c63fd9d…3402`, independent-validation.json `183146f1…a8f`, ARTIFACTS.SHA256 `9fcdc537…bc7`.
+Engineering measurement (level E); it touches no Task 4.3 binary or result.
