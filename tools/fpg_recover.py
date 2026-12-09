@@ -5,8 +5,9 @@
 For a finished PBS job whose window directory has no SHA256SUMS (killed before the job script hashed its outputs):
 a batch is **complete** when the runner wrote its evaluated `runtime.jsonl` line, which it writes only after every row
 of that batch (rows are flushed one by one); a batch with rows but no runtime line is **half-written and excluded**.
-Writes SHA256SUMS over every file (as the job script would have) and RECOVERY.json with the admitted batches. Refuses
-a directory that already has SHA256SUMS or RECOVERY.json, or a job that is still running.
+Writes SHA256SUMS over every file (as the job script would have) and RECOVERY.json with the admitted batches. If the job
+script already wrote SHA256SUMS before PBS ended it, that manifest is verified and kept (RECOVERY.json records this).
+Refuses a directory that already has RECOVERY.json, or a job that is still running.
 """
 import hashlib
 import json
@@ -25,8 +26,14 @@ def sha(path):
 
 def main():
     d, job = Path(sys.argv[1]).resolve(), sys.argv[2]
-    if (d / "SHA256SUMS").exists() or (d / "RECOVERY.json").exists():
-        raise SystemExit("already sealed or recovered")
+    if (d / "RECOVERY.json").exists():
+        raise SystemExit("already recovered")
+    job_sums = (d / "SHA256SUMS").exists()
+    if job_sums:  # the job script hashed its outputs before PBS ended it: keep and verify that manifest
+        for line in (d / "SHA256SUMS").read_text().splitlines():
+            digest, name = line.split(maxsplit=1)
+            if sha(d / name.strip().removeprefix("./")) != digest:
+                raise SystemExit("job-written SHA256SUMS does not verify: " + name)
     state = subprocess.run(["qstat", "-x", "-f", job], capture_output=True, text=True).stdout
     if "job_state = F" not in state:
         raise SystemExit("job is not finished")
@@ -40,10 +47,12 @@ def main():
     if complete != list(range(complete[0], complete[0] + len(complete))) if complete else False:
         raise SystemExit("completed batches are not contiguous")
     record = {"kind": "walltime", "job": job, "admitted_batches": complete, "excluded_half_written": half,
-              "rule": "a batch is admitted iff its evaluated runtime.jsonl line exists"}
+              "rule": "a batch is admitted iff its evaluated runtime.jsonl line exists",
+              "sha256sums": "written by the job (kept, verified)" if job_sums else "post-hoc"}
     (d / "RECOVERY.json").write_text(json.dumps(record, indent=1) + "\n")
-    files = sorted(p for p in d.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
-    (d / "SHA256SUMS").write_text("".join(f"{sha(p)}  ./{p.relative_to(d)}\n" for p in files))
+    if not job_sums:
+        files = sorted(p for p in d.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
+        (d / "SHA256SUMS").write_text("".join(f"{sha(p)}  ./{p.relative_to(d)}\n" for p in files))
     print(json.dumps(record))
 
 

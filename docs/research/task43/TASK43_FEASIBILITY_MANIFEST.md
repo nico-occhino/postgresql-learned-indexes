@@ -616,3 +616,6 @@ MetaCentrum support (not sent): `task43/METACENTRUM_SUPPORT_DRAFT_2026-12-09.md`
 - **26378922** (W1 DLI-best `test_ind_0.1`, b0–20): batches 0–13 admitted, 14 excluded.
 - **26378944** (W2 HNSW `test_ind_0.03`, b0–17), recovered 00:50 UTC 9 Dec: batches 0–15 admitted, 16 excluded.
 - **26378945** (W2 HNSW `test_ind_0.01`, b0–7), recovered 00:50 UTC 9 Dec: batches 0–6 admitted, 7 excluded.
+- **26378948** (W1 IVFFlat `test_ind_0.1`, b0–18), recovered 01:50 UTC 9 Dec: batches 0–16 admitted, 17 excluded. Its
+  job script had already written SHA256SUMS when PBS ended it (exit −29), so `fpg_recover.py` now verifies and keeps a
+  job-written manifest and only adds RECOVERY.json (SHA-256 `5b6eb535…99ca`, which records "written by the job").
