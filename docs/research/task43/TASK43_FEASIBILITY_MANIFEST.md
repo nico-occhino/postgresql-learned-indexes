@@ -705,3 +705,26 @@ Job 26415851 exit 0 (5 min 48 s): input list complete (25 of 25 parts admitted),
 D-PG; the 6 S = 8 rows "not run" by design). Input-list SHA-256 `7eeb42fa…1b09`, output `8d9e4bbb…7d6f`, in
 `$ROOT/a10-20261202/task43-analysis-dpg-43837e259613-26415851.pbs-m1.metacentrum.cz/`; both in the cross-check request
 before the Qdrant side opens them. No D-PG number is reported before the independent analyzer agrees.
+
+## D-PG independent check AGREES; placement deviation found in the latency rows, 9 December 2026
+
+**Agreement (Qdrant side, 9 December):** its independent output `t43-independent-qdrant/DPG_independent.json`
+(SHA-256 `9a895284…0ced`) was committed before it opened `DPG.json` (`8d9e4bbb…7d6f`); 18 comparisons, 618 values,
+0 disagreements at 1e-9, identical decisions. It adapted to this side's input format under its own dated note (`dir`,
+query ranges, per-file admission against `sha256sums_sha256`).
+
+**Finding (raised by the Qdrant side, investigated here):** five latency comparisons have R outside their own 95%
+interval — DLI-best S=2/S=1 (3.677 [3.692, 4.010]), HNSW S=2/S=1 (26.675 [9.674, 20.789]), DLI-best/HNSW at S=2
+(1.388 [1.882, 4.031]), HNSW S=4/S=1 (47.316 [26.560, 40.217]), DLI-best/HNSW at S=4 (0.886 [1.041, 1.574]); work
+rows are unaffected. **Cause:** query-range parts of one (arm, S) ran on different node sets, and those node sets span
+several clusters and sites, against the protocol's "require all allocated nodes to be in one AMD cluster" (the job
+script requested `cpu_vendor=amd` with `place=scatter` but no cluster constraint, so the requirement was not enforced).
+HNSW per-query client latency at the first grid point differs by part: S = 2, queries 0–500 on hildor1+hildor2
+2.47–2.56 ms median against queries 500–1000 on haldan11+halmir24 38.5–39.4 ms; S = 4, 0–500 on
+luna203+fobos6+adan20+adan26 23.5–23.7 ms against 500–1000 on zenon54+farin4+haldan1+haldan14 68.5–69.5 ms
+(batches 5, 10, 20). Most DLI-best S = 4 parts also mix two or three clusters. The per-batch latency is then a median of
+a mixture of host-dependent distributions, which resampling moves between the modes; the latency comparisons measure
+placement as much as the index. **Work comparisons count scored vectors and are not affected.** Decision for the author
+before any D-PG latency row is reported: report the 9 run latency rows as not interpretable (placement deviation, a
+stated limitation) with the work rows as the D-PG result, or rerun the D-PG parts with every node of a job in one
+cluster (a single-cluster select), as a recorded rerun under a dated note.
