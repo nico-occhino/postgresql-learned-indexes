@@ -761,3 +761,13 @@ be covered by admitted windows whose query ranges tile one range from 0, with no
 computed, output not kept):** 148 windows admitted (complete, walltime-recovered 18, gate-stopped 9), 216 not yet
 admitted (running or queued), 1 replaced; **40 of 78 cells fully covered, no overlap, no query-range gap; the only
 problem is batches not yet run**. The real list is built when the last window ends.
+
+## Per-node timing check, 9 December 2026 (16:50 UTC)
+
+Status `fpg-primary-plan/w1status-20261209T1650.json` (continuations 1 and 3). 150 windows running; 134 of them
+(recent continuation-3 starts) have not yet finished their prefix replay, so they have no evaluated batch to project
+from. Of the 16 with measured batches, projected by elapsed walltime + remaining batches × the largest of the last
+three measured batch times, **only 26400022 (W2 C-CLI ind_0.01 b7–20, adan33) passes 22 h: 17.8 h used, batch 16
+done, 24.1 h projected**, as at the previous check; it will be cut at 24 h, recovered and its remainder resumed. Account:
+152 running, 91 queued, 1 held (a Qdrant A13 pilot). Qdrant's A13 pilots: E1 and CLI finished, DLI-best and C-CLI
+running; not starved.
