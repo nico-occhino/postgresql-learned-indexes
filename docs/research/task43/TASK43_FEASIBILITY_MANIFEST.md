@@ -749,3 +749,15 @@ its window at the gate, as in wave 1.
 - **Before any latency is used:** `tools/dpg_rerun_check.py` compares every rerun part's per-query `scored_total` and
   `recall30_g1` with the original part's (exit 1 on any difference) and reports each part's hosts, clusters and median
   `shard_client_ns − shard_server_ns` per shard. Fallback date: 2 January 2027.
+
+## F-PG input list ready for the remainder; admission dry run, 9 December 2026 (~16:00 UTC)
+
+`tools/task43_make_inputs.py fpg` now reads every `fpg-primary-*-submissions.tsv` (wave 1, continuations 1–3, resumes,
+reruns), admits each window's completed batch prefix (complete, walltime-recovered, or gate-stopped before the stop),
+lists the one window replaced by a recorded rerun (`FPG_REPLACED = {26400002: 26408827}`; the gate-stopped and cut
+windows are not replaced) and checks **coverage**: in each of the 78 cells (workload, arm, sets) every batch 0–20 must
+be covered by admitted windows whose query ranges tile one range from 0, with no gap or overlap. The list is
+`complete` only when nothing blocking is missing and coverage has no problem. **Dry run (admission only, no statistic
+computed, output not kept):** 148 windows admitted (complete, walltime-recovered 18, gate-stopped 9), 216 not yet
+admitted (running or queued), 1 replaced; **40 of 78 cells fully covered, no overlap, no query-range gap; the only
+problem is batches not yet run**. The real list is built when the last window ends.

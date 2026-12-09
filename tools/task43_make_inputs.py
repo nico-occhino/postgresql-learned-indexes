@@ -1,6 +1,6 @@
 """Build the Task 4.3 input lists (one entry per window or part) for both analyzers.
 
-    python3 -I task43_make_inputs.py fpg A10_DIR OUTPUT.json        (all windows listed in fpg-primary-wave*-submissions.tsv)
+    python3 -I task43_make_inputs.py fpg A10_DIR OUTPUT.json        (all windows of every fpg-primary-*-submissions.tsv: waves, continuations, resumes, reruns)
     python3 -I task43_make_inputs.py dpg A10_DIR OUTPUT.json        (the 25 D-PG main parts)
     python3 -I task43_make_inputs.py mpg A10_DIR OUTPUT.json        (the six 1M builds; capped evaluations once they exist)
 
@@ -85,6 +85,50 @@ def one(a10, pattern):
     return hits[0] if len(hits) == 1 else None
 
 
+FPG_BATCHES = range(0, 21)
+# Recorded F-PG reruns that replace a window that failed at start (manifest): 26400002 (zenon12) -> 26408827.
+# Gate-stopped and walltime-cut windows are not replaced: their completed prefix is admitted and a resume covers the rest.
+FPG_REPLACED = {26400002: 26408827}
+
+
+def fpg_coverage(runs, planned=()):
+    """Per cell (workload, arm, sets), every batch 0..20 must be covered by admitted windows whose query ranges tile
+    one range from 0 with no gap or overlap (a window of all queries covers it alone)."""
+    cells, problems = {tuple(c): {} for c in planned}, []
+    for r in runs:
+        lo, hi = map(int, r["batches"].split(":"))
+        key = (r["workload"], r["arm"], "+".join(r["sets"]))
+        for b in range(lo, hi):
+            cells.setdefault(key, {}).setdefault(b, []).append(r["queries"])
+    for key, by_batch in sorted(cells.items()):
+        ends = set()
+        for b in FPG_BATCHES:
+            qs = by_batch.get(b, [])
+            if not qs:
+                problems.append({"cell": list(key), "batch": b, "problem": "not covered"})
+            elif "all" in qs:
+                if len(qs) > 1:
+                    problems.append({"cell": list(key), "batch": b, "problem": "covered twice", "queries": qs})
+                ends.add("all")
+            else:
+                spans = sorted(tuple(map(int, q.split(":"))) for q in qs)
+                at = 0
+                for a, z in spans:
+                    if a != at:
+                        problems.append({"cell": list(key), "batch": b, "problem": "query gap or overlap",
+                                         "queries": qs})
+                        break
+                    at = z
+                ends.add(at)
+        if len(ends) > 1:
+            problems.append({"cell": list(key), "problem": "query ranges end differently across batches",
+                             "ends": sorted(map(str, ends))})
+        extra = sorted(set(by_batch) - set(FPG_BATCHES))
+        if extra:
+            problems.append({"cell": list(key), "problem": "batches outside 0..20", "batches": extra})
+    return {"cells": len(cells), "problems": problems}
+
+
 def main():
     study, a10, output = sys.argv[1], Path(sys.argv[2]).resolve(), Path(sys.argv[3])
     root = a10.parent
@@ -121,13 +165,19 @@ def main():
         return f"{first}:{evaluated[-1] + 1}", kind
 
     if study == "fpg":
-        for tsv in sorted(a10.glob("fpg-primary-wave*-submissions.tsv")):
+        replaced = {str(j) for j in FPG_REPLACED}
+        for tsv in sorted(a10.glob("fpg-primary-*-submissions.tsv")):
             for line in tsv.read_text().splitlines():
                 job, wl, arm, sets, first, last, q = line.split("\t")
                 q = "" if q == "-" else q
                 d = one(a10, f"fpg-primary-{wl}-{arm}-{sets}-b{first}-{last}{'-q' + q if q else ''}-{job}")
                 entry = {"workload": wl, "arm": arm, "sets": sets.split("+"), "first": int(first), "last": int(last),
                          "queries": q.replace("-", ":") if q else "all", "job": job}
+                entry["list"] = tsv.name
+                if job.split(".")[0] in replaced:
+                    missing.append({**entry, "reason": f"replaced by recorded rerun {FPG_REPLACED[int(job.split('.')[0])]}",
+                                    "replaced": True})
+                    continue
                 span, kind = fpg_batches(d, int(first), int(last))
                 if span is None:
                     missing.append({**entry, "reason": kind})
@@ -165,7 +215,11 @@ def main():
              evals.append({**entry, "dir": rel(d, root), "sha256sums_sha256": sha(d / "SHA256SUMS")}))
     else:
         raise SystemExit("study must be fpg, dpg or mpg")
-    out = {"study": study, "complete": not missing, "not_admitted": missing}
+    blocking = [m for m in missing if not m.get("replaced")]
+    out = {"study": study, "complete": not blocking, "not_admitted": missing}
+    if study == "fpg":
+        out["coverage"] = fpg_coverage(runs, {(m["workload"], m["arm"], "+".join(m["sets"])) for m in missing})
+        out["complete"] = not blocking and not out["coverage"]["problems"]
     out.update({"builds": runs, "base": base, "evals": evals} if study == "mpg" else {"runs": runs})
     with output.open("x") as f:
         json.dump(out, f, indent=1)
