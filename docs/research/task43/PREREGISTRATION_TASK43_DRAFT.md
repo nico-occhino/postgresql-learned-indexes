@@ -318,6 +318,24 @@ succeeds when every node has stopped, terminates workers that do not exit within
 times, late markers and terminated workers in `nodes/stop_record.json`; tested locally (hung workers and a late
 marker succeed; a missing marker still fails within the bounded timeout).
 
+**D-PG single-cluster rerun — dated note, 9 December 2026 — AUTHOR DECIDED (before any rerun data).** The independent
+check of D-PG agreed (18 comparisons, 618 values, identical decisions), but its latency rows are confounded: parts of
+one (arm, S) ran on node sets spanning several clusters and sites, against this protocol's "require all allocated nodes
+to be in one AMD cluster" (the job requested `cpu_vendor=amd` and `place=scatter` without a cluster constraint), so
+per-query client latency carried inter-cluster round trips (manifest, 9 December). **Rerun:** all 25 D-PG main parts
+(originals 26377786–26377810, with 26395824 for 26377809) are rerun from the same stage (`dpg-main-d221716`, source
+`d221716`) with the same arms, S, query ranges, plan, grids, resources and estimator; **the only change is placement:
+every node of a part (coordinator and shards) in one cluster**, by a PBS constraint verified first with a short test
+job. Each part's hosts and cluster are recorded. **Check before any latency is used:** per-query `scored_total` and
+`recall30_g1` of every rerun part must equal the original part's exactly (work is deterministic); any difference stops
+the rerun and returns to the author. The median `shard_client_ns − shard_server_ns` per shard per part is reported
+(expected about 1–2 ms). **Reporting:** the 6 work cells stay as agreed from the originals (the rerun only confirms
+them); the 6 latency cells come from the rerun; same estimator, family size 18, S = 8 "not run"; a new `dpg_inputs.json`
+with hashes for the independent check. **Fallback:** if the rerun is not complete and cross-checked by 2 January 2027,
+the work cells stay as agreed and the latency cells are reported as computed from the originals, with the
+inter-cluster stall as a stated limitation and Qdrant's per-part diagnostic table
+(`pg_task43_independent/DPG_LATENCY_DIAGNOSTIC_2026-12-09.md`).
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.
