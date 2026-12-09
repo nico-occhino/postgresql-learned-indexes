@@ -614,3 +614,5 @@ MetaCentrum support (not sent): `task43/METACENTRUM_SUPPORT_DRAFT_2026-12-09.md`
 `fpg-primary-plan/handled-failures.txt`). Recovered with `tools/fpg_recover.py` at 23:53 UTC:
 - **26378921** (W1 DLI-best `test_ind_0.3`, b0–20): batches 0–18 admitted, 19 half-written and excluded.
 - **26378922** (W1 DLI-best `test_ind_0.1`, b0–20): batches 0–13 admitted, 14 excluded.
+- **26378944** (W2 HNSW `test_ind_0.03`, b0–17), recovered 00:50 UTC 9 Dec: batches 0–15 admitted, 16 excluded.
+- **26378945** (W2 HNSW `test_ind_0.01`, b0–7), recovered 00:50 UTC 9 Dec: batches 0–6 admitted, 7 excluded.
