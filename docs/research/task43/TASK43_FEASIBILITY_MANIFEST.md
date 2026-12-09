@@ -688,3 +688,13 @@ All 25 D-PG main parts are admissible (26377809 replaced by its admitted rerun 2
 `tools/task43_make_inputs.py` (stops if not complete) and runs `analyze_task43.py dpg`; stage
 `task43-analysis-stage-43837e2`. Its input-list and output hashes go into the cross-check request before the Qdrant
 side opens them.
+
+## 9 December 2026, afternoon: author decisions recorded
+
+- **A14.3 released** after the independent agreement (Qdrant `RESULTS_A14_3_DISTRIBUTED_CLI.md`, `5b0770b90`).
+- **Merge policy:** no rebase ever; no merge of `engineering/merge-prep-20261209` and no upstream update before the
+  results freeze; stay on PostgreSQL 18.6 / pgvector 0.8.7 (`f37c13f`). Task 4.3 stays on the unchanged build.
+- **Cross-check order:** M-PG now (input list and output hashes in the request), D-PG when 26415851 ends, F-PG after the
+  remainder ends; the Qdrant side's output is opened only after it has committed its own hash.
+- **A13 queue:** if the scheduler keeps starting these 8-CPU jobs ahead of Qdrant's 16-CPU A13 pilots for more than
+  about a day, tell the author (holding some of these jobs only on his say-so).

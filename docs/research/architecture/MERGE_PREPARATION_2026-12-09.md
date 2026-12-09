@@ -1,6 +1,8 @@
 # Post-freeze merge preparation — 9 December 2026
 
-**Status: prepared and tested locally; not merged into the research branch.** The Task 4.3 runtime, stages and jobs
+**Status: prepared and tested locally; not merged into the research branch.** Author's policy (9 December): no rebase
+ever; no merge into the research branch or `master` and no upstream update before the results freeze (about 10
+January); stay on PostgreSQL 18.6 and pgvector 0.8.7 (`f37c13f`). The Task 4.3 runtime, stages and jobs
 are unchanged. The merge into `research/cli-postgresql-20261128` happens after the Task 4.3 results freeze.
 
 ## What was merged (branch `engineering/merge-prep-20261209`, from research `43837e2`)

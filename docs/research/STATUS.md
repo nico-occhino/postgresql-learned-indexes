@@ -29,8 +29,8 @@ Newest checkpoint first; every section below the first is dated history. The doc
 runtime does not contain the fix ([result](architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md)).
 
 **Cross-checks of Qdrant results.** A14.1, A14.2 and A14.4 agree ([a14_independent/README.md](a14_independent/README.md));
-A14.3: Qdrant's analysis is out; the independent job 26413368 runs on its 41-run input list, and its output hash is
-committed before Qdrant's output is opened. The independent A13 (100M) analyzer is written and its hash committed before any
+A14.3: **agreed and released** (independent job 26413368: 16 rows, 720 values ≤ 4.0e-14, every decision identical;
+Qdrant's `RESULTS_A14_3_DISTRIBUTED_CLI.md` at `5b0770b90`). The independent A13 (100M) analyzer is written and its hash committed before any
 A13 output ([a13_independent/README.md](a13_independent/README.md)); its run needs the author's go.
 
 **Local regression, 7 December 2026 (research branch at `5c343af`).** Python: `tests/` 238 passed (13 skipped);
@@ -44,8 +44,12 @@ PostgreSQL's scale evidence is its 10.12M studies. PostgreSQL's role in A13 is t
 ([a13_independent](a13_independent/README.md)), run when Qdrant's A13 outputs exist.
 
 **Open engineering.**
-- **Drained-buffer page leak:** fixed and measured on the engineering branch (above); merge into the research branch
-  after the Task 4.3 results freeze, with the rollback, crash and fault-injection suites rerun.
+- **Merge policy (author, 9 December 2026):** no rebase, ever (job provenance cites exact commits); no merge of
+  `engineering/merge-prep-20261209` into the research branch or `master`, and no upstream update, before the results
+  freeze (about 10 January). Upstream stays PostgreSQL 18.6 and pgvector 0.8.7 (`f37c13f`); PostgreSQL 18.7 and
+  pgvector 1.0.0 are future work (pgvector 1.0 likely breaks the overlay, which clones IVFFlat internals). The
+  merge preparation (page-leak fix, planner, worker) is tested locally
+  ([MERGE_PREPARATION](architecture/MERGE_PREPARATION_2026-12-09.md)); Task 4.3 stays on the unchanged research build.
 - **Planner:** the default PostgreSQL planner does not choose the DLI index by itself; experiments force the named index
   plan and audit it (named-plan audits in every run). Planner work is on `engineering/dli-planner-20261124` (578cf16), not
   merged into the research branch.
