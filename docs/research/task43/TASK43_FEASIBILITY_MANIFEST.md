@@ -725,6 +725,6 @@ luna203+fobos6+adan20+adan26 23.5–23.7 ms against 500–1000 on zenon54+farin4
 (batches 5, 10, 20). Most DLI-best S = 4 parts also mix two or three clusters. The per-batch latency is then a median of
 a mixture of host-dependent distributions, which resampling moves between the modes; the latency comparisons measure
 placement as much as the index. **Work comparisons count scored vectors and are not affected.** Decision for the author
-before any D-PG latency row is reported: report the 9 run latency rows as not interpretable (placement deviation, a
+before any D-PG latency row is reported: report the 6 run latency rows as not interpretable (placement deviation, a
 stated limitation) with the work rows as the D-PG result, or rerun the D-PG parts with every node of a job in one
 cluster (a single-cluster select), as a recorded rerun under a dated note.
