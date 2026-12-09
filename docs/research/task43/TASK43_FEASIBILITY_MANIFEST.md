@@ -728,3 +728,11 @@ placement as much as the index. **Work comparisons count scored vectors and are 
 before any D-PG latency row is reported: report the 6 run latency rows as not interpretable (placement deviation, a
 stated limitation) with the work rows as the D-PG result, or rerun the D-PG parts with every node of a job in one
 cluster (a single-cluster select), as a recorded rerun under a dated note.
+
+## Delete-cleanup fix: evidence from the cluster, 9 December 2026 (13:15 UTC)
+
+Across the 15 completed W2 continuation and resume windows on the fixed runner (including both resumes of 26378980,
+26406184–85, exit 0), 290 delete batches recorded a cleanup ledger: in **24 batches (8%) the ordinary VACUUM left
+postings of deleted rows** (1,484 in total), **one recorded retry removed them every time**, and **no batch stayed
+unresolved**; the membership gate passed in every batch. Without the retry each of those 24 batches would have stopped
+its window at the gate, as in wave 1.
