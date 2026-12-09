@@ -34,3 +34,9 @@ of build 26336463, source build with server headers) instead, with the rest of t
 - Pin a PostgreSQL 18.x package source again (or switch `run_wsl.sh` to the sealed runtime), so the native suite runs
   without the local variant.
 - Run the two suites above, file the ten documents, and show the planner choosing the DLI index unforced.
+
+**Update, 9 December 2026 (afternoon).** `native/lmi/tests/run_wsl.sh` on `engineering/merge-prep-20261209` (`9ddd7f3`)
+now accepts `PG_RUNTIME=<unpacked sealed runtime of build 26336463>` instead of the pinned Ubuntu 18.6 packages, which
+left the archive; it refuses any server that is not 18.6. The learned suite on the merged tree passes in this mode
+(41 PASS, exit 0), so the merge preparation stays testable without a local variant script. Still no merge into the
+research branch and no upstream update before the freeze.
