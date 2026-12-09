@@ -71,7 +71,7 @@ to `docs/research/`.
 | A10.1 (filtering), A10.2 (memory table), A10.3 (distribution) | [A10 review](independent_checks/A10_INDEPENDENT_REVIEW_2026-12-04.md); [A10.3 readiness](independent_checks/A10_3_INDEPENDENT_READINESS_2026-12-06.md) | A10.1: all 65 R values and intervals and all 55 confirmatory decisions agree (≤ 3.7e-14); 20 Bonferroni endpoints of the descriptive correlated rows differ (family level, no decision); A10.3: agree |
 | A11, A12, C1 | [A11 review](independent_checks/A11_INDEPENDENT_REVIEW_2026-12-05.md); [A12 review](independent_checks/A12_INDEPENDENT_REVIEW_2026-12-04.md); [C1/A12](independent_checks/C1_A12_INDEPENDENT_2026-12-05.md) | A11: agree. A12: the first check failed on an exact-0.90 boundary, which this side found (the C1 correction); after C1: agree |
 | A14.1, A14.2, A14.4 | [A14 independent](a14_independent/README.md) | agreed (A14.2 after the author's percentile decision) |
-| A14.3 | the same | independent job 26413368 running on Qdrant's 41-run list; comparison after its hash is committed |
+| A14.3 | the same | agreed: 16 rows, 720 values (≤ 4.0e-14), 688 labels and every decision identical |
 | A13 (100M) | [A13 independent](a13_independent/README.md) | analyzer hash committed before any output; run pending |
 
 ## 7. Not yet claimable, and stated limits

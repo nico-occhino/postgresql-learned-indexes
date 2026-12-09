@@ -680,3 +680,11 @@ Engineering measurement (level E); it touches no Task 4.3 binary or result.
   or use at 100M scale, needs a larger memory request, recorded as a deviation.
 - **A14.3 independent job 26413368**: submitted with 8 CPUs before the author's message set "4 CPUs, ≤ 12 h"; reduced
   with `qalter` to 4 CPUs while still queued (96 GB, 12 h).
+
+## D-PG first analysis submitted, 9 December 2026
+
+All 25 D-PG main parts are admissible (26377809 replaced by its admitted rerun 26395824). Job **26415851**
+(`tools/task43_analyze.pbs`, STUDY=dpg; 4 CPUs, 96 GB, 12 h, zenon excluded): builds the input list with
+`tools/task43_make_inputs.py` (stops if not complete) and runs `analyze_task43.py dpg`; stage
+`task43-analysis-stage-43837e2`. Its input-list and output hashes go into the cross-check request before the Qdrant
+side opens them.
