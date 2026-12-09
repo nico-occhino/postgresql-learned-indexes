@@ -139,5 +139,9 @@ Each final list's SHA-256 is added here.
 | M-PG | `$A10/task43-analysis-mpg/mpg_inputs.json` `510f7f946b2a4e7d5d1cecbd2e61df6b4078c6a1d2537c7708184feb7468e3c5` (complete: 6 builds, 6 full-memory B runs, 18 capped evaluations) | `$A10/task43-analysis-mpg/MPG.json` `b64713bdd93cdb1646a46d08b8c8d60c8bb46928a061b8e24301c8954269c713` (analyzer `analyze_task43.py` `7d0057e5…b649`, input builder `task43_make_inputs.py` `83c8603d…5c59`) |
 | D-PG | `$A10/task43-analysis-dpg-43837e259613-26415851.pbs-m1.metacentrum.cz/dpg_inputs.json` `7eeb42fab0a0f6cc0b16aa82b8a00f7f8212cf7214f36d0511d00b2414d61b09` (complete: 25 parts; 26377809 replaced by its admitted rerun 26395824) | same directory, `DPG.json` `8d9e4bbbfd0cddf120f7dfb0bbf71177e3c45c2f04e068deda109952701c7d6f` (job 26415851) |
 
+**M-PG: AGREED (9 December 2026).** Qdrant's independent output `475a1020620af22129c477cfd5c228da20f672e36607cca9657d24baaf5a8e4a`
+(committed `5649bb2f7` before opening `MPG.json`), 859 values, 0 disagreements at 1e-9. **D-PG work cells: AGREED**
+(618 values, identical decisions); latency cells wait for the single-cluster rerun.
+
 ## Report back
 For each family: AGREE or DISAGREE, the number of values checked, the maximum relative difference, and every mismatch.
