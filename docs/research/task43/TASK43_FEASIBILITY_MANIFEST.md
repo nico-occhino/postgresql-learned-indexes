@@ -636,3 +636,13 @@ written at 02:13:46 UTC and all four nodes wrote their `.stopped` markers by 02:
 launcher did not see them and waited its 1,800 s stop timeout (END 02:43:54 UTC). The cause is presumably delayed
 shared-storage visibility on the head node (inference, not proven). No rerun is submitted; whether this part is
 admitted (as Qdrant admitted runs that failed only after their data were complete, A14.6) is the author's decision.
+
+## F-PG per-node timing check, 9 December 2026 (02:55 UTC; author's guard on the straight-line fit)
+
+51 running continuation, resume and rerun windows, each projected from its own measured per-batch times (26 with at
+least two of their own batches) or, with fewer, from its cell's fit: **50 within 22 h; one flagged.** **26400022**
+(W2 C-CLI `test_ind_0.01`, b7–20, on adan33): replay of batches 0–6 took about 1,600 s, its first evaluated batch
+(7) 6,166 s, against 2,624–3,352 s per batch in wave-1 window 26378984 on the same 100K-live W2 cell; at that pace
+the window projects to about 24.4 h and will be cut near batch 19–20. It is the cell's only remaining window, so
+nothing remains to re-split before it; it is recovered at its cut and its remainder resumed (never extended). Cause
+of the 2× slower batch (node or batch) not determined.
