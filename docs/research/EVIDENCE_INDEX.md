@@ -1,6 +1,6 @@
 # Evidence index (PostgreSQL): what the thesis may claim, and where the evidence is
 
-**As of 7 December 2026.** One line per claim: the claim in short, the document that reports it, the protocol it was
+**As of 9 December 2026.** One line per claim: the claim in short, the document that reports it, the protocol it was
 run under, and how it was verified. Numbers are copied from the cited documents, which govern. This file mirrors
 Qdrant's `research/EVIDENCE_INDEX.md` so that the thesis has one map per engine; it adds no result. Paths are relative
 to `docs/research/`.
@@ -21,7 +21,7 @@ to `docs/research/`.
 | A trained DLI-best publication survives an immediate stop (generation 2, exact top-30 after restart), on a disposable 6,000-vector fixture | [trained publication gate](task43/fpg/TASK43_TRAINED_PUBLICATION_GATE_2026-12-06.md) | that gate | E (local fixture only) |
 | Routers are importable across engines: exported LMI1 payloads, live IDs and publication hashes checked (Q4) | [router export](shared_questions/Q4_ROUTER_EXPORT.md) | Q4 | E |
 | **Planner:** on the research branch (the Task 4.3 build) DLI has no temporal cost estimator; experiments force and audit the named plan. A cost estimator chosen unforced at bounded budgets exists only on `engineering/dli-planner-20261124` (not merged) | [STATUS](STATUS.md) current state; `native/dli/README.md` | — | E (branch-scoped) |
-| **Space leak:** drained mutable buffers and stale metadata pages are not reused in the research build (2,039,405 unreachable pages at 10M); the fix exists only on the engineering branches | [audit](architecture/AUDIT_2026-11-22.md) §2; [re-measurement proposal](architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md) | audit census | E (open) |
+| **Space leak, fixed at 10M on the engineering branch:** without the fix, 2,039,405 unreachable pages at 10M (40% of the index); with it (drained buffers, anchors and metadata reused), **0**, the 1,002 protected build pages remaining, index 40.2 → 25.7 GB. The fix is not in the Task 4.3 runtime (merge after the results freeze) | [audit](architecture/AUDIT_2026-11-22.md) §2; [re-measurement and result](architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md) | audit census; job 26407830 | E (pass; memory peak 93.4 of 96 GiB) |
 | **Not claimable:** sustained concurrent service on the research build, posting/directory corruption and mixed-generation fault injection, long-running writer contention, search during maintenance (`native/dli/README.md`), native distributed MVCC | — | — | — |
 
 ## 2. Static learned index (November)
@@ -59,9 +59,9 @@ to `docs/research/`.
 
 | Claim | Evidence | Protocol | Level |
 |---|---|---|---|
-| F-PG (filtering; families F-PG-A, -B, -IVF, -CLI) | [F-PG results skeleton](task43/fpg/FPG_RESULTS.md) | [Task 4.3 protocol](task43/PREREGISTRATION_TASK43_DRAFT.md), frozen 7 Dec | **running** (wave 1 queued) |
-| M-PG (memory budgets) | [M-PG results skeleton](task43/mpg/MPG_RESULTS.md); [B](task43/mpg/MPG_MEMORY_BASE_B_2026-12-07.md); [CLI memory note](task43/mpg/MPG_CLI_QUERY_MEMORY_NOTE_2026-12-07.md) | the same | **running** (builds) |
-| D-PG (distribution; Family D-PG) | [D-PG results skeleton](task43/dpg/DPG_RESULTS.md); [parts rehearsal](task43/dpg/DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md) | the same | **running** (main parts) |
+| F-PG (filtering; families F-PG-A, -B, -IVF, -CLI) | [F-PG results skeleton](task43/fpg/FPG_RESULTS.md) | [Task 4.3 protocol](task43/PREREGISTRATION_TASK43_DRAFT.md), frozen 7 Dec | **running**: wave 1 complete, continuations running (finish ≈ 13–18 Dec) |
+| M-PG (memory budgets) | [M-PG results skeleton](task43/mpg/MPG_RESULTS.md); [B](task43/mpg/MPG_MEMORY_BASE_B_2026-12-07.md); [CLI memory note](task43/mpg/MPG_CLI_QUERY_MEMORY_NOTE_2026-12-07.md) | the same | **all runs complete**; first analysis committed; awaits the second analyzer |
+| D-PG (distribution; Family D-PG) | [D-PG results skeleton](task43/dpg/DPG_RESULTS.md); [parts rehearsal](task43/dpg/DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md) | the same | **all 25 parts admissible** (one under the stop-check note); analysis next |
 | Cross-check for all three | [cross-check request](task43/TASK43_CROSS_CHECK_REQUEST.md) | two-analyzer rule | pending |
 
 ## 6. Independent checks of Qdrant results (this repository as second analyzer)
@@ -71,7 +71,7 @@ to `docs/research/`.
 | A10.1 (filtering), A10.2 (memory table), A10.3 (distribution) | [A10 review](independent_checks/A10_INDEPENDENT_REVIEW_2026-12-04.md); [A10.3 readiness](independent_checks/A10_3_INDEPENDENT_READINESS_2026-12-06.md) | A10.1: all 65 R values and intervals and all 55 confirmatory decisions agree (≤ 3.7e-14); 20 Bonferroni endpoints of the descriptive correlated rows differ (family level, no decision); A10.3: agree |
 | A11, A12, C1 | [A11 review](independent_checks/A11_INDEPENDENT_REVIEW_2026-12-05.md); [A12 review](independent_checks/A12_INDEPENDENT_REVIEW_2026-12-04.md); [C1/A12](independent_checks/C1_A12_INDEPENDENT_2026-12-05.md) | A11: agree. A12: the first check failed on an exact-0.90 boundary, which this side found (the C1 correction); after C1: agree |
 | A14.1, A14.2, A14.4 | [A14 independent](a14_independent/README.md) | agreed (A14.2 after the author's percentile decision) |
-| A14.3 | the same | admission smoke passed on 10 of 40 runs; family pending |
+| A14.3 | the same | independent job 26413368 running on Qdrant's 41-run list; comparison after its hash is committed |
 | A13 (100M) | [A13 independent](a13_independent/README.md) | analyzer hash committed before any output; run pending |
 
 ## 7. Not yet claimable, and stated limits

@@ -1,6 +1,7 @@
 # Drained-buffer page leak: re-measurement proposal — 7 December 2026
 
-**Status: proposal for the author; no job submitted.** It needs the author's go for one build job and one 10M job.
+**Status: done — PASS at 10M (9 December 2026).** The author approved the re-measurement on 8 December; the result is in
+§ Result below.
 
 ## What is known
 - **The leak** ([audit, 22 Nov](AUDIT_2026-11-22.md) §2): every publication creates a new mutable buffer, and only
@@ -40,3 +41,23 @@ Task 4.3 uses.
    for memory, that is recorded and brought back to the author; it is not resubmitted with more memory silently.
 3. **What it can claim:** the fix's effect on the space leak at 10M on the engineering-branch code. It does not change
    any Task 4.3 binary or result; the thesis states that the Task 4.3 runs use the build without the fix.
+
+## Result, 9 December 2026: PASS
+- **Build:** no new build was needed; the verified fix binary `942be0a8…` (post-fix pilot stage, revision `75b2318`
+  lineage) was reused. Driver mode `--recycle-drained` on `engineering/page-leak-remeasure-20261208` (`f56c217`,
+  start-up fix `778b276`).
+- **Run:** job 26407830 (rerun of 26399688, which failed at start on a script bug), 10,120,191 rows, 2,024 publications,
+  2 h 42 min; driver and independent validators passed; ARTIFACTS.SHA256 verified.
+
+| | Before the fix (25828450 / 25840511) | With the fix (26407830) |
+|---|---:|---:|
+| Unclassified unreachable pages | 2,039,405 | **0** |
+| Protected build-time fallback pages | 1,002 | 1,002 |
+| Main pages | 4,905,252 | 3,138,110 |
+| Index bytes | 40,183,824,384 (peak) | 25,707,397,120 |
+
+- **Pass criterion met:** only the protected build-time pages remain outside the active, reusable and pending sets.
+- **Caveat:** PBS peak memory 93.4 GiB of the 96 GiB request (the earlier runs requested 192 GB). Any rerun or use at
+  100M scale needs a larger request, recorded as a deviation.
+- **Scope:** engineering measurement (level E) on the engineering branch; the Task 4.3 runtime still lacks the fix,
+  which becomes a merge candidate after the Task 4.3 results freeze.

@@ -47,7 +47,7 @@ evidence and are not edited, so these documents keep their paths.
 | [DLI_ARCHITECTURE.md](architecture/DLI_ARCHITECTURE.md) | PostgreSQL DLI architecture and implementation gates | complete |
 | [DLI_GENERATION_PUBLICATION.md](architecture/DLI_GENERATION_PUBLICATION.md) | Generation publication design | complete |
 | [DLI_METRIC_SCOPE.md](architecture/DLI_METRIC_SCOPE.md) | Temporal DLI metric scope | complete |
-| [DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md](architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md) | Drained-buffer page leak: re-measurement proposal | current proposal (awaits the author) |
+| [DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md](architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md) | Drained-buffer page leak: re-measurement and result | complete (PASS at 10M, 9 Dec) |
 | [DLI_MODEL_REUSE.md](architecture/DLI_MODEL_REUSE.md) | Model training and reuse | complete |
 | [DLI_POSTING_RECLAMATION.md](architecture/DLI_POSTING_RECLAMATION.md) | ADR — Recycle retired sealed DLI posting pages | historical ADR |
 | [DLI_SCALING_OPTIMIZATION.md](architecture/DLI_SCALING_OPTIMIZATION.md) | Native temporal DLI scaling diagnosis and export optimization | complete |
