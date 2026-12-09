@@ -736,3 +736,16 @@ Across the 15 completed W2 continuation and resume windows on the fixed runner (
 postings of deleted rows** (1,484 in total), **one recorded retry removed them every time**, and **no batch stayed
 unresolved**; the membership gate passed in every batch. Without the retry each of those 24 batches would have stopped
 its window at the gate, as in wave 1.
+
+## D-PG single-cluster rerun submitted, 9 December 2026 (author authorised; dated note `4ef1a95` committed first)
+
+- **Placement test:** three 4-chunk test jobs (26424092–94, 1 CPU, 1 GB, 5 min) with `-l place=scatter:group=cluster`
+  were each placed on four distinct nodes of one cluster (elmu1-4/5/7/8, elmu1-4/7/9/11; `resources_available.cluster
+  = elmu1` for every node), so the constraint keeps every chunk of a job in one cluster on MetaCentrum.
+- **Rerun:** 25 parts, **26424103–26424127**, from the original stage `dpg-main-d221716` (inputs verified), same arms,
+  S, query ranges and per-node resources (8 CPUs, 96 GB, 100 GB SSD, 24 h); placement `place=scatter:group=cluster`
+  plus `cl_zenon=False` (the author's earlier placement decision). Lists: originals `dpg-main-original-parts.tsv`
+  (26377786–26377810 with 26395824 for 26377809), reruns `dpg-main-rerun-submissions.tsv` (job, arm, S, queries).
+- **Before any latency is used:** `tools/dpg_rerun_check.py` compares every rerun part's per-query `scored_total` and
+  `recall30_g1` with the original part's (exit 1 on any difference) and reports each part's hosts, clusters and median
+  `shard_client_ns − shard_server_ns` per shard. Fallback date: 2 January 2027.
