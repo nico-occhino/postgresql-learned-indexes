@@ -623,3 +623,16 @@ MetaCentrum support (not sent): `task43/METACENTRUM_SUPPORT_DRAFT_2026-12-09.md`
   excluded; **26378958** (W2 IVFFlat `test_ind_0.01`) 0–14, 15 excluded; **26378959** (W1 CLI `test_ind_1`) 0–6, 7
   excluded; **26378960** (W1 CLI `test_ind_0.3`) 0–6, 7 excluded; **26378961** (W1 CLI `test_ind_0.1`) 0–9, 10
   excluded.
+- Recovered 02:50 UTC 9 Dec: **26378964** (W1 CLI `test_ind_0.003`) batches 0–4, 5 excluded; **26378965** (W1 CLI
+  `test_cor_0.1`) 0–6, 7 excluded; **26378966** (W1 CLI `test_cor_0.01`) 0–5, 6 excluded (job-written SHA256SUMS kept).
+
+## D-PG rerun 26395824: complete data, exit 1 at the stop check — for the author's decision, 9 December 2026
+
+26395824 (rerun of 26377809: HNSW, S = 4, queries 0–500; luna203 head, fobos6, adan20, adan26) measured all 21
+batches (last batch 20 at 1,000,000 live), wrote `hnsw/driver_complete.json`, **gates.json pass** (membership 84,
+independent global oracle 10,000, named plans 880, accounting 110,000), 110,000 rows (500 × 11 × 20), and
+**SHA256SUMS verifies**. It then exited 1 ("stop failure: not every node recorded a clean server stop"): STOP was
+written at 02:13:46 UTC and all four nodes wrote their `.stopped` markers by 02:14:46 UTC, but the head-node
+launcher did not see them and waited its 1,800 s stop timeout (END 02:43:54 UTC). The cause is presumably delayed
+shared-storage visibility on the head node (inference, not proven). No rerun is submitted; whether this part is
+admitted (as Qdrant admitted runs that failed only after their data were complete, A14.6) is the author's decision.
