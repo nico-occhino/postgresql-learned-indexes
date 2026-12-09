@@ -771,3 +771,17 @@ three measured batch times, **only 26400022 (W2 C-CLI ind_0.01 b7–20, adan33) 
 done, 24.1 h projected**, as at the previous check; it will be cut at 24 h, recovered and its remainder resumed. Account:
 152 running, 91 queued, 1 held (a Qdrant A13 pilot). Qdrant's A13 pilots: E1 and CLI finished, DLI-best and C-CLI
 running; not starved.
+
+## D-PG single-cluster rerun: work check FAILED on the first part; queued parts held, 10 December 2026 (~00:15 CET)
+
+The first finished rerun part, **26424107 (DLI-best S = 2, queries 0–125, haldan11 + haldan4, exit 0)**, was
+compared with its original **26377790** (halmir24 + grogu6) under the dated note's check (identical
+`config-dli_best.json`, SHA-256 `b7c9db48…`): **35,770 of 45,000 rows differ in `scored_total`** (new/old ratio median
+1.0000, range 0.846–1.153; every batch 1–20 and every budget; e.g. batch 1, query 0, budget 1,000: 7,475 → 7,476,
+shard 0 index scored 3,860 → 3,861) and **161 rows differ in `recall30_g1`**. Work is therefore **not deterministic
+across D-PG runs of DLI-best**, contrary to the note's premise; the likeliest source is the per-shard DLI-best build
+inside each job (as for the HNSW build note), not placement — not yet established. The shard round-trip gap of the
+new part is as expected (median `shard_client_ns − shard_server_ns` 1.10 and 1.44 ms). **Per the note, the rerun is
+stopped and returns to the author:** the 10 still-queued parts (26424115–26424122, 26424126–26424127: all S = 4) were
+**held with `qhold`** (reversible; not deleted); the 14 running parts are left to finish (no data is used; they will
+show whether the S = 1 and HNSW parts reproduce). The agreed work cells are unaffected (they come from the originals).
