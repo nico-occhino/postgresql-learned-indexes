@@ -125,3 +125,12 @@ batch outside a part's range (26364119's half-written batch 17 is not read); `a1
 batches, accepts `RECOVERY.json` in place of `COMPLETE.json` and records its kind, and checks the 40 + 1 design. The
 A10.3 estimator file is unchanged. Admission smoke on MetaCentrum over every finished run except 26364119 and the
 resumed part (not yet present): **39 of 39 pass** (33 complete, 6 recovered "persist hang").
+
+## A14.3 independent run submitted, 9 December 2026
+
+Qdrant published `a14_3_inputs.json` (41 runs; SHA-256 `50a5fdfd056791895115fb1d3f5bef128a37876f878cded6df192f1fcf182d9b`,
+verified on this side) and its analysis 26412201 (output hash `afce003c…22bd`, **not opened**). Job **26413368**
+(`A14_3_INDEPENDENT.pbs`: admission with `a14_3_admit.py`, then Family D-CLI with `a14_3_independent.py` on the A10.3
+estimator; HNSW from `a10_3_inputs.json` `fa2f5e2a…1484`; policies `server_cli`), stage
+`$ROOT/a10-20261202/a14-3-independent-<commit>`. Its output hash is committed here before Qdrant's A14_3.json is
+opened.
