@@ -142,3 +142,71 @@ index. The timer boundaries and loads differ, so the results
 support a mechanism comparison without an engine latency ratio.
 
 [Qdrant source at the pinned revision](https://github.com/nico-occhino/qdrant/blob/2bbb962b244a0119dc60115e8ee732679b0a8521/research/dli/concurrency/CONCURRENT_WORKLOAD_REPORT.md) · [PostgreSQL preregistration](PREREGISTRATION_DLI_SUSTAINED_MAINTENANCE.md)
+
+## 27 November 2026 counterbalanced replication
+
+All four additional same-node pairs passed archive, restart, recovery,
+live-ID and exact ordered top-30 checks. The original accepted pair
+26001647 is included. The earlier harness failure 26000119 remains
+excluded under the frozen rules. Each arm completed 24,000 reads, 300
+writer commits and 10 VACUUMs. The release binary and harness remained
+the amendment's 61aaee53 and 6612c8f. All four new Windows archive
+copies match their MetaCentrum artifacts.
+
+| Pair | PBS job | Node | First | Writer p99 locked / unlocked, s | Unlocked minus locked, ms |
+|---:|---:|---|---|---:|---:|
+| 1 | 26001647 | alfrid1 | Locked | 5.208 / 5.413 | +205.77 |
+| 2 | 26074419 | turin14 | Unlocked | 5.629 / 6.692 | +1,063.31 |
+| 3 | 26074463 | galdor14 | Locked | 5.835 / 6.168 | +333.19 |
+| 4 | 26074464 | galdor14 | Unlocked | 5.850 / 6.327 | +476.89 |
+| 5 | 26074465 | galdor13 | Locked | 5.670 / 6.538 | +868.04 |
+
+All five differences favor locked maintenance. Median +476.89 ms,
+two-sided exact sign p = 0.0625, the smallest possible p for five
+nonzero pairs. The four new differences are all positive, median
++672.47 ms and p = 0.125. Pairs 3 and 4 overlapped on galdor14 with
+separate CPU slots. The paired comparisons remain within their
+assigned node and order, but shared I/O or memory contention may
+reduce independence across pairs. The sign test has low power and
+does not establish a population effect at the 5% threshold.
+
+| Pair | Publications locked / unlocked | Mean sampled backlog locked / unlocked | Peak locked / unlocked | Stale fits unlocked | Discarded trainer wall s |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 59 / 25 | 1,693 / 14,977 | 6K / 56K | 75 | 152.52 |
+| 2 | 59 / 16 | 1,416 / 14,062 | 6K / 56K | 77 | 185.67 |
+| 3 | 59 / 16 | 1,387 / 14,190 | 6K / 55K | 74 | 182.70 |
+| 4 | 59 / 16 | 1,312 / 15,936 | 6K / 58K | 69 | 182.52 |
+| 5 | 59 / 16 | 1,398 / 12,877 | 6K / 57K | 65 | 187.60 |
+
+Locked maintenance discarded zero fits. The median across pairs of
+30 s window-median backlog evolved as follows. The analysis archive
+preserves every sample window and the unavailable observations.
+
+| Window start, s | Locked | Unlocked |
+|---:|---:|---:|
+| 0 | 2,000 | 2,000 |
+| 60 | 2,000 | 21,000 |
+| 120 | 2,000 | 27,000 |
+| 180 | 3,000 | 35,000 |
+| 240 | 3,000 | 40,000 |
+| 270 | 2,000 | 19,000 |
+
+Observed median ready-to-publication delay was 0.71–1.24 s locked
+and 18.95–53.77 s unlocked across the five pairs. There were 4–6
+observed delays per locked arm (out of 59 publications each) and
+6–8 per unlocked arm (out of 16–25). These are observed-subset
+summaries with incomplete coverage. Restart and recovery evidence is
+separate and all modes ended with 425,001 live rows.
+
+**Verdict for this load.** The unlocked worker gained nothing on
+writer p99 and consistently lost publications. It increased backlog,
+spent time on stale training, and delayed observed publications under
+both execution orders. Qdrant's pinned concurrency report measured
+2–14.9% busy fraction in a 16-dimensional exhaustive fixture. It
+provides operational context but lacks an equivalent paired writer and
+publication treatment. These workloads do not give a cross-engine
+latency ratio.
+
+The verified Windows campaign is Research-Results/2026-11-27-pg-maint-replication.
+FIVE_PAIR_ANALYSIS.json SHA-256
+cb432d132aded46cb0c48b93bcec2f72bb2bfefc3c3b29a5ca481ae1dec5d943.
