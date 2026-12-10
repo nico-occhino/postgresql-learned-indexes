@@ -32,7 +32,7 @@ the source output's SHA-256 and the agreement.
 ## Provenance
 - **First analyzer:** `native/dli/experiments/analyze_task43.py fpg` (`7d0057e5…b649`), job **26446733** (stage
   `task43-analysis-stage-7332781`), input list `task43-fpg-inputs-20261210/fpg_inputs.json` (`6c67d586…9ce8`,
-  builder `85925f50…150d`); output `FPG.json`: *hash pending (job queued)*.
+  builder `85925f50…150d`); output `FPG.json` `af7b83d9942da59e64b129441a2592bc298f0056880376f62e446e07c9a5cba5` (job 26446733, exit 0; rebuilt list equal to the published one).
 - **Independent analyzer (Qdrant side):** job 26446734, analyzer `13ece743…`, dated note `8e0321d32`: *pending*.
 - **Agreement:** *pending* (1e-9 relative on every value, identical decisions). No value below is filled before it.
 

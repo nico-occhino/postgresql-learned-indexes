@@ -864,3 +864,12 @@ Job **26446733** (`tools/task43_analyze.pbs`, STUDY=fpg; 4 CPUs, 96 GB, 12 h, ze
 `8d6845a1…2c1c` unchanged since the D-PG analysis; input builder `85925f50…150d`). The job rebuilds the input list
 (stops if not complete) and runs `analyze_task43.py fpg`; its rebuilt `fpg_inputs.json` must equal the published list
 `6c67d586…9ce8`. Output hashes go into the cross-check request before the Qdrant side opens them.
+
+## F-PG first analysis finished, 10 December 2026 (22:31 UTC by the frontend clock)
+
+Job **26446733** exit 0, walltime 01:14:40, `END rc=0 2026-12-10T22:31:46Z`. Its rebuilt `fpg_inputs.json` has
+SHA-256 `6c67d586…9ce8`, **equal to the published list**; output `FPG.json`
+`af7b83d9942da59e64b129441a2592bc298f0056880376f62e446e07c9a5cba5`; `OUTPUT_SHA256SUMS` verified. Directory
+`$A10/task43-analysis-fpg-73327810c4c0-26446733.pbs-m1.metacentrum.cz/`. The output was not opened; its hash is
+published in the cross-check request before the Qdrant side opens it. The training-realisation note and its addendum
+(`d944e0d`, `f558d7f`) were committed before the job started.
