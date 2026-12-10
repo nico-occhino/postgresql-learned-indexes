@@ -8,14 +8,29 @@ cli_src="$(dirname -- "$src")/cli"
 base=$(mktemp -d /tmp/lmi-stage1.XXXXXXXX)
 echo "Scratch: $base"
 cd "$base"
-apt-get download postgresql-18=18.6-0ubuntu0.26.04.1 postgresql-client-18=18.6-0ubuntu0.26.04.1 postgresql-server-dev-18=18.6-0ubuntu0.26.04.1 libpq5 libicu78 liburing2 libxml2-16 libnuma1 libldap2 libpam0g libxslt1.1
-for pkg in ./*.deb; do dpkg-deb -x "$pkg" root; done
+# PostgreSQL 18.6. By default the pinned Ubuntu packages; they left the Ubuntu archive on 9 December 2026 (18.7
+# replaced them), so PG_RUNTIME may instead name a directory holding the sealed Task 4.3 PostgreSQL 18.6 runtime
+# (the unpacked runtime.tar.gz of build 26336463: bin/, lib/, include/, share/). Either way the version is checked.
 root="$base/root"
-export LD_LIBRARY_PATH="$root/usr/lib/x86_64-linux-gnu"
-bin="$root/usr/lib/postgresql/18/bin"
-lib="$root/usr/lib/postgresql/18/lib"
-share="$root/usr/share/postgresql/18"
-headers="$root/usr/include/postgresql/18/server"
+if [[ -n ${PG_RUNTIME:-} ]]; then
+    cp -a "$PG_RUNTIME" "$root"
+    export LD_LIBRARY_PATH="$root/lib"
+    bin="$root/bin"
+    lib="$root/lib/postgresql"
+    share="$root/share/postgresql"
+    headers="$root/include/postgresql/server"
+    internal="$root/include/postgresql/internal"
+else
+    apt-get download postgresql-18=18.6-0ubuntu0.26.04.1 postgresql-client-18=18.6-0ubuntu0.26.04.1 postgresql-server-dev-18=18.6-0ubuntu0.26.04.1 libpq5 libicu78 liburing2 libxml2-16 libnuma1 libldap2 libpam0g libxslt1.1
+    for pkg in ./*.deb; do dpkg-deb -x "$pkg" root; done
+    export LD_LIBRARY_PATH="$root/usr/lib/x86_64-linux-gnu"
+    bin="$root/usr/lib/postgresql/18/bin"
+    lib="$root/usr/lib/postgresql/18/lib"
+    share="$root/usr/share/postgresql/18"
+    headers="$root/usr/include/postgresql/18/server"
+    internal="$root/usr/include/postgresql/internal"
+fi
+"$bin/postgres" --version | grep -q ' 18\.6' || { echo "PostgreSQL 18.6 required: $("$bin/postgres" --version)" >&2; exit 1; }
 "$bin/postgres" --version
 revision=f37c13f68b57d2c3472b2214fbcff699d6d34876
 curl -fsSL --max-time 60 "https://codeload.github.com/pgvector/pgvector/tar.gz/$revision" | tar xz
@@ -29,8 +44,8 @@ reclaim_test_flags=()
 if [[ ${DLI_RECLAIM_TEST_BUILD:-0} == 1 ]]; then
     reclaim_test_flags+=(-DDLI_RECLAIM_TEST_FAULTS)
 fi
-gcc "${reclaim_test_flags[@]}" -O2 -ffp-contract=off -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" -I"$vector/src" "$vector"/src/*.c "${cli_fixture_sources[@]}" -o "$lib/vector.so"
-gcc -O2 -fPIC -shared -I"$headers" -I"$root/usr/include/postgresql/internal" "$src/lmi.c" -o "$lib/lmi.so"
+gcc "${reclaim_test_flags[@]}" -O2 -ffp-contract=off -fPIC -shared -I"$headers" -I"$internal" -I"$vector/src" "$vector"/src/*.c "${cli_fixture_sources[@]}" -o "$lib/vector.so"
+gcc -O2 -fPIC -shared -I"$headers" -I"$internal" "$src/lmi.c" -o "$lib/lmi.so"
 cp "$vector/vector.control" "$share/extension/"
 cp "$vector/sql/vector.sql" "$share/extension/vector--0.8.7.sql"
 cp "$src"/extension/* "$share/extension/"
@@ -43,7 +58,25 @@ stop() { "$bin/pg_ctl" -D "$base/data" -m fast -w stop; }
 start() { "$bin/pg_ctl" -D "$base/data" -l "$base/server.log" -o "-h '' -k $base/socket" -w start; }
 trap 'if test -f "$base/data/postmaster.pid"; then stop; fi' EXIT
 
+# WAL_CHECK=1: a streaming standby replays the whole run with wal_consistency_checking (every generic-WAL record
+# carries a full-page image that the standby compares with its replayed page and stops on any difference); at the end
+# the index files of both clusters are compared page by page (tests/wal_check_compare.py).
+if [[ ${WAL_CHECK:-0} == 1 ]]; then
+    cat >> "$base/data/postgresql.conf" <<'CONF'
+wal_level = replica
+max_wal_senders = 4
+wal_keep_size = 4096
+wal_consistency_checking = 'all'
+CONF
+fi
 start
+if [[ ${WAL_CHECK:-0} == 1 ]]; then
+    mkdir -m 700 "$base/standby-socket"
+    "$bin/pg_basebackup" -h "$base/socket" -D "$base/standby" -R -X stream -c fast
+    "$bin/pg_ctl" -D "$base/standby" -l "$base/standby.log" -o "-h '' -k $base/standby-socket" -w start
+    trap 'if test -f "$base/data/postmaster.pid"; then stop; fi; if test -f "$base/standby/postmaster.pid"; then "$bin/pg_ctl" -D "$base/standby" -m fast -w stop; fi' EXIT
+    echo "WAL_CHECK: standby streaming from the primary"
+fi
 "$bin/psql" -X -h "$base/socket" -d postgres -v ON_ERROR_STOP=1 -f "$src/tests/smoke.sql"
 stop
 start
@@ -805,4 +838,21 @@ SQL
         cat benchmark-summary.csv benchmark-builds.csv
         echo "Benchmark artifacts: $base/benchmark-*.{csv,json,log}"
     fi
+fi
+
+if [[ ${WAL_CHECK:-0} == 1 ]]; then
+    test -f "$base/data/postmaster.pid" || start
+    if [[ ${1:-} == --learned && ${CLI_CENTROID_NATIVE:-0} != 1 ]]; then
+        # The CLI suites end by dropping their index (selector_drop.sql); rebuild the native CLI fixture so that CLI
+        # pages are also in the final page comparison (every earlier CLI record, publications included, was checked
+        # by wal_consistency_checking during replay; publication.sql needs the earlier suites' state, so not rerun).
+        "$bin/createdb" -h "$base/socket" wal_check_cli
+        wal_cli=("$bin/psql" -X -h "$base/socket" -d wal_check_cli -v ON_ERROR_STOP=1)
+        "${wal_cli[@]}" -v model="$cli_model" -v centroid=0 -f "$cli_src/tests/native_am.sql" >wal-check-cli.log 2>&1
+        echo "WAL_CHECK: CLI fixture rebuilt for the page comparison"
+    fi
+    "$bin/psql" -X -h "$base/socket" -d postgres -Atc 'CHECKPOINT'
+    python3 "$src/tests/wal_check_compare.py" --bin "$bin" --primary-socket "$base/socket" \
+        --standby-socket "$base/standby-socket" --primary-data "$base/data" --standby-data "$base/standby" \
+        --standby-log "$base/standby.log"
 fi
