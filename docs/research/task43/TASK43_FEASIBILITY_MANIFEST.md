@@ -843,3 +843,16 @@ parts ending at the same panel size (C-CLI and CLI cells); before, it reported 7
 - **26399984:** stale record left for the MetaCentrum admins.
 - Kerberos: the frontend ticket from the 09:28 UTC login is not renewable (`kinit -R`: "KDC can't fulfill requested
   option"); valid until 19:27 UTC.
+
+## F-PG complete; final input list built, 10 December 2026 (~21:00 UTC)
+
+Monitor gap: the SSH control connection closed at about 13:45 UTC and was reopened at about 20:50 UTC; no tick ran in
+between. **26437703** (rerun of the hung 26399984; W1 HNSW `test_ind_0.01` b19–20) **finished, exit 0, walltime
+08:14:42**: every F-PG window is done. **Final input list** `$A10/task43-fpg-inputs-20261210/fpg_inputs.json`, SHA-256
+`6c67d586eab967bd7d68cad077d5bac504b5267411abb1ca2f9ed96e793b9ce8` (builder `task43_make_inputs.py` at `7245d03`,
+SHA-256 `85925f50…150d`; `SHA256SUMS` in the same directory), built on the frontend with no statistic computed:
+`complete: true`; **363 windows admitted** (336 complete, 18 walltime-recovered, 9 gate-stopped before the stop);
+26399984 and 26400002 listed as replaced; **78 of 78 cells covered**, 0 coverage problems; 27 entries with partial
+`batches` ranges and 32 with `queries` ranges. Published in the cross-check request. The first analysis
+(`tools/task43_analyze.pbs`, STUDY=fpg) needs the author's go. D-PG single-cluster rerun at ~21:00 UTC: 19 of 25
+finished (exit 0), 5 S = 4 parts running, 1 queued; every multi-node part in one cluster.
