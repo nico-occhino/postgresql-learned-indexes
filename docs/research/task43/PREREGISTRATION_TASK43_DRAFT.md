@@ -344,6 +344,27 @@ across windows pool more than one training realisation**; this is **reported as 
 CLI and C-CLI replays reproduce their models; HNSW builds differ by design (dated note of 7 December). **No estimator,
 threshold, family or gate changes.**
 
+**F-PG training realisations — affected cells (addendum, 10 December 2026, 21:14 UTC by the frontend clock; F-PG
+analysis job 26446733 still queued, no F-PG output exists or has been opened).** Taken from the published input list
+`task43-fpg-inputs-20261210/fpg_inputs.json` (`6c67d586…9ce8`) alone: **25 of the 26 E1 and DLI-best cells are split
+across windows** (the exception is W2 E1 `test_ind_0.3`, one window 0:21). Batch ranges and jobs per cell
+(R = walltime-recovered, G = gate-stopped before the stop):
+- W1 DLI-best: `test_cor_0.01` 0:13 26378927, 13:20 26413159, 20:21 26413160; `test_cor_0.1` 0:19 26378926, 19:21
+  26413158; `test_ind_0.003` 0:8 26378925, 8:15 26399971, 15:20 26399972, 20:21 26399973; `test_ind_0.01` 0:11
+  26378924, 11:18 26413156, 18:21 26413157; `test_ind_0.03` 0:17 26378923, 17:21 26413155; `test_ind_0.1` 0:14
+  26378922 R, 14:19 26413153, 19:21 26413154; `test_ind_0.3` 0:19 26378921 R, 19:21 26413152; `test_ind_1` 0:19
+  26378920, 19:21 26413151.
+- W1 E1: `test_cor_0.01` 0:9 26378914, 9:14 26413148, 14:18 26413149, 18:21 26413150; `test_cor_0.1` 0:17 26378913,
+  17:21 26399965; `test_ind_0.003` 0:6 26378912, 6:12 26399962, 12:17 26399963, 17:21 26399964; `test_ind_0.01` 0:9
+  26378911, 9:16 26399960, 16:21 26399961; `test_ind_0.03` 0:15 26378910, 15:21 26399959; `test_ind_0.1` 0:15
+  26378909, 15:21 26399958; `test_ind_0.3` 0:18 26378908, 18:21 26413147; `test_ind_1` 0:18 26378907 R, 18:21 26413146.
+- W2 DLI-best: `test_ind_0.01` 0:9 26378932 G, 9:21 26399978; `test_ind_0.03` 0:9 26378931 G, 9:21 26399977;
+  `test_ind_0.1` 0:5 26378930 G, 5:21 26399976; `test_ind_0.3` 0:15 26378929 G, 15:21 26399975; `test_ind_1` 0:5
+  26378928 G, 5:21 26399974.
+- W2 E1: `test_ind_0.01` 0:6 26378919, 6:17 26399969, 17:21 26399970; `test_ind_0.03` 0:19 26378918, 19:21 26399968;
+  `test_ind_0.1` 0:19 26378917, 19:21 26399967; `test_ind_1` 0:9 26378915 G, 9:21 26399966.
+Batch 0 is the build; evaluated batches are 1–20. The limitation is reported beside these cells; nothing else changes.
+
 **D-PG single-cluster rerun: work check failed, rerun continued — dated note, 10 December 2026 — AUTHOR DECIDED.** The
 rerun's exact-work check (dated note of 9 December) failed on its first part and on 11 of the 15 parts finished by
 10 December 03:45 UTC (exact only where every shard ran on the same Zen generation as in the original; HNSW differs by
