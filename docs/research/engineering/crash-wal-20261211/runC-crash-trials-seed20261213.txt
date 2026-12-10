@@ -1,0 +1,22 @@
+uncrashed operation durations (s): {'insert': 0.291, 'delete': 0.142, 'insert+delete': 0.12, 'vacuum': 0.038, 'publish': 0.062}
+trial 1: insert+delete sigkill-backend delay 0.11s interrupted=True pass=True
+trial 2: delete sigkill-backend delay 0.086s interrupted=False pass=True
+trial 3: vacuum sigkill-backend delay 0.017s interrupted=False pass=True
+trial 4: vacuum sigkill-backend delay 0.027s interrupted=False pass=True
+trial 5: vacuum immediate-stop delay 0.028s interrupted=False pass=True
+trial 6: publish sigkill-backend delay 0.006s interrupted=False pass=True
+trial 7: vacuum sigkill-backend delay 0.006s interrupted=False pass=True
+trial 8: insert immediate-stop delay 0.093s interrupted=True pass=True
+trial 9: insert immediate-stop delay 0.199s interrupted=False pass=True
+trial 10: delete sigkill-backend delay 0.018s interrupted=True pass=True
+trial 11: publish sigkill-backend delay 0.03s interrupted=False pass=True
+trial 12: publish sigkill-backend delay 0.061s interrupted=False pass=True
+trial 13: insert+delete sigkill-backend delay 0.092s interrupted=False pass=True
+trial 14: vacuum immediate-stop delay 0.009s interrupted=False pass=True
+trial 15: insert+delete immediate-stop delay 0.064s interrupted=True pass=True
+trial 16: vacuum sigkill-backend delay 0.005s interrupted=False pass=True
+trial 17: insert immediate-stop delay 0.045s interrupted=True pass=True
+trial 18: insert sigkill-backend delay 0.284s interrupted=False pass=True
+trial 19: publish immediate-stop delay 0.04s interrupted=False pass=True
+trial 20: delete sigkill-backend delay 0.119s interrupted=False pass=True
+PASS: DLI crash trials seed 20261213: 20/20 recovered with live set = heap, exhaustive answers = brute force, maintenance completing

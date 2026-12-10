@@ -122,8 +122,8 @@ def main():
         print("\n".join(failures))
         sys.exit(f"WAL_CHECK FAIL: {len(failures)} of {len(indexes)} indexes differ between primary and standby")
     print(f"PASS: WAL_CHECK standby replay with wal_consistency_checking=all; {len(indexes)} indexes "
-          f"({', '.join(f'{k} {v}' for k, v in sorted(per_am.items()))}), {total_pages} pages identical "
-          f"(free-space hole masked)")
+          f"({', '.join(f'{k} {v}' for k, v in sorted(per_am.items()))}), {total_pages} common pages identical "
+          f"(free-space hole masked); {total_trailing} trailing never-initialised (all-zero) pages on one side")
 
 
 if __name__ == "__main__":

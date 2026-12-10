@@ -45,7 +45,7 @@ def model_hex(rng, buckets):
 def run_config(a, readers, seed, next_id):
     stop = threading.Event()
     lock = threading.Lock()
-    tally = {"reads": 0, "violations": 0, "writer_commits": 0, "publications": 0, "vacuums": 0, "errors": [],
+    tally = {"reads": 0, "violations": 0, "writer_commits": 0, "publications": 0, "vacuums": 0, "shape_retries": 0, "errors": [],
              "examples": []}
     q = "[" + ",".join(f"{random.Random(seed).uniform(-0.5, 0.5):.3f}" for _ in range(DIM)) + "]"
 
@@ -78,18 +78,32 @@ def run_config(a, readers, seed, next_id):
                     tally["errors"].append("writer: " + str(e))
                 return
 
-    def maintainer():
-        rng = random.Random(seed + 2)
-        while not stop.is_set():
+    def publish(rng):
+        """Read the training header, then publish. The writer can change the required model shape between the two
+        statements; the AM then refuses the model ("requires a trained model ..."), which is correct fail-closed
+        behaviour; the maintainer re-reads the header and retries (at most 3 times, counted)."""
+        for attempt in range(4):
+            header = psql(a, "SELECT encode(dli_research.temporal_training_range('t_idx', false, 0, 0), 'hex')",
+                          "maintainer")
             try:
-                header = psql(a, "SELECT encode(dli_research.temporal_training_range('t_idx', false, 0, 0), 'hex')",
-                              "maintainer")
                 if header:
                     _, buckets, _ = struct.unpack(">III", bytes.fromhex(header)[:12])
                     psql(a, f"SELECT dli_research.compact_temporal('t_idx', decode('{model_hex(rng, buckets)}','hex'))",
                          "maintainer")
                 else:
                     psql(a, "SELECT dli_research.compact_temporal('t_idx')", "maintainer")
+                return
+            except RuntimeError as e:
+                if "requires a trained model" not in str(e) or attempt == 3:
+                    raise
+                with lock:
+                    tally["shape_retries"] += 1
+
+    def maintainer():
+        rng = random.Random(seed + 2)
+        while not stop.is_set():
+            try:
+                publish(rng)
                 psql(a, "VACUUM t", "maintainer")
                 with lock:
                     tally["publications"] += 1

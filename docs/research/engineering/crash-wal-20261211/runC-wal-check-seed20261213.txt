@@ -1,0 +1,2 @@
+WAL_CHECK: standby replayed to 2/E8BF6920
+PASS: WAL_CHECK standby replay with wal_consistency_checking=all; 1 indexes (dli 1), 5557 pages identical (free-space hole masked)

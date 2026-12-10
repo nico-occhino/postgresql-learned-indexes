@@ -1,0 +1,41 @@
+{
+ "seed": 20261213,
+ "configs": [
+  {
+   "reads": 380,
+   "violations": 0,
+   "writer_commits": 569,
+   "publications": 189,
+   "vacuums": 189,
+   "shape_retries": 1,
+   "errors": [],
+   "examples": [],
+   "readers": 1,
+   "seconds": 60
+  },
+  {
+   "reads": 692,
+   "violations": 0,
+   "writer_commits": 258,
+   "publications": 86,
+   "vacuums": 86,
+   "shape_retries": 0,
+   "errors": [],
+   "examples": [],
+   "readers": 4,
+   "seconds": 60
+  },
+  {
+   "reads": 837,
+   "violations": 0,
+   "writer_commits": 148,
+   "publications": 53,
+   "vacuums": 53,
+   "shape_retries": 0,
+   "errors": [],
+   "examples": [],
+   "readers": 8,
+   "seconds": 60
+  }
+ ]
+}

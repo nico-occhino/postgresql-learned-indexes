@@ -130,3 +130,18 @@ the retained graph, and previous unidentified blocks. This changes
 physical growth during later compaction. Relation truncation is separate.
 Use the experiment runners' `--recycle-postings` option to compare modes.
 [Reclamation ADR](../../docs/research/architecture/DLI_POSTING_RECLAMATION.md)
+
+## Robustness evidence: local engineering tests (11 December 2026)
+
+Status of the gaps listed above, for the sealed Task 4.3 build unless stated; **local engineering tests, not
+benchmarks** ([record](../../docs/research/ENGINEERING_CRASH_WAL_TESTS_2026-12-11.md)). Qdrant's counterparts: A15
+(crash injection) and A16 (snapshot/restore).
+
+| Capability | PostgreSQL status (local engineering test) |
+|---|---|
+| Crash recovery (backend SIGKILL / immediate stop during insert, delete, VACUUM, publication) | 100/100 seeded trials recovered: live set = heap, exhaustive answers = brute force, maintenance completes (`tests/run_task43_build_trials.sh`); kills inside a publication rare (1) |
+| WAL completeness / physical replication | streaming standby with `wal_consistency_checking = 'all'`: no inconsistency; identical index pages (sealed build: 5,557 DLI pages; this branch's learned suite: 19 indexes, 1,049 pages) |
+| Search during maintenance, writer contention (MVCC) | 0 visibility violations in 3,200 snapshot-checked reads with 1, 4 and 8 readers, a continuous writer and a publishing maintainer |
+| Posting/directory corruption | existing `run_wsl.sh --learned --corruption` fixtures fail closed (hierarchy, level directory, stored router, buffer anchor; CLI posting damage); not re-run tonight |
+| Logical dump/restore | index rebuilt by `CREATE INDEX`; learned state lost, retraining needed |
+| Mixed-generation fault injection, PITR, scale | not tested locally; proposed in A15-PG / A16-PG |

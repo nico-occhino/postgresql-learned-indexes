@@ -1,0 +1,40 @@
+{
+ "seed": 20261212,
+ "configs": [
+  {
+   "reads": 271,
+   "violations": 0,
+   "writer_commits": 1673,
+   "publications": 23,
+   "vacuums": 23,
+   "errors": [
+    "maintainer: ERROR:  temporal DLI compaction requires a trained model for level 1 with 10 buckets"
+   ],
+   "examples": [],
+   "readers": 1,
+   "seconds": 60
+  },
+  {
+   "reads": 436,
+   "violations": 0,
+   "writer_commits": 167,
+   "publications": 55,
+   "vacuums": 55,
+   "errors": [],
+   "examples": [],
+   "readers": 4,
+   "seconds": 60
+  },
+  {
+   "reads": 584,
+   "violations": 0,
+   "writer_commits": 97,
+   "publications": 36,
+   "vacuums": 36,
+   "errors": [],
+   "examples": [],
+   "readers": 8,
+   "seconds": 60
+  }
+ ]
+}

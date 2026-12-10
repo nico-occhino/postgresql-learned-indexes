@@ -1,0 +1,4 @@
+readers 1: 271 reads, 0 violations, 1673 writer commits, 23 publications+VACUUM, errors 1
+readers 4: 436 reads, 0 violations, 167 writer commits, 55 publications+VACUUM, errors 0
+readers 8: 584 reads, 0 violations, 97 writer commits, 36 publications+VACUUM, errors 0
+FAIL: DLI MVCC visibility under a writer and a publishing maintainer: 1 readers 0/271; 4 readers 0/436; 8 readers 0/584
