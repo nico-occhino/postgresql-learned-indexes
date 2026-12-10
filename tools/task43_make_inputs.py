@@ -86,9 +86,10 @@ def one(a10, pattern):
 
 
 FPG_BATCHES = range(0, 21)
-# Recorded F-PG reruns that replace a window that failed at start (manifest): 26400002 (zenon12) -> 26408827.
+# Recorded F-PG reruns that replace a window (manifest): 26400002 (failed at start on zenon12) -> 26408827;
+# 26399984 (hung on adan41 for 34 h with no output after 8 December 23:26 UTC; qdel refused, node unreachable) -> 26437703.
 # Gate-stopped and walltime-cut windows are not replaced: their completed prefix is admitted and a resume covers the rest.
-FPG_REPLACED = {26400002: 26408827}
+FPG_REPLACED = {26400002: 26408827, 26399984: 26437703}
 
 
 def fpg_coverage(runs, planned=()):

@@ -815,3 +815,9 @@ still shows it running 34.5 h later (24 h walltime, `run_count` 1, no `resources
 not changed since 8 December 23:26:50 (prefix replay at batch 7 of 18; `rows.jsonl` empty, `driver.log` empty). Not
 an instant failure, not a gate stop and not a walltime cut, so under the monitor rules it is recorded and reported,
 not deleted or resubmitted (author decision: `qdel` and a recorded rerun of the window from the same stage).
+- **10 December, 09:45 UTC — author decision: delete 26399984 and rerun.** `qdel` and `qdel -W force` both refused
+  ("Server could not connect to MOM": adan41 unreachable), so the stale record stays until MetaCentrum clears it; it
+  writes nothing. **Recorded rerun 26437703** (W1 HNSW `test_ind_0.01` b19–20) from stage `fpg-primary-74f4330`, same
+  resources plus `cl_zenon=False`, 24 h, logs `fpg-rerun-logs/rerun-of-26399984.{out,err}`; appended to
+  `fpg-primary-rerun1-submissions.tsv`; 26399984 added to `handled-failures.txt` and to `FPG_REPLACED` in
+  `tools/task43_make_inputs.py`. It is the last F-PG window.
