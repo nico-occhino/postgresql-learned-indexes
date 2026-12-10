@@ -804,3 +804,14 @@ Tool: `tools/train_determinism_check.py`. The D-PG S = 4 parts stay held.
   reproduces exactly (0 differing rows) in the three parts whose shards ran on the same Zen generation as the
   originals (26424103, 26424104, 26424110) and differs in the other nine (4,195–46,699 rows); HNSW differs in almost
   every row (unseeded). Table and revised options in the diagnosis note §5. The 10 S = 4 parts stay held.
+
+## F-PG remainder: all continuation-3 windows done; one window hung, 10 December 2026 (09:35 UTC)
+
+Monitor gap: the SSH control connection closed at about 05:15 UTC and was reopened at 09:28 UTC; no tick ran in
+between. At 09:28: **continuation 3 complete (219 of 219, exit 0)**; continuation 2 complete; **26400022** (W2 C-CLI
+ind_0.01 b7–20, adan33), projected to pass 24 h, **finished on its own, exit 0, walltime 23:19:24** — no recovery
+needed. **26399984 (W1 HNSW `test_ind_0.01`, window b19–20, adan41) is hung:** started 8 December 23:00:44 UTC, PBS
+still shows it running 34.5 h later (24 h walltime, `run_count` 1, no `resources_used` reported), and its output has
+not changed since 8 December 23:26:50 (prefix replay at batch 7 of 18; `rows.jsonl` empty, `driver.log` empty). Not
+an instant failure, not a gate stop and not a walltime cut, so under the monitor rules it is recorded and reported,
+not deleted or resubmitted (author decision: `qdel` and a recorded rerun of the window from the same stage).
