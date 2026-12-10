@@ -856,3 +856,11 @@ SHA-256 `85925f50…150d`; `SHA256SUMS` in the same directory), built on the fro
 `batches` ranges and 32 with `queries` ranges. Published in the cross-check request. The first analysis
 (`tools/task43_analyze.pbs`, STUDY=fpg) needs the author's go. D-PG single-cluster rerun at ~21:00 UTC: 19 of 25
 finished (exit 0), 5 S = 4 parts running, 1 queued; every multi-node part in one cluster.
+
+## F-PG first analysis submitted, 10 December 2026 (~21:15 UTC; author's go)
+
+Job **26446733** (`tools/task43_analyze.pbs`, STUDY=fpg; 4 CPUs, 96 GB, 12 h, zenon excluded) from stage
+`task43-analysis-stage-7332781` (source `7332781`; analyzer `analyze_task43.py` `7d0057e5…b649` and job script
+`8d6845a1…2c1c` unchanged since the D-PG analysis; input builder `85925f50…150d`). The job rebuilds the input list
+(stops if not complete) and runs `analyze_task43.py fpg`; its rebuilt `fpg_inputs.json` must equal the published list
+`6c67d586…9ce8`. Output hashes go into the cross-check request before the Qdrant side opens them.
