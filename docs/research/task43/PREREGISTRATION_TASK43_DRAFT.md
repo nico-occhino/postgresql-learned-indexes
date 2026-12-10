@@ -336,6 +336,25 @@ the work cells stay as agreed and the latency cells are reported as computed fro
 inter-cluster stall as a stated limitation and Qdrant's per-part diagnostic table
 (`pg_task43_independent/DPG_LATENCY_DIAGNOSTIC_2026-12-09.md`).
 
+**F-PG training realisations — dated note, 10 December 2026 — AUTHOR APPROVED (before the F-PG analysis opens any
+data).** A window that continues, resumes or recovers a cell rebuilds its index by replaying the earlier batches over
+identical live data, retraining at every training event. The router training of E1 and DLI-best is not bit-reproducible
+across CPU generations (diagnosis: `TRAINING_NONDETERMINISM_2026-12-10.md`), so **the E1 and DLI-best cells split
+across windows pool more than one training realisation**; this is **reported as a limitation beside those cells**.
+CLI and C-CLI replays reproduce their models; HNSW builds differ by design (dated note of 7 December). **No estimator,
+threshold, family or gate changes.**
+
+**D-PG single-cluster rerun: work check failed, rerun continued — dated note, 10 December 2026 — AUTHOR DECIDED.** The
+rerun's exact-work check (dated note of 9 December) failed on its first part and on 11 of the 15 parts finished by
+10 December 03:45 UTC (exact only where every shard ran on the same Zen generation as in the original; HNSW differs by
+design), which stopped the rerun under that note and returned it to the author; the ten S = 4 parts were held. The
+author kept the single-cluster rerun with its fallback (option 1 on 2 January 2027) and released the held parts
+(`qrls`, 10 December). The work cells stay as agreed from the originals. The rerun's per-query work difference is
+explained by training realisation, not by the rerun (diagnosis note). The shard round trip of the 15 finished parts is
+0.6–2.7 ms on every shard (before: 37–67 ms on cross-cluster shards). Before any rerun latency is reported, the
+D-PG rerun input list and the original list it is checked against are published for the independent check
+(`t43_independent.py dpg-rerun`).
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.

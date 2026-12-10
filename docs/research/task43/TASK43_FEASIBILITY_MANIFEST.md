@@ -831,3 +831,15 @@ recorded reruns 26408827 and 26437703) and 26437703 itself (queued). **Coverage:
 0–20; query ranges tile the panel; no overlap); missing only W1 HNSW `test_ind_0.01` batches 19–20 (26437703). The
 coverage check now accepts a cell whose batches are covered partly by whole-panel windows and partly by query-range
 parts ending at the same panel size (C-CLI and CLI cells); before, it reported 7 such cells as inconsistent.
+
+## Author decisions applied, 10 December 2026 (~10:00 UTC)
+
+- **D-PG:** the single-cluster rerun continues with its fallback; the ten held S = 4 parts (26424115–26424122,
+  26424126–26424127) were **released with `qrls`** (all queued). Dated protocol note committed with this record.
+- **F-PG training realisations:** approved dated note written into the protocol before the F-PG analysis opens any
+  data (limitation beside the split E1 and DLI-best cells; no estimator, threshold, family or gate change).
+- **F-PG cross-check:** the Qdrant side runs its analyzer as a MetaCentrum job on the published input list
+  (`batches` per window, `queries` ranges; rows merged by (batch, budget, query), duplicates fail).
+- **26399984:** stale record left for the MetaCentrum admins.
+- Kerberos: the frontend ticket from the 09:28 UTC login is not renewable (`kinit -R`: "KDC can't fulfill requested
+  option"); valid until 19:27 UTC.
