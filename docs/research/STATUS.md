@@ -4,7 +4,63 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
-## Current state — 10 December 2026, 10:00 UTC
+## Morning report — 11 December 2026 (overnight, author away)
+
+Work followed the Qdrant side's overnight brief of 10 December. No push; no merge; no grid, threshold, family or
+estimator change; no Qdrant output opened. Commits are local on `research/cli-postgresql-20261128` (from `10d1f1c`).
+
+1. **Finished.** F-PG: every window done (rerun 26437703 exit 0); final input list
+   `task43-fpg-inputs-20261210/fpg_inputs.json` `6c67d586…9ce8` (363 windows, 78/78 cells) published; first analysis
+   job **26446733** running (see the manifest for its exit and `FPG.json` hash once it ends). D-PG single-cluster
+   rerun: see the D-PG line below. Local engineering tests: crash recovery 100/100, MVCC visibility 0 violations in
+   3,200 reads, WAL consistency PASS ([record](ENGINEERING_CRASH_WAL_TESTS_2026-12-11.md)).
+2. **Failed, and reruns.** No job failed overnight. Local: two sealed-build WAL runs could not be evaluated (standby
+   fell behind without a replication slot; a race in the test's maintainer) — fixed in the test and rerun (run C
+   PASS); a `run_wsl.sh` CLI fixture step that assumed earlier state was removed. A first local run filled the 12 GB
+   tmpfs `/tmp` with this session's own scratch clusters; they were removed.
+3. **Engineering results.** See item 1 and the [record](ENGINEERING_CRASH_WAL_TESTS_2026-12-11.md); logical
+   dump/restore loses the learned state (retraining needed); A15-PG / A16-PG drafts for freezing.
+4. **Documents changed (commits).** `f558d7f` training-realisation addendum (25 split E1/DLI-best cells, committed
+   while 26446733 was queued); `5c4f81a` D-PG rerun input builder; `bbc5579` F-PG results structure (placeholders);
+   `0b075ab`, `625ad46`, `8f554bb` tests, engineering record, cross-engine table, A15-PG/A16-PG drafts, DLI README;
+   this STATUS update.
+5. **Waiting for the author.** See "Open author decisions" below.
+
+## Current state — 11 December 2026
+
+**Task 4.3 (PostgreSQL).**
+- **F-PG:** all 363 windows admitted, 78/78 cells covered; input list published (`6c67d586…9ce8`). First analysis
+  job 26446733 (stage `task43-analysis-stage-7332781`) running; its rebuilt list must equal the published one. The
+  Qdrant side's independent job 26446734 (analyzer `13ece743…`, dated note `8e0321d32`) runs on the same list. Results
+  structure only in [FPG_RESULTS.md](task43/fpg/FPG_RESULTS.md); the training-realisation limitation is
+  preregistered (note and addendum).
+- **D-PG:** work cells released (9 December). Single-cluster rerun: every multi-node part in one cluster; shard round
+  trips 0.6–2.7 ms (before 37–67 ms). Its exact-work check fails for DLI-best parts whose shards changed CPU
+  generation and for every HNSW part ([diagnosis](task43/TRAINING_NONDETERMINISM_2026-12-10.md)); under the dated
+  note this stops the rerun before analysis. Latency cells pending; fallback on 2 January 2027 (latency as computed
+  from the originals, stall as a stated limitation).
+- **M-PG: released** (9 December; 859 values agreed).
+- **Engineering:** [crash/WAL/MVCC local tests](ENGINEERING_CRASH_WAL_TESTS_2026-12-11.md) on the sealed build;
+  [cross-engine table](CROSS_ENGINE_TABLE.md) of released values.
+- **Page leak.** The fixed build re-measured at 10M (job 26407830): 0 unclassified unreachable pages (before the fix
+  2,039,405), the 1,002 protected build pages remaining, index 40.2 → 25.7 GB, memory peak 93.4 of 96 GiB. **Every
+  Task 4.3 run uses the leaking build.** The leak costs space (index size, and with it memory footprint F in M-PG and
+  read volume under a cap); it does not change answers, recall or the work counts (leaked pages are unreachable, never
+  scanned). The fix is on `engineering/page-leak-remeasure-20261208`, merged only after the freeze.
+- **Merge policy:** no rebase ever; no merge into the research branch or `master` and no upstream update (PostgreSQL
+  18.7, pgvector 1.0) before the results freeze (about 10 January 2027).
+
+**Open author decisions.**
+1. D-PG rerun: its exact-work check cannot pass across CPU generations (and never for HNSW). Choose: (a) fall back
+   now (option 1); (b) replace the exact check by a noise-tolerant one under a dated note and analyse the rerun list;
+   (c) rerun pinned to the original parts' CPU generations. Until then no rerun analysis job is submitted (the
+   one authorised job is held).
+2. A15-PG / A16-PG drafts: freeze, change or drop.
+3. F-PG: once both analyses end, the comparison and release (no decision needed unless they disagree).
+4. Kerberos: the frontend ticket from the 21:55 UTC login expires 07:55 UTC (11 December) and is not renewable;
+   `kinit -r 7d` keeps the monitor alive.
+
+## State — 10 December 2026, 10:00 UTC
 
 **Task 4.3 (PostgreSQL).** No Task 4.3 number is reported before the independent analyzer agrees.
 - **M-PG (memory): RELEASED** (9 December). Two analyzers agree: 859 values, 0 disagreements at 1e-9
