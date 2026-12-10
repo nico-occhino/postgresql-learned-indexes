@@ -800,3 +800,7 @@ Tool: `tools/train_determinism_check.py`. The D-PG S = 4 parts stay held.
   **4,211** differ, 58 recall; 26424114 (875–1000) 35,716 differ, 225 recall. Shard round trips 0.97–1.41 ms. The
   low-difference part had one shard on the same CPU model in both runs (original adan43 EPYC 9554 + haldan1 EPYC 9555;
   rerun haldan10 + haldan14, both EPYC 9555), consistent with the CPU-kernel effect of the diagnosis note.
+- **10 December, 03:45 UTC — all 15 unheld D-PG rerun parts finished (exit 0).** Work comparison (no data used): DLI-best
+  reproduces exactly (0 differing rows) in the three parts whose shards ran on the same Zen generation as the
+  originals (26424103, 26424104, 26424110) and differs in the other nine (4,195–46,699 rows); HNSW differs in almost
+  every row (unseeded). Table and revised options in the diagnosis note §5. The 10 S = 4 parts stay held.

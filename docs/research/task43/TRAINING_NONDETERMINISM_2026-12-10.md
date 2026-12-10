@@ -67,3 +67,42 @@ reproducible. Every seed is fixed; the variation is arithmetic, not random draws
 3. D-PG: rerun with 1 training thread and one CPU model per part (a setting change; the originals' work cells would
    then not be reproduced either).
 F-PG: a disclosure as in §3 needs no rerun; it should be a dated note before the F-PG analysis opens any data.
+
+## 5. Update, 10 December 2026 (04:00 UTC): all 15 unheld rerun parts compared — the CPU generation decides
+Work (`scored_total`, `recall30_g1`) of each finished rerun part against its original; CPU models from the node probes
+(EPYC 7543 = Zen 3; 9454, 9474F, 9554 = Zen 4; 9555 = Zen 5); no rerun data used for any result.
+
+| Rerun | Arm, S, queries | Rows | `scored_total` differ | recall differ | CPUs original → rerun |
+|---|---|---:|---:|---:|---|
+| 26424103 | DLI-best, 1, 0–250 | 90,000 | **0** | 0 | 9474F → 9474F |
+| 26424104 | DLI-best, 1, 250–500 | 90,000 | **0** | 0 | 9554 → 9474F (Zen 4 → Zen 4) |
+| 26424105 | DLI-best, 1, 500–750 | 90,000 | 46,687 | 14,000 | 9554 → 9555 (Zen 4 → Zen 5) |
+| 26424106 | DLI-best, 1, 750–1000 | 90,000 | 46,699 | 14,473 | 9555 → 9474F (Zen 5 → Zen 4) |
+| 26424107 | DLI-best, 2, 0–125 | 45,000 | 35,770 | 161 | 7543+9454 → 9555+9555 |
+| 26424108 | DLI-best, 2, 125–250 | 45,000 | 35,348 | 98 | 7543+9454 → 9474F+9474F |
+| 26424109 | DLI-best, 2, 250–375 | 45,000 | 4,195 | 28 | 9555+9555 → 9554+9554 |
+| 26424110 | DLI-best, 2, 375–500 | 45,000 | **0** | 0 | 9554+9554 → 9554+9554 |
+| 26424111 | DLI-best, 2, 500–625 | 45,000 | 4,211 | 58 | 9554+9555 → 9555+9555 |
+| 26424112 | DLI-best, 2, 625–750 | 45,000 | 4,218 | 33 | 9555+9555 → 9554+9554 |
+| 26424113 | DLI-best, 2, 750–875 | 45,000 | 35,664 | 113 | 7543+9555 → 7543+7543 |
+| 26424114 | DLI-best, 2, 875–1000 | 45,000 | 35,716 | 225 | 7543+9454 → 9555+9555 |
+| 26424123 | HNSW, 1, 0–1000 | 220,000 | 218,020 | 17,526 | 9474F → 9474F |
+| 26424124 | HNSW, 2, 0–500 | 110,000 | 109,378 | 6,182 | 9555+9555 → 9554+9554 |
+| 26424125 | HNSW, 2, 500–1000 | 110,000 | 109,290 | 5,813 | 7543+9555 → 9454+9454 |
+
+Median shard round trip (`shard_client_ns − shard_server_ns`) 0.65–1.56 ms in every part except 26424113 (2.32 and
+2.73 ms, all-Zen 3 halmir nodes) and one shard of 26424125 (2.12 ms).
+
+**Revised reading of §2.** On the cluster, **DLI-best reproduces its work exactly whenever every shard runs on the same
+Zen generation as in the original** (three parts, 0 differing rows, including Zen 4 models 9554 → 9474F). It differs
+whenever a shard changes generation: little between Zen 4 and Zen 5 when it shows up in S = 2 (about 4,200 rows), much
+more when Zen 3 is involved (about 35,000 rows), and strongly at S = 1. The run-to-run variation with 4 threads seen
+locally (Intel Core Ultra, a hybrid-core AVX2 machine) did not appear on the AMD nodes in these parts; the dominant
+cause on the cluster is the CPU kernel path, not thread timing. **HNSW** differs in almost every row even on the
+same CPU model (unseeded levels, dated note of 7 December), so no HNSW rerun can pass an exact-work check.
+
+**Revised options (author).** In addition to §4: 4. Rerun the held S = 4 DLI-best parts and any differing DLI-best
+parts with each shard pinned to the original shard's CPU generation (or rerun everything on one Zen generation, and
+then also replace the work cells), and replace the exact check for HNSW by a distribution-level check (dated note
+before any rerun data is used). F-PG §3 is unchanged in substance: across windows on different Zen generations the
+E1 and DLI-best replays train different models.
