@@ -795,3 +795,8 @@ kernel path but differs between AVX2 and non-SIMD; k-means is reproducible. Caus
 reduction order and CPU kernels), not seeds. In F-PG, 67 of 78 cells are split across windows; replays reproduce the
 live data and the CLI/C-CLI models but not the E1/DLI-best models. Diagnosis only; options listed for the author.
 Tool: `tools/train_determinism_check.py`. The D-PG S = 4 parts stay held.
+- **10 December, 00:45 UTC — three more D-PG rerun parts finished (exit 0), work compared with the originals (no data
+  used):** 26424108 (DLI-best S = 2, 125–250) 35,348 of 45,000 `scored_total` differ, 98 recall; 26424111 (500–625)
+  **4,211** differ, 58 recall; 26424114 (875–1000) 35,716 differ, 225 recall. Shard round trips 0.97–1.41 ms. The
+  low-difference part had one shard on the same CPU model in both runs (original adan43 EPYC 9554 + haldan1 EPYC 9555;
+  rerun haldan10 + haldan14, both EPYC 9555), consistent with the CPU-kernel effect of the diagnosis note.
