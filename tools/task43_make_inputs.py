@@ -2,6 +2,7 @@
 
     python3 -I task43_make_inputs.py fpg A10_DIR OUTPUT.json        (all windows of every fpg-primary-*-submissions.tsv: waves, continuations, resumes, reruns)
     python3 -I task43_make_inputs.py dpg A10_DIR OUTPUT.json        (the 25 D-PG main parts)
+    python3 -I task43_make_inputs.py dpg-rerun A10_DIR OUTPUT.json  (the 25 single-cluster rerun parts)
     python3 -I task43_make_inputs.py mpg A10_DIR OUTPUT.json        (the six 1M builds; capped evaluations once they exist)
 
 Each entry names its job, cell and path ($ROOT-relative) and the SHA-256 of its SHA256SUMS. A run is listed only if it
@@ -197,6 +198,14 @@ def main():
             job = f"{DPG_REPLACED.get(DPG_FIRST_JOB + i, DPG_FIRST_JOB + i)}.pbs-m1.metacentrum.cz"
             d = one(a10, f"dpg-main-S{S}-{arm}-q{q}-{job}")
             add({"arm": arm, "S": S, "queries": q.replace("-", ":"), "job": job}, d)
+    elif study == "dpg-rerun":
+        # D-PG single-cluster rerun (dated note of 9 December 2026): one entry per rerun part, from
+        # dpg-main-rerun-submissions.tsv (job, arm, S, queries); checked against the original list (dpg).
+        for line in (a10 / "dpg-main-rerun-submissions.tsv").read_text().splitlines():
+            job, arm, S, q = line.split("\t")[:4]
+            job = job.split(".")[0] + ".pbs-m1.metacentrum.cz"
+            d = one(a10, f"dpg-main-S{S}-{arm}-q{q}-{job}")
+            add({"arm": arm, "S": int(S), "queries": q.replace("-", ":"), "job": job, "placement": "group=cluster"}, d)
     elif study == "mpg":
         for arm, n in MPG_BUILDS.items():
             add({"kind": "build", "arm": arm, "job": f"{n}.pbs-m1.metacentrum.cz"},
@@ -218,7 +227,7 @@ def main():
             (missing.append({**entry, "reason": reason}) if reason else
              evals.append({**entry, "dir": rel(d, root), "sha256sums_sha256": sha(d / "SHA256SUMS")}))
     else:
-        raise SystemExit("study must be fpg, dpg or mpg")
+        raise SystemExit("study must be fpg, dpg, dpg-rerun or mpg")
     blocking = [m for m in missing if not m.get("replaced")]
     out = {"study": study, "complete": not blocking, "not_admitted": missing}
     if study == "fpg":
