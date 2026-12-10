@@ -821,3 +821,13 @@ not deleted or resubmitted (author decision: `qdel` and a recorded rerun of the 
   resources plus `cl_zenon=False`, 24 h, logs `fpg-rerun-logs/rerun-of-26399984.{out,err}`; appended to
   `fpg-primary-rerun1-submissions.tsv`; 26399984 added to `handled-failures.txt` and to `FPG_REPLACED` in
   `tools/task43_make_inputs.py`. It is the last F-PG window.
+
+## F-PG completed-jobs record, 10 December 2026 (10:00 UTC)
+
+Admission dry run of `tools/task43_make_inputs.py fpg` (no statistic computed, output not kept): **362 windows
+admitted** — wave 1: 51 complete, 18 walltime-recovered, 9 gate-stopped (admitted before the stop); continuation 1:
+62; continuation 2: 2; continuation 3: 219; rerun 1: 1 (26408827). Not admitted: 26400002 and 26399984 (replaced by
+recorded reruns 26408827 and 26437703) and 26437703 itself (queued). **Coverage: 77 of 78 cells complete** (batches
+0–20; query ranges tile the panel; no overlap); missing only W1 HNSW `test_ind_0.01` batches 19–20 (26437703). The
+coverage check now accepts a cell whose batches are covered partly by whole-panel windows and partly by query-range
+parts ending at the same panel size (C-CLI and CLI cells); before, it reported 7 such cells as inconsistent.

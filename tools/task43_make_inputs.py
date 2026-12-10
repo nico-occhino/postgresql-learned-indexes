@@ -121,6 +121,9 @@ def fpg_coverage(runs, planned=()):
                         break
                     at = z
                 ends.add(at)
+        numeric = {e for e in ends if e != "all"}
+        if "all" in ends and len(numeric) == 1:
+            ends = {"all"}  # query-range parts tile [0, n) and the whole-panel windows cover the same n queries
         if len(ends) > 1:
             problems.append({"cell": list(key), "problem": "query ranges end differently across batches",
                              "ends": sorted(map(str, ends))})

@@ -14,7 +14,18 @@ the source output's SHA-256 and the agreement.
   is in the [manifest](../TASK43_FEASIBILITY_MANIFEST.md).
 
 ## 0. Jobs, gates and analysis
-- Waves, job IDs, admitted windows and parts: *pending*.
+- **Execution (10 December 2026, admission dry run, no statistic computed):** 362 windows admitted —
+  wave 1 (`fpg-primary-wave1-submissions.tsv`): 51 complete, 18 cut at 24 h and recovered at their cut (completed
+  batches admitted, half-written batch excluded; `RECOVERY.json`), 9 W2 windows stopped by the delete-cleanup gate and
+  admitted up to their stop; continuation 1: 62; continuation 2 (resumes of the ninth stopped window): 2;
+  continuation 3: 219 (all exit 0); rerun 1: 26408827 (for 26400002, failed at start on zenon12). 26399984 (hung on an
+  unreachable node) is replaced by the recorded rerun 26437703, pending. Coverage: 77 of 78 cells cover batches 0–20
+  with query ranges tiling the panel and no overlap (C-CLI 20 and CLI 12 windows are query-range parts); the 78th
+  waits for 26437703. Windows by arm: C-CLI 118, CLI 104, HNSW 48, E1 31, DLI-best 31, IVFFlat 30.
+- **Disclosure (diagnosis note of 10 December):** 67 of 78 cells are split across windows; a later window rebuilds its
+  index by replaying the earlier batches over identical live data, and E1/DLI-best replays train different models
+  (training is not bit-reproducible across CPU generations), so those cells pool more than one training realisation;
+  CLI/C-CLI replays reproduce their models; HNSW builds differ by design.
 - In-job gates per window (membership, exhaustive known answer, named plans, accounting): *pending*.
 - Analysis job, input list and output hashes; independent analyzer and agreement: *pending*.
 

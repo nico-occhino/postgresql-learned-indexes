@@ -4,7 +4,36 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
-## Current state — 9 December 2026, 08:00 UTC
+## Current state — 10 December 2026, 10:00 UTC
+
+**Task 4.3 (PostgreSQL).** No Task 4.3 number is reported before the independent analyzer agrees.
+- **M-PG (memory): RELEASED** (9 December). Two analyzers agree: 859 values, 0 disagreements at 1e-9
+  ([MPG_RESULTS.md](task43/mpg/MPG_RESULTS.md)). Under a quarter of F, p50 latency grows 1.85× (DLI-best) to 16.7×
+  (CLI); answers are identical under every cap.
+- **D-PG (distribution): work cells RELEASED; latency cells open.** Two analyzers agree on all 18 comparisons
+  (618 values, identical decisions; [DPG_RESULTS.md](task43/dpg/DPG_RESULTS.md)). The original parts ran across
+  clusters, which confounds latency. The author's single-cluster rerun (26424103–127; placement verified, every
+  multi-node part in one cluster) **failed its exact-work check**: DLI-best's router training is not bit-reproducible
+  across CPU generations (exact on the same Zen generation, 3 of 3 parts; different otherwise), and HNSW differs by
+  design. Diagnosis: [TRAINING_NONDETERMINISM_2026-12-10.md](task43/TRAINING_NONDETERMINISM_2026-12-10.md). The ten
+  S = 4 parts are held (`qhold`); the author chooses between the fallback (latency as computed, stall as a limitation;
+  automatic on 2 January 2027), a noise-tolerant check, or a rerun pinned to the original CPU generations.
+- **F-PG (filtering): all windows done except one rerun.** 362 windows admitted across wave 1 (51 complete, 18
+  recovered at their walltime cut, 9 stopped by the delete-cleanup gate and resumed), continuation 1 (62),
+  continuation 2 (2), continuation 3 (219, all exit 0) and one earlier rerun. 77 of 78 cells are fully covered
+  (batches 0–20, query ranges tiling, no overlap). The last window, W1 HNSW `test_ind_0.01` batches 19–20, hung on an
+  unreachable node (26399984, no output for 34 h) and is rerun as **26437703** (queued); then the F-PG input list,
+  first analysis and cross-check. The delete-cleanup fix held: in 290 checked W2 batches, 24 needed the one VACUUM
+  retry and none stayed unresolved. **Disclosure needed before the F-PG analysis:** 67 of 78 cells are split across
+  windows, and E1/DLI-best replays train different models (training nondeterminism above); CLI/C-CLI replays
+  reproduce theirs.
+- **Analysis and cross-check:** see the [cross-check request](task43/TASK43_CROSS_CHECK_REQUEST.md).
+
+**Merge preparation.** `engineering/merge-prep-20261209` (`9ddd7f3`): `run_wsl.sh` runs on the sealed 18.6 runtime
+(`PG_RUNTIME`) because the pinned 18.6 Ubuntu packages left the archive; learned suite 41 PASS on the merged tree. No
+merge before the freeze (merge policy below).
+
+## State — 9 December 2026, 08:00 UTC
 
 **Task 4.3 (PostgreSQL).** No Task 4.3 number is reported before the independent analyzer agrees.
 - **F-PG (filtering):** wave 1 (78 windows) is over: 47 complete, 18 cut at 24 h and recovered at their cut (completed
