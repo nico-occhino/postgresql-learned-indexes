@@ -1,0 +1,4 @@
+dli 0.12
+lmi 0.1
+plpgsql 1.0
+vector 0.8.7

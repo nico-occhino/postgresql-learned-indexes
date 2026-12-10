@@ -65,7 +65,7 @@ if [[ ${WAL_CHECK:-0} == 1 ]]; then
     cat >> "$base/data/postgresql.conf" <<'CONF'
 wal_level = replica
 max_wal_senders = 4
-wal_keep_size = 4096
+wal_keep_size = 256
 wal_consistency_checking = 'all'
 CONF
 fi
@@ -838,6 +838,18 @@ SQL
         cat benchmark-summary.csv benchmark-builds.csv
         echo "Benchmark artifacts: $base/benchmark-*.{csv,json,log}"
     fi
+fi
+
+if [[ -n ${CRASH_TRIALS:-} ]]; then
+    # Seeded DLI crash-recovery trials (SIGKILL of the working backend or immediate stop, then the checks of
+    # native/dli/tests/crash_trials.py); with WAL_CHECK=1 the standby replays every crash and recovery too.
+    test -f "$base/data/postmaster.pid" || start
+    "$bin/createdb" -h "$base/socket" crash_trials
+    "$bin/psql" -X -h "$base/socket" -d crash_trials -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION vector' \
+        -c 'CREATE EXTENSION lmi' -c 'CREATE EXTENSION dli'
+    python3 "$dli_src/tests/crash_trials.py" --bin "$bin" --socket "$base/socket" --data "$base/data" \
+        --db crash_trials --trials "$CRASH_TRIALS" --seed "${CRASH_SEED:-20261211}" \
+        --out "${CRASH_OUT:-$base/crash-trials.jsonl}"
 fi
 
 if [[ ${WAL_CHECK:-0} == 1 ]]; then

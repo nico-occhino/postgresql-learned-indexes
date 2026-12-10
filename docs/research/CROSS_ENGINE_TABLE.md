@@ -1,0 +1,33 @@
+# Cross-engine table: released PostgreSQL numbers beside the Qdrant study each parallels
+
+11 December 2026. Released values only: a PostgreSQL value is listed only after two analyzers agreed (or, for R3 and
+the CLI replication, as released in [CROSS_ENGINE_SYNTHESIS.md](CROSS_ENGINE_SYNTHESIS.md)); Qdrant values are copied
+from the Qdrant results compendium (`research/compendium/key_numbers.csv`, Qdrant repository at `262ea330c`, which
+was checked against this repository's records on 9 December) and its named source. **Nothing here is a cross-engine
+comparison of speed**: the engines differ in storage, process model, client and hardware, and several definitions
+differ (column "Definitions"). Pending studies are marked pending and carry no value. Derived numbers are marked
+"derived" and are arithmetic on the cited values, not new measurements.
+
+| Pair | PostgreSQL (released) | Source | Qdrant (released) | Source | Definitions that differ |
+|---|---|---|---|---|---|
+| **R3 ↔ Phase 3** (Q1 multi-level penalty, 10M) | E1/static 2.35 [1.88, 3.19] | [DLI_10M_QUALITY_RESULTS.md](DLI_10M_QUALITY_RESULTS.md) | 2.40 [2.03, 2.79] | Qdrant Phase 3 (as quoted in the synthesis) | none for the ratio; hardware and engine differ |
+| R3 ↔ Phase 3 (Q2 retraining under drift, Shift MQ, 50K) | +10.31 pp [10.05, 10.57] | [R3_SHIFT_MQ_RESULTS.md](R3_SHIFT_MQ_RESULTS.md) | +11.44 pp | as quoted in the synthesis | none for the recall gain |
+| R3 ↔ Phase 3 (Q3 Insert-only, 50K) | W@0.90 E1 28,582; all 21 snapshots within ±2 pp of Qdrant | [R3_INSERT_ONLY_RESULTS.md](R3_INSERT_ONLY_RESULTS.md) | W@0.90 E1 29,102 | as quoted there | work counted per engine's scorer (same unit: vectors scored) |
+| R3 ↔ Phase 3 (Q5 imbalance trigger, S2) | 39.4% of the E1R gain recovered; 50% rule unmet | [DLI_IMBALANCE_TRIGGER_RESULTS.md](DLI_IMBALANCE_TRIGGER_RESULTS.md) | 21.3%; rule unmet | as quoted in the synthesis | none for the rule |
+| **CLI ↔ A8 / A14** (CLI replication, seed 20261201 plans) | C-CLI/CLI work 0.392 (W1) … 0.610 (W2); CLI-I/CLI 0.728 (W3 ids), 0.862 (W3 mq) | [cli/CLI_PG_REPLICATION_RESULTS.md](cli/CLI_PG_REPLICATION_RESULTS.md) | see the comparison document | [cli/CLI_PG_CROSS_ENGINE_COMPARISON.md](cli/CLI_PG_CROSS_ENGINE_COMPARISON.md) | frozen addendum; per-engine trainer |
+| **M-PG ↔ A10.2 / A14.2** (memory budget, warm p50 per request, ms, at f = 1 / ½ / ¼) | DLI-best 27.465 / 27.512 / 50.715; HNSW 2.623 / 13.026 / 37.171; CLI 77.256 / 828.421 / 1,287.817; C-CLI 64.336 / 331.866 / 490.198 (also E1, IVFFlat) | [task43/mpg/MPG_RESULTS.md](task43/mpg/MPG_RESULTS.md) (released 9 Dec; 859 values agreed) | DLI-best 5.85 / 731.1 / 1,120.1; HNSW 0.68 / 7.97 / 9.56; CLI 424.11 / 698.71 / 1,284.58 (does not fit B + F at f = 1); C-CLI 15.96 / 269.98 / 542.86 | `RESULTS_A10_MEMORY.md`, `RESULTS_A14_2_MEMORY_CLI.md` | **B differs**: PostgreSQL B = peak anonymous + peak shared memory at 1M (423,067,648 bytes); Qdrant B = process base measured at 100K and frozen. F = index footprint per engine. PostgreSQL caps a cgroup v1 (memory + swap, page cache charged) and reads pages with `read()` into shared buffers; Qdrant memory-maps. Latency endpoints per engine's client. |
+| **D-PG ↔ A10.3** (distribution, 1M W1 test panel, work at W@0.90) | R(S = 2 / S = 1): DLI-best 2.183 [2.152, 2.217] worse; HNSW 1.954 [1.947, 1.959] not decidable (upper bound). R(S = 4 / S = 1): DLI-best 2.555 [2.518, 2.592] worse; HNSW 3.761 [3.746, 3.770] not decidable (upper bound). R(DLI-best / HNSW): 27.211 at S = 2, 16.547 at S = 4, worse | [task43/dpg/DPG_RESULTS.md](task43/dpg/DPG_RESULTS.md) (work cells released 9 Dec; 618 values agreed) | mean W per request: DLI-best 16,830 / 36,870 / 43,130 at S = 1 / 2 / 4; HNSW 8,354 / 16,350 / 26,890 (upper bounds). Derived ratios to S = 1: DLI-best 2.19 (S = 2), 2.56 (S = 4); HNSW 1.96, 3.22 (upper bounds) | `RESULTS_A10_DISTRIBUTED.md` §2 | **Estimator differs**: PostgreSQL R is the paired batch-stratified ratio; the Qdrant ratios here are derived from per-arm means. Shards: PostgreSQL one server per node, research coordinator, splitmix64(id) mod S; Qdrant cluster sharding. **D-PG latency: pending** (single-cluster rerun; fallback 2 January 2027). |
+| **D-PG ↔ A14.3** (distributed CLI) | not run on PostgreSQL (D-PG arms are DLI-best and HNSW) | — | CLI S = 2 / S = 1 work 1.405 [1.384, 1.428]; C-CLI 1.523 [1.505, 1.543] (released 9 Dec) | `RESULTS_A14_3_DISTRIBUTED_CLI.md` | — |
+| **F-PG ↔ A10.1 / A14.4** (filtering) | **pending** (analysis job 26446733; cross-check job 26446734) | [task43/fpg/FPG_RESULTS.md](task43/fpg/FPG_RESULTS.md) | released (see compendium) | `RESULTS_A10_FILTERING.md`, `RESULTS_A14_4_FILTERING_CLI.md` | filter model per engine (PostgreSQL: fixed raw cap L, payload predicate, exact rerank) |
+| A15 ↔ crash recovery | local engineering tests only (not a benchmark; [record](ENGINEERING_CRASH_WAL_TESTS_2026-12-11.md)) | — | DLI-best 8/8, CLI 32/32, C-CLI 32/32 | Qdrant A15 | different fault model (backend SIGKILL / immediate stop vs process SIGKILL) |
+| A16 ↔ replication / restore | local engineering tests only ([record](ENGINEERING_CRASH_WAL_TESTS_2026-12-11.md)) | — | 4/4 snapshot/restore and shard transfer | Qdrant A16 | physical WAL replication vs snapshot transfer |
+
+**Reading the M-PG ↔ A10.2 row.** Both engines keep answers unchanged under every cap; the shapes differ: in
+PostgreSQL, DLI-best and E1 stay near their full-memory latency at f = ½ and degrade at f = ¼ (1.85× DLI-best), while
+in Qdrant DLI-best degrades already at f = ½. The CLI arms degrade most in PostgreSQL (16.7× at f = ¼ for CLI), where
+every query re-reads posting chains through `read()`. These are within-engine shapes; the B and storage definitions
+above prevent reading the absolute numbers across engines.
+
+**Reading the D-PG ↔ A10.3 row.** Splitting the 1M collection multiplies DLI-best's total work by about 2.2 (S = 2)
+and 2.6 (S = 4) in both engines, the PostgreSQL value from the agreed paired estimator, the Qdrant value derived from
+its published means; HNSW's growth is an upper bound in both.

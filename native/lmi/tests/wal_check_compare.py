@@ -53,20 +53,29 @@ def masked(page):
 
 
 def compare_file(a, b):
-    """(pages compared, differing page numbers) over all segments of one relation fork."""
-    pages, diff = 0, []
+    """(pages compared, differing page numbers, trailing new pages) over all segments of one relation fork.
+
+    After a crash, the primary may keep pages that were added to the file (smgrextend) but never initialised under
+    WAL before the crash; the standby never sees them. Such trailing pages must be all-zero (PageIsNew); any other
+    extra page, and any differing common page, is a failure."""
+    pages, diff, trailing = 0, [], 0
     segments = sorted(a.parent.glob(a.name + ".*"), key=lambda p: int(p.suffix[1:]) if p.suffix[1:].isdigit() else -1)
     for seg_index, seg in enumerate([a] + [s for s in segments if s.suffix[1:].isdigit()]):
         other = b.parent / seg.name
         da, db = seg.read_bytes(), other.read_bytes() if other.exists() else b""
-        if len(da) != len(db):
-            diff.append(f"{seg.name}: size {len(da)} vs {len(db)}")
-            continue
-        for i in range(0, len(da), PAGE):
+        common = min(len(da), len(db))
+        longer = da if len(da) > len(db) else db
+        for i in range(common, len(longer), PAGE):
+            if longer[i:i + PAGE] == bytes(PAGE):
+                trailing += 1
+            else:
+                diff.append(f"{seg.name} block {seg_index * (1 << 30) // PAGE + i // PAGE}: extra non-new page on "
+                            f"{'primary' if longer is da else 'standby'}")
+        for i in range(0, common, PAGE):
             pages += 1
             if masked(da[i:i + PAGE]) != masked(db[i:i + PAGE]):
                 diff.append(f"{seg.name} block {seg_index * (1 << 30) // PAGE + i // PAGE}")
-    return pages, diff
+    return pages, diff, trailing
 
 
 def main():
@@ -101,10 +110,11 @@ def main():
     psql(a.bin, a.standby_socket, "postgres", "CHECKPOINT")
     subprocess.run([f"{a.bin}/pg_ctl", "-D", a.standby_data, "-m", "fast", "-w", "stop"], check=True,
                    capture_output=True)
-    total_pages, failures, per_am = 0, [], {}
+    total_pages, failures, per_am, total_trailing = 0, [], {}, 0
     for db, am, rel, path in indexes:
-        pages, diff = compare_file(Path(a.primary_data) / path, Path(a.standby_data) / path)
+        pages, diff, trailing = compare_file(Path(a.primary_data) / path, Path(a.standby_data) / path)
         total_pages += pages
+        total_trailing += trailing
         per_am[am] = per_am.get(am, 0) + 1
         if diff:
             failures.append(f"{db}.{rel} ({am}): {len(diff)} differing: {diff[:5]}")
