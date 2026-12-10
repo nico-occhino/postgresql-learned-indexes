@@ -785,3 +785,13 @@ new part is as expected (median `shard_client_ns − shard_server_ns` 1.10 and 1
 stopped and returns to the author:** the 10 still-queued parts (26424115–26424122, 26424126–26424127: all S = 4) were
 **held with `qhold`** (reversible; not deleted); the 14 running parts are left to finish (no data is used; they will
 show whether the S = 1 and HNSW parts reproduce). The agreed work cells are unaffected (they come from the originals).
+
+## Training nondeterminism diagnosed (D-PG rerun failure; F-PG split cells), 10 December 2026
+
+[TRAINING_NONDETERMINISM_2026-12-10.md](TRAINING_NONDETERMINISM_2026-12-10.md): the D-PG rerun's work difference
+starts at the first trained model, on identical input (same export, sample, seed, threads, versions). Locally, with the
+sealed trainer: 4-thread training gave 3 distinct models in 8 runs on one machine; 1 thread is reproducible per CPU
+kernel path but differs between AVX2 and non-SIMD; k-means is reproducible. Cause: torch training arithmetic (thread
+reduction order and CPU kernels), not seeds. In F-PG, 67 of 78 cells are split across windows; replays reproduce the
+live data and the CLI/C-CLI models but not the E1/DLI-best models. Diagnosis only; options listed for the author.
+Tool: `tools/train_determinism_check.py`. The D-PG S = 4 parts stay held.
