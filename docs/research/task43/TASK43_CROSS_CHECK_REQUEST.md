@@ -143,5 +143,17 @@ Each final list's SHA-256 is added here.
 (committed `5649bb2f7` before opening `MPG.json`), 859 values, 0 disagreements at 1e-9. **D-PG work cells: AGREED**
 (618 values, identical decisions); latency cells wait for the single-cluster rerun.
 
+**F-PG: AGREED (10 December 2026, 23:45).** The Qdrant side's independent output `02112576…` (job 26446734, committed
+`fb62cb168` before it opened `FPG.json` `af7b83d9…`): families F-PG-A, B, IVF and CLI, all 77 comparisons, every value
+within 1e-9, identical decisions (the only field difference: `decision_before_bound_rule` is empty on their side when
+no bound applies); correlated rows: every R, interval and attained count equal. Record: Qdrant repository
+`research/dli/final_benchmark/pg_task43_independent/README.md`, `c87a79bbf`. **Two coverage questions (no decision
+affected), answered from this side:** (1) index-only ratios on the 5 correlated work rows: the request says "beside
+every total-work ratio", which includes them; this analyzer attaches them only inside the four families — an omission
+here, the Qdrant reading is the literal one. (2) Correlated latency rows (DLI-best vs HNSW and vs IVFFlat at
+`cor_0.1` and `cor_0.01`): the protocol says only "descriptive rows only" and names no metric; this analyzer reports
+work; the Qdrant side also reports latency for the pairs whose families compare latency. Unclear in the protocol:
+**author decision**. Any added rows would come from a dated note, with both analyzers rerun on the same list.
+
 ## Report back
 For each family: AGREE or DISAGREE, the number of values checked, the maximum relative difference, and every mismatch.

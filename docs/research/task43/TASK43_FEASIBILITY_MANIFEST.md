@@ -873,3 +873,10 @@ SHA-256 `6c67d586…9ce8`, **equal to the published list**; output `FPG.json`
 `$A10/task43-analysis-fpg-73327810c4c0-26446733.pbs-m1.metacentrum.cz/`. The output was not opened; its hash is
 published in the cross-check request before the Qdrant side opens it. The training-realisation note and its addendum
 (`d944e0d`, `f558d7f`) were committed before the job started.
+
+## F-PG cross-check: AGREED, 10 December 2026 (23:45)
+
+Qdrant side: independent output `02112576…` (job 26446734), committed `fb62cb168` before opening `FPG.json`
+`af7b83d9…`; 77 decision comparisons agree at 1e-9 with identical decisions; correlated rows equal. Record `c87a79bbf`
+(Qdrant repository). Two descriptive coverage questions are open for the author (cross-check request): index-only
+ratios on the correlated work rows (missing here), and correlated latency rows (reported only on the Qdrant side).
