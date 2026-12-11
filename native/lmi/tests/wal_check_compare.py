@@ -22,8 +22,12 @@ AMS = ("dli", "cli", "lmi", "ivfflat", "hnsw")
 PAGE = 8192
 
 
+PORTS = {}
+
+
 def psql(bin_dir, socket, db, sql):
-    out = subprocess.run([f"{bin_dir}/psql", "-X", "-h", socket, "-d", db, "-Atqc", sql],
+    port = ["-p", PORTS[socket]] if socket in PORTS else []
+    out = subprocess.run([f"{bin_dir}/psql", "-X", "-h", socket, *port, "-d", db, "-Atqc", sql],
                          capture_output=True, text=True, check=True)
     return out.stdout.strip()
 
@@ -82,7 +86,13 @@ def main():
     ap = argparse.ArgumentParser()
     for name in ("bin", "primary-socket", "standby-socket", "primary-data", "standby-data", "standby-log"):
         ap.add_argument("--" + name, required=True)
+    ap.add_argument("--primary-port")
+    ap.add_argument("--standby-port")
     a = ap.parse_args()
+    if a.primary_port:
+        PORTS[a.primary_socket] = a.primary_port
+    if a.standby_port:
+        PORTS[a.standby_socket] = a.standby_port
     target = lsn(psql(a.bin, a.primary_socket, "postgres", "SELECT pg_current_wal_lsn()"))
     replayed = wait_replay(a.bin, a.standby_socket, target)
     print(f"WAL_CHECK: standby replayed to {replayed}")
