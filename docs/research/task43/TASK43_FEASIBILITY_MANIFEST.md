@@ -890,3 +890,14 @@ parts: farin (0–125, 125–250: equal), tyra (250–375, 500–625), elmu (375
 750–875); HNSW S = 4 halves on adan and elmu. Rerun input list `dpg_rerun_inputs.json` `700da7bf…955c` (complete).
 Under the dated note the check failure stops the rerun before analysis; the one authorised analysis job was **not**
 submitted. Author decision pending.
+
+## Author decisions of 11 December applied; two analysis jobs submitted (11:56–12:05 UTC)
+
+- Pushed `9156fad` (author's "push"). Dated notes committed `7c4f2d6` before any new job: D-PG fallback applied with
+  the rerun as descriptive sensitivity; F-PG correlated descriptive rows completed; A15-PG/A16-PG frozen.
+- Analyzer `6810402` (`analyze_task43.py` `cee4ef08…`): `dpg-rerun` study (same estimator; decisions replaced by
+  "descriptive"); F-PG correlated rows gain the index-only ratio and 4 latency rows. Existing analyzer tests 6/6 OK.
+- Stage `task43-analysis-stage-6810402` (builder `c1df0046…`, job script `8d6845a1…` unchanged). **26457242**
+  STUDY=dpg-rerun (the one authorised D-PG analysis job; same script and resources as 26415851); **26457243**
+  STUDY=fpg (rerun of the F-PG analysis on the published list for the 9 added descriptive rows). Each rebuilds its
+  input list, which must equal the published one (`700da7bf…955c`, `6c67d586…9ce8`).
