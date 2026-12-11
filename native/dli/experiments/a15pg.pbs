@@ -1,0 +1,65 @@
+#!/bin/bash
+#PBS -N pg-a15pg
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False
+#PBS -l walltime=24:00:00
+# A15-PG crash injection at 1M (protocol frozen 11 December 2026; execution decisions in the dated note of the same day:
+# 1M W2 plan for every arm, two jobs per arm, base batch 18). One arm and one set of kill points per job:
+#   qsub -v IN=<stage>,OUT_ROOT=<a10 dir>,LMI_ROOT=<research storage>,ARM=dli_best,POINTS=insert+delete+vacuum a15pg.pbs
+set -eo pipefail
+: "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage}" "${ARM:?e1|dli_best|cli|ccli|hnsw}" "${POINTS:?+-separated kill points}"
+cd "$IN"
+test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
+sha256sum -c inputs.sha256
+if [[ ${A15_IN_CONTAINER:-0} != 1 ]]; then
+  : "${SCRATCHDIR:?node-local scratch}"
+  test -f "$IN/ubuntu-26.04.sif"
+  exec singularity exec --cleanenv \
+    --bind "$IN:/inputs:ro" --bind "$LMI_ROOT:/research:ro" --bind "$SCRATCHDIR:/job" --bind "$OUT_ROOT:/outputs" \
+    --env "A15_IN_CONTAINER=1,IN=/inputs,OUT_ROOT=/outputs,LMI_ROOT=/research,SCRATCHDIR=/job,PBS_JOBID=$PBS_JOBID,PBS_O_WORKDIR=/inputs,ARM=$ARM,POINTS=$POINTS" \
+    "$IN/ubuntu-26.04.sif" /bin/bash /inputs/a15pg.pbs
+fi
+case "$ARM" in e1) index=0;; dli_best) index=1;; cli) index=2;; ccli) index=3;; hnsw) index=4;; *) exit 2;; esac
+work_dir=$(mktemp -d "$SCRATCHDIR/a15.XXXX")
+out_dir="$OUT_ROOT/a15pg-$ARM-${POINTS}-$PBS_JOBID"
+mkdir "$out_dir"
+tar -xzf runtime.tar.gz -C "$work_dir"
+(cd "$work_dir" && sha256sum -c "$IN/binaries.sha256")
+mkdir "$work_dir/source"
+tar -xf source.tar -C "$work_dir/source"
+export LD_LIBRARY_PATH="$work_dir/runtime/lib"
+bin="$work_dir/runtime/bin"
+mkdir -m 700 "$work_dir/s"
+persist() {
+  result=$?
+  trap - EXIT
+  if test -f "$work_dir/data/postmaster.pid"; then "$bin/pg_ctl" -D "$work_dir/data" -m fast -w stop || result=1; fi
+  cp "$work_dir/server.log" "$out_dir/server.log" 2>/dev/null || true
+  (cd "$out_dir" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+  exit "$result"
+}
+trap persist EXIT
+"$bin/initdb" -D "$work_dir/data" -L "$("$bin/pg_config" --sharedir)" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
+tar -xzf trainer.tar.gz -C "$work_dir"
+"$work_dir/python/bin/python3.12" -m venv "$work_dir/venv"
+"$work_dir/venv/bin/python" -m pip install --disable-pip-version-check --no-index --no-deps "$work_dir/wheels/"*.whl > "$out_dir/python-install.log" 2>&1
+py="$work_dir/venv/bin/python"
+"$py" -m pip check > "$out_dir/python-check.log"
+job_number=${PBS_JOBID%%.*}
+"$py" - "$work_dir" "$LMI_ROOT" "$ARM" "$index" "$((20000 + job_number % 30000))" > "$out_dir/config.json" <<'PY'
+import json, sys
+work, root, arm, index, port = sys.argv[1:6]
+print(json.dumps({
+    "arm": arm, "seed": 20261215 + int(index), "bin": f"{work}/runtime/bin", "data": f"{work}/data",
+    "socket": f"{work}/s", "port": int(port), "server_log": f"{work}/server.log", "base_copy": f"{work}/base",
+    "plan": f"{root}/a10-20261202/plans/W2/plan.json",
+    "plan_sha256": "712b93569570169bffeaa1de0bb8c056b1e5f66522c3cfeafbffa7d0a277b05e",
+    "corpus": f"{root}/results/sisap23-matched-final-20261028-01/corpus.f16le",
+    "queries_file": "test.queries.f32", "queries": 1000, "base_batch": 18}, indent=1))
+PY
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
+cd "$work_dir/source"
+date -u +%FT%TZ > "$out_dir/started.txt"
+"$py" -m native.dli.experiments.a15pg prepare --config "$out_dir/config.json" --output "$out_dir/run" > "$out_dir/prepare.log" 2>&1
+"$py" -m native.dli.experiments.a15pg trials --config "$out_dir/config.json" --output "$out_dir/run" \
+    --kill-points "${POINTS//+/,}" > "$out_dir/trials.log" 2>&1
+date -u +%FT%TZ > "$out_dir/finished.txt"
