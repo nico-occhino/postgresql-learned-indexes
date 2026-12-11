@@ -376,6 +376,33 @@ explained by training realisation, not by the rerun (diagnosis note). The shard 
 D-PG rerun input list and the original list it is checked against are published for the independent check
 (`t43_independent.py dpg-rerun`).
 
+**D-PG latency fallback applied; rerun as descriptive sensitivity — dated note, 11 December 2026, 11:56 UTC —
+AUTHOR DECIDED (before the rerun list is analysed).** The rerun's exact-work check (dated note of 9 December) was
+mis-specified: work counts are not deterministic for pgvector HNSW (unseeded levels; rehearsal of 7 December) nor,
+across CPU generations, for DLI-best retraining (diagnosis of 10 December); the hold was correct. **The preregistered
+fallback applies now:** the six confirmatory D-PG latency cells are reported from the original runs (26377786–810 with
+26395824; output `DPG.json` `8d9e4bbb…7d6f`, agreed by both analyzers) with the cross-cluster stall as a stated
+limitation (Qdrant's `DPG_LATENCY_DIAGNOSTIC_2026-12-09.md` and its per-part table). **The rerun's latency**
+(input list `task43-dpg-rerun-20261211/dpg_rerun_inputs.json` `700da7bf…955c`) is reported beside them as a
+**descriptive sensitivity analysis**: the same estimator, no decisions, analysed by the one authorised D-PG analysis
+job (same job script and resources as 26415851) and cross-checked by the Qdrant side. The work cells stay as agreed.
+No check, threshold, family or estimator changes.
+
+**F-PG correlated descriptive rows completed — dated note, 11 December 2026, 11:56 UTC — AUTHOR DECIDED (answering
+the two coverage questions of the F-PG cross-check).** Added, descriptive, no decisions: (1) the index-only ratio
+(`index_scored`) beside each of the 5 correlated total-work rows (W1 `cor_0.1` and `cor_0.01` for DLI-best/E1,
+DLI-best/HNSW, DLI-best/IVFFlat, CLI/DLI-best, C-CLI/DLI-best: the request's "beside every total-work ratio"); (2) 4
+correlated latency rows: DLI-best/HNSW and DLI-best/IVFFlat at `cor_0.1` and `cor_0.01`. Same estimator (paired
+batch-stratified ratio, 10,000 resamples, seed 20261204), family size 1, no rule. The F-PG analysis is rerun on the
+published list (`6c67d586…9ce8`); the 77 decision comparisons are already agreed and must come out unchanged; the
+Qdrant side cross-checks the 9 added rows.
+
+**A15-PG and A16-PG frozen — dated note, 11 December 2026 — AUTHOR APPROVED.** The drafts in
+`architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md` are frozen as written, with: 8 trials per kill point and arm,
+seeds 20261215 + arm index, the pass rules as written (any failed trial stops that arm and goes to the author with
+its trial record and a failing local fixture); the optional set on the page-leak-fixed build is dropped. Jobs: 8
+CPUs, 96 GB, at most 24 h each, split by arm, zenon excluded; recorded in the manifest.
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.

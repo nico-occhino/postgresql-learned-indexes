@@ -1,14 +1,13 @@
 # A15-PG and A16-PG: draft protocols for the author to freeze (11 December 2026)
 
-**Status: DRAFT, nothing submitted.** PostgreSQL counterparts of Qdrant A15 (crash injection) and A16 (snapshot,
+**Status: FROZEN by the author, 11 December 2026** (protocol dated note; optional page-leak-fixed set dropped). Was: draft. PostgreSQL counterparts of Qdrant A15 (crash injection) and A16 (snapshot,
 restore and shard transfer) at Task 4.3 scale. They scale up the local engineering tests of 11 December
 ([record](../ENGINEERING_CRASH_WAL_TESTS_2026-12-11.md)), which ran on the sealed Task 4.3 build at 60,000 rows. Every
 number below that is not marked as a choice is a proposal; the author freezes or changes it before any job.
 
 ## Common setting
 - **Build:** the sealed Task 4.3 runtime 26336463 (`runtime.tar.gz` `48b51ab1…`, `vector.so` `9cf5bbcb…`), unchanged,
-  so the tests concern exactly the access methods that produced the Task 4.3 results. (A second, optional set on the
-  page-leak-fixed engineering build would show whether the fix changes recovery; not part of the core.)
+  so the tests concern exactly the access methods that produced the Task 4.3 results. (The optional set on the page-leak-fixed build was dropped at the freeze.)
 - **Data:** the 1M W1 primary plan (seed 20261201) replayed to batch 20 with the trained publications of the
   F-PG/D-PG drivers (real routers from the sealed trainer, 4 threads), for E1, DLI-best, CLI and C-CLI; HNSW as a
   control that must pass trivially.
