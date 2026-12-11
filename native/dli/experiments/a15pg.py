@@ -52,7 +52,7 @@ INDEX = {"e1": "temporal_idx", "dli_best": "temporal_idx", "cli": "cli_idx", "cc
 KILL_POINTS = ("insert", "delete", "vacuum", "publication", "checkpoint")
 PATTERN = {"insert": r"^\s*COPY ", "delete": r"^\s*DELETE FROM live", "vacuum": r"VACUUM|vacuum_temporal",
            "native_call": r"compact_temporal", "cli_publish": r"maintenance_publish", "checkpoint": r"^\s*CHECKPOINT"}
-MAX_DELAY = {"insert": 1.0, "delete": 0.3, "vacuum": 1.0, "native_call": 0.3, "cli_publish": 0.3, "checkpoint": 0.2}
+MAX_DELAY = {"insert": 1.0, "delete": 0.02, "vacuum": 1.0, "native_call": 0.3, "cli_publish": 0.3, "checkpoint": 0.01}
 TRIALS = 8
 K = 30
 EXHAUSTIVE = {"e1": ("dli.temporal_budget", "2147483647"), "dli_best": ("dli.temporal_budget", "2147483647"),
@@ -63,12 +63,14 @@ class Server:
     def __init__(self, c):
         self.bin, self.data, self.socket, self.log = c["bin"], c["data"], c["socket"], c["server_log"]
         self.port = str(c.get("port", 5432))
+        self.extra = c.get("server_options", "")
 
     def ctl(self, *args):
         return subprocess.run([f"{self.bin}/pg_ctl", "-D", self.data, *args], capture_output=True, text=True)
 
     def start(self):
-        r = self.ctl("-l", self.log, "-o", f"-h '' -k {self.socket} -p {self.port} -c autovacuum=off", "-w", "start")
+        opts = f"-h '' -k {self.socket} -p {self.port} -c autovacuum=off {self.extra}".strip()
+        r = self.ctl("-l", self.log, "-o", opts, "-w", "start")
         if r.returncode:
             raise RuntimeError("server start failed: " + r.stderr[-500:])
 
@@ -197,6 +199,14 @@ def restore(c):
     shutil.copytree(c["base_copy"], c["data"], symlinks=True)
 
 
+XID_SQL = ("SELECT a.backend_xid::text, pg_current_wal_insert_lsn()::text, "
+           "(pg_snapshot_xmax(pg_current_snapshot())::text::bigint >> 32) FROM pg_stat_activity a WHERE a.pid=%s")
+
+
+def full_xid(xid, epoch):
+    return None if xid is None else (int(epoch) << 32) | int(xid)
+
+
 class Killer:
     """Kills at the drawn point: a watcher thread for statement-timed points, a hook for DLI publication phases."""
 
@@ -205,6 +215,8 @@ class Killer:
         self.done = threading.Event()
         self.fired = None          # description of what was killed
         self.occurrences = 0       # occurrences of the point that ended before the drawn delay
+        self.checkpoints = 0       # CHECKPOINTs issued during the batch (checkpoint point)
+        self.evidence = {}         # xid and WAL positions at detection and at the kill
         self.mid_statement = False
         self.stop_watch = threading.Event()
 
@@ -221,20 +233,26 @@ class Killer:
         if self.sub == phase and not self.done.is_set():
             self.fired = "hook " + phase
             self.mid_statement = True   # between two statements of the publication transaction
+            with psycopg.connect(**self.server.conninfo(), autocommit=True) as mon:
+                xid, lsn, epoch = mon.execute(XID_SQL, (self.pid,)).fetchone()
+            self.evidence.update(xid=full_xid(xid, epoch), lsn_detect=lsn, lsn_kill=lsn)
             self.kill()
 
     def watch(self):
         pattern = re.compile(PATTERN[self.sub], re.I)
         try:
             with psycopg.connect(**self.server.conninfo(), autocommit=True) as mon:
-                checkpoint_issued = False
+                issuer = None
                 while not self.stop_watch.is_set() and not self.done.is_set():
-                    if self.point == "checkpoint" and not checkpoint_issued:
+                    if self.point == "checkpoint" and (issuer is None or not issuer.is_alive()):
+                        # Keep a CHECKPOINT running while the batch is active (a fresh one whenever the previous
+                        # completes), so the kill can land inside one even where a checkpoint is short.
                         active = mon.execute("SELECT state='active' FROM pg_stat_activity WHERE pid=%s",
                                              (self.pid,)).fetchone()
                         if active and active[0]:
-                            threading.Thread(target=self._checkpoint, daemon=True).start()
-                            checkpoint_issued = True
+                            issuer = threading.Thread(target=self._checkpoint, daemon=True)
+                            issuer.start()
+                            self.checkpoints += 1
                     if self.point == "checkpoint":
                         row = mon.execute("SELECT pid FROM pg_stat_activity WHERE state='active' AND query ~* %s "
                                           "AND pid<>pg_backend_pid()", (PATTERN["checkpoint"],)).fetchone()
@@ -242,6 +260,7 @@ class Killer:
                         row = mon.execute("SELECT pid FROM pg_stat_activity WHERE pid=%s AND state='active' AND "
                                           "query ~* %s", (self.pid, pattern.pattern)).fetchone()
                     if row:
+                        detect = mon.execute(XID_SQL, (row[0],)).fetchone()
                         time.sleep(self.delay)
                         still = mon.execute("SELECT count(*) FROM pg_stat_activity WHERE pid=%s AND state='active' "
                                             "AND query ~* %s", (row[0], pattern.pattern if self.point != "checkpoint"
@@ -253,6 +272,9 @@ class Killer:
                             self.delay = round(self.delay / 2, 4)
                             continue
                         self.mid_statement = True
+                        at_kill = mon.execute(XID_SQL, (row[0],)).fetchone()
+                        self.evidence.update(xid=full_xid(at_kill[0] or detect[0], at_kill[2]),
+                                             lsn_detect=detect[1], lsn_kill=at_kill[1])
                         target = self.pid
                         if self.point == "checkpoint" and self.mode == "sigkill":
                             target = mon.execute("SELECT pid FROM pg_stat_activity WHERE backend_type="
@@ -272,6 +294,57 @@ class Killer:
             pass
 
 
+def evidence(server, killer, log_offset):
+    """Proof that the kill landed inside the point: the working transaction aborted (pg_xact_status after recovery),
+    WAL written between detection and kill, or (checkpoint) a checkpoint started but never completed before the crash."""
+    ev = dict(killer.evidence)
+    if not killer.done.is_set():
+        return ev
+    try:
+        with psycopg.connect(**server.conninfo(), autocommit=True) as db:
+            if ev.get("xid") is not None:
+                try:
+                    ev["xid_status"] = db.execute("SELECT pg_xact_status(%s::text::xid8)",
+                                                  (str(ev["xid"]),)).fetchone()[0]
+                except psycopg.errors.InvalidParameterValue as e:
+                    if "in the future" not in str(e):
+                        raise
+                    # The transaction had its xid and was writing WAL, but none of that WAL was durable before the
+                    # crash: after recovery the xid was never issued, so the transaction cannot have committed.
+                    ev["xid_status"] = "absent after recovery (never durable)"
+            if ev.get("lsn_detect") and ev.get("lsn_kill"):
+                ev["wal_bytes_in_statement"] = int(db.execute("SELECT pg_wal_lsn_diff(%s::pg_lsn, %s::pg_lsn)",
+                                                              (ev["lsn_kill"], ev["lsn_detect"])).fetchone()[0])
+    except psycopg.Error as e:
+        ev["evidence_error"] = str(e)[:200]
+    if killer.point == "checkpoint":
+        text = Path(server.log).read_text(errors="replace")[log_offset:]
+        crash = re.search(r"terminated by signal 9|received immediate shutdown request", text)
+        before = text[:crash.start()] if crash else text
+        ev["checkpoints_started"] = before.count("checkpoint starting")
+        ev["checkpoints_completed"] = before.count("checkpoint complete")
+    return ev
+
+
+def classify(record):
+    """mid-statement proven / kill after completion / killed, not proven / not reached."""
+    if not record["killed"]:
+        return "not reached"
+    ev = record["evidence"]
+    if record["kill_point"] == "checkpoint":
+        return ("mid-statement proven" if ev.get("checkpoints_started", 0) > ev.get("checkpoints_completed", 0)
+                else "killed, not proven")
+    status = ev.get("xid_status")
+    if status == "committed":
+        return "kill after completion"
+    if status == "aborted" or status == "absent after recovery (never durable)" or \
+            "is in the future" in str(ev.get("evidence_error", "")):
+        return "mid-statement proven"
+    if record["mid_statement"] and ev.get("wal_bytes_in_statement", 0) > 0:
+        return "mid-statement proven"       # no xid (VACUUM): WAL written inside the active statement
+    return "killed, not proven"
+
+
 def heap_ids(db):
     return np.array([r[0] for r in db.execute("SELECT id FROM live ORDER BY id")], dtype=np.int64)
 
@@ -289,8 +362,16 @@ def census(arm, db):
     return {}
 
 
-def checks(arm, db, vectors, queries):
-    out = {"census": census(arm, db)}
+def checks(arm, db, vectors, queries, strict_census=True):
+    """strict_census=False right after the crash: aborted-insert postings stay in the index until VACUUM (invisible
+    to queries), so a census that requires a clean index may refuse; the refusal is recorded, the live-set and
+    exhaustive checks decide. After maintenance (which vacuums) the census must complete."""
+    try:
+        out = {"census": census(arm, db)}
+    except (AssertionError, psycopg.Error) as e:
+        if strict_census:
+            raise
+        out = {"census": None, "census_refused": type(e).__name__ + ": " + str(e)[:200]}
     ids = heap_ids(db)
     out["heap_rows"] = int(len(ids))
     q0 = literal(queries[0])
@@ -356,6 +437,11 @@ def complete_batch(arm, db, ctl_factory, checked, base, vectors, r, rc):
     missing = [i for i in real["insert_ids"] if i not in heap]
     present = [i for i in real["delete_ids"] if i in heap]
     override = dict(real, insert_ids=missing, delete_ids=present)
+    # Normal post-crash maintenance: VACUUM removes the postings of aborted inserts before the controller's gates.
+    db.execute("VACUUM (INDEX_CLEANUP ON) live")
+    if arm in ("cli", "ccli"):
+        from native.dli.experiments.task43_cleanup import reconcile_cli
+        reconcile_cli(db, "cli_idx")
     if real["delete_ids"] and not present:
         # The crash may have interrupted the batch's VACUUM after its DELETE committed; normal maintenance redoes the
         # batch's cleanup (VACUUM, the bounded reconcile, DLI-best's vacuum publication) before continuing.
@@ -436,6 +522,7 @@ def trials(c, out, points):
                 sub = point
             delay = round(rng.uniform(0, MAX_DELAY.get(sub, 0.0)), 3)
             restore(c)
+            log_offset = Path(c["server_log"]).stat().st_size if Path(c["server_log"]).exists() else 0
             server.start()
             schema = state["schema"]
             db = connect(server, schema)
@@ -461,7 +548,7 @@ def trials(c, out, points):
                 watcher.join(timeout=10)
             record = {"arm": arm, "seed": seed, "kill_point": point, "sub_point": sub, "trial": trial, "mode": mode,
                       "delay_s": delay, "killed": killer.done.is_set(), "fired": killer.fired,
-                      "mid_statement": killer.mid_statement, "missed_occurrences": killer.occurrences,
+                      "mid_statement": killer.mid_statement, "missed_occurrences": killer.occurrences, "checkpoints_issued": killer.checkpoints,
                       "batch_interrupted": error is not None, "controller_error": error,
                       "batch_seconds": round(time.time() - started, 1)}
             try:
@@ -471,9 +558,11 @@ def trials(c, out, points):
             if mode == "immediate" and killer.done.is_set():
                 server.start()
             record["recovered"] = server.ready()
+            record["evidence"] = evidence(server, killer, log_offset)
+            record["classification"] = classify(record)
             try:
                 db = connect(server, schema)
-                record["after_crash"] = checks(arm, db, vectors, queries)
+                record["after_crash"] = checks(arm, db, vectors, queries, strict_census=False)
                 factory = (lambda rp: controller(arm, rp, db, vectors, r, rc, state))
                 record["maintenance"] = complete_batch(arm, db, factory, checked, base, vectors, r, rc)
                 record["after_maintenance"] = checks(arm, db, vectors, queries)
@@ -486,12 +575,19 @@ def trials(c, out, points):
             server.stop("fast")
             log.write(json.dumps(record) + "\n")
             log.flush()
-            print(f"{arm} {point}/{sub} trial {trial} {mode} killed={record['killed']} mid={record['mid_statement']} "
+            print(f"{arm} {point}/{sub} trial {trial} {mode} {record['classification']} "
                   f"interrupted={record['batch_interrupted']} pass={record['pass']}", flush=True)
             if not record["pass"]:
                 print("STOP: failed trial; the arm stops and goes to the author (frozen pass rule)", flush=True)
                 sys.exit(1)
-    print(f"PASS: {arm} {','.join(points)}: {TRIALS * len(points)} trials", flush=True)
+    counts = {}
+    for line in (out / "trials.jsonl").read_text().splitlines():
+        r = json.loads(line)
+        counts.setdefault(r["kill_point"], {}).setdefault(r["classification"], 0)
+        counts[r["kill_point"]][r["classification"]] += 1
+    (out / "classification.json").write_text(json.dumps(counts, indent=1) + "\n")
+    print(f"PASS: {arm} {','.join(points)}: {TRIALS * len(points)} trials; by kill point: {json.dumps(counts)}",
+          flush=True)
 
 
 def main():
