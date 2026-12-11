@@ -1,4 +1,4 @@
-# D-PG distributed-scale results (PostgreSQL, 1M) — work cells released; latency pending
+# D-PG distributed-scale results (PostgreSQL, 1M) — work and confirmatory latency cells released
 
 **Status: work cells released, 9 December 2026; latency cells pending the single-cluster rerun.** Two analyzers agree:
 `native/dli/experiments/analyze_task43.py dpg` (job 26415851; input list `dpg_inputs.json` `7eeb42fa…1b09`, output
@@ -41,9 +41,39 @@ beyond the margin; "not decidable (upper bound)" = the A2 bound rule (an arm's W
 - Work counts scored vectors and does not depend on placement; the single-cluster rerun must reproduce every per-query
   `scored_total` exactly (dated note), so it can only confirm these cells.
 
-## 2. Family D-PG: latency cells
-*Pending the single-cluster rerun and its independent check* (the originals' latency rows are not reported; see the
-manifest, 9 December, for why). The six S = 8 latency cells are not run.
+## 2. Family D-PG: confirmatory latency cells (original runs; preregistered fallback, dated note of 11 December)
+From the same agreed output as §1 (`DPG.json` `8d9e4bbb…7d6f`; both analyzers agree on these values and decisions).
+Latency L = client end-to-end median s[⌊n/2⌋] per batch at the W@0.90 grid point; R = paired batch-stratified ratio.
+
+| X vs Y | R (latency) | 95% interval | Bonferroni interval (18) | Batches | Decision |
+|---|---:|---|---|---:|---|
+| DLI-best S = 2 vs S = 1 | 3.677 † | [3.692, 4.010] | [3.638, 4.098] | 20/20 | worse |
+| HNSW S = 2 vs S = 1 | 26.675 † | [9.674, 20.789] | [7.189, 23.265] | 20/20 | not decidable (upper bound; worse before the bound rule) |
+| DLI-best vs HNSW, S = 2 | 1.388 † | [1.882, 4.031] | [1.687, 5.448] | 20/20 | worse |
+| DLI-best S = 4 vs S = 1 | 4.163 | [4.124, 4.183] | [4.112, 4.196] | 20/20 | worse |
+| HNSW S = 4 vs S = 1 | 47.316 † | [26.560, 40.217] | [23.421, 43.307] | 20/20 | not decidable (upper bound; worse before the bound rule) |
+| DLI-best vs HNSW, S = 4 | 0.886 † | [1.041, 1.574] | [0.965, 1.783] | 20/20 | not decidable (upper bound; inconclusive before the bound rule) |
+| the three S = 8 latency cells | — | — | — | — | not run (preregistered) |
+
+Per-arm medians of the per-batch latency (ms, batches 1–20; descriptive): DLI-best 14.57 (S = 1), 52.86 (S = 2),
+59.13 (S = 4); HNSW 1.41, 37.60, 66.74.
+
+**Limitation (stated beside every latency cell).** The original parts ran across clusters and sites: the protocol's
+one-AMD-cluster requirement was not enforced by the job script (manifest, 9 December). A query's client latency then
+includes inter-cluster round trips: per-shard `shard_client_ns − shard_server_ns` of 37–67 ms on cross-cluster shards
+against 1–2 ms within a cluster (per-part table: Qdrant repository,
+`research/dli/final_benchmark/pg_task43_independent/DPG_LATENCY_DIAGNOSTIC_2026-12-09.md`). Query-range parts of one
+(arm, S) ran on different node sets, so each batch's median comes from a mixture of fast and slow halves, and the
+resampling moves it between the modes; in the five rows marked † the point estimate lies outside its own interval.
+**These latency cells mostly measure placement, not the index; the work cells (§1) are unaffected.**
+
+## 2b. Descriptive sensitivity: the single-cluster rerun (no decisions)
+The author's single-cluster rerun (26424103–26424127; every part within one cluster; per-shard round trip 0.65–2.81
+ms; input list `task43-dpg-rerun-20261211/dpg_rerun_inputs.json` `700da7bf…955c`), analysed with the same estimator
+as a descriptive sensitivity analysis (dated note of 11 December): *pending job 26457242 and the Qdrant side's local
+check.* Its work differs from the originals' per query (training realisation for DLI-best across CPU generations,
+unseeded HNSW levels; [diagnosis](../TRAINING_NONDETERMINISM_2026-12-10.md)); only its latency is read, as
+sensitivity.
 
 ## 3. Limits
 - Not native PostgreSQL distributed MVCC; no distributed snapshot.
