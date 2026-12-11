@@ -4,6 +4,22 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
+## Update — 11 December 2026, 12:20 UTC (author decisions applied)
+
+- **D-PG:** preregistered fallback applied (dated note `7c4f2d6`). **Confirmatory latency cells released** from the
+  original runs with the cross-cluster limitation ([DPG_RESULTS.md](task43/dpg/DPG_RESULTS.md) §2); the single-cluster
+  rerun is analysed as a descriptive sensitivity table by job 26457242 (queued), then cross-checked by the Qdrant side.
+- **F-PG:** the 77 agreed decision comparisons are written up with an analysis ([FPG_RESULTS.md](task43/fpg/FPG_RESULTS.md)):
+  DLI-best needs less work than E1 in 11/11 cells; against HNSW worse wherever decidable on W1, not decidable on W2;
+  against IVFFlat better in 13 of 22 (all W2); C-CLI better than DLI-best in 11/11, CLI in 6. Job 26457243 (queued) adds
+  the 9 descriptive correlated rows; release after their cross-check.
+- **A15-PG / A16-PG: frozen** (protocol note `7c4f2d6`); jobs authorised (8 CPU, 96 GB, ≤ 24 h, by arm, zenon
+  excluded). **Not yet submitted:** the frozen design needs a driver that replays the 1M W1 plan with real trained
+  publications for E1, DLI-best, CLI and C-CLI, times kills from each publication's progress, and runs PITR; the local
+  tests used a 60,000-row fixture without real training. The driver is built and rehearsed locally first; submission
+  and its manifest record follow.
+- Open: nothing for the author until the two jobs and the Qdrant checks return.
+
 ## Morning report — 11 December 2026 (overnight, author away)
 
 Work followed the Qdrant side's overnight brief of 10 December. No push; no merge; no grid, threshold, family or
