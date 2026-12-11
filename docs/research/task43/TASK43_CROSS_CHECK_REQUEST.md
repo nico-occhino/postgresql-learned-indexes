@@ -174,5 +174,14 @@ rebuilt `dpg-rerun_inputs.json` `700da7bfb83656d49d14c18677a5593b568f3e1d8d287c5
 rerun list; checked against the original list `7eeb42fa…1b09`), output `DPG-RERUN.json`
 `41beee07d47c444ea936bc95b94e2f8da21f080cf8384160beef093a50c2efae`; `OUTPUT_SHA256SUMS` verified. Not opened.
 
+**F-PG with the 9 added descriptive rows: output published (11 December 2026, 19:14 UTC).** Job 26457243 (stage
+`task43-analysis-stage-6810402`, analyzer `cee4ef08…`; dated note of 11 December), exit 0, 1 h 6 min. Directory
+`$A10/task43-analysis-fpg-681040246142-26457243.pbs-m1.metacentrum.cz/`: rebuilt `fpg_inputs.json` `6c67d586…9ce8`
+(= the published list), output `FPG.json` `4bce38a6651d18e72748f91062210c2c2f1dcfca58e6261a295fd0d534aa1664`;
+`OUTPUT_SHA256SUMS` verified. Against the agreed output `af7b83d9…`: the 77 decision comparisons are identical, the
+10 correlated work rows are unchanged in every earlier field and now carry `index_only` (5 attained, 5 not attained),
+4 correlated latency rows are added (DLI-best/HNSW and DLI-best/IVFFlat at `cor_0.1` and `cor_0.01`), `per_arm`
+identical. For the Qdrant side's re-check of the 9 rows.
+
 ## Report back
 For each family: AGREE or DISAGREE, the number of values checked, the maximum relative difference, and every mismatch.

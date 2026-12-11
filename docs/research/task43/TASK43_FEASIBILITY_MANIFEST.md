@@ -907,3 +907,10 @@ submitted. Author decision pending.
 Job **26457242** exit 0, walltime 00:04:43; rebuilt input list equal to the published rerun list (`700da7bf…955c`);
 output `DPG-RERUN.json` `41beee07d47c444ea936bc95b94e2f8da21f080cf8384160beef093a50c2efae`, `OUTPUT_SHA256SUMS`
 verified; hash published in the cross-check request before the Qdrant side opens it. 26457243 (F-PG + 9 rows) running.
+
+## F-PG analysis with the 9 descriptive rows finished, 11 December 2026 (19:14 UTC)
+
+Job **26457243** exit 0, walltime 01:06:14; rebuilt list equal to the published one (`6c67d586…9ce8`); output
+`FPG.json` `4bce38a6651d18e72748f91062210c2c2f1dcfca58e6261a295fd0d534aa1664`, `OUTPUT_SHA256SUMS` verified. Own-output
+consistency check against `af7b83d9…`: 77/77 decision comparisons identical; correlated work rows unchanged plus
+`index_only`; 4 correlated latency rows added; `per_arm` identical. Hash published for the Qdrant re-check.
