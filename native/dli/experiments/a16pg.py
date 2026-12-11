@@ -84,7 +84,8 @@ def queries_of(c, checked):
 def replica(c, out):
     primary = Server(c)
     conf(c["data"], ["wal_level = replica", "max_wal_senders = 4", "max_slot_wal_keep_size = "
-                     + str(c.get("max_slot_wal_keep_mb", 40960)), "wal_consistency_checking = 'all'"])
+                     + str(c.get("max_slot_wal_keep_mb", 40960)), "wal_consistency_checking = 'all'",
+                     "wal_compression = on"])
     primary.start()
     bb = subprocess.run([f"{c['bin']}/pg_basebackup", "-h", c["socket"], "-p", str(c.get("port", 5432)), "-D",
                          c["standby_data"], "-R", "-X", "stream", "-c", "fast", "-C", "-S", "a16_standby"],
@@ -156,8 +157,11 @@ def setup_after_start(server, c):
 def pitr(c, out):
     archive = Path(c["archive"])
     archive.mkdir(parents=True)
+    # wal_compression and a large max_wal_size keep the archive small (fewer checkpoints, compressed full-page images);
+    # neither changes what the index writes or what recovery replays.
     conf(c["data"], ["wal_level = replica", "archive_mode = on",
-                     f"archive_command = 'test ! -f {archive}/%f && cp %p {archive}/%f'", "max_wal_senders = 4"])
+                     f"archive_command = 'test ! -f {archive}/%f && cp %p {archive}/%f'", "max_wal_senders = 4",
+                     "wal_compression = on", "max_wal_size = 16GB", "checkpoint_timeout = 30min"])
     primary = Server(c)
     primary.start()
     db, schema = setup_after_start(primary, c)
