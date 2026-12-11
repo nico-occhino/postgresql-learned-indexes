@@ -4,6 +4,16 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
+## Current state — 12 December 2026, 00:00 UTC
+
+**Task 4.3 results: all three studies released (two-analyzer agreement).** M-PG (9 Dec); D-PG work and confirmatory
+latency cells (9 and 11 Dec) plus the agreed descriptive single-cluster table ([§2b](task43/dpg/DPG_RESULTS.md));
+**F-PG released 11 Dec** (91 comparisons, [FPG_RESULTS.md](task43/fpg/FPG_RESULTS.md)). Cross-engine table updated.
+
+**Open author decisions:** none. **In progress:** A15-PG / A16-PG local rehearsals (HNSW A15 running; A16 and the
+shortened-delay VACUUM/publication reruns queued); the 20 jobs (authorised) are submitted when they pass. A13
+independent analyzer ready (`7927255`).
+
 ## Current state — 11 December 2026, afternoon
 
 **Open author decisions (first).**
