@@ -52,7 +52,7 @@ INDEX = {"e1": "temporal_idx", "dli_best": "temporal_idx", "cli": "cli_idx", "cc
 KILL_POINTS = ("insert", "delete", "vacuum", "publication", "checkpoint")
 PATTERN = {"insert": r"^\s*COPY ", "delete": r"^\s*DELETE FROM live", "vacuum": r"VACUUM|vacuum_temporal",
            "native_call": r"compact_temporal", "cli_publish": r"maintenance_publish", "checkpoint": r"^\s*CHECKPOINT"}
-MAX_DELAY = {"insert": 1.0, "delete": 0.02, "vacuum": 1.0, "native_call": 0.3, "cli_publish": 0.3, "checkpoint": 0.01}
+MAX_DELAY = {"insert": 1.0, "delete": 0.02, "vacuum": 0.05, "native_call": 0.3, "cli_publish": 0.3, "checkpoint": 0.01}
 TRIALS = 8
 K = 30
 EXHAUSTIVE = {"e1": ("dli.temporal_budget", "2147483647"), "dli_best": ("dli.temporal_budget", "2147483647"),
