@@ -70,3 +70,33 @@ description only; Qdrant's `a13/a13_analyze.py` was not read.
 
 Tests: 8 pass, including the part partition (gap, overlap, short coverage rejected), the resume log, the ledger
 mismatch and admission. These hashes are committed before any A13 input or output exists.
+
+## Update, 11 December 2026: manifest admission and E-9 (before any A13 output is opened)
+
+Written from PREREGISTRATION.md §A13 through A13.13, `a13/A13_ENGINEERING.md` (E-1 to E-9) and
+`results/RESULTS_A13_SCALE_100M.md` only; `a13/a13_analyze.py` and every A13 window output were not read. Row formats
+of work rows and ledgers checked against the A13 parity and pilot runs (`$A13/runs/a13-parity-*`, `a13-pilot-*`);
+those runs have no timed pass, so the timed-row file (`timed_rows.jsonl`) and its fields are those of the same
+harness's A14 runs (analysed and agreed earlier).
+
+- **Inputs:** `a13_independent.py inputs --manifest PBS_MANIFEST.json --runs $A13/runs --output INPUTS.json` lists the
+  window parts `a13-window-<ARM>-w<lo>-<hi>-<job>/run/` (batches lo ≤ t < hi). A part is admitted when its manifest
+  outcome starts with COMPLETED and records exit 0; a job named as replaced ("RERUN of <job>" or `rerun_of`), deleted,
+  failed or unfinished is listed under `excluded` with its reason. The row gates (ledger, resume, completeness, known
+  answer, monotone work, timed = work) are re-checked from the rows as before; an arm's admitted parts must partition
+  batches 0:21.
+- **E-9:** CLI and C-CLI are timed only at the W@0.90 grid point (first budget meeting C1 on the batch's work pass);
+  timed = work and the latency are read at that point only. C-CLI window 1 (26446623), which timed every budget, is
+  read at the same point.
+- **A13.13:** CLI and C-CLI W values at the first grid point are A2 upper bounds (the general A2 rule; a bound on X
+  keeps only "better", bounds on both give "not decidable (upper bound)").
+- **Families unchanged:** A-100M (1), B-100M (4), CLI-100M (4), exploratory R(C-CLI, CLI); batch 0 descriptive;
+  estimand batches {5, 10, 15, 20}; C1 exact rule; 10,000 resamples, seed 20261204.
+
+| File | SHA-256 (11 December, supersedes the 8 December hashes above) |
+|---|---|
+| `a13_independent.py` | `3f9162e385b34edbf4493f8171c3219542c785128c906fc80a3d9817c9ad21e9` |
+| `test_a13_independent.py` | `f19e5cf280ae0b83ce8cb5416a27f2e19ca3fbfad02c06bbcdb93f9ad01702ce` |
+
+`python3 -m unittest test_a13_independent`: 11 tests OK (the 8 earlier ones plus E-9 timing at W@0.90, an
+all-budgets C-CLI part read at W@0.90, and manifest admission / exclusion / replacement, with planted answers).

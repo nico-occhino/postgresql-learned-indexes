@@ -1,5 +1,13 @@
-"""Independent A13 (100M) analysis from checksummed rows; written from PREREGISTRATION.md A13-A13.10 (with §4-§6, A2,
-A3.3, A14.5 and C1), never from the peer analysis code.
+"""Independent A13 (100M) analysis from checksummed rows; written from PREREGISTRATION.md A13-A13.13 (with §4-§6, A2,
+A3.3, A14.5 and C1), a13/A13_ENGINEERING.md (E-1 to E-9) and RESULTS_A13_SCALE_100M.md, never from the peer analysis
+code (a13_analyze.py) nor from any A13 output. Updated 11 December 2026: window parts and their admission, exclusions
+and replacements from Qdrant's a13/PBS_MANIFEST.json (`inputs` subcommand); E-9 (CLI and C-CLI latency timed only at
+the W@0.90 point; a part that timed every budget is read at that point); A13.13 (CLI and C-CLI first-point W values
+are A2 upper bounds, handled by the general A2 rule). Row formats: work rows and ledgers as in the A13 parity and pilot
+runs; the timed-row file (`timed_rows.jsonl`, same fields as the work rows plus `elapsed_ns`) is not present in any
+parity or pilot run and is taken from the same harness's A14 runs, analysed and agreed earlier.
+
+    a13_independent.py inputs --manifest PBS_MANIFEST.json --runs $A13/runs --output INPUTS.json
 
     a13_independent.py --root ROOT --inputs INPUTS.json --output OUT.json [--resamples N] [--batches 5,10,15,20]
 
@@ -81,6 +89,45 @@ def checked_rows(archive, path, sums):
 
 ALIASES = {"IVF/5": "IVF5"}
 ADMISSION = "A13 gates passed"
+MANIFEST_ADMISSION = "PBS_MANIFEST: COMPLETED (exit 0)"
+
+
+def inputs_from_manifest(manifest_path, runs_dir):
+    """Window parts from Qdrant's a13/PBS_MANIFEST.json (admission, exclusions and replacements) and the run directory
+    names `a13-window-<ARM>-w<lo>-<hi>-<job>/run/` (each part covers batches lo <= t < hi). Admitted: a window job whose
+    outcome starts with COMPLETED and records exit 0; every other window job is listed under "excluded" with its
+    outcome (DELETED, FAILED, replaced by a rerun, not finished). The row gates are re-checked from the rows."""
+    m = json.loads(Path(manifest_path).read_text())
+    dirs = {}
+    for d in sorted(Path(runs_dir).glob("a13-window-*")):
+        g = re.fullmatch(r"a13-window-(.+)-w(\d+)-(\d+)-(\d+)(\..*)?", d.name)
+        if g:
+            dirs[g.group(4)] = (g.group(1), int(g.group(2)), int(g.group(3)), d)
+    replaced = {}
+    for j in m["jobs"]:
+        text = json.dumps(j)
+        for old in re.findall(r"RERUN of (\d{8})", j.get("kind", "")) + ([str(j["rerun_of"])[:8]] if j.get("rerun_of") else []):
+            replaced[old] = j["job"][:8]
+    runs, excluded = [], []
+    for j in m["jobs"]:
+        job = j["job"][:8]
+        if "A13 window" not in j.get("kind", ""):
+            continue
+        outcome = str(j.get("outcome", ""))
+        if job not in dirs:
+            excluded.append({"job": job, "reason": "no run directory", "outcome": outcome[:120]})
+            continue
+        arm, lo, hi, d = dirs[job]
+        arm = "IVF5" if arm in ("IVF5", "IVF/5") else arm
+        entry = {"arm": arm, "path": "$ROOT/" + str(d.relative_to(Path(runs_dir).parents[1])) + "/run",
+                 "batches": f"{lo}:{hi}", "job": job}
+        if job in replaced:
+            excluded.append({**entry, "reason": "replaced by rerun " + replaced[job], "outcome": outcome[:120]})
+        elif outcome.startswith("COMPLETED") and "exit 0" in outcome:
+            runs.append({**entry, "admission": MANIFEST_ADMISSION})
+        else:
+            excluded.append({**entry, "reason": "not admitted", "outcome": outcome[:120] or "no outcome yet"})
+    return {"runs": runs, "excluded": excluded}
 
 
 def span(text):
@@ -117,7 +164,7 @@ def load_parts(arm, parts, root, plan, batches=EVALUATED):
     data, source, part_gates = {}, {}, []
     for (lo, hi), i in ranges:
         e = parts[i]
-        if e.get("admission") != ADMISSION:
+        if e.get("admission") not in (ADMISSION, MANIFEST_ADMISSION):
             raise ValueError(f"{arm}: part {e['path']} not admitted")
         run = Path(e["path"].replace("$ROOT", str(root)))
         archive = run.parent
@@ -204,20 +251,25 @@ def observe(arm, data, policy):
             restart = (arm == "IVF5" and knobs[i + 1] == min(2 * knobs[i], knobs[-1])
                        and bool(np.all(falling[falling > 0] < 30)))
             (gates["widening_restarts"] if restart else gates["monotone"]).append([b, knobs[i], knobs[i + 1]])
-        # Timed rows match the work rows (A13.6 "timed = work rows").
+        W, idx, upper = w090(hits.sum(axis=1), means, n, k)
+        # Timed rows match the work rows (A13.6 "timed = work rows"). A13 E-9 (author, 2026-12-11): CLI and C-CLI time
+        # only the W@0.90 grid point (the first budget meeting C1 on the same batch's work pass); the gate and the
+        # latency then use that point only. A part that timed every budget (C-CLI window 1, 26446623) is read at the
+        # same point.
         timed = d["timed"]
+        timed_knobs = knobs if policy != "cli_budget" else ([knobs[idx]] if idx is not None else [])
         if timed:
-            for kn in knobs:
+            for kn in timed_knobs:
                 if sorted(timed.get(kn, {})) != ids:
                     gates["timed_equals_work"].append([b, kn, "query set"])
                     break
                 if any(int(timed[kn][q]["recall30_g1"]) != int(grid[kn][q]["recall30_g1"]) for q in ids):
                     gates["timed_equals_work"].append([b, kn, "recall"])
-            lat = np.array([[float(timed[kn][q]["elapsed_ns"]) for q in ids] for kn in knobs])
+            lat = np.array([[float(timed[kn][q]["elapsed_ns"]) if q in timed.get(kn, {}) else np.nan for q in ids]
+                            for kn in knobs])
         else:
             gates["timed_equals_work"].append([b, "no timed rows"])
             lat = None
-        W, idx, upper = w090(hits.sum(axis=1), means, n, k)
         L = percentile(lat[idx], 0.5) if (lat is not None and idx is not None) else None
         out[b] = {"ids": ids, "k": k, "knobs": knobs, "hits": hits, "work": work, "lat": lat, "W": W, "idx": idx,
                   "upper": upper, "L": L}
@@ -368,6 +420,18 @@ def analyze(inputs, root, resamples, batches=ESTIMAND, plan=None):
 
 
 def main():
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "inputs":
+        ip = argparse.ArgumentParser(description="build the A13 window-part list from Qdrant's PBS_MANIFEST.json")
+        ip.add_argument("inputs")
+        ip.add_argument("--manifest", type=Path, required=True)
+        ip.add_argument("--runs", type=Path, required=True)
+        ip.add_argument("--output", type=Path, required=True)
+        b = ip.parse_args()
+        with b.output.open("x") as f:
+            json.dump(inputs_from_manifest(b.manifest, b.runs), f, indent=1)
+            f.write("\n")
+        return
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=Path, required=True)
     ap.add_argument("--inputs", type=Path, required=True)
