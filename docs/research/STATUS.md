@@ -4,6 +4,28 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
+## Current state — 11 December 2026, afternoon
+
+**Open author decisions (first).**
+1. **A15-PG execution questions** (end of [A15_PG_A16_PG_PROPOSAL](architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md)):
+   (a) the frozen W1 plan has no deletes, so the delete and VACUUM kill points cannot occur on it; proposal: the 1M W2
+   plan for every arm; (b) HNSW oracle: no phantom ids, recall recorded; (c) base batch 18, two jobs per arm; (d)
+   unreached kill points reported separately (or replaced with the next seed). No A15-PG job is submitted before these
+   are answered.
+2. **A16-PG:** the driver does not exist yet; it is written and rehearsed after A15-PG, then submitted.
+
+**In progress.**
+- **A15-PG driver** (`native/dli/experiments/a15pg.py`): local rehearsal on a 200,000-row fixture with 25% deletes per
+  batch; every kill is classified (mid-statement proven / kill after completion / not proven / not reached) from the
+  transaction's fate after recovery and WAL positions. Earlier rehearsal: DLI-best 40/40 passed, kills landing in
+  insert 8, delete 4, vacuum 6, publication 8, checkpoint 0 (local in-memory /tmp makes checkpoints instant; a
+  repeated-checkpoint method is being retested). Results skeletons written
+  ([A15](engineering/A15_PG_RESULTS.md), [A16](engineering/A16_PG_RESULTS.md)).
+- **Analysis jobs** 26457242 (D-PG rerun, descriptive) and 26457243 (F-PG + 9 rows): queued; hashes published when
+  done; then the Qdrant checks, DPG_RESULTS §2b and the F-PG release.
+- **A13 independent analyzer** updated (manifest admission, E-9, A13.13), 11 tests OK, hashes committed (`7927255`)
+  before any A13 output.
+
 ## Update — 11 December 2026, 12:20 UTC (author decisions applied)
 
 - **D-PG:** preregistered fallback applied (dated note `7c4f2d6`). **Confirmatory latency cells released** from the
