@@ -1,6 +1,6 @@
 # D-PG distributed-scale results (PostgreSQL, 1M) — work and confirmatory latency cells released
 
-**Status: work cells released 9 December 2026; confirmatory latency cells released 11 December 2026 from the original runs (preregistered fallback, with the cross-cluster limitation); the single-cluster rerun is a descriptive sensitivity analysis (pending).** Two analyzers agree:
+**Status: work cells released 9 December 2026; confirmatory latency cells released 11 December 2026 from the original runs (preregistered fallback, with the cross-cluster limitation); the single-cluster rerun is a descriptive sensitivity analysis (§2b; agreed 11 December).** Two analyzers agree:
 `native/dli/experiments/analyze_task43.py dpg` (job 26415851; input list `dpg_inputs.json` `7eeb42fa…1b09`, output
 `DPG.json` `8d9e4bbbfd0cddf120f7dfb0bbf71177e3c45c2f04e068deda109952701c7d6f`) and the Qdrant side's independent
 `t43_independent.py` (output `9a895284…0ced`, committed before it opened `DPG.json`; record `5fb10dd28`): **18
@@ -69,11 +69,30 @@ resampling moves it between the modes; in the five rows marked † the point est
 
 ## 2b. Descriptive sensitivity: the single-cluster rerun (no decisions)
 The author's single-cluster rerun (26424103–26424127; every part within one cluster; per-shard round trip 0.65–2.81
-ms; input list `task43-dpg-rerun-20261211/dpg_rerun_inputs.json` `700da7bf…955c`), analysed with the same estimator
-as a descriptive sensitivity analysis (dated note of 11 December): *pending job 26457242 and the Qdrant side's local
-check.* Its work differs from the originals' per query (training realisation for DLI-best across CPU generations,
-unseeded HNSW levels; [diagnosis](../TRAINING_NONDETERMINISM_2026-12-10.md)); only its latency is read, as
-sensitivity.
+ms), analysed with the same estimator as a **descriptive sensitivity analysis** (dated note of 11 December): job
+26457242, input list `dpg_rerun_inputs.json` `700da7bf…955c`, output `DPG-RERUN.json` `41beee07…efae`. **Agreed** by
+the Qdrant side's local check (output `ef6ade60…b220`, committed `b31042df0` before opening ours; 618 values equal at
+1e-9; the only differences are decision labels: descriptive here, as the author's rule requires; record `6f718e249`).
+**These rows carry no decision and do not replace §2.**
+
+| X vs Y | Latency R (rerun) | 95% interval | Work R (rerun; the agreed work cells are §1) |
+|---|---:|---|---:|
+| DLI-best S = 2 vs S = 1 | 1.166 | [1.161, 1.171] | 2.175 |
+| HNSW S = 2 vs S = 1 | 1.917 ‡ | [1.909, 1.925] | 1.921 ‡ |
+| DLI-best vs HNSW, S = 2 | 5.605 ‡ | [5.581, 5.631] | 27.413 ‡ |
+| DLI-best S = 4 vs S = 1 | 1.207 | [1.203, 1.211] | 2.542 |
+| HNSW S = 4 vs S = 1 | 2.425 ‡ | [2.412, 2.438] | 3.709 ‡ |
+| DLI-best vs HNSW, S = 4 | 4.588 ‡ | [4.566, 4.610] | 16.595 ‡ |
+
+‡ an upper bound on HNSW in every batch (A2). Batches attained 20/20 in every row. Per-arm median of the per-batch
+latency (ms): DLI-best 13.34 / 15.05 / 15.60 at S = 1 / 2 / 4; HNSW 1.42 / 2.71 / 3.45.
+
+**Reading (descriptive).** Without the inter-cluster stall, sharding costs DLI-best about 17% (S = 2) and 21% (S = 4)
+in client latency while its total work grows 2.2–2.5 times; HNSW's latency grows 1.9 and 2.4 times; and DLI-best is
+4.6–5.6 times slower than HNSW per request. The confirmatory cells of §2 (original runs) are 3.7 and 4.2 for DLI-best
+S = 2 and S = 4 against S = 1: the difference is the cross-cluster round trips, which is why those cells carry the
+limitation. The rerun's work ratios agree with the agreed work cells within about 1% (training realisation;
+[diagnosis](../TRAINING_NONDETERMINISM_2026-12-10.md)); the agreed work cells (§1) are unchanged.
 
 ## 3. Limits
 - Not native PostgreSQL distributed MVCC; no distributed snapshot.
