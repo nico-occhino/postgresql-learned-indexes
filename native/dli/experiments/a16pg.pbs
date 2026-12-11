@@ -1,0 +1,70 @@
+#!/bin/bash
+#PBS -N pg-a16pg
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False
+#PBS -l walltime=24:00:00
+# A16-PG physical replication and restore at 1M (protocol frozen 11 December 2026; frozen common setting: the 1M W1
+# primary plan). One arm and one phase per job (replica | pitr):
+#   qsub -v IN=<stage>,OUT_ROOT=<a10 dir>,LMI_ROOT=<research storage>,ARM=dli_best,PHASE=replica a16pg.pbs
+set -eo pipefail
+: "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage}" "${ARM:?e1|dli_best|cli|ccli|hnsw}" "${PHASE:?replica|pitr}"
+cd "$IN"
+test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
+sha256sum -c inputs.sha256
+if [[ ${A16_IN_CONTAINER:-0} != 1 ]]; then
+  : "${SCRATCHDIR:?node-local scratch}"
+  test -f "$IN/ubuntu-26.04.sif"
+  exec singularity exec --cleanenv \
+    --bind "$IN:/inputs:ro" --bind "$LMI_ROOT:/research:ro" --bind "$SCRATCHDIR:/job" --bind "$OUT_ROOT:/outputs" \
+    --env "A16_IN_CONTAINER=1,IN=/inputs,OUT_ROOT=/outputs,LMI_ROOT=/research,SCRATCHDIR=/job,PBS_JOBID=$PBS_JOBID,PBS_O_WORKDIR=/inputs,ARM=$ARM,PHASE=$PHASE" \
+    "$IN/ubuntu-26.04.sif" /bin/bash /inputs/a16pg.pbs
+fi
+case "$ARM" in e1) knob=28000;; dli_best) knob=20000;; cli) knob=20000;; ccli) knob=7000;; hnsw) knob=30;; *) exit 2;; esac
+case "$PHASE" in replica|pitr) ;; *) exit 2;; esac
+work_dir=$(mktemp -d "$SCRATCHDIR/a16.XXXX")
+out_dir="$OUT_ROOT/a16pg-$ARM-$PHASE-$PBS_JOBID"
+mkdir "$out_dir"
+tar -xzf runtime.tar.gz -C "$work_dir"
+(cd "$work_dir" && sha256sum -c "$IN/binaries.sha256")
+mkdir "$work_dir/source"
+tar -xf source.tar -C "$work_dir/source"
+export LD_LIBRARY_PATH="$work_dir/runtime/lib"
+bin="$work_dir/runtime/bin"
+mkdir -m 700 "$work_dir/s" "$work_dir/s2"
+persist() {
+  result=$?
+  trap - EXIT
+  for d in data standby; do
+    if test -f "$work_dir/$d/postmaster.pid"; then "$bin/pg_ctl" -D "$work_dir/$d" -m fast -w stop || result=1; fi
+  done
+  cp "$work_dir/server.log" "$out_dir/server.log" 2>/dev/null || true
+  cp "$work_dir/standby.log" "$out_dir/standby.log" 2>/dev/null || true
+  du -sh "$work_dir/archive" > "$out_dir/archive-size.txt" 2>/dev/null || true
+  (cd "$out_dir" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+  exit "$result"
+}
+trap persist EXIT
+"$bin/initdb" -D "$work_dir/data" -L "$("$bin/pg_config" --sharedir)" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
+tar -xzf trainer.tar.gz -C "$work_dir"
+"$work_dir/python/bin/python3.12" -m venv "$work_dir/venv"
+"$work_dir/venv/bin/python" -m pip install --disable-pip-version-check --no-index --no-deps "$work_dir/wheels/"*.whl > "$out_dir/python-install.log" 2>&1
+py="$work_dir/venv/bin/python"
+"$py" -m pip check > "$out_dir/python-check.log"
+job_number=${PBS_JOBID%%.*}
+"$py" - "$work_dir" "$LMI_ROOT" "$ARM" "$knob" "$((20000 + job_number % 30000))" > "$out_dir/config.json" <<'PY'
+import json, sys
+work, root, arm, knob, port = sys.argv[1:6]
+print(json.dumps({
+    "arm": arm, "seed": 0, "bin": f"{work}/runtime/bin", "data": f"{work}/data", "socket": f"{work}/s",
+    "port": int(port), "server_log": f"{work}/server.log", "standby_data": f"{work}/standby",
+    "standby_socket": f"{work}/s2", "standby_log": f"{work}/standby.log", "archive": f"{work}/archive",
+    "plan": f"{root}/a10-20261202/plans/W1/plan.json",
+    "plan_sha256": "11e06ea47b2d8cefc30118d4bf5ba8b83c8448b1113f9643b8729082dbc1a907",
+    "corpus": f"{root}/results/sisap23-matched-final-20261028-01/corpus.f16le",
+    "queries_file": "test.queries.f32", "queries": 1000, "knob": int(knob), "last_batch": 20, "pitr_batch": 10,
+    "max_slot_wal_keep_mb": 40960}, indent=1))
+PY
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
+cd "$work_dir/source"
+date -u +%FT%TZ > "$out_dir/started.txt"
+"$py" -m native.dli.experiments.a16pg "$PHASE" --config "$out_dir/config.json" --output "$out_dir/run" > "$out_dir/driver.log" 2>&1
+date -u +%FT%TZ > "$out_dir/finished.txt"
