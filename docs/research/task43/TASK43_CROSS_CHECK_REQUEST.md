@@ -167,5 +167,12 @@ and recall **equal in 6 of 20 DLI-best parts** (S = 1: 0–250, 250–500; S = 2
 diagnosis note). Under the dated note of 9 December this stops the rerun before analysis: **no rerun analysis job
 was submitted**; the author decides (see STATUS).
 
+**D-PG rerun, descriptive sensitivity analysis: output published (11 December 2026, 18:10 UTC).** Job 26457242 (stage
+`task43-analysis-stage-6810402`, analyzer `analyze_task43.py` `cee4ef08…`, study `dpg-rerun`; same estimator, decisions
+"descriptive"), exit 0, 4 min 43 s. Directory `$A10/task43-analysis-dpg-rerun-681040246142-26457242.pbs-m1.metacentrum.cz/`:
+rebuilt `dpg-rerun_inputs.json` `700da7bfb83656d49d14c18677a5593b568f3e1d8d287c5c9ed7bad71f3d955c` (= the published
+rerun list; checked against the original list `7eeb42fa…1b09`), output `DPG-RERUN.json`
+`41beee07d47c444ea936bc95b94e2f8da21f080cf8384160beef093a50c2efae`; `OUTPUT_SHA256SUMS` verified. Not opened.
+
 ## Report back
 For each family: AGREE or DISAGREE, the number of values checked, the maximum relative difference, and every mismatch.

@@ -901,3 +901,9 @@ submitted. Author decision pending.
   STUDY=dpg-rerun (the one authorised D-PG analysis job; same script and resources as 26415851); **26457243**
   STUDY=fpg (rerun of the F-PG analysis on the published list for the 9 added descriptive rows). Each rebuilds its
   input list, which must equal the published one (`700da7bf…955c`, `6c67d586…9ce8`).
+
+## D-PG rerun descriptive analysis finished, 11 December 2026 (18:10 UTC)
+
+Job **26457242** exit 0, walltime 00:04:43; rebuilt input list equal to the published rerun list (`700da7bf…955c`);
+output `DPG-RERUN.json` `41beee07d47c444ea936bc95b94e2f8da21f080cf8384160beef093a50c2efae`, `OUTPUT_SHA256SUMS`
+verified; hash published in the cross-check request before the Qdrant side opens it. 26457243 (F-PG + 9 rows) running.
