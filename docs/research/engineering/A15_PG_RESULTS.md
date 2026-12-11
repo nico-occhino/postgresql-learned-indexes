@@ -41,3 +41,22 @@ Any failed trial stops its arm (frozen pass rule) and goes to the author with it
 
 ## 4. Limits
 — (scale, one plan, one seed per arm, kill modes, what a passed trial does and does not show)
+
+## Rehearsal (local, not a result), 11 December 2026
+Sealed build 26336463 (`vector.so` `9cf5bbcb…` checked), synthetic plan `tools/make_a15pg_fixture.py --rows 200000
+--delete-fraction 0.25` (batch 0: 120,000 inserts; batch 1: 40,000 inserts and 50,000 deletes; batch 2 likewise),
+base batch 0, 20 queries, `shared_buffers=2GB`. Classifications recomputed with the final rule (a never-durable xid
+counts as an aborted transaction).
+
+| Arm | Kill point | Proven | After completion | Not proven | Not reached | Passed |
+|---|---|---:|---:|---:|---:|---:|
+| DLI-best | insert | 8 | 0 | 0 | 0 | 8/8 |
+| DLI-best | delete | 6 | 0 | 2 (killed before the DELETE assigned an xid or wrote WAL) | 0 | 8/8 |
+| DLI-best | vacuum | 6 | 0 | 0 | 2 | 8/8 |
+| DLI-best | publication (after export, native call, after training) | 8 | 0 | 0 | 0 | 8/8 |
+| DLI-best | checkpoint | 0 | 0 | 2 (every started checkpoint had completed) | 6 | 8/8 |
+
+**Checkpoint point: not hit reliably in the rehearsal.** The driver keeps issuing CHECKPOINTs while the batch runs, but
+on this machine `/tmp` is an in-memory filesystem and a checkpoint completes within the watcher's 5 ms poll; no trial
+landed inside one. Whether the point is hit at 1M (SSD scratch, gigabytes of dirty buffers per batch) is not yet
+shown; the 1M jobs report the counts exactly.
