@@ -403,6 +403,15 @@ seeds 20261215 + arm index, the pass rules as written (any failed trial stops th
 its trial record and a failing local fixture); the optional set on the page-leak-fixed build is dropped. Jobs: 8
 CPUs, 96 GB, at most 24 h each, split by arm, zenon excluded; recorded in the manifest.
 
+**A15-PG execution decisions — dated note, 11 December 2026 — AUTHOR DECIDED (before any A15-PG job).** Answers to
+the execution questions of the frozen A15-PG protocol: (a) **plan:** every arm runs the **1M W2 primary plan**
+(`$A10/plans/W2/plan.json` `712b9356…`) for all five kill points (W1 is insert-only, so the delete and VACUUM points
+could not occur on it); (b) **HNSW control:** passes when no returned row is missing from the heap (no phantom id),
+recall recorded, not judged; (c) **jobs:** two per arm (insert, delete, vacuum; then publication, checkpoint), each
+≤ 24 h, 8 CPUs, 96 GB, zenon excluded, each preparing its own base copy at batch 18; (d) **unreached or unproven kill
+points** are reported separately with exact counts per kill point, not replaced. Seeds, trial counts and pass rules
+unchanged.
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.
