@@ -54,7 +54,12 @@ estimator change; no Qdrant output opened. Commits are local on `research/cli-po
 1. D-PG rerun: its exact-work check cannot pass across CPU generations (and never for HNSW). Choose: (a) fall back
    now (option 1); (b) replace the exact check by a noise-tolerant one under a dated note and analyse the rerun list;
    (c) rerun pinned to the original parts' CPU generations. Until then no rerun analysis job is submitted (the
-   one authorised job is held).
+   one authorised job is held). **Update 02:15 UTC:** all 25 parts done; work equal in 6 of 20 DLI-best parts,
+   different in 14 DLI-best and all 5 HNSW parts; round trips 0.65–2.81 ms everywhere; rerun list published
+   (`700da7bf…955c`).
+5. F-PG coverage (descriptive, no decision affected; F-PG otherwise AGREED, 77 comparisons): add index-only ratios
+   beside the 5 correlated work rows (protocol's literal reading), and correlated latency rows for DLI-best vs HNSW
+   and vs IVFFlat (protocol unclear)? Either needs a dated note and both analyzers rerun on the same list.
 2. A15-PG / A16-PG drafts: freeze, change or drop.
 3. F-PG: once both analyses end, the comparison and release (no decision needed unless they disagree).
 4. Kerberos: the frontend ticket from the 21:55 UTC login expires 07:55 UTC (11 December) and is not renewable;

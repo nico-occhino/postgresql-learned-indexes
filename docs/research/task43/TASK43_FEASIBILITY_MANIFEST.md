@@ -880,3 +880,13 @@ Qdrant side: independent output `02112576…` (job 26446734), committed `fb62cb1
 `af7b83d9…`; 77 decision comparisons agree at 1e-9 with identical decisions; correlated rows equal. Record `c87a79bbf`
 (Qdrant repository). Two descriptive coverage questions are open for the author (cross-check request): index-only
 ratios on the correlated work rows (missing here), and correlated latency rows (reported only on the Qdrant side).
+
+## D-PG single-cluster rerun complete; work check failed; analysis held, 11 December 2026 (02:15 UTC)
+
+All 25 rerun parts finished, exit 0 (the last two S = 4 parts after 01:43 UTC). `tools/dpg_rerun_check.py` on the
+frontend (`$A10/task43-dpg-rerun-20261211/rerun_check.json` `879efedb…ed02`): single-cluster in all 25 parts; shard
+round trips 0.65–2.81 ms; work equal in 6 of 20 DLI-best parts, different in 14 DLI-best and 5 HNSW parts. S = 4
+parts: farin (0–125, 125–250: equal), tyra (250–375, 500–625), elmu (375–500: equal; 875–1000), adan (625–750,
+750–875); HNSW S = 4 halves on adan and elmu. Rerun input list `dpg_rerun_inputs.json` `700da7bf…955c` (complete).
+Under the dated note the check failure stops the rerun before analysis; the one authorised analysis job was **not**
+submitted. Author decision pending.

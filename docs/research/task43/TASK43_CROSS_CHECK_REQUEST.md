@@ -155,5 +155,17 @@ here, the Qdrant reading is the literal one. (2) Correlated latency rows (DLI-be
 work; the Qdrant side also reports latency for the pairs whose families compare latency. Unclear in the protocol:
 **author decision**. Any added rows would come from a dated note, with both analyzers rerun on the same list.
 
+**D-PG single-cluster rerun: input list published, work check FAILED, analysis held (11 December 2026, 02:15 UTC).**
+All 25 rerun parts (26424103–26424127) complete. Directory `$A10/task43-dpg-rerun-20261211/` (`SHA256SUMS` there):
+rerun list `dpg_rerun_inputs.json` `700da7bfb83656d49d14c18677a5593b568f3e1d8d287c5c9ed7bad71f3d955c` (complete, 25 of 25
+admitted; builder `task43_make_inputs.py dpg-rerun` `c1df0046…edc3`), **checked against the original list**
+`7eeb42fab0a0f6cc0b16aa82b8a00f7f8212cf7214f36d0511d00b2414d61b09`; check output `rerun_check.json`
+`879efedb47c258691dedd7f2888ec9547b44298721bf817fccc7894d12c4ed02` (`dpg_rerun_check.py` `c570b785…edc3`). Result: every
+part single-cluster; median `shard_client_ns − shard_server_ns` 0.65–2.81 ms on every shard (before 37–67 ms); work
+and recall **equal in 6 of 20 DLI-best parts** (S = 1: 0–250, 250–500; S = 2: 375–500; S = 4: 0–125, 125–250,
+375–500), **different in 14 DLI-best parts and all 5 HNSW parts** (training realisation and unseeded HNSW builds;
+diagnosis note). Under the dated note of 9 December this stops the rerun before analysis: **no rerun analysis job
+was submitted**; the author decides (see STATUS).
+
 ## Report back
 For each family: AGREE or DISAGREE, the number of values checked, the maximum relative difference, and every mismatch.
