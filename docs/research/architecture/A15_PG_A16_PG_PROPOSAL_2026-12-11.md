@@ -51,3 +51,28 @@ number below that is not marked as a choice is a proposal; the author freezes or
 - Shard transfer has no PostgreSQL counterpart in this prototype (D-PG shards are independent servers fed by a
   research coordinator); a node-replacement test would copy a shard by base backup, which A16-PG's replica already
   covers.
+
+## Execution questions found while building the A15-PG driver (11 December 2026) — AUTHOR TO DECIDE
+
+The driver is `native/dli/experiments/a15pg.py` (local rehearsal `tools/a15pg_local_rehearsal.sh`). Nothing is
+submitted until these are answered; nothing above is changed.
+
+1. **W1 has no deletes.** The frozen text names the 1M W1 primary plan, but W1 is insert-only, so the kill points
+   "during a delete batch" and "during VACUUM / the delete-cleanup reconcile" can never occur on it. Proposal: run
+   every arm on the **1M W2 primary plan** (constant R: every batch inserts, deletes, vacuums and publishes), the
+   plan F-PG already ran (`$A10/plans/W2/plan.json` `712b9356…`). Alternative: W1 for insert, publication and
+   checkpoint, W2 for delete and vacuum.
+2. **HNSW oracle.** HNSW is not exhaustive, so "live set through the index at the exhaustive knob = heap" and
+   "exhaustive answers = brute force" cannot hold for it by construction. Proposal for the control: after recovery and
+   after maintenance, every id an HNSW scan returns (ef_search 1,000, 30 results, the query panel) is a live heap row
+   (no phantom or dangling entry), and the scan completes; recall against brute force is recorded, not judged.
+3. **Base batch and cost.** Base batch 18 (trial batch 19, next batch 20), as "replayed to batch 20". Measured F-PG
+   prefix replays to batch 18–20 took at most about 2 h per arm (`w1status-20261209T1650.json`). Each trial restores a
+   cold copy of the base, runs batch 19 with the kill, two checks (1,000 exhaustive queries each) and batch 20;
+   estimated 15–25 min at 1M, so 40 trials per arm is about 10–17 h: **two jobs per arm** (kill points insert, delete,
+   vacuum; then publication, checkpoint), each ≤ 24 h, each preparing its own base copy.
+4. **Kill landing.** A kill is made only while the drawn statement is active (or exactly at a publication hook); if
+   the statement ends before the drawn delay, the watcher waits for the next occurrence in the batch. A trial whose
+   point never recurs is recorded as "not reached" (killed = false) and still passes through every check, but is not
+   counted as a crash trial; such trials are reported separately rather than replaced, unless the author prefers a
+   replacement trial with the next seed.

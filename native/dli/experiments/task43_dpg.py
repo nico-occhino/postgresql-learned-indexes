@@ -124,7 +124,9 @@ class CliShard:
                 before["batch"] = batch["batch"]  # the trainer's seed label, as in run_primary.maintain_index
                 if not np.array_equal(ids, actual):
                     raise ValueError("CLI shard heap differs from its planned membership")
-                inserted = visible_insertions(np.array(batch["insert_ids"], dtype=np.uint64), actual)
+                # A15-PG completes an interrupted batch with its own COPY and passes the batch's full insert list here.
+                inserted = visible_insertions(np.array(batch.get("maintain_insert_ids", batch["insert_ids"]),
+                                                       dtype=np.uint64), actual)
                 model, trace = maintain(ids, vectors, old, inserted, before["model"], before, self.settings)
                 trace["training_wall_seconds"] = perf_counter() - started
                 if trace["path"] in ("noop", "idle_empty"):
