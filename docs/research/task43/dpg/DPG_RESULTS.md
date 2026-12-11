@@ -1,6 +1,6 @@
 # D-PG distributed-scale results (PostgreSQL, 1M) — work and confirmatory latency cells released
 
-**Status: work cells released, 9 December 2026; latency cells pending the single-cluster rerun.** Two analyzers agree:
+**Status: work cells released 9 December 2026; confirmatory latency cells released 11 December 2026 from the original runs (preregistered fallback, with the cross-cluster limitation); the single-cluster rerun is a descriptive sensitivity analysis (pending).** Two analyzers agree:
 `native/dli/experiments/analyze_task43.py dpg` (job 26415851; input list `dpg_inputs.json` `7eeb42fa…1b09`, output
 `DPG.json` `8d9e4bbbfd0cddf120f7dfb0bbf71177e3c45c2f04e068deda109952701c7d6f`) and the Qdrant side's independent
 `t43_independent.py` (output `9a895284…0ced`, committed before it opened `DPG.json`; record `5fb10dd28`): **18
