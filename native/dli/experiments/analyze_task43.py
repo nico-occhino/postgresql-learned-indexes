@@ -241,8 +241,15 @@ def fpg(inputs, root, resamples):
         for W, s in CORRELATED:
             name = "test_cor_" + s
             r = compare(view(W, X, name), view(W, Y, name), "work", resamples, 1, None)
+            # Dated note of 11 December 2026: index-only ratio beside every correlated total-work row, and latency
+            # rows for the pairs whose families compare latency (DLI-best vs HNSW and vs IVFFlat); descriptive.
+            r["index_only"] = compare(view(W, X, name), view(W, Y, name), "index", resamples, 1, None)
             rows.append({"family": "correlated (descriptive)", "X": X, "Y": Y, "workload": W, "set": name,
                          "metric": "work", **r})
+            if (X, Y) in (("dli_best", "hnsw"), ("dli_best", "ivfflat")):
+                r = compare(view(W, X, name), view(W, Y, name), "latency", resamples, 1, None)
+                rows.append({"family": "correlated (descriptive)", "X": X, "Y": Y, "workload": W, "set": name,
+                             "metric": "latency", **r})
     per_arm = defaultdict(dict)
     for (W, arm, name, b), o in sorted(obs.items()):
         per_arm[f"{W}/{arm}/{name}"][str(b)] = None if o is None else {
@@ -339,7 +346,7 @@ def mpg(inputs, root):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("study", choices=("fpg", "dpg", "mpg"))
+    ap.add_argument("study", choices=("fpg", "dpg", "dpg-rerun", "mpg"))
     ap.add_argument("--root", type=Path, required=True)
     ap.add_argument("--inputs", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
@@ -347,7 +354,15 @@ def main():
     a = ap.parse_args()
     inputs, root = json.loads(a.inputs.read_text()), a.root.resolve()
     out = (fpg(inputs, root, a.resamples) if a.study == "fpg" else
-           dpg(inputs, root, a.resamples) if a.study == "dpg" else mpg(inputs, root))
+           dpg(inputs, root, a.resamples) if a.study in ("dpg", "dpg-rerun") else mpg(inputs, root))
+    if a.study == "dpg-rerun":
+        # Dated note of 11 December 2026: the single-cluster rerun is a descriptive sensitivity analysis; same
+        # estimator, no decisions (the confirmatory cells come from the original runs).
+        out["study"] = "D-PG rerun (descriptive sensitivity)"
+        for r in out["comparisons"]:
+            if r.get("decision") != "not run":
+                r.pop("decision_before_bound_rule", None)
+                r["decision"] = "descriptive"
     out.update(seed=SEED, resamples=a.resamples, inputs_sha256=hashlib.sha256(a.inputs.read_bytes()).hexdigest())
     with a.output.open("x") as f:
         json.dump(out, f, indent=1, allow_nan=False)
