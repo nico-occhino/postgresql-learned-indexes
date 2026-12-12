@@ -950,3 +950,15 @@ checked locally (old driver fails, fixed driver passes: see below). **Held** (`q
 jobs 26472784–85, 26472788–89, 26472792–93, 26472796–97. 26472781 (E1 publication/checkpoint) was already running
 and has the same driver. A16-PG jobs do not use the completion and continue. **Author decision:** resubmit A15-PG
 from a fixed stage (recorded reruns), per the frozen rule that a failed trial goes to the author.
+- **12 December, ~06:00 UTC — A15-PG driver bug reproduced and fixed locally.** Fixture
+  `tools/make_a15pg_fixture.py --rows 100000 --delete-fraction 0.2 --same-batch-delete 0.31` (each later batch also
+  deletes the last 31% of the rows it inserts, as the 1M W2 plan deletes ~31% of a batch's own inserts). The submitted
+  driver (`adaf59b`, run from its own source tree) fails on **trial 0 already, with no kill**: the rows a batch inserted
+  and deleted itself are absent from the heap, the completion treated them as missing and re-inserted them, and the
+  gate rejected the result ("committed heap membership differs from the frozen plan"). So every trial whose batch got
+  past its deletes fails, crash or not; this is exactly the 1M failure. (A first local attempt appeared not to
+  reproduce it: `python -m` imported the fixed module from the working directory; rerun from the old tree.) **Fix:**
+  the completion moves the heap to the plan's live set after the batch: insert what the batch leaves live and the heap
+  lacks; delete what the batch deletes and the heap still holds. Fixed driver on the same fixture: insert 8/8 and
+  delete 8/8 trials pass (14 proven mid-statement, 2 not reached), with completion counts 0/0 where the batch had
+  finished and 3,800–13,800 inserts plus 20,000 deletes where it was interrupted.

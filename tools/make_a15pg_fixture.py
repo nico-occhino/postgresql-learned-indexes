@@ -47,8 +47,9 @@ def build(root, rows, delete_fraction=0.1, same_batch=0.0):
     if same_batch:
         # As the 1M W2 plan: each later batch also deletes a share of the rows it inserts itself.
         k = int((b - a) * same_batch)
-        spans[1] = (spans[1][0], list(spans[1][1]) + list(range(a + 1, a + 1 + k)))
-        spans[2] = (spans[2][0], list(spans[2][1]) + list(range(b + 1, b + 1 + k)))
+        # the last rows each batch inserts, which a kill during the batch's inserts leaves uncommitted
+        spans[1] = (spans[1][0], list(spans[1][1]) + list(range(b - k + 1, b + 1)))
+        spans[2] = (spans[2][0], list(spans[2][1]) + list(range(rows - k + 1, rows + 1)))
     live, batches = set(), []
     for index, (inserts, deletes) in enumerate(spans):
         live.update(inserts)

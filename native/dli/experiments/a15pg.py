@@ -434,11 +434,12 @@ def complete_batch(arm, db, ctl_factory, checked, base, vectors, r, rc):
     for _ in range(base + 1):
         first.advance()
     real = first.advance()
-    missing = [i for i in real["insert_ids"] if i not in heap]
-    # A batch may delete rows it inserts itself (the 1M W2 plan does, about 14,000 of 45,000 per batch): the
-    # completion inserts the missing rows first, so its deletes are those in the heap or about to be inserted.
-    pending = heap.union(missing)
-    present = [i for i in real["delete_ids"] if i in pending]
+    # Complete toward the plan's live set after the batch. A batch may delete rows it inserts itself (the 1M W2 plan
+    # deletes about 14,000 of the 45,000 rows each batch inserts): those are absent from the heap whether or not the
+    # crash came before them and must not be re-inserted. Insert what the batch leaves live and the heap lacks;
+    # delete what the batch deletes and the heap still holds.
+    missing = [i for i in real["insert_ids"] if i in after and i not in heap]
+    present = [i for i in real["delete_ids"] if i in heap]
     override = dict(real, insert_ids=missing, delete_ids=present)
     # Normal post-crash maintenance: VACUUM removes the postings of aborted inserts before the controller's gates.
     db.execute("VACUUM (INDEX_CLEANUP ON) live")
