@@ -985,3 +985,6 @@ The A16-PG jobs 26472782–83, 26472786–87, 26472790–91, 26472794–95, 2647
   test-panel answers equal on the hot standby, every index page identical (WAL 28.9, 28.5, 15.9 GB); PITR E1 26472783,
   DLI-best 26472787: restored to the LSN after batch 10, 1,000/1,000 answers equal, 550,000 rows. Remaining A16-PG
   jobs running; A15-PG reruns 26476056–65 queued.
+- **12 December, 15:45 UTC — A16-PG complete: 10/10 passed** (results `docs/research/engineering/A16_PG_RESULTS.md`).
+  A15-PG: E1 and DLI-best complete (4 jobs, 80/80 trials passed), CLI publication+checkpoint 26476061 passed
+  (publication 8, checkpoint 8 proven); CLI, C-CLI and HNSW jobs running.
