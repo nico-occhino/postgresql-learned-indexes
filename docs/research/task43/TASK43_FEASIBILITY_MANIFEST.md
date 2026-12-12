@@ -988,3 +988,15 @@ The A16-PG jobs 26472782–83, 26472786–87, 26472790–91, 26472794–95, 2647
 - **12 December, 15:45 UTC — A16-PG complete: 10/10 passed** (results `docs/research/engineering/A16_PG_RESULTS.md`).
   A15-PG: E1 and DLI-best complete (4 jobs, 80/80 trials passed), CLI publication+checkpoint 26476061 passed
   (publication 8, checkpoint 8 proven); CLI, C-CLI and HNSW jobs running.
+
+## Storage quota exceeded on budejovice1, 12 December 2026 (~17:15 UTC)
+
+A15-PG jobs **26476060** (CLI insert/delete/VACUUM) and **26476063** (C-CLI publication/checkpoint) ended with exit 1
+on `OSError: [Errno 122] Disk quota exceeded` while writing their final `classification.json`. **Both had completed
+every trial first** (`trials.jsonl` intact): 26476060 24/24 passed (insert 6 proven, 2 not proven; delete 8; vacuum
+8), 26476063 16/16 passed (publication 8 not reached; checkpoint 8 proven). The classification is recomputable from
+`trials.jsonl`; no trial is lost. A write probe at 17:19 UTC on `$A10` failed with the same error: the account's
+storage quota (recorded on 4 December as 3.22 TB) is exhausted. Qdrant's A13 jobs are in state H (held). Three
+A15-PG jobs (26476062 C-CLI insert/delete/vacuum, 26476064–65 HNSW) are still running and will fail at their next
+write. Nothing was deleted (only data owned by this account; the A13 states belong to the Qdrant study). Decision
+for the author: request a quota increase from MetaCentrum, or free space.
