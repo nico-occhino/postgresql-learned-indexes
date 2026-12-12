@@ -53,7 +53,7 @@ KILL_POINTS = ("insert", "delete", "vacuum", "publication", "checkpoint")
 PATTERN = {"insert": r"^\s*COPY ", "delete": r"^\s*DELETE FROM live", "vacuum": r"VACUUM|vacuum_temporal",
            "native_call": r"compact_temporal", "cli_publish": r"maintenance_publish", "checkpoint": r"^\s*CHECKPOINT"}
 MAX_DELAY = {"insert": 1.0, "delete": 0.02, "vacuum": 0.05, "native_call": 0.3, "cli_publish": 0.02, "checkpoint": 0.01}
-TRIALS = 8
+TRIALS = int(os.environ.get("A15_TRIALS_REHEARSAL", 8))  # 8 in every job (frozen); lower only in local rehearsals
 K = 30
 EXHAUSTIVE = {"e1": ("dli.temporal_budget", "2147483647"), "dli_best": ("dli.temporal_budget", "2147483647"),
               "cli": ("cli.search_budget", "2147483647"), "ccli": ("cli.search_budget", "2147483647")}
@@ -132,7 +132,14 @@ def controller(arm, replay, db, vectors, r, rc, state, compact_fn=None):
                 return self.cli.advance()
         return Single()
     from native.dli.experiments.task43_batch_apply import BatchApply
-    return BatchApply(replay, [db], vectors, r, rc, arm)
+    ctl = BatchApply(replay, [db], vectors, r, rc, arm)
+
+    class WithVacuum:  # dated note of 12 December 2026: the batch's VACUUM, as the DLI arms' controller runs it
+        def advance(self, *a, **k):
+            ledger = ctl.advance(*a, **k)
+            db.execute("VACUUM (INDEX_CLEANUP ON) live")
+            return ledger
+    return WithVacuum()
 
 
 def checked_plan(c):
@@ -408,15 +415,19 @@ def checks(arm, db, vectors, queries, strict_census=True):
     phantom, hits = 0, 0
     x = vectors[ids - 1].astype(np.float32)
     x /= np.linalg.norm(x, axis=1, keepdims=True)
+    qs = queries.astype(np.float32)
+    qs /= np.linalg.norm(qs, axis=1, keepdims=True)
+    tops = []
+    for start in range(0, len(qs), 100):  # one matrix product per 100 queries
+        dist = 1.0 - qs[start:start + 100] @ x.T
+        tops += [set(ids[row].tolist()) for row in np.argpartition(dist, K, axis=1)[:, :K]]
     with db.transaction():
         db.execute("SET LOCAL enable_seqscan=off")
         db.execute("SET LOCAL hnsw.ef_search=1000")
-        for q in queries:
+        for q, top in zip(queries, tops):
             got = [row[0] for row in db.execute("SELECT id FROM live ORDER BY embedding <=> %s::halfvec LIMIT %s",
                                                 (literal(q), K))]
             phantom += sum(g not in live for g in got)
-            qv = q.astype(np.float32) / np.linalg.norm(q)
-            top = set(ids[np.argpartition(1.0 - x @ qv, K)[:K]].tolist())
             hits += len(top.intersection(got))
     out["phantom_ids"] = phantom
     out["recall_at_30"] = hits / (K * len(queries))
@@ -516,6 +527,13 @@ def trials(c, out, points):
     seed = c["seed"]
     log = (out / "trials.jsonl").open("a")
     for point in points:
+        if arm == "hnsw" and point == "publication":
+            # dated note of 12 December 2026: HNSW has no learned model; publication is "not applicable"
+            log.write(json.dumps({"arm": arm, "kill_point": point, "classification": "not applicable",
+                                  "trial": None, "pass": True}) + "\n")
+            log.flush()
+            print(f"{arm} publication: not applicable (dated note of 12 December)", flush=True)
+            continue
         for trial in range(TRIALS):
             rng = random.Random(f"{seed}:{arm}:{point}:{trial}")
             mode = "sigkill" if trial % 2 == 0 else "immediate"
@@ -525,7 +543,10 @@ def trials(c, out, points):
             else:
                 sub = point
             delay = round(rng.uniform(0, MAX_DELAY.get(sub, 0.0)), 3)
+            phase = {}
+            t_phase = time.time()
             restore(c)
+            phase["restore_s"] = round(time.time() - t_phase, 1)
             log_offset = Path(c["server_log"]).stat().st_size if Path(c["server_log"]).exists() else 0
             server.start()
             schema = state["schema"]
@@ -566,10 +587,17 @@ def trials(c, out, points):
             record["classification"] = classify(record)
             try:
                 db = connect(server, schema)
+                t_phase = time.time()
                 record["after_crash"] = checks(arm, db, vectors, queries, strict_census=False)
+                phase["checks_after_crash_s"] = round(time.time() - t_phase, 1)
+                t_phase = time.time()
                 factory = (lambda rp: controller(arm, rp, db, vectors, r, rc, state))
                 record["maintenance"] = complete_batch(arm, db, factory, checked, base, vectors, r, rc)
+                phase["completion_and_next_batch_s"] = round(time.time() - t_phase, 1)
+                t_phase = time.time()
                 record["after_maintenance"] = checks(arm, db, vectors, queries)
+                phase["checks_after_maintenance_s"] = round(time.time() - t_phase, 1)
+                record["phase_seconds"] = phase
                 record["pass"] = bool(record["recovered"] and record["after_crash"]["pass"]
                                       and record["after_maintenance"]["pass"])
                 db.close()
