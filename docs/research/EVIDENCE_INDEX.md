@@ -1,6 +1,6 @@
 # Evidence index (PostgreSQL): what the thesis may claim, and where the evidence is
 
-**As of 9 December 2026.** One line per claim: the claim in short, the document that reports it, the protocol it was
+**As of 12 December 2026.** One line per claim: the claim in short, the document that reports it, the protocol it was
 run under, and how it was verified. Numbers are copied from the cited documents, which govern. This file mirrors
 Qdrant's `research/EVIDENCE_INDEX.md` so that the thesis has one map per engine; it adds no result. Paths are relative
 to `docs/research/`.
@@ -59,10 +59,13 @@ to `docs/research/`.
 
 | Claim | Evidence | Protocol | Level |
 |---|---|---|---|
-| F-PG (filtering; families F-PG-A, -B, -IVF, -CLI) | [F-PG results skeleton](task43/fpg/FPG_RESULTS.md) | [Task 4.3 protocol](task43/PREREGISTRATION_TASK43_DRAFT.md), frozen 7 Dec | **running**: wave 1 complete, continuations running (finish ≈ 13–18 Dec) |
-| M-PG (memory budgets) | [M-PG results skeleton](task43/mpg/MPG_RESULTS.md); [B](task43/mpg/MPG_MEMORY_BASE_B_2026-12-07.md); [CLI memory note](task43/mpg/MPG_CLI_QUERY_MEMORY_NOTE_2026-12-07.md) | the same | **all runs complete**; first analysis committed; awaits the second analyzer |
-| D-PG (distribution; Family D-PG) | [D-PG results skeleton](task43/dpg/DPG_RESULTS.md); [parts rehearsal](task43/dpg/DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md) | the same | **all 25 parts admissible** (one under the stop-check note); analysis next |
-| Cross-check for all three | [cross-check request](task43/TASK43_CROSS_CHECK_REQUEST.md) | two-analyzer rule | pending |
+| **F-PG** (filtering; families F-PG-A, -B, -IVF, -CLI): DLI-best needs less work than E1 in 11/11 cells; HNSW leads on W1 wherever decidable; C-CLI 0.31–0.70× DLI-best's work in 11/11 | [F-PG results](task43/fpg/FPG_RESULTS.md) (released 11 Dec) | [Task 4.3 protocol](task43/PREREGISTRATION_TASK43_DRAFT.md), training-realisation note and addendum | 2A (91 comparisons) |
+| **M-PG** (memory budgets): answers unchanged under every cap; p50 at ¼ F ×1.85 (DLI-best) … ×16.7 (CLI) | [M-PG results](task43/mpg/MPG_RESULTS.md) (released 9 Dec); [B](task43/mpg/MPG_MEMORY_BASE_B_1M_2026-12-08.md) | Task 4.3 protocol | 2A (859 values) |
+| **D-PG** (distribution): work ×2.18 / ×2.55 for DLI-best at 2 / 4 shards (agreed); latency confirmatory from the original runs with the cross-cluster limitation; single-cluster rerun descriptive (DLI-best ×1.17 / ×1.21, 4.6–5.6× HNSW) | [D-PG results](task43/dpg/DPG_RESULTS.md) (released 9 and 11 Dec) | Task 4.3 protocol; fallback note of 11 Dec | 2A (work, latency cells); D (rerun, agreed) |
+| Cross-check for all three | [cross-check request](task43/TASK43_CROSS_CHECK_REQUEST.md) | two-analyzer rule | agreed (all three) |
+
+| **A16-PG** (physical replication and restore at 1M): replicas under `wal_consistency_checking` replay batches 0–20 with 0 inconsistencies, identical answers and pages; PITR exact; a logical dump loses the learned state (CLI index not restored) | [A16-PG results](engineering/A16_PG_RESULTS.md) | [A15-PG/A16-PG protocol](architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md) (frozen 11 Dec) | E (10/10 jobs) |
+| **A15-PG** (crash injection at 1M): every trial so far recovered with live set = heap and exhaustive answers = brute force; kills proven mid-statement at every kill point | [A15-PG results](engineering/A15_PG_RESULTS.md) | the same; execution decisions of 11 Dec | E (in progress: E1, DLI-best 80/80) |
 
 ## 6. Independent checks of Qdrant results (this repository as second analyzer)
 
@@ -72,7 +75,7 @@ to `docs/research/`.
 | A11, A12, C1 | [A11 review](independent_checks/A11_INDEPENDENT_REVIEW_2026-12-05.md); [A12 review](independent_checks/A12_INDEPENDENT_REVIEW_2026-12-04.md); [C1/A12](independent_checks/C1_A12_INDEPENDENT_2026-12-05.md) | A11: agree. A12: the first check failed on an exact-0.90 boundary, which this side found (the C1 correction); after C1: agree |
 | A14.1, A14.2, A14.4 | [A14 independent](a14_independent/README.md) | agreed (A14.2 after the author's percentile decision) |
 | A14.3 | the same | agreed: 16 rows, 720 values (≤ 4.0e-14), 688 labels and every decision identical |
-| A13 (100M) | [A13 independent](a13_independent/README.md) | analyzer hash committed before any output; run pending |
+| A13 (100M) | [A13 independent](a13_independent/README.md) | analyzer updated 11 Dec (manifest admission, E-9, A13.13), hashes committed before any output; run pending |
 
 ## 7. Not yet claimable, and stated limits
 - Task 4.3 (F-PG, M-PG, D-PG): no result before two-analyzer agreement.
