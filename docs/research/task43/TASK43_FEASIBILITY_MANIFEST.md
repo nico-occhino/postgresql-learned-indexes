@@ -1010,3 +1010,7 @@ for the author: request a quota increase from MetaCentrum, or free space.
   "budejovice1 quota 3.22 TB, used 616 GB; files 447k of 1M"), whose command is not stated there. What this side
   measured: writes to budejovice1 fail with EDQUOT (errno 122) since about 17:15 UTC; `quota` on the frontend lists
   only the local `/dev/sda2`, not the NFS storage.
+- **12 December, 18:45 UTC — storage writable again** (the Qdrant side deleted the C-CLI temporary state and
+  `conda-pkgs`, author authorised). `run/classification.json` regenerated from the complete `trials.jsonl` for
+  26476060 and 26476063 (marker `classification.REGENERATED.txt` beside it; the jobs' `SHA256SUMS` predate both files).
+  The three A15-PG jobs that were running (26476062, 26476064–65) continued. Measuring job 26483046 running.
