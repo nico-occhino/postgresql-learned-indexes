@@ -412,6 +412,17 @@ recall recorded, not judged; (c) **jobs:** two per arm (insert, delete, vacuum; 
 points** are reported separately with exact counts per kill point, not replaced. Seeds, trial counts and pass rules
 unchanged.
 
+**A15-PG HNSW control — dated note, 12 December 2026 — AUTHOR DECIDED (before any HNSW rerun).** The two HNSW jobs
+(26476064, 26476065) ran about 3.7 h per trial and are left to run until cut at 24 h; the trials they complete are
+recorded as **partial, not as the result**. For HNSW only: **publication is recorded as "not applicable"** (no learned
+model); **insert, delete, VACUUM and checkpoint keep the frozen 8 trials each**. HNSW has a real VACUUM path (pgvector
+repairs the graph around deleted elements), but the Task 4.3 control controller (`BatchApply`) applies inserts and
+deletes without VACUUM; so that the frozen VACUUM kill point exists for HNSW, the A15-PG driver runs the batch's
+`VACUUM (INDEX_CLEANUP ON) live` after the control controller's batch, the same statement the DLI arms' controller
+runs. Before the rerun, the trial time is profiled locally (per-phase timings recorded by the driver) and any slowness
+in the test code is fixed; the rerun is split into jobs of at most 24 h sized from the profiled time. Seeds, checks
+and the pass rule are unchanged.
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.
