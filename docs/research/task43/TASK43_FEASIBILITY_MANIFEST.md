@@ -1020,3 +1020,6 @@ for the author: request a quota increase from MetaCentrum, or free space.
   as soon as measured (`du-report-r1.txt` in the home storage), largest folders first (A13 states, A13 data, a10,
   qdrant-sisap23-*, development-*, final-benchmark, dli-emma-path, dli-v120, postgresql-*), then the rest.
   Read-only: deletes nothing.
+- **12 December, ~19:45 UTC — A15-PG 26476062** (C-CLI insert/delete/VACUUM) finished, exit 0, PASS, 24 trials
+  (insert 7 proven, 1 not proven; delete 8 proven; VACUUM 8 proven). All non-HNSW A15-PG jobs are now complete and
+  passing (8 jobs, 160 trials). HNSW 26476064/65 still running (partial by the dated note).
