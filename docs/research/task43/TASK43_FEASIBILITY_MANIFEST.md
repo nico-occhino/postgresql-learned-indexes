@@ -1023,3 +1023,10 @@ for the author: request a quota increase from MetaCentrum, or free space.
 - **12 December, ~19:45 UTC — A15-PG 26476062** (C-CLI insert/delete/VACUUM) finished, exit 0, PASS, 24 trials
   (insert 7 proven, 1 not proven; delete 8 proven; VACUUM 8 proven). All non-HNSW A15-PG jobs are now complete and
   passing (8 jobs, 160 trials). HNSW 26476064/65 still running (partial by the dated note).
+- **12 December, ~21:10 UTC — A15-PG HNSW profiling (dated note).** The slowness is pgvector's HNSW VACUUM, not the
+  test code. Local 200k-row fixture: one VACUUM (50,000 dead rows) ran > 50 min and was cut by the rehearsal timeout.
+  On the cluster (1M, W2): 26476065 on eluo1-2 has one VACUUM running 7 h 37 min (one parallel worker at 100%, zero
+  trials recorded); 26476064 on eluo1-1 took 3.7 h for its first trial and its current VACUUM is at 27 min. Every
+  trial runs at least one VACUUM (completing the interrupted batch); the dated note adds the batch's VACUUM.
+  Driver changes committed (`a15pg.py`); E1 one-trial rehearsal passed with phase timings recorded. The HNSW rerun
+  is not submitted: its sizing goes to the author.
