@@ -1030,3 +1030,10 @@ for the author: request a quota increase from MetaCentrum, or free space.
   trial runs at least one VACUUM (completing the interrupted batch); the dated note adds the batch's VACUUM.
   Driver changes committed (`a15pg.py`); E1 one-trial rehearsal passed with phase timings recorded. The HNSW rerun
   is not submitted: its sizing goes to the author.
+- **12 December, 20:13 UTC — storage measurement (26483543, partial, `du -s`, GiB).** A13 states: HNSW 96.0, E1 80.1,
+  DLI-best 80.1, CLI 44.6, C-CLI 44.6; A13 data 146.1; a10-20261202 121.3; dli-emma-path 95.1;
+  postgresql-cli-replication 81.7; a9 38.7; postgresql-native-temporal-dli 34.3; final-benchmark 18.8;
+  development-search-timeout 16.2; cli-20261128 7.5; dli-v120 1.4; envs 1.2; everything else < 1 each
+  (qdrant-sisap23-* and the other development-* folders together ~0.6). Sum so far **~0.91 TB** (remaining A13
+  entries still being measured), far below the 3.22 TB recorded on 4 December, so the EDQUOT is probably the
+  **file-count** quota (recorded then as 447k of 1M files) or a lower block quota; not yet determined.
