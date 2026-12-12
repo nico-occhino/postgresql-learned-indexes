@@ -980,3 +980,8 @@ index, 8 CPUs, 96 GB, 24 h, zenon excluded; list `$A10/a15-rerun1-submissions.ts
 | HNSW | 26476064 | 26476065 | 26472796, 26472797 |
 
 The A16-PG jobs 26472782–83, 26472786–87, 26472790–91, 26472794–95, 26472798–99 continue unchanged.
+- **12 December, 09:45 UTC — first A16-PG results at 1M (5 of 10 jobs, exit 0, all PASS):** replica E1 26472782,
+  DLI-best 26472786, CLI 26472790: 0 replay inconsistencies under `wal_consistency_checking = 'all'`, 1,000/1,000
+  test-panel answers equal on the hot standby, every index page identical (WAL 28.9, 28.5, 15.9 GB); PITR E1 26472783,
+  DLI-best 26472787: restored to the LSN after batch 10, 1,000/1,000 answers equal, 550,000 rows. Remaining A16-PG
+  jobs running; A15-PG reruns 26476056–65 queued.
