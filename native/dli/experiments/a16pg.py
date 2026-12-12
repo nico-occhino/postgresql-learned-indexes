@@ -195,16 +195,26 @@ def pitr(c, out):
             rdb.execute("CREATE EXTENSION " + ext)
         rdb.close()
     started = time.perf_counter()
-    subprocess.run([f"{c['bin']}/pg_restore", "-h", c["socket"], "-p", port, "-d", "restored", str(dump)], check=True)
+    # Descriptive: pg_restore may refuse to rebuild an index (a CLI build needs cli.build_model and
+    # cli.build_heap_digest in the session); the error and whether the index came back are recorded.
+    restored_run = subprocess.run([f"{c['bin']}/pg_restore", "-h", c["socket"], "-p", port, "-d", "restored",
+                                   str(dump)], capture_output=True, text=True)
     restore_s = time.perf_counter() - started
     rdb = psycopg.connect(**primary.conninfo("restored"), autocommit=True, prepare_threshold=None)
     rdb.execute("SET search_path=" + schema + ",public")
+    index_name = {"e1": "temporal_idx", "dli_best": "temporal_idx", "cli": "cli_idx", "ccli": "cli_idx",
+                  "hnsw": "control_idx"}[c["arm"]]
+    index_restored = rdb.execute("SELECT to_regclass(%s) IS NOT NULL", (schema + "." + index_name,)).fetchone()[0]
     learned = None
-    if c["arm"] in ("e1", "dli_best"):
+    if index_restored and c["arm"] in ("e1", "dli_best"):
         learned = rdb.execute("SELECT dli_research.temporal_status('temporal_idx')").fetchone()[0]
-    after_dump = answers(rdb, c["arm"], c["knob"], queries)
+    overlap = None
+    if index_restored:
+        after_dump = answers(rdb, c["arm"], c["knob"], queries)
+        overlap = float(np.mean([len({a[0] for a in x} & {b[0] for b in y}) / 30
+                                 for x, y in zip(before_dump, after_dump)]))
+    rows_restored = rdb.execute("SELECT count(*) FROM live").fetchone()[0]
     rdb.close()
-    overlap = float(np.mean([len({a[0] for a in x} & {b[0] for b in y}) / 30 for x, y in zip(before_dump, after_dump)]))
     db.close()
     primary.stop("fast")
     # Point-in-time recovery to the recorded LSN.
@@ -226,8 +236,11 @@ def pitr(c, out):
     equal = sum(a == b for a, b in zip(state["answers"], got))
     record = {"arm": c["arm"], "pitr_batch": c["pitr_batch"], "target_lsn": state["lsn"], "live_at_target": state["live"],
               "live_restored": live, "answers_equal": f"{equal}/{len(queries)}",
-              "dump": {"restore_seconds": round(restore_s, 1), "learned_state_after_restore": learned,
-                       "top30_overlap_with_primary": round(overlap, 4)}}
+              "dump": {"restore_seconds": round(restore_s, 1), "pg_restore_rc": restored_run.returncode,
+                       "pg_restore_errors": [l for l in restored_run.stderr.splitlines() if "error" in l.lower()][:5],
+                       "index_restored": bool(index_restored), "rows_restored": rows_restored,
+                       "learned_state_after_restore": learned,
+                       "top30_overlap_with_primary": None if overlap is None else round(overlap, 4)}}
     record["pass"] = equal == len(queries) and live == state["live"]
     (out / "pitr.json").write_text(json.dumps(record, indent=1) + "\n")
     print(("PASS" if record["pass"] else "FAIL") + ": A16-PG PITR " + json.dumps(
