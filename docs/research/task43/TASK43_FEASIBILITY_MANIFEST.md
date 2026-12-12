@@ -1037,3 +1037,7 @@ for the author: request a quota increase from MetaCentrum, or free space.
   (qdrant-sisap23-* and the other development-* folders together ~0.6). Sum so far **~0.91 TB** (remaining A13
   entries still being measured), far below the 3.22 TB recorded on 4 December, so the EDQUOT is probably the
   **file-count** quota (recorded then as 447k of 1M files) or a lower block quota; not yet determined.
+- **12 December, 20:16 UTC — storage measurement complete** (26483543, exit 0, 46 min). Remaining A13 entries:
+  `plans` 0.39 GiB, `runs` 0.56 GiB, others negligible. **Total of the account root: 1.167 TiB** (sum of the
+  per-entry `du -s` lines; report `du-report-r1.txt` on the home storage). The EDQUOT at ~17:15 UTC is therefore
+  not explained by a 3.22 TB block quota; the file-count quota (or a lower block quota) remains the candidate.
