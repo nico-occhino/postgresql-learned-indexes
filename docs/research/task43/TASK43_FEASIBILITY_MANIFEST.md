@@ -962,3 +962,21 @@ from a fixed stage (recorded reruns), per the frozen rule that a failed trial go
   lacks; delete what the batch deletes and the heap still holds. Fixed driver on the same fixture: insert 8/8 and
   delete 8/8 trials pass (14 proven mid-statement, 2 not reached), with completion counts 0/0 where the batch had
   finished and 3,800–13,800 inserts plus 20,000 deletes where it was interrupted.
+
+## A15-PG resubmitted as recorded reruns, 12 December 2026 (author: "yes")
+
+Stage `$A10/a15-stage-9757c1a` (source `9757c1a`, containing the completion fix `5af8537`, checked in `source.tar`;
+runtime, trainer, container and `binaries.sha256` linked from `fpg-primary-74f4330`; `inputs.sha256` verified). The 8
+held jobs (26472784–85, 26472788–89, 26472792–93, 26472796–97) were deleted; the two E1 jobs 26472780 and 26472781
+had failed (exit 1) on the driver bug. **Reruns** (same frozen settings: 1M W2, base batch 18, seeds 20261215 + arm
+index, 8 CPUs, 96 GB, 24 h, zenon excluded; list `$A10/a15-rerun1-submissions.tsv`):
+
+| Arm | insert+delete+vacuum | publication+checkpoint | replaces |
+|---|---|---|---|
+| E1 | 26476056 | 26476057 | 26472780, 26472781 (failed) |
+| DLI-best | 26476058 | 26476059 | 26472784, 26472785 (held, deleted) |
+| CLI | 26476060 | 26476061 | 26472788, 26472789 |
+| C-CLI | 26476062 | 26476063 | 26472792, 26472793 |
+| HNSW | 26476064 | 26476065 | 26472796, 26472797 |
+
+The A16-PG jobs 26472782–83, 26472786–87, 26472790–91, 26472794–95, 26472798–99 continue unchanged.
