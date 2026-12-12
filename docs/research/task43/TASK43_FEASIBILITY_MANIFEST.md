@@ -934,3 +934,19 @@ list `$A10/a15a16-submissions.tsv`, logs `$A10/a15a16-logs/`:
 A15-PG: 1M W2 plan, base batch 18, seeds 20261215 + arm index, 8 trials per kill point. A16-PG: 1M W1 plan, knobs
 E1 28,000, DLI-best 20,000, CLI 20,000, C-CLI 7,000, HNSW ef 30; PITR target after batch 10. Any failed A15-PG trial
 stops its arm and goes to the author.
+
+## A15-PG: first trial failed in the driver's completion step; queued A15-PG jobs held, 12 December 2026 (03:45 UTC)
+
+**26472780** (E1, insert/delete/VACUUM) prepared its base at batch 18 and stopped at **insert trial 0** (exit 1), per
+the frozen pass rule. The trial record: SIGKILL 0.158 s into a COPY (classification "killed, not proven": no xid, no
+WAL yet); recovered; **after-crash checks all passed** (live set = heap, 1,000/1,000 exhaustive answers equal brute
+force, census complete). The failure came after: the driver's completion of the interrupted batch failed the
+controller's gate ("committed heap membership differs from the frozen plan"). **Cause: a driver bug, not a recovery
+defect.** The 1M W2 plan deletes, in the same batch, about 14,000 of the 45,000 rows that batch inserts (batch 19:
+13,891); after a crash those rows are missing from the heap, and the completion re-inserted them but left them out of
+its delete list. The rehearsal fixture never deleted same-batch inserts. **Fix** (local): the completion deletes the
+batch's deletes that are in the heap or about to be inserted; the fixture gains `--same-batch-delete`; reproduced and
+checked locally (old driver fails, fixed driver passes: see below). **Held** (`qhold`, reversible): the 8 queued A15-PG
+jobs 26472784–85, 26472788–89, 26472792–93, 26472796–97. 26472781 (E1 publication/checkpoint) was already running
+and has the same driver. A16-PG jobs do not use the completion and continue. **Author decision:** resubmit A15-PG
+from a fixed stage (recorded reruns), per the frozen rule that a failed trial goes to the author.

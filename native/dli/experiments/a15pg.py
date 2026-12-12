@@ -435,14 +435,17 @@ def complete_batch(arm, db, ctl_factory, checked, base, vectors, r, rc):
         first.advance()
     real = first.advance()
     missing = [i for i in real["insert_ids"] if i not in heap]
-    present = [i for i in real["delete_ids"] if i in heap]
+    # A batch may delete rows it inserts itself (the 1M W2 plan does, about 14,000 of 45,000 per batch): the
+    # completion inserts the missing rows first, so its deletes are those in the heap or about to be inserted.
+    pending = heap.union(missing)
+    present = [i for i in real["delete_ids"] if i in pending]
     override = dict(real, insert_ids=missing, delete_ids=present)
     # Normal post-crash maintenance: VACUUM removes the postings of aborted inserts before the controller's gates.
     db.execute("VACUUM (INDEX_CLEANUP ON) live")
     if arm in ("cli", "ccli"):
         from native.dli.experiments.task43_cleanup import reconcile_cli
         reconcile_cli(db, "cli_idx")
-    if real["delete_ids"] and not present:
+    if real["delete_ids"] and not [i for i in real["delete_ids"] if i in heap]:
         # The crash may have interrupted the batch's VACUUM after its DELETE committed; normal maintenance redoes the
         # batch's cleanup (VACUUM, the bounded reconcile, DLI-best's vacuum publication) before continuing.
         db.execute("VACUUM (INDEX_CLEANUP ON) live")
