@@ -28,7 +28,7 @@ print(json.dumps({"arm": arm, "seed": 20261215 + int(index), "bin": f"{runtime}/
                   "socket": f"{work}/s", "server_log": f"{work}/server.log", "base_copy": f"{work}/base",
                   "plan": plan, "plan_sha256": hashlib.sha256(open(plan, "rb").read()).hexdigest(),
                   "corpus": f"{fixture}/corpus.f16", "queries_file": "val.queries.f32", "queries": int(__import__("os").environ.get("A15_QUERIES", "1")),
-                  "base_batch": 0}, indent=1))
+                  "base_batch": 0, "server_options": __import__("os").environ.get("A15_SERVER_OPTIONS", "")}, indent=1))
 PY
 "$py" -m native.dli.experiments.a15pg prepare --config "$out/config-$arm.json" --output "$out/$arm"
 "$py" -m native.dli.experiments.a15pg trials --config "$out/config-$arm.json" --output "$out/$arm" --kill-points "$points"
