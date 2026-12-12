@@ -1014,3 +1014,9 @@ for the author: request a quota increase from MetaCentrum, or free space.
   `conda-pkgs`, author authorised). `run/classification.json` regenerated from the complete `trials.jsonl` for
   26476060 and 26476063 (marker `classification.REGENERATED.txt` beside it; the jobs' `SHA256SUMS` predate both files).
   The three A15-PG jobs that were running (26476062, 26476064–65) continued. Measuring job 26483046 running.
+- **12 December, ~20:35 UTC — storage measurement rerun.** 26483046 was cut at its 1 h 30 min walltime (exit -29)
+  without numbers: `du` over NFS was slower than planned, and its sorted output was written only at the end. Recorded
+  rerun **26483543** (as instructed): 8 h, 4 GB, 1 CPU, zenon excluded; one line per directory appended and flushed
+  as soon as measured (`du-report-r1.txt` in the home storage), largest folders first (A13 states, A13 data, a10,
+  qdrant-sisap23-*, development-*, final-benchmark, dli-emma-path, dli-v120, postgresql-*), then the rest.
+  Read-only: deletes nothing.
