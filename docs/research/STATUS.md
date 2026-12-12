@@ -4,6 +4,22 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
+## Current state — 12 December 2026, 16:00 UTC
+
+**Task 4.3 results: all three studies released** (M-PG, D-PG work and confirmatory latency plus the descriptive
+single-cluster table, F-PG with 91 agreed comparisons).
+
+**Robustness at 1M on the sealed Task 4.3 build:**
+- **A16-PG complete, 10/10 passed** ([results](engineering/A16_PG_RESULTS.md)): streaming replicas under
+  `wal_consistency_checking = 'all'` replayed batches 0–20 with 0 inconsistencies, 1,000/1,000 identical answers and
+  identical index pages for E1, DLI-best, CLI, C-CLI and HNSW; point-in-time recovery exact for all five. A logical
+  dump loses the learned state: DLI is rebuilt untrained, CLI and C-CLI indexes are not restored.
+- **A15-PG** (recorded reruns 26476056–65 after a driver bug in the completion step, fixed and reproduced locally):
+  E1 and DLI-best complete, 80/80 trials passed, kills proven mid-statement at every kill point including checkpoints;
+  CLI publication+checkpoint passed 16/16; CLI, C-CLI and HNSW jobs running ([results](engineering/A15_PG_RESULTS.md)).
+
+**Open author decisions:** none. A13 independent analyzer ready (`7927255`).
+
 ## Current state — 12 December 2026, 00:00 UTC
 
 **Task 4.3 results: all three studies released (two-analyzer agreement).** M-PG (9 Dec); D-PG work and confirmatory

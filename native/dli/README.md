@@ -140,8 +140,8 @@ benchmarks** ([record](../../docs/research/ENGINEERING_CRASH_WAL_TESTS_2026-12-1
 | Capability | PostgreSQL status (local engineering test) |
 |---|---|
 | Crash recovery (backend SIGKILL / immediate stop during insert, delete, VACUUM, publication) | 100/100 seeded trials recovered: live set = heap, exhaustive answers = brute force, maintenance completes (`tests/run_task43_build_trials.sh`); kills inside a publication rare (1) |
-| WAL completeness / physical replication | streaming standby with `wal_consistency_checking = 'all'`: no inconsistency; identical index pages (sealed build: 5,557 DLI pages; this branch's learned suite: 19 indexes, 1,049 pages) |
+| WAL completeness / physical replication | streaming standby with `wal_consistency_checking = 'all'`: no inconsistency; identical index pages (sealed build: 5,557 DLI pages; this branch's learned suite: 19 indexes, 1,049 pages). **At 1M (A16-PG, 12 Dec): 10/10 jobs passed for E1, DLI-best, CLI, C-CLI, HNSW, PITR exact** ([results](../../docs/research/engineering/A16_PG_RESULTS.md)) |
 | Search during maintenance, writer contention (MVCC) | 0 visibility violations in 3,200 snapshot-checked reads with 1, 4 and 8 readers, a continuous writer and a publishing maintainer |
 | Posting/directory corruption | existing `run_wsl.sh --learned --corruption` fixtures fail closed (hierarchy, level directory, stored router, buffer anchor; CLI posting damage); not re-run tonight |
-| Logical dump/restore | index rebuilt by `CREATE INDEX`; learned state lost, retraining needed |
+| Logical dump/restore | DLI index rebuilt by `CREATE INDEX`, learned state lost (retraining needed); **a CLI index is not restored** (its build needs a trained model in the session) |
 | Mixed-generation fault injection, PITR, scale | not tested locally; proposed in A15-PG / A16-PG |
