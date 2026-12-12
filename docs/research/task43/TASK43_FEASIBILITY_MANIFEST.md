@@ -914,3 +914,23 @@ Job **26457243** exit 0, walltime 01:06:14; rebuilt list equal to the published 
 `FPG.json` `4bce38a6651d18e72748f91062210c2c2f1dcfca58e6261a295fd0d534aa1664`, `OUTPUT_SHA256SUMS` verified. Own-output
 consistency check against `af7b83d9…`: 77/77 decision comparisons identical; correlated work rows unchanged plus
 `index_only`; 4 correlated latency rows added; `per_arm` identical. Hash published for the Qdrant re-check.
+
+## A15-PG and A16-PG submitted, 12 December 2026 (~04:00 UTC; author: "submit the jobs when the rehearsals pass")
+
+All local rehearsals passed (A15-PG: every trial of every arm; A16-PG: replica and PITR for DLI-best and CLI;
+`docs/research/engineering/A15_PG_RESULTS.md`, `A16_PG_RESULTS.md`). Stage `$A10/a15a16-stage-adaf59b` (source
+`adaf59b`; runtime `48b51ab1…`, trainer `01989fc1…`, container and `binaries.sha256` linked from
+`fpg-primary-74f4330`; `inputs.sha256` verified). 20 jobs, each 8 CPUs, 96 GB, 100 GB SSD, 24 h, AMD, zenon excluded;
+list `$A10/a15a16-submissions.tsv`, logs `$A10/a15a16-logs/`:
+
+| Arm | A15-PG insert+delete+vacuum | A15-PG publication+checkpoint | A16-PG replica | A16-PG PITR + dump |
+|---|---|---|---|---|
+| E1 | 26472780 | 26472781 | 26472782 | 26472783 |
+| DLI-best | 26472784 | 26472785 | 26472786 | 26472787 |
+| CLI | 26472788 | 26472789 | 26472790 | 26472791 |
+| C-CLI | 26472792 | 26472793 | 26472794 | 26472795 |
+| HNSW | 26472796 | 26472797 | 26472798 | 26472799 |
+
+A15-PG: 1M W2 plan, base batch 18, seeds 20261215 + arm index, 8 trials per kill point. A16-PG: 1M W1 plan, knobs
+E1 28,000, DLI-best 20,000, CLI 20,000, C-CLI 7,000, HNSW ef 30; PITR target after batch 10. Any failed A15-PG trial
+stops its arm and goes to the author.
