@@ -1000,3 +1000,13 @@ storage quota (recorded on 4 December as 3.22 TB) is exhausted. Qdrant's A13 job
 A15-PG jobs (26476062 C-CLI insert/delete/vacuum, 26476064–65 HNSW) are still running and will fail at their next
 write. Nothing was deleted (only data owned by this account; the A13 states belong to the Qdrant study). Decision
 for the author: request a quota increase from MetaCentrum, or free space.
+- **12 December, ~19:05 UTC — storage measurement (author's authorisation via the Qdrant side).** The Qdrant session
+  deletes `a13-20261204/state/C-CLI.tmp-26467298…` and `conda-pkgs/` (author authorised); `envs/` is kept (shared
+  `py312-torch251`). Job **26483046** (1 CPU, 1 GB, 1 h 30 min, zenon excluded) runs `du -s` per top-level directory,
+  per `a13-20261204` entry and state, and per `a10-20261202` entry (grouped by prefix); it deletes nothing, writes on
+  node scratch and copies only the report to the home storage (`/storage/brno2/home/nico/du-report-20261212/`), since
+  budejovice1 refuses writes. Own jobs write as little as possible until space is freed. **Source of "3.22 TB":** not
+  measured here; it is the value the Qdrant manifest recorded on 4 December (`a13/PBS_MANIFEST.json`, `quota_check`:
+  "budejovice1 quota 3.22 TB, used 616 GB; files 447k of 1M"), whose command is not stated there. What this side
+  measured: writes to budejovice1 fail with EDQUOT (errno 122) since about 17:15 UTC; `quota` on the frontend lists
+  only the local `/dev/sda2`, not the NFS storage.
