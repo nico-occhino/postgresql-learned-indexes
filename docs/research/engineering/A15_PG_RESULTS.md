@@ -60,3 +60,18 @@ counts as an aborted transaction).
 on this machine `/tmp` is an in-memory filesystem and a checkpoint completes within the watcher's 5 ms poll; no trial
 landed inside one. Whether the point is hit at 1M (SSD scratch, gigabytes of dirty buffers per batch) is not yet
 shown; the 1M jobs report the counts exactly.
+
+**Rehearsal, all arms (11–12 December 2026; same fixture; final driver delays: delete 20 ms, VACUUM 50 ms, CLI
+publication 20 ms).** Every trial passed every check. Proven mid-statement kills per kill point:
+
+| Arm | insert | delete | vacuum | publication | checkpoint | trials passed |
+|---|---|---|---|---|---|---|
+| DLI-best | 8 | 6 (2 not proven) | 6 (2 not reached) | 8 | 0 (2 not proven, 6 not reached) | 40/40 |
+| E1 | 8 | 7 (1 not proven) | 6 (2 not reached) | 3 (5 not reached) | 0 (6 not proven, 2 not reached) | 40/40 |
+| CLI | 8 | 8 | 8 (rerun at 50 ms; 0 at 1 s) | 7 (1 not reached) | 1 (7 not proven) | 48/48 |
+| C-CLI | 7 (1 not proven) | 8 | 8 (rerun at 50 ms) | 0 (no publication in the fixture's trial batch) | 1 (6 not proven, 1 not reached) | 56/56 |
+| HNSW (control) | 8 | 8 | — | — | — | 18/18 (stopped after 2 vacuum trials) |
+
+**Not applicable to HNSW:** the HNSW control's controller (`BatchApply`, as in F-PG) runs no VACUUM and has no
+publication; those points can only be "not reached" for HNSW, at 1M too. **Checkpoint:** hit rarely here (in-memory
+`/tmp`); the 1M counts decide. **C-CLI publication:** its maintenance did not publish in the fixture's trial batch.
