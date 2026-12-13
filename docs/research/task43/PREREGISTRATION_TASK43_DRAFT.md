@@ -441,6 +441,15 @@ VACUUM is decided after the profiling job (26491170, one HNSW insert trial, `A15
 reports where the time goes; if it is not dropped, the rerun runs exactly as frozen. The profiling trial is not a
 result.
 
+**HNSW controller VACUUM — dated note, 13 December 2026 (recorded before any HNSW rerun result).** From 12 December
+the A15-PG driver runs `VACUUM (INDEX_CLEANUP ON) live` after every HNSW control batch, including the batches that
+build the base in `prepare`. This changes the HNSW workload: before, the control controller (`BatchApply`) never
+vacuumed, and with `autovacuum=off` the HNSW index kept the entries of every deleted row. The change makes HNSW
+consistent with the learned arms, whose controllers (`TemporalBatch` for E1/DLI-best, `CliShard` for CLI/C-CLI) VACUUM
+after every batch with deletes. It applies to the A15-PG HNSW rerun only. Released results are not changed; the
+studies built with the old controller are listed in `task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md` (only
+F-PG's W2 HNSW and IVFFlat rows are affected, because W1 has no deletes).
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.
