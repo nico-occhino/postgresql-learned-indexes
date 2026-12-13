@@ -154,10 +154,17 @@ def _require_idle_autocommit(db):
         raise ValueError("a dedicated idle autocommit connection is required")
 
 
-def prepare(db):
+def metric_sql(statement, metric):
+    op, fn = {"cosine": ("<=>", "cosine_distance"),
+              "euclid": ("<->", "l2_distance"),
+              "dot": ("<#>", "halfvec_negative_inner_product")}[metric]
+    return statement.replace("<=>", op).replace("cosine_distance(", fn + "(")
+
+
+def prepare(db, metric="cosine"):
     _require_idle_autocommit(db)
     for statement in FUNCTIONS:
-        db.execute(statement)
+        db.execute(metric_sql(statement, metric))
 
 
 def _settings(db, method, budget):
@@ -170,7 +177,7 @@ def _settings(db, method, budget):
         db.execute("SELECT set_config(%s,%s,true)", (name, value))
 
 
-def audit_plan(db, method, budget, index_name, query, predicate=None, rerank_limit=None):
+def audit_plan(db, method, budget, index_name, query, predicate=None, rerank_limit=None, metric="cosine"):
     """Run a separate measured plan audit; its work is not a request result."""
     _require_idle_autocommit(db)
     if not isinstance(query, str) or not query:
@@ -187,7 +194,7 @@ def audit_plan(db, method, budget, index_name, query, predicate=None, rerank_lim
             statement = _rerank_sql(predicate)
             params = ((query, rerank_limit, query) if predicate is None
                       else (predicate[1], query, rerank_limit, query))
-        plan = db.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + statement,
+        plan = db.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + metric_sql(statement, metric),
                           params).fetchone()[0]
         return require_plan(plan, index_name=index_name)
 

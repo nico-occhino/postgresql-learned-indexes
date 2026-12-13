@@ -1282,3 +1282,26 @@ PBS confirmed all four queued with exact memory requests. No primary submissions
 | 26505457 | DLI-best | 26375534 | 20000 | ½ | 1999 |
 | 26505459 | E1 | 26375533 | 28000 | ¼ | 1201 |
 | 26505460 | DLI-best | 26375534 | 20000 | ¼ | 1201 |
+
+### 13 December 2026, 22:16 UTC — local primary rehearsals
+
+The first synthetic fixture used an unapproved 64-dimensional shape and the
+dimension guard stopped E1, DLI-best, HNSW, IVF, CLI and C-CLI before evaluation.
+Both static paths passed. Recorded replacement using approved dimension 640,
+100 deletes per update, changing queries and replay through batch 1 passed all
+eight paths on the sealed runtime with miniature grids. No PBS jobs.
+The subsequent 10000-list IVF rehearsal stopped at CREATE INDEX before any
+query. Required 627 MB exceeded maintenance_work_mem 64 MB. Original stderr
+digest 0130741b8cf602be0f8aee656c974b7c33a24a29cad0cbba2abc7da45a266eb4.
+The author approved a separate local rehearsal with SET LOCAL maintenance_work_mem
+2 GiB scoped to the build transaction. No primary admission implied.
+
+### 13 December 2026, 22:20 UTC — primary protocol freeze before dispatch
+
+Author approved the 100-node primary campaign, including descriptive native
+HNSW alone for AG News and llama. See primary/FREEZE_2026-12-13.md, the
+referenced exchange fields and the pinned windows list. The authorized local
+IVF replacement passed all 15 settings including exhaustion, after deletion,
+with 2 GiB build-only memory and verified reset. No setting or family chosen
+from primary observations. CLI feasibility 26498716 reverified on adan EPYC
+9554. C-CLI distributed work waits on 26500727. No primary job submitted yet.

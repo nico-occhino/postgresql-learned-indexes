@@ -29,7 +29,7 @@ from native.dli.experiments.task43_g1 import recall_g1
 from native.dli.experiments.task43_pg_gold import EPS
 from native.dli.experiments.task43_plan_gate import require_plan
 from native.dli.experiments.task43_plan_replay import PlanReplay
-from native.dli.experiments.task43_shard_query import audit_plan, prepare
+from native.dli.experiments.task43_shard_query import audit_plan, prepare, metric_sql
 from native.dli.experiments.task43_temporal_batch import TemporalBatch
 from native.dli.experiments.temporal_quality import literal, write
 
@@ -156,9 +156,9 @@ class CliShard:
                 "cleanup": cleanup, **{k: trace.get(k) for k in keep}}
 
 
-def exact_top(db, query, limit=K):
+def exact_top(db, query, limit=K, metric="cosine"):
     """(rows [(id, distance)], plan) from a verified sequential plan on one shard."""
-    statement = "SELECT id, embedding <=> %s::halfvec AS distance FROM live ORDER BY distance, id LIMIT %s"
+    statement = metric_sql("SELECT id, embedding <=> %s::halfvec AS distance FROM live ORDER BY distance, id LIMIT %s", metric)
     with db.transaction():
         db.execute("SET LOCAL enable_indexscan=off")
         db.execute("SET LOCAL enable_bitmapscan=off")
@@ -168,12 +168,12 @@ def exact_top(db, query, limit=K):
     return [(int(i), float(d)) for i, d in rows], plan
 
 
-def within(db, query, bound):
+def within(db, query, bound, metric="cosine"):
     with db.transaction():
         db.execute("SET LOCAL enable_indexscan=off")
         db.execute("SET LOCAL enable_bitmapscan=off")
         return sorted(int(r[0]) for r in db.execute(
-            "SELECT id FROM live WHERE (embedding <=> %s::halfvec) <= %s", (query, bound)).fetchall())
+            metric_sql("SELECT id FROM live WHERE (embedding <=> %s::halfvec) <= %s", metric), (query, bound)).fetchall())
 
 
 # IVFFlat's own measure (author decision of 7 December 2026, M-PG): pgvector's IVFFlat halfvec_cosine_ops ranks by
@@ -202,20 +202,20 @@ def ivf_own_top(connections, query):
     return [i for i, _ in top], sorted(ties)
 
 
-def global_oracle(connections, query, epsilon=EPS):
+def global_oracle(connections, query, epsilon=EPS, metric="cosine"):
     """PostgreSQL G1 over the union of shards, plus each shard's own local known answer."""
-    local = [exact_top(db, query) for db in connections]
+    local = [exact_top(db, query, metric=metric) for db in connections]
     merged = sorted((r for rows, _ in local for r in rows), key=lambda r: (r[1], r[0]))[:K]
     if len(merged) != K:
         raise ValueError("global exact oracle underfilled")
     bound = merged[-1][1] + epsilon
-    ties = sorted(i for db in connections for i in within(db, query, bound))
+    ties = sorted(i for db in connections for i in within(db, query, bound, metric))
     gold = [i for i, _ in merged]
     if not set(gold) <= set(ties):
         raise ValueError("global gold outside its own tie set")
     shards = []
     for db, (rows, plan) in zip(connections, local):
-        shard_ties = within(db, query, rows[-1][1] + epsilon) if len(rows) == K else [i for i, _ in rows]
+        shard_ties = within(db, query, rows[-1][1] + epsilon, metric) if len(rows) == K else [i for i, _ in rows]
         shards.append({"gold": [i for i, _ in rows], "ties": shard_ties, "plan": plan})
     return {"gold": gold, "ties": ties, "d30": merged[-1][1], "shards": shards}
 
@@ -226,15 +226,24 @@ class NumpyOracle:
     The normalised float64 matrix of one live set is built once and reused for that snapshot's queries.
     """
 
-    def __init__(self, vectors, live):
+    def __init__(self, vectors, live, metric="cosine"):
+        self.metric = metric
         self.ids = np.array(sorted(live), dtype=np.int64)
         rows = np.asarray(vectors[self.ids - 1], dtype=np.float64)
-        rows /= np.linalg.norm(rows, axis=1)[:, None]
+        if metric == "cosine":
+            rows /= np.linalg.norm(rows, axis=1)[:, None]
+        if metric == "euclid":
+            self.norms = np.einsum("ij,ij->i", rows, rows)
         self.rows = rows
 
     def __call__(self, query):
         q = np.asarray(query, dtype=np.float32).astype(np.float16).astype(np.float64)
-        d = 1.0 - self.rows @ (q / np.linalg.norm(q))
+        if self.metric == "euclid":
+            d = np.sqrt(np.maximum(0, self.norms + q @ q - 2 * (self.rows @ q)))
+        elif self.metric == "dot":
+            d = -(self.rows @ q)
+        else:
+            d = 1.0 - self.rows @ (q / np.linalg.norm(q))
         order = np.lexsort((self.ids, d))[:K]
         bound = d[order[-1]] + self.rows.shape[1] * 2.0 ** -24
         return [int(i) for i in self.ids[order]], sorted(int(i) for i in self.ids[d <= bound])
@@ -260,8 +269,11 @@ def connect_all(shards, dbname, password, connect):
     return out
 
 
-def setup_arm(admin, shards, arm, dbname, password, connect, dim=768):
-    if dim not in (640, 768, 1024):
+def setup_arm(admin, shards, arm, dbname, password, connect, dim=768, metric="cosine"):
+    if metric != "cosine":
+        if arm != "hnsw" or len(shards) != 1 or (metric, dim) not in (("euclid",1024),("dot",128)):
+            raise ValueError("unsupported native metric cell")
+    elif dim not in (640, 768, 1024):
         raise ValueError("unapproved cosine dimension")
     for db in admin:
         db.execute("CREATE DATABASE " + dbname)
@@ -277,7 +289,7 @@ def setup_arm(admin, shards, arm, dbname, password, connect, dim=768):
             db.execute("CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops)"
                        " WITH (temporal=true,recycle_postings=true" + flags + ")")
             db.execute("SET dli.temporal_consolidate=" + ("on" if arm == "dli_best" else "off"))
-        prepare(db)
+        prepare(db, metric)
     return conns
 
 
@@ -301,7 +313,8 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
     admin = connect_all(shards, "postgres", password, connect)
     dbname = "dpg_" + arm
     dim = vectors.shape[1]
-    conns = setup_arm(admin, shards, arm, dbname, password, connect, dim)
+    metric = config.get("metric", "cosine")
+    conns = setup_arm(admin, shards, arm, dbname, password, connect, dim, metric)
     replay = PlanReplay(checked, S)
     views = [ShardView(i, S) for i in range(S)]
     if arm in ("dli_best", "e1"):
@@ -340,8 +353,18 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                 if b == 0:
                     opts = " WITH (lists=" + str(int(config["ivfflat_lists"])) + ")" if arm == "ivfflat" else ""
                     for db in conns:
-                        db.execute("CREATE INDEX control_idx ON live USING " + arm + "(embedding halfvec_cosine_ops)"
-                                   + opts)
+                        statement = ("CREATE INDEX control_idx ON live USING " + arm +
+                                     "(embedding " + {"cosine":"halfvec_cosine_ops", "dot":"halfvec_ip_ops",
+                                     "euclid":"halfvec_l2_ops"}[metric] + ")" + opts)
+                        if arm == "ivfflat" and config.get("ivf_build_2g"):
+                            previous = db.execute("SHOW maintenance_work_mem").fetchone()
+                            with db.transaction():
+                                db.execute("SET LOCAL maintenance_work_mem='2GB'")
+                                db.execute(statement)
+                            if db.execute("SHOW maintenance_work_mem").fetchone() != previous:
+                                raise ValueError("IVF build setting leaked into query phase")
+                        else:
+                            db.execute(statement)
                 ledgers = [{"shard": i, **batch["shards"][i]} for i in range(S)]
                 if config.get("matched_cleanup") and checked.plan["batches"][b]["deletes"]:
                     for db, ledger in zip(conns, ledgers):
@@ -375,11 +398,11 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
             if b in evaluate:
                 if config.get("changing_panel"):
                     queries = panel(b)
-                independent = NumpyOracle(vectors, live)
+                independent = NumpyOracle(vectors, live, metric)
                 for qi, vector in enumerate(queries, start=first):
                     q = literal(vector)
                     base = {"arm": arm, "S": S, "batch": b, "set": set_name, "query": qi}
-                    oracle = global_oracle(conns, q, dim * 2.0 ** -24)
+                    oracle = global_oracle(conns, q, dim * 2.0 ** -24, metric)
                     agree = oracles_agree(oracle, independent(vector))
                     write(logs["oracle"], {**base, "gold": oracle["gold"], "ties": oracle["ties"],
                                            "d30": oracle["d30"], "independent_agrees": agree,
@@ -390,7 +413,7 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                     for knob in grid:
                         if qi == first:
                             for i, db in enumerate(conns):
-                                plan = audit_plan(db, method, knob, index, q)
+                                plan = audit_plan(db, method, knob, index, q, metric=metric)
                                 write(logs["plans"], {**base, "shard": i, "budget": knob, "plan": plan})
                                 gates["named_plans"] += 1
                         coordinate(conns, method, knob, q)  # untimed warm-up

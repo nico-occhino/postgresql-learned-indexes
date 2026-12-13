@@ -30,9 +30,9 @@ class Calibration:
         return self.queries if name == 'synthetic' else self.base.read(name)
 
 
-def inputs(root, stream, arm):
+def inputs(root, stream, arm, *, primary=False):
     if stream.startswith(('W3-', 'W4-', 'W5-')):
-        if arm not in ('e1', 'dli_best', 'hnsw', 'ivfflat'):
+        if arm not in ('e1', 'dli_best', 'hnsw', 'ivfflat') and not (primary and arm=='slmi'):
             raise ValueError('unexpected stream arm')
         rel = stream + '/plan.json'
         checked = CheckedPlan(root / 'final-benchmark-20261126/plans' / rel,
@@ -42,7 +42,7 @@ def inputs(root, stream, arm):
         dim = 768
         panel = 'ids_val' if stream.startswith('W3-') else 'val'
     else:
-        if arm not in ('e1', 'dli_best', 'hnsw', 'cli', 'ccli'):
+        if arm not in ('e1', 'dli_best', 'hnsw', 'cli', 'ccli') and not (primary and arm=='slmi4'):
             raise ValueError('unexpected A9 arm')
         namespace = root / 'a9-20261130'
         dataset, wl = stream.rsplit('-', 1)
@@ -51,11 +51,15 @@ def inputs(root, stream, arm):
         if sha256(namespace / key) != source[key]:
             raise ValueError('unknown data')
         meta = json.loads((namespace / key).read_text())
-        if wl not in ('W1','W2') or meta['metric'] != 'cosine':
+        expected_metric = {'agnews-mxbai-1024-euclidean':'euclid','llama-128-ip':'dot'}.get(dataset,'cosine')
+        if (wl not in ('W1','W2') or meta['metric'] != expected_metric or
+                (expected_metric!='cosine' and not (primary and arm=='hnsw'))):
             raise ValueError('pending native metric or workload')
         rel = f'plans/{stream}/plan.json'
         dim, panel = meta['d'], 'synthetic'
-        checked = Calibration(CheckedPlan(namespace / rel, source[rel]), dim)
+        checked = CheckedPlan(namespace / rel, source[rel])
+        if not primary:
+            checked = Calibration(checked, dim)
         corpus, expected = namespace / 'data' / dataset / 'corpus.f16', meta['files']['corpus.f16']
     if sha256(corpus) != expected:
         raise ValueError('corpus hash')
