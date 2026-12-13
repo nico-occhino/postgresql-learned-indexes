@@ -1045,3 +1045,8 @@ for the author: request a quota increase from MetaCentrum, or free space.
   HNSW 26476064 at 22.9 h with 5 trials (insert: 4 proven, 1 not proven; all passed); 26476065 at 22.9 h with 1
   trial (publication 0 "not reached", passed; publication is "not applicable" for HNSW by the 12 December note). Both
   will be cut at 24 h; their trials are partial, not the result.
+- **13 December, ~10:45 UTC — A15-PG HNSW profiling job 26491170** (author's decision): stage `a15-stage-e09708a`
+  (source e09708a: driver 4cf2da4 + `A15_PROFILE` mode; runtime, trainer and image hard-linked from the sealed stage,
+  hashes unchanged), HNSW, kill point insert, one trial, `log_min_duration_statement=1000`; output dir marked
+  `-profile`; listed in `a15-profile-submissions.tsv`. Profiling only, not a result. Dated note of 13 December added
+  to the protocol (rerun as frozen; analysis of the allowed VACUUM variant).

@@ -423,6 +423,24 @@ runs. Before the rerun, the trial time is profiled locally (per-phase timings re
 in the test code is fixed; the rerun is split into jobs of at most 24 h sized from the profiled time. Seeds, checks
 and the pass rule are unchanged.
 
+**A15-PG HNSW rerun — dated note, 13 December 2026 — author's decision; analysis for its condition (3).** The
+author decided: run as frozen (8 trials per applicable point: insert, delete, VACUUM, checkpoint; publication not
+applicable), split into ≤ 24 h jobs sized from a profiled trial, submitted in parallel; no reduction in trials;
+26476064 (5 trials) and 26476065 (1 trial) recorded as partial. A variant that drops a VACUUM is allowed only if the
+trial script shows the dropped VACUUM runs after the crash point. What the script (`a15pg.py`, `trials` and
+`complete_batch`) does in one HNSW trial: (a) the trial batch: COPY of the inserts, the DELETE, then the batch's
+VACUUM (12 December note); the kill fires during this batch; (b) after the crash and recovery, the after-crash checks;
+(c) `complete_batch`: VACUUM, completion inserts/deletes, a second VACUUM if the batch's deletes had committed, then
+the next batch base+2 through a fresh controller, which with the 12 December note also ends in a VACUUM; (d) the
+after-maintenance checks. Finding: **the next batch's VACUUM in (c) always runs after the crash and recovery** (it is
+in the completion phase, which starts only after the kill), for every kill point; dropping it cannot change the index
+state at any crash. The batch VACUUM in (a) cannot be dropped for the checkpoint point (CHECKPOINTs are issued
+throughout the batch, so a kill can land while it runs) or for the VACUUM point (it is the crash point); for insert and
+delete it never runs before a fired kill, so dropping it saves nothing. **Not applied yet:** whether to drop the (c)
+VACUUM is decided after the profiling job (26491170, one HNSW insert trial, `A15_PROFILE=1`, statements ≥ 1 s logged)
+reports where the time goes; if it is not dropped, the rerun runs exactly as frozen. The profiling trial is not a
+result.
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.
