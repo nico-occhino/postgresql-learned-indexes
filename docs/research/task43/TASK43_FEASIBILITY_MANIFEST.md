@@ -1041,3 +1041,7 @@ for the author: request a quota increase from MetaCentrum, or free space.
   `plans` 0.39 GiB, `runs` 0.56 GiB, others negligible. **Total of the account root: 1.167 TiB** (sum of the
   per-entry `du -s` lines; report `du-report-r1.txt` on the home storage). The EDQUOT at ~17:15 UTC is therefore
   not explained by a 3.22 TB block quota; the file-count quota (or a lower block quota) remains the candidate.
+- **13 December, 00:43–10:16 UTC — Kerberos ticket expired**; no monitoring possible (jobs unaffected). At 10:16 UTC:
+  HNSW 26476064 at 22.9 h with 5 trials (insert: 4 proven, 1 not proven; all passed); 26476065 at 22.9 h with 1
+  trial (publication 0 "not reached", passed; publication is "not applicable" for HNSW by the 12 December note). Both
+  will be cut at 24 h; their trials are partial, not the result.
