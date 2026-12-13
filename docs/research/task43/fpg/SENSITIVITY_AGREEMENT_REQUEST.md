@@ -15,3 +15,12 @@ released query pairing, 10,000 resamples, generator reset per comparison, seed
 20261204, fixed latency crossing and family sizes. Require relative agreement to
 1e-9 and identical decisions. Stop and report discrepancies. Do not combine costs
 from the separate proposed note or revise confirmatory verdicts.
+
+Also independently implement the frozen 13 December matched-cost note using the
+release-pinned F-PG input manifest and the new sensitivity manifest. Check that the
+DLI-best W2 reference jobs, admission ranges and archive hashes are identical.
+For each paired batch report explicit VACUUM seconds, first crossing and fixed-grid
+G1 recall, interpolated work and crossing median latency. Keep upper bounds out of
+point differences and means. Compare missingness, denominators, ranges and paired
+deltas (matched minus original). Check replay exclusion and query-zero ownership.
+Flag absent hardware metadata and incomparable write boundaries explicitly.
