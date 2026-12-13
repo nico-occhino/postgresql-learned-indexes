@@ -1188,3 +1188,10 @@ Separate read-only pre-primary quota check 26498896, pg-quota-7e9a297, one AMD n
 8 CPUs, 96 GB, zenon excluded, 5 minutes. Check the source timestamp in quota.out.
 Login cache at 18:30 UTC reported 970,501 of 1,000,000 files used. Request for
 independent analysis capacity passed to author for relay, no agreement assumed.
+
+### 13 December 2026, 18:55 UTC — file-count quota check (26498896)
+
+Job 26498896 (eluo1-1, exit 0, input checks OK). NFS quota RPC unavailable from the node; MetaCentrum's
+`quota.csv` as of 18:30:02 UTC: **970,501 of 1,000,000 files used on budejovice1, 29,499 free** (shared with
+Qdrant's campaign). The planned primary execution adds about 12,650 files plus pilots: the margin is thin, and
+primary submissions stay held until the author decides on file headroom.
