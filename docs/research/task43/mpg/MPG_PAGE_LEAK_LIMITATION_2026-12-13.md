@@ -64,7 +64,7 @@ approximation f × F / U gives 0.42487 and 0.46930 at ¼. HNSW and IVFFlat have
 no corresponding slack from superseded DLI buffers or a reusable DLI posting pool
 on insert-only W1. This says nothing about other cold pages in those controls.
 The nominal fractions therefore expose the arms to different pressure even before
-differences in access locality. The [proposed sensitivity](MPG_USED_FOOTPRINT_DRAFT_2026-12-13.md)
+differences in access locality. The [frozen sensitivity](MPG_USED_FOOTPRINT_2026-12-13.md)
 would change the cap alone. It leaves the released study intact.
 
 ## Reproduction

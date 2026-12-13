@@ -1,6 +1,6 @@
 # M-PG used-footprint sensitivity, 13 December 2026
 
-**Draft for author freeze. No submission, rerun or release authorized.** Post hoc
+**Frozen by the author on 13 December 2026 from 9c9e778. Four evaluations authorized. No retries or release authorized.** Post hoc
 descriptive sensitivity motivated by the [W1 census](MPG_PAGE_LEAK_LIMITATION_2026-12-13.md).
 Ask how latency and I/O change when the cap excludes index space inaccessible to
 the search path. Change only the budget denominator. No repaired build, retraining,
@@ -60,3 +60,12 @@ per arm and possible hardware differences limit interpretation. U is a proxy.
 Require separate independent capacity confirmation for this addition. Each side
 commits analyzer and output hashes before peer results are opened. Require exact
 coverage and flags and 1e-9 relative numerical agreement before descriptive release.
+
+## Execution record before submission
+
+Use the original mpg-bdiag-46e1008 stage. Pin elmu1 to match the original
+EPYC 9474F evaluations and verify actual CPU on admission. The slowest of the
+six recorded E1 and DLI-best capped START-to-END intervals was 672 s. Retain
+the original 4 h request to accommodate greater read pressure, with 1.5 ×
+672 s well below that ceiling. Use plzen1 for outputs and logs. Independent
+capacity confirmation for this addition remains pending before review.
