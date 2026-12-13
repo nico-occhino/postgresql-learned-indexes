@@ -28,7 +28,7 @@ verified, otherwise unknown. A filtered panel with k_eff below 30 is labelled by
 denominator. Exclude k=0 explicitly. W2 original HNSW and IVF lack batch cleanup. Learned
 arms clean after deletes. W1 has no deletes. Do not translate filtered results to unfiltered.
 
-## Locked definitions proposed
+## Frozen definitions
 
 Use the released input hashes and admissions. Require checksums, complete grids, unique
 (arm, study, workload, S, panel, batch, query, knob, series, cap, pass) and queries 0–999.
