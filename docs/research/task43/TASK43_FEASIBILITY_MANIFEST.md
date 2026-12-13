@@ -1086,3 +1086,7 @@ for the author: request a quota increase from MetaCentrum, or free space.
   from `fpg-sens-vacuum-b9b7f5b` (inputs re-checked), `CONTROL_VACUUM=1`, walltimes per window from the plan (6–22 h),
   8 CPUs, 96 GB, 100 GB SSD scratch, AMD, zenon excluded; logs in `$A10/fpg-sens-logs/`; list
   `$A10/fpg-sens-vacuum-submissions.tsv`. Descriptive only (dated note `b9b7f5b`).
+- **13 December, 16:15 UTC — first F-PG W2 control sensitivity windows finished**, exit 0, driver complete, a
+  VACUUM record for each of the 20 batches with deletes: IVFFlat test_ind_0.03 b20 (0.3 h), test_ind_0.1 b19–20
+  (0.3 h), test_ind_0.3 b19–20 (0.5 h). Planned from the released runs' times at 3.4–3.8 h each, so these windows ran
+  about 8–12× faster in wall time (prefix replay included). Job wall time only; not an analysed result.
