@@ -1305,3 +1305,17 @@ IVF replacement passed all 15 settings including exhaustion, after deletion,
 with 2 GiB build-only memory and verified reset. No setting or family chosen
 from primary observations. CLI feasibility 26498716 reverified on adan EPYC
 9554. C-CLI distributed work waits on 26500727. No primary job submitted yet.
+
+### 2026-12-13T22:21:49.503868+00:00 — F-PG matched sensitivity analysis
+
+Authorized analysis job 26505586.pbs-m1.metacentrum.cz submitted after all 33 clean exits and markers. Stage 08042c3 on brno2, one AMD node excluding zenon, 8 CPUs, 96 GB, 10 GB SSD, 12 h. Outputs on brno2. No retry or release.
+
+### 13 December 2026, 22:23 UTC — primary dispatch started (Codex); continued by Claude from 22:35 UTC
+
+Frozen protocols `84563d1`; stage `$A10/pg-primary-84563d1` (inputs pin `8b5b6153…`); approval
+`$A10/pg-primary-dispatch-20261213/approval-v1.json` (sha256 `c6b9fbe8…`, plan `windows.json` `e57bc512…`, 588 windows,
+about 6,224 node-h); dispatcher `dispatch_v2.py` (= `tools/pg_primary_dispatch.py` at this commit, sha256
+`e248752d…`; the earlier `qstat -F json` call replaced by a text parser). The per-study ledgers (`*.jsonl`) and the
+dispatcher's own manifest log live in the dispatch directory; outputs on plzen1
+`lmi-metacentrum/pg-primary-20261214/`. At 22:35 UTC: 23 windows submitted (26505570–81, 26505591–601), every
+reservation with a PBS receipt, none ambiguous. Codex stopped at its usage limit; Claude continues the same ticks.

@@ -171,6 +171,21 @@ def append(path,line):
         os.fsync(f.fileno())
 
 
+def pbs_states(ids):
+    if not ids: return {}
+    raw=subprocess.check_output(['qstat','-xf',*ids],text=True)
+    records={}
+    for block in raw.split('Job Id: ')[1:]:
+        job=block.splitlines()[0].strip()
+        require(job in ids and job not in records,'unexpected PBS identity')
+        fields=dict(re.findall(r'^ +([A-Za-z_0-9.]+) = (.*)$',block,re.M))
+        require('job_state' in fields,'missing scheduler state')
+        if 'Exit_status' in fields: fields['Exit_status']=int(fields['Exit_status'])
+        records[job]=fields
+    require(set(ids)==set(records),'partial PBS response')
+    return records
+
+
 def tick(args):
     jobs=json.loads(args.plan.read_text())
     require(jobs==make(),'unrecognized plan')
@@ -210,7 +225,7 @@ def tick(args):
     states={}
     for i in range(0,len(active),30):
         ids=[e['job'] for e in active[i:i+30]]
-        states.update(json.loads(subprocess.check_output(['qstat','-xf','-F','json',*ids]))['Jobs'])
+        states.update(pbs_states(ids))
     for e in active:
         job=e['job']
         w=byid[e['id']]
