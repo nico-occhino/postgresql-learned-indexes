@@ -184,7 +184,14 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(c["grid"][-1], 2000000)
         self.assertTrue(c["plan"]["path"].endswith("plans/W1-20261201/plan.json"))
         self.assertEqual(self.run_config("hnsw", "main", "0-1000")[1]["grid"][-1], 1000)
-        for bad in (("dli_best", "main"), ("cli", "main", "0-10"), ("hnsw", "main", "500-500"),
+        for arm in ("cli", "ccli"):
+            rc, cfg = self.run_config(arm, "main", "250-500")
+            self.assertEqual(rc.returncode, 0)
+            self.assertEqual(cfg["plan"]["sha256"], c["plan"]["sha256"])
+            self.assertEqual(cfg["arm"], arm)
+            for key in ("grid", "eval_batches", "set", "corpus_sha256", "query_start", "query_end"):
+                self.assertEqual(cfg[key], c[key])
+        for bad in (("dli_best", "main"), ("cli", "main", "10-0"), ("hnsw", "main", "500-500"),
                     ("hnsw", "main", "0-1001"), ("hnsw", "gate", "0-10")):
             self.assertNotEqual(self.run_config(*bad)[0].returncode, 0, bad)
 

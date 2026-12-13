@@ -18,10 +18,10 @@ from native.dli.experiments.r3_validation import id_digest
 ROWS, QUERIES = 8000, 6
 
 
-def build(root, rows=ROWS, batch_rows=None):
+def build(root, rows=ROWS, batch_rows=None, dim=768, deletes=0, changing=False):
     root.mkdir()
     rng = np.random.default_rng(20261207)
-    vectors = np.zeros((rows, 768), dtype="<f2")
+    vectors = np.zeros((rows, dim), dtype="<f2")
     vectors[:, :32] = rng.normal(size=(rows, 32)).astype("<f2")
     corpus = root / "corpus.f16"
     vectors.tofile(corpus)
@@ -35,7 +35,7 @@ def build(root, rows=ROWS, batch_rows=None):
         path.write_bytes(data)
         files[name] = sha256(data).hexdigest()
 
-    queries = np.zeros((QUERIES, 768), dtype="<f4")
+    queries = np.zeros((QUERIES, dim), dtype="<f4")
     queries[:, :32] = rng.normal(size=(QUERIES, 32))
     put("test.queries.f32", queries.tobytes())
     live, batches = set(), []
@@ -48,11 +48,17 @@ def build(root, rows=ROWS, batch_rows=None):
         live.update(inserts)
         prefix = f"batch_{batch:02d}/"
         put(prefix + "insert.u32", np.array(inserts, dtype="<u4").tobytes())
-        put(prefix + "delete.u32", b"")
-        batches.append({"index": batch, "inserts": len(inserts), "deletes": 0, "live_count": len(live),
+        removed = sorted(live)[:deletes] if batch else []
+        live.difference_update(removed)
+        put(prefix + "delete.u32", np.array(removed, dtype="<u4").tobytes())
+        qfile = "test.queries.f32"
+        if changing:
+            qfile = prefix + qfile
+            put(qfile, np.roll(queries, batch, axis=0).tobytes())
+        batches.append({"index": batch, "inserts": len(inserts), "deletes": len(removed), "live_count": len(live),
                         "live_sha256": id_digest(live),
-                        "sets": {"test": {"queries": "test.queries.f32", "n": QUERIES}}})
-    plan = {"synthetic_fixture": True, "scenario": "insert_only", "rows": rows, "seed": 20261207,
+                        "sets": {"test": {"queries": qfile, "n": QUERIES}}})
+    plan = {"synthetic_fixture": True, "scenario": "shift" if changing else ("medium_r" if deletes else "insert_only"), "rows": rows, "seed": 20261207,
             "batches": batches, "files": files}
     path = directory / "plan.json"
     path.write_text(json.dumps(plan, indent=2) + "\n")

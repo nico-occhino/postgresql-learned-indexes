@@ -20,8 +20,8 @@ if mode == "gate" and arm not in ("dli_best", "hnsw", "cli", "ccli"):
     raise SystemExit("gate arms: dli_best|hnsw|cli|ccli")
 if mode in ("mpg-build", "mpg-base") and arm not in ("e1", "dli_best", "ivfflat", "hnsw", "cli", "ccli"):
     raise SystemExit("M-PG arms: e1|dli_best|ivfflat|hnsw|cli|ccli")
-if mode == "main" and arm not in ("dli_best", "hnsw"):
-    raise SystemExit("D-PG main arms: dli_best|hnsw (D-PG-CLI is added at its own freeze)")
+if mode == "main" and arm not in ("dli_best", "hnsw", "cli", "ccli"):
+    raise SystemExit("D-PG main arms: dli_best|hnsw|cli|ccli")
 if mode not in ("gate", "mpg-build", "mpg-base", "main"):
     raise SystemExit("MODE must be gate, mpg-build, mpg-base or main")
 if (mode == "main") != bool(part):

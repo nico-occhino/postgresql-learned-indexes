@@ -202,20 +202,20 @@ def ivf_own_top(connections, query):
     return [i for i, _ in top], sorted(ties)
 
 
-def global_oracle(connections, query):
+def global_oracle(connections, query, epsilon=EPS):
     """PostgreSQL G1 over the union of shards, plus each shard's own local known answer."""
     local = [exact_top(db, query) for db in connections]
     merged = sorted((r for rows, _ in local for r in rows), key=lambda r: (r[1], r[0]))[:K]
     if len(merged) != K:
         raise ValueError("global exact oracle underfilled")
-    bound = merged[-1][1] + EPS
+    bound = merged[-1][1] + epsilon
     ties = sorted(i for db in connections for i in within(db, query, bound))
     gold = [i for i, _ in merged]
     if not set(gold) <= set(ties):
         raise ValueError("global gold outside its own tie set")
     shards = []
     for db, (rows, plan) in zip(connections, local):
-        shard_ties = within(db, query, rows[-1][1] + EPS) if len(rows) == K else [i for i, _ in rows]
+        shard_ties = within(db, query, rows[-1][1] + epsilon) if len(rows) == K else [i for i, _ in rows]
         shards.append({"gold": [i for i, _ in rows], "ties": shard_ties, "plan": plan})
     return {"gold": gold, "ties": ties, "d30": merged[-1][1], "shards": shards}
 
@@ -236,7 +236,7 @@ class NumpyOracle:
         q = np.asarray(query, dtype=np.float32).astype(np.float16).astype(np.float64)
         d = 1.0 - self.rows @ (q / np.linalg.norm(q))
         order = np.lexsort((self.ids, d))[:K]
-        bound = d[order[-1]] + EPS
+        bound = d[order[-1]] + self.rows.shape[1] * 2.0 ** -24
         return [int(i) for i in self.ids[order]], sorted(int(i) for i in self.ids[d <= bound])
 
 
@@ -260,7 +260,9 @@ def connect_all(shards, dbname, password, connect):
     return out
 
 
-def setup_arm(admin, shards, arm, dbname, password, connect):
+def setup_arm(admin, shards, arm, dbname, password, connect, dim=768):
+    if dim not in (640, 768, 1024):
+        raise ValueError("unapproved cosine dimension")
     for db in admin:
         db.execute("CREATE DATABASE " + dbname)
     conns = connect_all(shards, dbname, password, connect)
@@ -268,7 +270,7 @@ def setup_arm(admin, shards, arm, dbname, password, connect):
     for db in conns:
         for ext in extensions:
             db.execute("CREATE EXTENSION " + ext)
-        db.execute("CREATE TABLE live(id int PRIMARY KEY, embedding halfvec(768) NOT NULL, payload_r int NOT NULL,"
+        db.execute(f"CREATE TABLE live(id int PRIMARY KEY, embedding halfvec({dim}) NOT NULL, payload_r int NOT NULL,"
                    " payload_rc int NOT NULL) WITH (autovacuum_enabled=off)")
         if arm in ("dli_best", "e1"):
             flags = ",track_live=true" if arm == "dli_best" else ""
@@ -298,7 +300,8 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
     method, index = METHOD[arm], INDEX[arm]
     admin = connect_all(shards, "postgres", password, connect)
     dbname = "dpg_" + arm
-    conns = setup_arm(admin, shards, arm, dbname, password, connect)
+    dim = vectors.shape[1]
+    conns = setup_arm(admin, shards, arm, dbname, password, connect, dim)
     replay = PlanReplay(checked, S)
     views = [ShardView(i, S) for i in range(S)]
     if arm in ("dli_best", "e1"):
@@ -311,13 +314,18 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
         configure_runtime(1)
         ctrl = [CliShard(v, db, vectors, payload_r, payload_rc, arm, Settings()) for v, db in zip(views, conns)]
     set_name, k = config["set"], K
-    meta0 = checked.plan["batches"][0]["sets"][set_name]
-    queries = np.frombuffer(checked.read(meta0["queries"]), dtype="<f4").reshape(meta0["n"], 768)
-    queries = queries[:config.get("queries", meta0["n"])]
-    first = config.get("query_start", 0)  # main parts: test queries [query_start, query_end), global indices kept
-    queries = queries[first:config.get("query_end", len(queries))]
-    if len(queries) == 0:
-        raise ValueError("empty query range")
+    first = config.get("query_start", 0)
+
+    def panel(b):
+        meta = checked.plan["batches"][b]["sets"][set_name]
+        rows = np.frombuffer(checked.read(meta["queries"]), dtype="<f4").reshape(meta["n"], dim)
+        rows = rows[:config.get("queries", meta["n"])]
+        end = config.get("query_end", len(rows))
+        if not 0 <= first < end <= len(rows):
+            raise ValueError("invalid query range")
+        return rows[first:end]
+
+    queries = panel(0)
     evaluate = set(config["eval_batches"])
     gates = {"membership": 0, "global_oracle_independent": 0, "exhaustive_global": 0, "exhaustive_shard": 0,
              "named_plans": 0, "accounting": 0}
@@ -335,6 +343,11 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                         db.execute("CREATE INDEX control_idx ON live USING " + arm + "(embedding halfvec_cosine_ops)"
                                    + opts)
                 ledgers = [{"shard": i, **batch["shards"][i]} for i in range(S)]
+                if config.get("matched_cleanup") and checked.plan["batches"][b]["deletes"]:
+                    for db, ledger in zip(conns, ledgers):
+                        before = perf_counter()
+                        db.execute("VACUUM (INDEX_CLEANUP ON) live")
+                        ledger["control_vacuum_s"] = perf_counter() - before
             else:
                 batch = replay.advance()
                 for v in views:
@@ -360,11 +373,13 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                                     "live_sha256_u32le": checked.plan["batches"][b]["live_sha256"],
                                     "shards": ledgers, "maintenance_seconds": perf_counter() - started})
             if b in evaluate:
+                if config.get("changing_panel"):
+                    queries = panel(b)
                 independent = NumpyOracle(vectors, live)
                 for qi, vector in enumerate(queries, start=first):
                     q = literal(vector)
                     base = {"arm": arm, "S": S, "batch": b, "set": set_name, "query": qi}
-                    oracle = global_oracle(conns, q)
+                    oracle = global_oracle(conns, q, dim * 2.0 ** -24)
                     agree = oracles_agree(oracle, independent(vector))
                     write(logs["oracle"], {**base, "gold": oracle["gold"], "ties": oracle["ties"],
                                            "d30": oracle["d30"], "independent_agrees": agree,
