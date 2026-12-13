@@ -1,0 +1,23 @@
+{
+  "file": "original/16798",
+  "blocks": 559831,
+  "pages_by_kind": {
+    "buffer_anchor": 201,
+    "buffer_posting": 200000,
+    "hierarchy": 201,
+    "learned_posting_recycled_component": 357837,
+    "level_directory": 203,
+    "level_model": 1388,
+    "serving_meta": 1
+  },
+  "buffer_components": 201,
+  "buffer_pages": 200201,
+  "reconciliation": {
+    "census_unclassified_unreachable_pages": 200765,
+    "superseded_buffer_pages_excluding_fallback": 199199,
+    "stale_hierarchy_directory_model_pages": 1566,
+    "learned_posting_pages_not_active_reusable_or_pending": 0,
+    "current_buffer_component_pages": 1,
+    "note": "fallback_pages (the build-time hierarchy and its buffer) are protected and counted by the census."
+  }
+}

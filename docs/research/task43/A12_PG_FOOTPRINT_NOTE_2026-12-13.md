@@ -8,3 +8,5 @@ F minus leakage with active index bytes or RSS. Give shares relative to the orig
 F and identify components outside the main fork. Mark unresolved ownership unknown.
 Use an offline supplement. Leave the submitted A12 extraction, frozen estimators,
 M-PG budgets and released values unchanged. All new experiments retain build 26336463.
+
+See the [paired physical and reachable footprint table](mpg/MPG_PAGE_LEAK_LIMITATION_2026-12-13.md) for both snapshots.

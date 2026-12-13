@@ -51,6 +51,7 @@ rendering (`tools/task43_tables.py`). Cold pass 1 at f = 1 is 6.2–76.5 ms p50 
 snapshot loaded once).
 
 ## 4. Limits
+- [13 December footprint limitation](MPG_PAGE_LEAK_LIMITATION_2026-12-13.md) documents how unreachable pages enlarged the E1 and DLI-best caps. Released values stand.
 - B is final: peak anonymous + peak shared memory measured at 1M. Qdrant's A10.2/A14.2 B is a process base measured at
   100K and frozen with data, so "B" differs in definition between the engines; **neither study is a cross-engine
   comparison**, and latency is compared within PostgreSQL only.
