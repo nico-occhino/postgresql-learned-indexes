@@ -1,0 +1,36 @@
+#!/bin/bash
+#PBS -N pg-quota-read
+#PBS -l select=1:ncpus=8:mem=96gb:cpu_vendor=amd:cl_zenon=False
+#PBS -l walltime=00:05:00
+# No traversal of data directories. Use only account quota metadata.
+set -euo pipefail
+cd "${IN:?}"
+test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
+sha256sum -c inputs.sha256
+date -u
+hostname -f
+mountpoint=$(findmnt -T "$IN" -no TARGET)
+if command -v quota >/dev/null; then
+    timeout 20 quota -vw -f "$mountpoint" || echo 'NFS quota RPC unavailable'
+fi
+# The login quota table is generated from this cache. Fall back to the
+# timestamped, sealed account-only extract when compute nodes lack that cache.
+source_file=quota.csv
+timestamp=$(cat cache_epoch)
+if test -r /var/cache/motd.users && grep -q "^$(id -un),/storage/budejovice1/" /var/cache/motd.users; then
+    host_epoch=$(stat -c %Y /var/cache/motd.users)
+    if (( host_epoch >= timestamp )); then
+        source_file=/var/cache/motd.users
+        timestamp=$host_epoch
+    fi
+fi
+echo "Source $source_file as of $(date -u -d "@$timestamp")"
+age=$(( $(date +%s) - timestamp ))
+(( age >= 0 && age <= 7200 )) || { echo 'stale quota source'; exit 2; }
+awk -F, -v who="$(id -un)" '
+$1 == who && $2 == "/storage/budejovice1/home/"who {
+ if ($7 !~ /^[0-9]+$/ || $8 !~ /^[0-9]+$/ || $8 <= $7) exit 3
+ print "used", $7, "limit", $8, "free", $8-$7
+ ok++
+}
+END {if (ok!=1) exit 4}' "$source_file"
