@@ -1100,3 +1100,29 @@ last batch. Reconcile PBS at next check. No sensitivity FAILED.json observed. Bo
 trial lines and no STOP. A rollback warning in 26494423 requires final log review. No terminal PASS claimed.
 No submission, recovery or release. Local analyzer dbb355b passed synthetic CLI parity against the released
 estimator for all 20 rows. Production hashes and independent agreement remain pending.
+
+## 13 December 2026, 18:00 UTC — A9-PG validation wave
+
+Author authorized all seven validation jobs. Dataset and validation freeze ec9690b,
+source aa774c990313e5ffbcde7ca5a08c64b8861341cf, stage $A10/a9pg-check-aa774c9.
+Local and staged source.tar SHA-256 e88b1df7ced209474cc1a173db8fdc5d74ee7d7cfd28089f7efa8cd4291602bf.
+Verified inputs.sha256 before submission, runtime 26336463. Local disposable PostgreSQL
+18.6 halfvec checks passed at 640/768/1024 cosine, 1024 Euclidean and 128 inner product.
+Synthetic 21-snapshot replay passed and rejected the injected digest mismatch.
+
+Each request is one AMD node excluding zenon, 8 CPUs, 96 GB, 100 GB SSD scratch, 1 h.
+All seven queued at first check. Ledger $A10/a9pg-check-aa774c9-submissions.tsv,
+logs $A10/a9pg-check-logs-aa774c9, output $A10/a9pg-check-<dataset>-<job>.
+
+| PBS job | Dataset |
+|---|---|
+| 26497913 | imagenet-align-640-normalized |
+| 26497914 | arxiv-nomic-768-normalized |
+| 26497915 | landmark-nomic-768-normalized |
+| 26497916 | coco-nomic-768-normalized |
+| 26497917 | dreams |
+| 26497918 | agnews-mxbai-1024-euclidean |
+| 26497919 | llama-128-ip |
+
+Validation only. Require exit 0, PASS in check.json and verified SHA256SUMS.
+AG News and llama primary work remains pending a separate native build decision.
