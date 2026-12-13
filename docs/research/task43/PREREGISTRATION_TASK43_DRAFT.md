@@ -450,6 +450,19 @@ after every batch with deletes. It applies to the A15-PG HNSW rerun only. Releas
 studies built with the old controller are listed in `task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md` (only
 F-PG's W2 HNSW and IVFFlat rows are affected, because W1 has no deletes).
 
+**F-PG W2 control sensitivity — dated note, 13 December 2026 — author's decision (option 2), before any data.**
+Purpose: measure the size of the bias recorded in `task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md` (the W2
+HNSW and IVFFlat controls were never vacuumed while the learned arms were). **Descriptive only: the released F-PG
+numbers and verdicts stay as they are.** Design: rerun exactly the 10 W2 control cells (HNSW and IVFFlat × test_ind
+1, 0.3, 0.1, 0.03, 0.01) with the released configuration (plans, grids, sets, gold, queries, knobs, payloads,
+`make_fpg_primary_config.py`, runtime and image unchanged), plus `CONTROL_VACUUM=1`: after each batch with deletes,
+`VACUUM (INDEX_CLEANUP ON) live`, the first cleanup statement the learned controllers run. Windows of ≤ 22 h (1.5 rule)
+sized from the released runs' per-batch times plus a per-batch VACUUM allowance; outputs prefixed `fpg-sens-vacuum`.
+Analysis: the released F-PG estimators and bootstrap, applied unchanged to the sensitivity rows against the released
+DLI-best rows (DLI-best/HNSW and DLI-best/IVFFlat, work and latency, the same 20 W2 comparisons), reported beside the
+released verdicts as descriptive, with the same two-analyzer agreement before any number is released. No threshold,
+family or estimator changes; no confirmatory claim from this rerun.
+
 ## Job plan and freeze conditions
 
 All jobs use at most 24 h; no extension. The initial budget for each unknown-rate primary window is **up to 24 h**, not a runtime prediction. The 100K rehearsal must measure ingestion, search, training, oracle and prefix-replay cost; record conservative 1.5× projected duration for every proposed window and split at batch boundaries if it exceeds 24 h. Replaying a prefix is included in each projection. Main test-panel submissions require separate authorization.
