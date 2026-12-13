@@ -20,13 +20,19 @@ if [[ ${FPG_IN_CONTAINER:-0} != 1 ]]; then
   test -f "$IN/ubuntu-26.04.sif"
   exec singularity exec --cleanenv \
     --bind "$IN:/inputs:ro" --bind "$LMI_ROOT:/research:ro" --bind "$SCRATCHDIR:/job" --bind "$OUT_ROOT:/outputs" \
-    --env "FPG_IN_CONTAINER=1,IN=/inputs,OUT_ROOT=/outputs,LMI_ROOT=/research,SCRATCHDIR=/job,PBS_JOBID=$PBS_JOBID,PBS_O_WORKDIR=/inputs,WL=$WL,ARM=$ARM,SETS=$SETS,FIRST=$FIRST,LAST=$LAST,QRANGE=${QRANGE:-}" \
+    --env "FPG_IN_CONTAINER=1,IN=/inputs,OUT_ROOT=/outputs,LMI_ROOT=/research,SCRATCHDIR=/job,PBS_JOBID=$PBS_JOBID,PBS_O_WORKDIR=/inputs,WL=$WL,ARM=$ARM,SETS=$SETS,FIRST=$FIRST,LAST=$LAST,QRANGE=${QRANGE:-},CONTROL_VACUUM=${CONTROL_VACUUM:-0}" \
     "$IN/ubuntu-26.04.sif" /bin/bash /inputs/task43_filter_primary.pbs
 fi
 : "${SCRATCHDIR:?node-local scratch}"
 work_dir=$(mktemp -d "$SCRATCHDIR/fpg-primary.XXXXXXXX")
 if [ -n "${QRANGE:-}" ] && ! [[ $QRANGE =~ ^[0-9]+-[0-9]+$ ]]; then echo "QRANGE must be start-end" >&2; exit 2; fi
-out_dir="$OUT_ROOT/fpg-primary-$WL-$ARM-$SETS-b$FIRST-$LAST${QRANGE:+-q$QRANGE}-$PBS_JOBID"
+# CONTROL_VACUUM=1: F-PG W2 control sensitivity (13 December 2026, descriptive; HNSW/IVFFlat only). Separate prefix.
+prefix=fpg-primary
+if [[ ${CONTROL_VACUUM:-0} == 1 ]]; then
+  [[ $WL == W2 && ( $ARM == hnsw || $ARM == ivfflat ) ]] || { echo "CONTROL_VACUUM is for W2 HNSW/IVFFlat only" >&2; exit 2; }
+  prefix=fpg-sens-vacuum
+fi
+out_dir="$OUT_ROOT/$prefix-$WL-$ARM-$SETS-b$FIRST-$LAST${QRANGE:+-q$QRANGE}-$PBS_JOBID"
 mkdir "$out_dir"
 tar -xzf runtime.tar.gz -C "$work_dir"
 (cd "$work_dir" && sha256sum -c "$IN/binaries.sha256")
@@ -61,6 +67,9 @@ py="$work_dir/venv/bin/python"
 "$py" -m pip check > "$out_dir/python-check.log"
 "$py" -m pip freeze > "$out_dir/python-versions.txt"
 "$py" "$IN/make_fpg_primary_config.py" "$LMI_ROOT" "$out_dir/config.json" "$WL" "$ARM" "$SETS" "$FIRST" "$LAST" "${QRANGE:-}"
+if [[ ${CONTROL_VACUUM:-0} == 1 ]]; then
+  "$py" -c 'import json,sys; p=sys.argv[1]; c=json.load(open(p)); c["control_vacuum"]=True; open(p,"w").write(json.dumps(c,indent=1)+"\n")' "$out_dir/config.json"
+fi
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 cd "$work_dir/source"
 "$py" -m native.dli.experiments.run_filter_100k --config "$out_dir/config.json" --output "$out_dir/run" > "$out_dir/driver.log" 2>&1

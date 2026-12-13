@@ -168,6 +168,13 @@ def run_plan(path, digest, workload, corpus, config, output):
                     method = "hnsw" if arm == "hnsw" else "ivfflat"
                     opts = "" if arm == "hnsw" else " WITH (lists=" + str(config["ivfflat_lists"]) + ")"
                     db.execute("CREATE INDEX control_idx ON live USING " + method + "(embedding halfvec_cosine_ops)" + opts)
+                if config.get("control_vacuum") and arm in ("hnsw", "ivfflat") and checked.plan["batches"][batch]["deletes"]:
+                    # F-PG W2 control sensitivity (author's decision of 13 December 2026, option 2; descriptive only):
+                    # the controls get the cleanup the learned controllers run after every batch with deletes.
+                    vacuum_started = perf_counter()
+                    db.execute("VACUUM (INDEX_CLEANUP ON) live")
+                    write(logs["batches"], {"workload": workload, "arm": arm, "batch": batch, "control_vacuum_s":
+                                            round(perf_counter() - vacuum_started, 1)})
                 db.execute("ANALYZE live")
                 live = {row[0] for row in db.execute("SELECT id FROM live")}
                 expected = checked.plan["batches"][batch]
