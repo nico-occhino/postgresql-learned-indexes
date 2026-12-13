@@ -1235,3 +1235,13 @@ Sealed brno2 pg-analysis-stage-08042c3, inputs.sha256 digest
 One-shot local watch checks all 33 terminal exits, completion and failure markers
 and stage hashes before the authorized analysis. The brno2 submission directory
 guards against duplicate submission. Check its receipt before any intervention.
+
+### 13 December 2026, 21:49 UTC — capacity and placement
+
+Author relayed conditional independent capacity through 10 January for matched cleanup,
+A12 including separately labelled proxy, A14.3, W3–W5 and five cosine A9 datasets.
+No primary authorization. Stopped the local waiting process before dispatch, verified
+no sensitivity submission, and restarted the same single-use watch with exclusions.
+PBS confirmed queued A12 26503971 amended in place with cl_halmir=False and
+cl_turin=False. No change to CPU, memory, walltime, stage or analysis. C-CLI
+26500727 already requires adan. No job cancelled or resubmitted.

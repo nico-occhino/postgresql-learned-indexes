@@ -33,7 +33,7 @@ cd "$BR/pg-analysis-stage-08042c3"
 echo '5f90ee6deebde157f90f871ec757ed17f2ca9e5d6deb42cc9f0b951c1b69600f  inputs.sha256' | sha256sum --quiet -c -
 sha256sum --quiet -c inputs.sha256
 mkdir "$BR/pg-analysis-08042c3-submission"
-qsub -v "ROOT=$ROOT,IN=$PWD,STUDY=fpg-sens,OUT_ROOT=$BR" -o "$BR/pg-08042c3.out" -e "$BR/pg-08042c3.err" pg_secondary_analysis.pbs > "$BR/pg-analysis-08042c3-submission/receipt"
+qsub -l select=1:ncpus=8:mem=96gb:scratch_ssd=10gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False -v "ROOT=$ROOT,IN=$PWD,STUDY=fpg-sens,OUT_ROOT=$BR" -o "$BR/pg-08042c3.out" -e "$BR/pg-08042c3.err" pg_secondary_analysis.pbs > "$BR/pg-analysis-08042c3-submission/receipt"
 cat "$BR/pg-analysis-08042c3-submission/receipt"
 """
 

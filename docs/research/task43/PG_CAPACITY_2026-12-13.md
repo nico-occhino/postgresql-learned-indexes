@@ -82,3 +82,60 @@ parts this is 220 GB and 12,650 files plus pilots. No persistent database snapsh
 NFS showed 470 TiB and 12.86 billion inodes free filesystem-wide. The quota RPC failed,
 so user limits remain unknown. Stage writes succeeded. Check for EDQUOT and free space
 between small dispatch groups, stop on any failure, never reclaim another study's files.
+
+## 21:51 UTC update on 13 December — baseline before primary dispatch
+
+The author relayed independent capacity through 10 January for F-PG matched cleanup,
+A12-PG with the harness proxy separate, A14.3-PG, W3–W5 and five cosine A9 datasets,
+conditional on completing execution by 3 January. The earlier 20-node target is
+a scenario only. The author retains the A13 priority and concurrency decision,
+including ordering independent checks if A13 continues into January.
+
+Freeze exact lists and outputs by 16 December for the first two, by 20 December
+for the rest. See peer-interfaces/DEC16.md and DEC20.md. Use synthetic.zip for
+format tests only. Share no analyzer code, derived measurements or expected
+answers. Exchange only approved specifications, synthetic inputs, input lists,
+raw locations, checksums and status through the author. Each party commits its
+own analyzer and output hashes before either opens peer output.
+
+### Placement and storage
+
+All new requests exclude zenon, halmir and turin using cl_zenon=False,
+cl_halmir=False and cl_turin=False or a verified disjoint cluster allowlist.
+Require one cluster and processor model for the distributed comparison.
+The 21:45 UTC account quota cache on 13 December showed brno2 at 178.744328 GB
+of 4294.967296 GB, 347620 files of 2500000 soft. Praha5-elixir had only
+1.258292 GB and 10000 files soft. Use the confirmed-quota brno2 option under
+a separate PostgreSQL output root. Shared headroom is not a reservation.
+Before and between dispatch groups check current user bytes and file counts,
+project the next group's demand, reserve concurrent A13 headroom with the
+author, check previous logs for EDQUOT and test a small write in our new
+output directory. Hold if quota is unknown, insufficient or a write fails.
+Do not inspect A13 files. No primary submissions authorized here.
+
+### Weekly reporting and schedule risk
+
+Baseline zero new primary jobs and zero delivered primary node-hours. No measured
+primary delivery rate yet. Report on 20 and 27 December and 3 January, then review
+on 10 January. Count actual execution seconds overlapping the week times allocated
+nodes divided by 3600, including running portions, failed work and reconstruction.
+Divide by elapsed hours for net average nodes. Show useful completed windows and
+failed time separately. Exclude queues, analysis, feasibility and other campaigns.
+Reprice outstanding windows from timings by arm and topology. Report unknown if
+PBS history is incomplete. Alert immediately if the forecast crosses 3 January.
+
+Removing the separate 150 node-hour feasibility ceiling leaves 4092 / 5963 / 7804
+primary node-hours. These estimates retain the static placeholder. The table assumes
+no earlier work, uninterrupted delivery and a 3 January 00:00 UTC deadline.
+
+| Average nodes | From Dec 15, 456 h | From Dec 20, 336 h | Dec 20 central margin | Dec 20 slow margin |
+|---:|---:|---:|---:|---:|
+| 10 | 4560 | 3360 | −2603 | −4444 |
+| 15 | 6840 | 5040 | −923 | −2764 |
+| 20 | 9120 | 6720 | +757 | −1084 |
+| 30 | 13680 | 10080 | +4117 | +2276 |
+
+From 20 December central demand averages 17.75 nodes and slow demand 23.23.
+Under proposed A14.3 then W3–W5 then A9 priority, A9 would carry the central
+shortfall at 10 or 15 nodes. At 10 nodes the slow case also threatens W3–W5.
+Run eligible cells in parallel after authorization. No automatic family cuts.
