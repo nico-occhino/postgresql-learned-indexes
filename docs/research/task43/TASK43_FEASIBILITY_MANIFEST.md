@@ -1082,3 +1082,7 @@ for the author: request a quota increase from MetaCentrum, or free space.
   plan `$A10/fpg-sens-vacuum-plan.json`: 33 jobs, ≈ 369 node-h estimated from the released per-batch times plus a
   VACUUM allowance (HNSW 360 s, IVFFlat 120 s per batch), every window ≤ 22 h by the 1.5 rule. Waiting for the
   submission go-ahead.
+- **13 December, ~14:20 UTC — F-PG W2 control sensitivity submitted** (user's "submit"): 33 jobs 26494942–26494975
+  from `fpg-sens-vacuum-b9b7f5b` (inputs re-checked), `CONTROL_VACUUM=1`, walltimes per window from the plan (6–22 h),
+  8 CPUs, 96 GB, 100 GB SSD scratch, AMD, zenon excluded; logs in `$A10/fpg-sens-logs/`; list
+  `$A10/fpg-sens-vacuum-submissions.tsv`. Descriptive only (dated note `b9b7f5b`).
