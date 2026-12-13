@@ -1171,3 +1171,20 @@ passes. No primary jobs approved. Concurrency target deferred pending the author
 versus PostgreSQL priority decision. Before primary submissions obtain actual file-count
 quota evidence from a small read-only job and Qdrant-side independent analysis capacity
 agreement via the author. Neither gate is satisfied by available filesystem space.
+
+### 13 December 2026, 18:35–18:37 UTC — first authorized dispatch
+
+Ledger $A10/pg-feasibility-20261213/submissions.tsv. Each pilot uses the settings of
+PG_FEASIBILITY_2026-12-13.md. PBS accepted the following representatives.
+
+| PBS job | Stage | Scope |
+|---|---|---|
+| 26498716 | pg-feasibility-87fce45 | A14.3 CLI gate, S=2, adan, scatter grouped by cluster, 3 h |
+| 26498718 | pg-feasibility-87fce45 | W3-20261201 DLI-best, 2 h |
+| 26498720 | pg-feasibility-87fce45 | arxiv-nomic-768-normalized W2 DLI-best, 2 h |
+| 26498721 | pg-static-6dddc24 | synthetic static 768, 2 h |
+
+Separate read-only pre-primary quota check 26498896, pg-quota-7e9a297, one AMD node,
+8 CPUs, 96 GB, zenon excluded, 5 minutes. Check the source timestamp in quota.out.
+Login cache at 18:30 UTC reported 970,501 of 1,000,000 files used. Request for
+independent analysis capacity passed to author for relay, no agreement assumed.
