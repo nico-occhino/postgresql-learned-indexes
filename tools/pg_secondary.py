@@ -89,3 +89,84 @@ def crossover(x, y, inserts):
     if ds * dm < 0:
         return -dm / (ds * inserts)
     return 'X cheaper' if ds < 0 or dm < 0 else 'Y cheaper'
+
+
+def harness_proxy(rows, targets, series, shards):
+    """Admitted W1 composite times, kept distinct from pure maintenance."""
+    if series not in ('dpg','dpg-rerun') or shards not in (1,2,4):
+        raise ValueError('unsupported D-PG series')
+    arms = ('dli_best','hnsw')
+    payout = {'label': 'descriptive D-PG harness proxy including ANALYZE and verification',
+              'series': series, 'S': shards, 'arms': {}, 'break_even_qf': None}
+    expected = set(range(1,21))
+    costs = {}
+    seen = {a:{} for a in arms}
+    for r in rows:
+        arm = r['arm']
+        if (r['series'],r['S'],r['workload']) != (series,shards,'W1') or arm not in arms:
+            raise ValueError('mixed timing source')
+        if r['replay_only'] or r['query_start'] or r['batch'] == 0:
+            continue
+        b, t = r['batch'], r['maintenance_seconds']
+        if b not in expected or b in seen[arm] or not isfinite(t) or t <= 0:
+            raise ValueError('invalid composite batch')
+        seen[arm][b] = t
+    for arm in arms:
+        by_batch = targets[arm]
+        if set(seen[arm]) != expected or set(by_batch) != expected:
+            payout['arms'][arm] = {'unavailable': 'incomplete stream'}
+            continue
+        mc = mean(seen[arm].values())
+        report = {'harness_inserts_per_s': 45000/mc, 'mean_composite_s': mc}
+        payout['arms'][arm] = report
+        summary = service(by_batch.values())
+        if summary is None:
+            report['unavailable'] = 'missing crossing'
+            continue
+        sc = summary['search_s']
+        costs[arm] = sc, mc
+        report.update(client_p50_mean_s=sc, harness_ac_s=amortize(sc,mc,45000))
+    if len(costs) == 2:
+        payout['break_even_qf'] = crossover(costs[arms[0]],costs[arms[1]],45000)
+    return payout
+
+
+def matched_cleanup(original, matched):
+    """Pair canonical partitions after checksummed extraction and immutable plan verification."""
+    def canonical(records, vacuum):
+        result = {}
+        for r in records:
+            if r['replay_only'] or r['query_start'] or r['batch'] == 0:
+                continue
+            key = (r['arm'],r['set'],r['batch'])
+            if (r['workload'] != 'W2' or r['arm'] not in ('hnsw','ivfflat')
+                    or not 1 <= r['batch'] <= 20 or key in result):
+                raise ValueError('unexpected or duplicate control')
+            if ('control_vacuum_s' in r) != vacuum:
+                raise ValueError('wrong cleanup policy')
+            t = r.get('control_vacuum_s',0)
+            if not isfinite(t) or t < 0:
+                raise ValueError('invalid cleanup duration')
+            result[key] = r
+        return result
+    old, new = canonical(original,False), canonical(matched,True)
+    result = []
+    for arm in ('hnsw','ivfflat'):
+        for s in ('1','0.3','0.1','0.03','0.01'):
+            panel = 'test_ind_'+s
+            paired, missing = {}, []
+            for b in range(1,21):
+                key = arm,panel,b
+                if key not in old or key not in new:
+                    missing.append(b)
+                    continue
+                x,y = old[key],new[key]
+                if any(x[k] != y[k] for k in ('plan_hash','query_hash','grid','k_eff')):
+                    raise ValueError('incompatible control pair')
+                paired[b] = {'original_scheduled_s':0, 'matched_s':y['control_vacuum_s'],
+                             'difference_s':y['control_vacuum_s'], 'hardware':[x['hardware'],y['hardware']]}
+            values = [p['difference_s'] for p in paired.values()]
+            result.append(dict(arm=arm,panel=panel,batches=paired,missing=missing,n=len(values),
+                               mean_s=mean(values) if values else None,
+                               range_s=[min(values),max(values)] if values else None))
+    return result
