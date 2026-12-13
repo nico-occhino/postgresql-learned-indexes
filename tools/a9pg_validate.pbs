@@ -1,0 +1,43 @@
+#!/bin/bash
+#PBS -N pg-a9-check
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False
+#PBS -l walltime=01:00:00
+set -eo pipefail
+cd "${IN:?}"
+test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
+sha256sum -c inputs.sha256
+if [[ ${PG9_CONTAINER:-0} != 1 ]]; then
+  exec singularity exec --cleanenv --bind "$IN:/inputs:ro" --bind "$A9:/a9:ro" \
+    --bind "$SCRATCHDIR:/job" --bind "$OUT_ROOT:/outputs" \
+    --env "PG9_CONTAINER=1,IN=/inputs,PBS_O_WORKDIR=/inputs,DATASET=$DATASET,PBS_JOBID=$PBS_JOBID" \
+    "$IN/ubuntu-26.04.sif" /bin/bash /inputs/a9pg_validate.pbs
+fi
+work_dir=$(mktemp -d /job/p9.XXXX)
+out_dir="/outputs/a9pg-check-${DATASET:?}-$PBS_JOBID"
+mkdir "$out_dir"
+tar -xzf runtime.tar.gz -C "$work_dir"
+(cd "$work_dir" && sha256sum -c "$IN/binaries.sha256")
+mkdir "$work_dir/source"
+tar -xf source.tar -C "$work_dir/source"
+export LD_LIBRARY_PATH="$work_dir/runtime/lib"
+bin="$work_dir/runtime/bin"
+mkdir -m 700 "$work_dir/s"
+persist() {
+  result=$?
+  trap - EXIT
+  if test -f "$work_dir/data/postmaster.pid"; then "$bin/pg_ctl" -D "$work_dir/data" -m fast -w stop || result=1; fi
+  cp "$work_dir/server.log" "$out_dir/server.log" 2>/dev/null || true
+  (cd "$out_dir" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+  exit "$result"
+}
+trap persist EXIT
+"$bin/initdb" -D "$work_dir/data" -L "$("$bin/pg_config" --sharedir)" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
+tar -xzf trainer.tar.gz -C "$work_dir"
+"$work_dir/python/bin/python3.12" -m venv "$work_dir/venv"
+"$work_dir/venv/bin/python" -m pip install --disable-pip-version-check --no-index --no-deps "$work_dir/wheels/"*.whl > "$out_dir/python-install.log" 2>&1
+py="$work_dir/venv/bin/python"
+export PGHOST="$work_dir/s" PATH="$bin:$PATH" OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
+"$bin/pg_ctl" -D "$work_dir/data" -l "$work_dir/server.log" \
+    -o "-k $PGHOST -c listen_addresses='' -c autovacuum=off" -w start
+cd "$work_dir/source"
+"$py" -I tools/a9pg_validate.py /a9 docs/research/task43/a9pg/inputs-a9.sha256 "$DATASET" > "$out_dir/check.json"
