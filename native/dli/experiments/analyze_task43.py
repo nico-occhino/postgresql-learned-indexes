@@ -197,6 +197,15 @@ FPG_FAMILIES = [  # (family, size, rule, X, Y, metrics)
 ]
 
 
+SENS_N = 1000
+SENS_GRIDS = {
+    "dli_best": {1000, 2000, 3500, 5000, 7000, 10000, 14000, 20000, 28000, 40000,
+                 50000, 56000, 80000, 113000, 160000, 226000, 320000, 2000000},
+    "hnsw": {30, 45, 64, 90, 128, 181, 256, 362, 512, 724, 1000},
+    "ivfflat": {1, 2, 4, 8, 16, 32, 64, 128, 256, 316},
+}
+
+
 def load_fpg(runs, root, sensitivity=False):
     data = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))  # (W, arm) -> (set, batch) -> budget -> q
     for run in runs:
@@ -205,7 +214,14 @@ def load_fpg(runs, root, sensitivity=False):
         # Execution-only note of 8 December 2026: a window contributes only its admitted batch range ("lo:hi",
         # half-open): batches completed before a walltime cut or a gate stop; a half-written batch is never read.
         lo, hi = (int(x) for x in run.get("batches", "0:21").split(":"))
+        if sensitivity:
+            if hashlib.sha256((d / "SHA256SUMS").read_bytes()).hexdigest() != run["sha256sums_sha256"]:
+                raise ValueError("untrusted checksum manifest")
+            if not 0 <= lo < hi <= 21:
+                raise ValueError("bad batch range")
         if sensitivity and run["arm"] != "dli_best":
+            if (d / "run/FAILED.json").exists():
+                raise ValueError("failed control")
             cleanup = [r["batch"] for r in checked_jsonl(d, d / "run/W2/batches.jsonl", table)
                        if "control_vacuum_s" in r and r["arm"] == run["arm"] and r["workload"] == "W2"]
             if [b for b in cleanup if b < hi] != list(range(1, hi)):
@@ -214,6 +230,8 @@ def load_fpg(runs, root, sensitivity=False):
         for r in checked_jsonl(d, d / "run" / run["workload"] / "rows.jsonl", table):
             if not lo <= int(r["batch"]) < hi:
                 continue
+            if sensitivity and (r["arm"] != run["arm"] or r["workload"] != "W2" or r["set"] not in run["sets"]):
+                raise ValueError("mixed sensitivity row")
             if not qlo <= int(r["query"]) < qhi:
                 raise ValueError("row outside the window's query range")
             put(data[(run["workload"], run["arm"])], (r["set"], int(r["batch"])), int(r["budget"]), int(r["query"]),
@@ -227,14 +245,22 @@ def fpg(inputs, root, resamples, sensitivity=False):
             raise ValueError("incomplete or incorrect sensitivity inputs")
         for run in inputs["runs"]:
             prefix = "fpg-primary" if run["arm"] == "dli_best" else "fpg-sens-vacuum"
-            if run["workload"] != "W2" or not Path(run["dir"]).name.startswith(f"{prefix}-W2-{run['arm']}-"):
+            part = "" if run["queries"] == "all" else "-q" + run["queries"].replace(":", "-")
+            expected_dir = (f"{prefix}-W2-{run['arm']}-{'+'.join(run['sets'])}-"
+                            f"b{run['first']}-{run['last']}{part}-{run['job']}")
+            if run["workload"] != "W2" or Path(run["dir"]).name != expected_dir:
                 raise ValueError("incorrect sensitivity source")
     data = load_fpg(inputs["runs"], root, sensitivity)
     if sensitivity:
-        expected = {("test_ind_" + s, b) for w, s in CELLS if w == "W2" for b in BATCHES}
+        expected = {("test_ind_" + s, b) for w, s in CELLS if w == "W2" for b in range(21)}
         if set(data) != {("W2", a) for a in ("dli_best", "ivfflat", "hnsw")} or any(
-                not expected.issubset(cells) for cells in data.values()):
+                set(cells) != expected for cells in data.values()):
             raise ValueError("missing sensitivity cells")
+        for (_, arm), cells in data.items():
+            for grid in cells.values():
+                if set(grid) != SENS_GRIDS[arm] or any(len(q) != SENS_N or min(q) != 0 or max(q) != SENS_N-1
+                                                      for q in grid.values()):
+                    raise ValueError("missing budget or query")
     obs, excluded = {}, defaultdict(list)
     for (W, arm), cells in data.items():
         for (name, b), grid in cells.items():
@@ -374,6 +400,9 @@ def main():
     ap.add_argument("--resamples", type=int, default=RESAMPLES)
     a = ap.parse_args()
     inputs, root = json.loads(a.inputs.read_text()), a.root.resolve()
+    if a.study == "fpg" and (inputs.get("study") == "fpg-sens" or any(
+            Path(r["dir"]).name.startswith("fpg-sens-") for r in inputs["runs"])):
+        raise ValueError("sensitivity rows cannot enter confirmatory analysis")
     out = (fpg(inputs, root, a.resamples, a.study == "fpg-sens") if a.study in ("fpg", "fpg-sens") else
            dpg(inputs, root, a.resamples) if a.study in ("dpg", "dpg-rerun") else mpg(inputs, root))
     if a.study in ("dpg-rerun", "fpg-sens"):

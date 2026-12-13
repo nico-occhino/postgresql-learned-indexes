@@ -93,7 +93,7 @@ FPG_BATCHES = range(0, 21)
 FPG_REPLACED = {26400002: 26408827, 26399984: 26437703}
 
 
-def fpg_coverage(runs, planned=()):
+def fpg_coverage(runs, planned=(), panel_size=None):
     """Per cell (workload, arm, sets), every batch 0..20 must be covered by admitted windows whose query ranges tile
     one range from 0 with no gap or overlap (a window of all queries covers it alone)."""
     cells, problems = {tuple(c): {} for c in planned}, []
@@ -116,11 +116,13 @@ def fpg_coverage(runs, planned=()):
                 spans = sorted(tuple(map(int, q.split(":"))) for q in qs)
                 at = 0
                 for a, z in spans:
-                    if a != at:
+                    if a != at or z <= a:
                         problems.append({"cell": list(key), "batch": b, "problem": "query gap or overlap",
                                          "queries": qs})
                         break
                     at = z
+                if panel_size is not None and at != panel_size:
+                    problems.append({"cell": list(key), "batch": b, "problem": "truncated panel"})
                 ends.add(at)
         numeric = {e for e in ends if e != "all"}
         if "all" in ends and len(numeric) == 1:
@@ -244,7 +246,8 @@ def main():
     blocking = [m for m in missing if not m.get("replaced")]
     out = {"study": study, "complete": not blocking, "not_admitted": missing}
     if study in ("fpg", "fpg-sens"):
-        out["coverage"] = fpg_coverage(runs, {(m["workload"], m["arm"], "+".join(m["sets"])) for m in missing})
+        out["coverage"] = fpg_coverage(runs, {(m["workload"], m["arm"], "+".join(m["sets"])) for m in missing},
+                                       1000 if study == "fpg-sens" else None)
         if study == "fpg-sens":
             expected = {(arm, "test_ind_" + s) for arm in ("hnsw", "ivfflat", "dli_best")
                         for s in ("1", "0.3", "0.1", "0.03", "0.01")}
