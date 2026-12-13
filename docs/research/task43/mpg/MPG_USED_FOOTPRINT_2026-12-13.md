@@ -82,7 +82,7 @@ the cap as denominator. Use the existing server I/O boundary and unchanged gates
 The new cap removes the denominator bias from leaked and reusable pages. The
 identical snapshot preserves the file-layout effect of the leak, including possible
 readahead into otherwise unread pages. Only a rebuild on a fixed build would
-remove that layout effect. For reads charged to the measured server process,
+remove that layout effect. For reads charged to the measured server process set,
 total read bytes bound the possible contribution from leaked-page readahead.
 A very small fraction limits its absolute scale relative to U. A large fraction
 cannot distinguish useful reads, repeated reads and speculative reads. These
