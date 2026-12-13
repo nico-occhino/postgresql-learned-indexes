@@ -45,6 +45,28 @@ Recycling could alter allocation and pool sizes. No repaired-build outcome is in
 The [engineering fix](../../architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md)
 remains separate. All new studies retain sealed build 26336463.
 
+## Unread share and effective cap, 13 December follow-up
+
+For the fixed W1 query passes, the search path traverses neither leaked pages nor
+the reusable posting pool. Count both as unread for this accounting. Reusable pages
+can serve later writes. They are separate from the leak. Define U = F − leaked −
+reusable, retaining all other files and protected fallback. This is a conservative
+used-footprint proxy. Other pages can also go untouched. This calculation measures
+neither physical reads nor cache residency.
+
+| Arm | Unread bytes | Unread share of F | U (bytes) | Effective ½ | Effective ¼ |
+|---|---:|---:|---:|---:|---:|
+| E1 | 2,339,512,320 | 41.16% | 3,344,565,562 | 0.8498 | 0.4250 |
+| DLI-best | 2,934,022,144 | 46.73% | 3,344,696,634 | 0.9388 | 0.4695 |
+
+Effective fraction = (released whole-MiB cap in bytes − B) / U. The unrounded
+approximation f × F / U gives 0.42487 and 0.46930 at ¼. HNSW and IVFFlat have
+no corresponding slack from superseded DLI buffers or a reusable DLI posting pool
+on insert-only W1. This says nothing about other cold pages in those controls.
+The nominal fractions therefore expose the arms to different pressure even before
+differences in access locality. The [proposed sensitivity](MPG_USED_FOOTPRINT_DRAFT_2026-12-13.md)
+would change the cap alone. It leaves the released study intact.
+
 ## Reproduction
 
 Use [the local script](../../../../tools/mpg_snapshot_census.sh) in fresh scratch
