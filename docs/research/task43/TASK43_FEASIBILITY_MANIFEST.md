@@ -1050,3 +1050,7 @@ for the author: request a quota increase from MetaCentrum, or free space.
   hashes unchanged), HNSW, kill point insert, one trial, `log_min_duration_statement=1000`; output dir marked
   `-profile`; listed in `a15-profile-submissions.tsv`. Profiling only, not a result. Dated note of 13 December added
   to the protocol (rerun as frozen; analysis of the allowed VACUUM variant).
+- **13 December, ~11:20 UTC — HNSW 26476064 and 26476065 cut at 24 h** (exit -29), as decided. **Partial, not the
+  result** (author's decision of 13 December): 26476064 5 trials (insert: 4 mid-statement proven, 1 killed not
+  proven; all passed); 26476065 1 trial (publication 0 "not reached", passed; publication is not applicable for
+  HNSW). Their `trials.jsonl` stay as evidence; the frozen HNSW rerun supplies the result.
