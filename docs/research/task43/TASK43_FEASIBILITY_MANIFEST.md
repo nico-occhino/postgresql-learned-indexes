@@ -1090,3 +1090,13 @@ for the author: request a quota increase from MetaCentrum, or free space.
   VACUUM record for each of the 20 batches with deletes: IVFFlat test_ind_0.03 b20 (0.3 h), test_ind_0.1 b19–20
   (0.3 h), test_ind_0.3 b19–20 (0.5 h). Planned from the released runs' times at 3.4–3.8 h each, so these windows ran
   about 8–12× faster in wall time (prefix replay included). Job wall time only; not an analysed result.
+
+## 13 December 2026, approximately 17:54 UTC — PostgreSQL handoff
+
+Author confirmed previous monitor stopped. Read-only PBS checks against the 33-row sensitivity ledger and
+26494423/24 showed nine exit 0 and 26 running across both studies. A subsequent filesystem check found ten
+driver markers (including 26494960 and 26494964), each with control cleanup count equal to its inclusive
+last batch. Reconcile PBS at next check. No sensitivity FAILED.json observed. Both A15 logs had passing
+trial lines and no STOP. A rollback warning in 26494423 requires final log review. No terminal PASS claimed.
+No submission, recovery or release. Local analyzer dbb355b passed synthetic CLI parity against the released
+estimator for all 20 rows. Production hashes and independent agreement remain pending.
