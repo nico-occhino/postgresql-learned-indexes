@@ -1061,3 +1061,15 @@ for the author: request a quota increase from MetaCentrum, or free space.
   checked by the profile (not a finding):** the 3.7 h trials of 26476064/65 came from the first VACUUM after the crash
   having to clean the deletes of all 18 base batches at once (their base had never been vacuumed); with the base built
   as now, a trial's VACUUMs cover one batch each.
+- **13 December, 13:45 UTC — profiling job 26491170 finished** (exit 0, 3.0 h; prepare 2.8 h at ~530–560 s per batch
+  on eluo1-3). One HNSW insert trial, killed, not proven, passed (profiling only, not a result). Phases: restore 0.4 s,
+  batch to kill 0.4 s, checks after crash 33 s (vectorised recall), completion + next batch 984 s, checks after
+  maintenance 27 s; total ≈ 17 min. Server log (statements ≥ 1 s): each HNSW `VACUUM (INDEX_CLEANUP ON)` 319–378 s,
+  each batch COPY 118–185 s. **The 12 December hypothesis holds:** with the base vacuumed after every batch, a trial's
+  VACUUMs cover one batch each; the 3.7 h trials of 26476064/65 came from a never-vacuumed 18-batch base. The recall
+  check was never the bottleneck.
+- **13 December, 13:50 UTC — frozen HNSW rerun submitted** (author's decision of 13 December), in parallel, from
+  `a15-stage-e09708a` (inputs re-checked): **26494423** `insert+delete+vacuum` (estimate 9 h trials + 2.8 h prepare;
+  ×1.5 = 17.7 h ≤ 22 h) and **26494424** `publication+checkpoint` (publication recorded "not applicable"; estimate
+  4 h + 2.8 h; ×1.5 = 10.2 h). 8 trials per applicable point, seed 20261219 (unchanged), no VACUUM dropped (the
+  variant in the 13 December note is not used). Listed in `a15-hnsw-rerun-submissions.tsv`.
