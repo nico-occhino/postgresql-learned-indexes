@@ -1211,3 +1211,6 @@ gate) running. Expansion of the three passed waves (66 jobs, within the 71 autho
   re-checked): 66 jobs (W3–W5 streams 15, A9 cosine 49, static 2), PBS ids 26500540-26500605, all in the ledger (70 lines
   incl. the 4 representatives); outputs and logs on brno2. The A14.3 C-CLI gate (the 71st) waits for the CLI
   representative 26498716.
+- **~20:15 UTC — A14.3 CLI gate representative 26498716 verified PASS** (parity, reference and distributed gates,
+  both nodes on the same CPU model, AMD EPYC 9554, adan). C-CLI gate **26500727** dispatched: the 71st and last
+  authorised feasibility job (ledger 71 lines). Expansion jobs so far: 7 finished exit 0, 59 queued.
