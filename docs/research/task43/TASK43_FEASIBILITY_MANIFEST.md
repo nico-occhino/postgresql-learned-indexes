@@ -1217,3 +1217,12 @@ gate) running. Expansion of the three passed waves (66 jobs, within the 71 autho
 - **20:50 UTC — 66 of 67 expansion jobs finished (exit 0) and all 66 verified PASS** by `pg_feasibility_check.py`
   run over every output on brno2 (W3–W5 streams 15, A9 cosine 49, static 2; checksums, pilot scope, gates, batches,
   cleanup evidence where applicable). Remaining: C-CLI gate 26500727 queued. No test panel was evaluated.
+
+### 13 December 2026, 21:26 UTC — A12-PG analysis
+
+The author approved one A12-PG analysis and one F-PG sensitivity plus matched-cost
+analysis after all windows pass. No retries or primary submissions. A12-PG job
+26503971 queued from brno2 pg-analysis-stage-211a564, inputs.sha256 digest
+`1e11beacecb4280da9db5a2e28a7a6272ae1778e529e8ab9a96b927d00b28f4d`.
+One AMD node excluding zenon, 8 CPUs, 96 GB, 10 GB SSD, 12 h.
+Destination brno2 pg-analysis-a12-$PBS_JOBID. Independent agreement pending.
