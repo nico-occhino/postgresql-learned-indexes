@@ -1,6 +1,6 @@
 #!/bin/bash
 #PBS -N pg-fpg-primary
-#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -l walltime=24:00:00
 # F-PG PRIMARY (test panels): requires the author's F-PG freeze, authorisation and a pushed source revision.
 # F-PG 1M primary, test panels: one (workload, arm, sets, batch window) per job (24 h rule); grids of 6 December 2026,

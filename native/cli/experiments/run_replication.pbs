@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+#PBS -l select=1:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -N pg-cli-replication
 #PBS -j oe
 #PBS -S /bin/bash

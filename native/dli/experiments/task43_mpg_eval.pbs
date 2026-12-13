@@ -1,11 +1,11 @@
 #!/bin/bash
 #PBS -N pg-mpg-eval
-#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -l walltime=04:00:00
 # M-PG evaluation of one build snapshot at one memory budget (A10.2 design). The PBS memory request IS the budget:
 # full-memory base runs keep 96 GB; capped runs request ceil_MiB(B + f*F) (the author's exception to the 96 GB rule)
 # and pass EXPECT_LIMIT (bytes) so the job verifies its cgroup limit. Authorisation and a pushed source are required.
-#   qsub [-l select=1:ncpus=8:mem=<budget>mb:...] -v IN=..,OUT_ROOT=..,LMI_ROOT=..,BUILD=<build output dir>,ARM=..,KNOB=..[,EXPECT_LIMIT=..] task43_mpg_eval.pbs
+#   qsub [-l select=1:ncpus=8:mem=<budget>mb:...:cl_zenon=False:cl_halmir=False:cl_turin=False] -v IN=..,OUT_ROOT=..,LMI_ROOT=..,BUILD=<build output dir>,ARM=..,KNOB=..[,EXPECT_LIMIT=..] task43_mpg_eval.pbs
 set -eo pipefail
 trap 'echo "M-PG launcher failed at line $LINENO" >&2' ERR
 : "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage, bound at /research}" \

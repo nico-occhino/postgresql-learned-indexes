@@ -1,6 +1,6 @@
 #!/bin/bash
 #PBS -N pg-fpg-rehearsal
-#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -l walltime=24:00:00
 # Authorisation and a pushed source revision are required before submission.
 # F-PG 100K rehearsal, validation panels only: one (workload, arm) per job (24 h rule), the author-approved grids of

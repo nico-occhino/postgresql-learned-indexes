@@ -1245,3 +1245,20 @@ no sensitivity submission, and restarted the same single-use watch with exclusio
 PBS confirmed queued A12 26503971 amended in place with cl_halmir=False and
 cl_turin=False. No change to CPU, memory, walltime, stage or analysis. C-CLI
 26500727 already requires adan. No job cancelled or resubmitted.
+
+### 13 December 2026, 21:56 UTC — author placement and storage correction
+
+PBS confirmed 26500727 still queued, adan scatter:group=cluster retained, explicit
+cl_halmir=False and cl_turin=False added in place alongside cl_zenon=False.
+26503971 already has all three. Existing running 26494423 and 26494953 on elmu1
+and deimos respectively were left intact. No new submission or rerun. Future
+PostgreSQL requests must include all three flags even when pinning a cluster or
+overriding select. Never edit sealed stages in place.
+
+Primary outputs and logs go to plzen1, with vestec1-elixir as alternative.
+The 21:45 UTC personal quota cache showed 3221.225472 GB / 3000000 files soft
+and 2147.483648 GB / 2000000 files soft respectively. Both reported five files,
+byte usage shown as a dash. Both home directories passed a read-only writability
+check. Recheck the account line and EDQUOT before each group. Existing analysis
+and feasibility output stays in place. PostgreSQL independent checks take
+priority if A13 continues into January. The M-PG used-footprint study is draft only.

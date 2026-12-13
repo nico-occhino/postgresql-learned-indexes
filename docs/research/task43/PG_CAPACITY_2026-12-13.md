@@ -88,11 +88,11 @@ between small dispatch groups, stop on any failure, never reclaim another study'
 The author relayed independent capacity through 10 January for F-PG matched cleanup,
 A12-PG with the harness proxy separate, A14.3-PG, W3–W5 and five cosine A9 datasets,
 conditional on completing execution by 3 January. The earlier 20-node target is
-a scenario only. The author retains the A13 priority and concurrency decision,
-including ordering independent checks if A13 continues into January.
+a scenario only. The author selected PostgreSQL first for independent checks if A13 continues
+into January. No fixed concurrent node count is implied.
 
-Freeze exact lists and outputs by 16 December for the first two, by 20 December
-for the rest. See peer-interfaces/DEC16.md and DEC20.md. Use synthetic.zip for
+A12-PG and matched cleanup were frozen in 5ed3331. Confirm the remaining
+protocols with exact lists and outputs by 20 December. See peer-interfaces/DEC16.md and DEC20.md. Use synthetic.zip for
 format tests only. Share no analyzer code, derived measurements or expected
 answers. Exchange only approved specifications, synthetic inputs, input lists,
 raw locations, checksums and status through the author. Each party commits its
@@ -101,12 +101,15 @@ own analyzer and output hashes before either opens peer output.
 ### Placement and storage
 
 All new requests exclude zenon, halmir and turin using cl_zenon=False,
-cl_halmir=False and cl_turin=False or a verified disjoint cluster allowlist.
+cl_halmir=False and cl_turin=False even with a cluster allowlist.
 Require one cluster and processor model for the distributed comparison.
 The 21:45 UTC account quota cache on 13 December showed brno2 at 178.744328 GB
 of 4294.967296 GB, 347620 files of 2500000 soft. Praha5-elixir had only
-1.258292 GB and 10000 files soft. Use the confirmed-quota brno2 option under
-a separate PostgreSQL output root. Shared headroom is not a reservation.
+1.258292 GB and 10000 files soft. Reserve brno2 for existing work. The author selected
+plzen1 or vestec1-elixir for new primary outputs and logs. Prefer plzen1 for
+its larger quota. Read the current user line for the selected filesystem in
+/var/cache/motd.users between groups. The 21:45 UTC cache listed five files on
+each, byte usage as a dash. Do not treat missing usage as measured zero.
 Before and between dispatch groups check current user bytes and file counts,
 project the next group's demand, reserve concurrent A13 headroom with the
 author, check previous logs for EDQUOT and test a small write in our new

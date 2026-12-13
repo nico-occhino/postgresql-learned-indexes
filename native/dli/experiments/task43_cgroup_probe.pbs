@@ -1,6 +1,6 @@
 #!/bin/bash
 #PBS -N pg-mpg-cgroup
-#PBS -l select=1:ncpus=1:mem=2gb:scratch_ssd=10gb:cpu_vendor=amd
+#PBS -l select=1:ncpus=1:mem=2gb:scratch_ssd=10gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -l walltime=00:15:00
 # M-PG prerequisite (engineering, no research data): the job cgroup's limit equals the request, page cache is
 # charged inside it, and an anonymous allocation past it is killed. Authorisation and a pushed source are required.

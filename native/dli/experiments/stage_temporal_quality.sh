@@ -63,7 +63,7 @@ cat <<EOF
 
 Staged, not submitted. After review and approval, submit from $root:
   cd $root && qsub -N pg-dli-10m-quality -q q_1d \\
-    -l select=1:ncpus=8:mem=192gb:scratch_ssd=400gb -l walltime=24:00:00 \\
+    -l select=1:ncpus=8:mem=192gb:scratch_ssd=400gb:cl_zenon=False:cl_halmir=False:cl_turin=False -l walltime=24:00:00 \\
     -v "DLI_LEVEL4_STAGE=$stage,DLI_CANONICAL_CORPUS=$ROOT/results/sisap23-matched-final-20261028-01/corpus.f16le,DLI_TEMPORAL_ROWS=10120191,DLI_LEVEL4_ALLOCATOR=recycle,DLI_TEMPORAL_QUALITY=1,DLI_RESOURCE_GATE_DIR=$root/runs/25828252.pbs-m1.metacentrum.cz,DLI_RESOURCE_GATE_JOB=25828252.pbs-m1.metacentrum.cz" \\
     $stage/run_temporal_level4.pbs
 EOF

@@ -1,7 +1,7 @@
 # A12-PG and matched cleanup exchange, 13 December 2026
 
-Author review by 16 December. Field specification only. Frozen estimators and admissions
-remain in force. UTF-8 JSON, integer IDs unless noted, decimal string map keys for
+A12-PG and matched cleanup were frozen on 13 December in 5ed3331. This field
+specification leaves estimators and admission rules unchanged. UTF-8 JSON, integer IDs unless noted, decimal string map keys for
 batches, passes and knobs. Missing values use null, absent conditional keys as below.
 Compare logical keys and exclusions exactly, numeric results at 1e-9 relative tolerance,
 zero exactly. No pooling. Compare raw input hashes before exchange of derived outputs.

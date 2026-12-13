@@ -1,11 +1,11 @@
 #!/bin/bash
 #PBS -N pg-dpg
-#PBS -l select=2:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd
+#PBS -l select=2:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -l place=scatter
 #PBS -l walltime=08:00:00
 # D-PG: one PostgreSQL server per node, coordinator on the head node (task43_dpg*.{sh,py}). Authorisation and a pushed
 # source revision are required before submission. Per node 8 CPUs / 96 GB; S nodes = the select count.
-#   qsub -l select=S:... -v IN=..,OUT_ROOT=..,LMI_ROOT=..,S=2,ARMS=dli_best+hnsw+cli+ccli,MODE=gate task43_dpg.pbs
+#   qsub -l select=S:...:cl_zenon=False:cl_halmir=False:cl_turin=False -v IN=..,OUT_ROOT=..,LMI_ROOT=..,S=2,ARMS=dli_best+hnsw+cli+ccli,MODE=gate task43_dpg.pbs
 #   main: MODE=main ARMS=<one arm> PART=<start>-<end> (test-query range of the 1M W1 panel)
 set -eo pipefail
 : "${IN:?sealed stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage}" "${S:?node count}" \

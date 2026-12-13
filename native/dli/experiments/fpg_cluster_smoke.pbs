@@ -1,6 +1,6 @@
 #!/bin/bash
 #PBS -N pg-fpg-cluster-smoke
-#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=20gb:cpu_vendor=amd
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=20gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -l walltime=00:15:00
 # DRAFT: stage cannot be sealed until cluster-built runtime hashes exist.
 set -eo pipefail

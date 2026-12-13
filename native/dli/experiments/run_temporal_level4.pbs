@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #PBS -N pg-dli-temporal-level4
-#PBS -l select=1:ncpus=8:mem=128gb:scratch_ssd=400gb
+#PBS -l select=1:ncpus=8:mem=128gb:scratch_ssd=400gb:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -l walltime=12:00:00
 #PBS -j oe
 #PBS -S /bin/bash

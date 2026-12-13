@@ -1,6 +1,6 @@
 #!/bin/bash
 #PBS -N task43-analyze
-#PBS -l select=1:ncpus=4:mem=96gb:scratch_ssd=10gb:cl_zenon=False
+#PBS -l select=1:ncpus=4:mem=96gb:scratch_ssd=10gb:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -l walltime=12:00:00
 # Task 4.3 first analysis on MetaCentrum: build the input list, then analyze_task43.py.
 #   qsub -v IN=<stage>,ROOT=<research root>,STUDY=dpg|fpg|mpg task43_analyze.pbs

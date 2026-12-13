@@ -1,6 +1,6 @@
 #!/bin/bash
 #PBS -N pg-f-filter-100k
-#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -l walltime=04:00:00
 # DRAFT: this is not submitted or stage-sealed. The runner must pass local
 # PostgreSQL search, exact filtered gold, plan and work-counter gates first.

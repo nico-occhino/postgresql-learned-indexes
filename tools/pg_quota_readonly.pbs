@@ -1,6 +1,6 @@
 #!/bin/bash
 #PBS -N pg-quota-read
-#PBS -l select=1:ncpus=8:mem=96gb:cpu_vendor=amd:cl_zenon=False
+#PBS -l select=1:ncpus=8:mem=96gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -l walltime=00:05:00
 # No traversal of data directories. Use only account quota metadata.
 set -euo pipefail

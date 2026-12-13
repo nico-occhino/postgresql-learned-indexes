@@ -46,7 +46,7 @@ def command(root, stage, wave, key, arm, log):
         return args+['-v',settings+f',DIM={key}','pg_static_fixture.pbs']
     settings += f',LMI_ROOT={root.parent}'
     if wave == 'cli':
-        return args+['-l','select=2:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False:cl_adan=True',
+        return args+['-l','select=2:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False:cl_adan=True',
                      '-l','place=scatter:group=cluster','-l','walltime=03:00:00','-v',
                      settings+f',S=2,ARMS={arm},MODE=gate','task43_dpg.pbs']
     return args+['-v',settings+f',STREAM={key},ARM={arm}','pg_stream_pilot.pbs']

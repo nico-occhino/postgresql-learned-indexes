@@ -1,6 +1,6 @@
 #!/bin/bash
 #PBS -N pg-a15pg
-#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
 #PBS -l walltime=24:00:00
 # A15-PG crash injection at 1M (protocol frozen 11 December 2026; execution decisions in the dated note of the same day:
 # 1M W2 plan for every arm, two jobs per arm, base batch 18). One arm and one set of kill points per job:
