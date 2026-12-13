@@ -1054,3 +1054,10 @@ for the author: request a quota increase from MetaCentrum, or free space.
   result** (author's decision of 13 December): 26476064 5 trials (insert: 4 mid-statement proven, 1 killed not
   proven; all passed); 26476065 1 trial (publication 0 "not reached", passed; publication is not applicable for
   HNSW). Their `trials.jsonl` stay as evidence; the frozen HNSW rerun supplies the result.
+- **13 December, 12:15 UTC — profiling job 26491170, observation during prepare.** `prepare` replays batches 0–18
+  through the same controller, so under the 12 December note the HNSW base is now built with the batch's VACUUM after
+  every batch, as the DLI arms' controller always did. Prepare batches take ~520–550 s on eluo1-3 (vs ~200 s without
+  VACUUM in 26476064/65), i.e. one HNSW VACUUM over one batch's deletes costs roughly 5–6 min. **Hypothesis, to be
+  checked by the profile (not a finding):** the 3.7 h trials of 26476064/65 came from the first VACUUM after the crash
+  having to clean the deletes of all 18 base batches at once (their base had never been vacuumed); with the base built
+  as now, a trial's VACUUMs cover one batch each.
