@@ -1226,3 +1226,12 @@ analysis after all windows pass. No retries or primary submissions. A12-PG job
 `1e11beacecb4280da9db5a2e28a7a6272ae1778e529e8ab9a96b927d00b28f4d`.
 One AMD node excluding zenon, 8 CPUs, 96 GB, 10 GB SSD, 12 h.
 Destination brno2 pg-analysis-a12-$PBS_JOBID. Independent agreement pending.
+
+### 13 December 2026, 21:29 UTC — sensitivity stage
+
+32 finished with PBS exit 0, 26494953 running. No control failure marker.
+Sealed brno2 pg-analysis-stage-08042c3, inputs.sha256 digest
+`5f90ee6deebde157f90f871ec757ed17f2ca9e5d6deb42cc9f0b951c1b69600f`.
+One-shot local watch checks all 33 terminal exits, completion and failure markers
+and stage hashes before the authorized analysis. The brno2 submission directory
+guards against duplicate submission. Check its receipt before any intervention.
