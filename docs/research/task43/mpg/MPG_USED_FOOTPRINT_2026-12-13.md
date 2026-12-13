@@ -69,3 +69,22 @@ six recorded E1 and DLI-best capped START-to-END intervals was 672 s. Retain
 the original 4 h request to accommodate greater read pressure, with 1.5 ×
 672 s well below that ceiling. Use plzen1 for outputs and logs. Independent
 capacity confirmation for this addition remains pending before review.
+
+## Author addendum, 13 December 2026, 22:08 UTC
+
+Requested after submission and before inspecting sensitivity measurements.
+For each arm and nominal fraction, report warm passes 2 and 3 separately in
+the original and used-footprint runs. Add read_bytes_over_U = server_read_bytes
+for that pass divided by the same arm's U_bytes. Show the raw bytes, denominator
+and fraction. Use null if unobserved, retain zeros, and never sum passes or use
+the cap as denominator. Use the existing server I/O boundary and unchanged gates.
+
+The new cap removes the denominator bias from leaked and reusable pages. The
+identical snapshot preserves the file-layout effect of the leak, including possible
+readahead into otherwise unread pages. Only a rebuild on a fixed build would
+remove that layout effect. For reads charged to the measured server process,
+total read bytes bound the possible contribution from leaked-page readahead.
+A very small fraction limits its absolute scale relative to U. A large fraction
+cannot distinguish useful reads, repeated reads and speculative reads. These
+counters do not identify blocks or directly measure cache occupancy. No threshold,
+new decision, altered estimator or attribution of excess latency is introduced.
