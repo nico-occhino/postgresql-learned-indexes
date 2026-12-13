@@ -1214,3 +1214,6 @@ gate) running. Expansion of the three passed waves (66 jobs, within the 71 autho
 - **~20:15 UTC — A14.3 CLI gate representative 26498716 verified PASS** (parity, reference and distributed gates,
   both nodes on the same CPU model, AMD EPYC 9554, adan). C-CLI gate **26500727** dispatched: the 71st and last
   authorised feasibility job (ledger 71 lines). Expansion jobs so far: 7 finished exit 0, 59 queued.
+- **20:50 UTC — 66 of 67 expansion jobs finished (exit 0) and all 66 verified PASS** by `pg_feasibility_check.py`
+  run over every output on brno2 (W3–W5 streams 15, A9 cosine 49, static 2; checksums, pilot scope, gates, batches,
+  cleanup evidence where applicable). Remaining: C-CLI gate 26500727 queued. No test panel was evaluated.
