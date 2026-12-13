@@ -1207,3 +1207,7 @@ ledger stays in `$A10/pg-feasibility-20261213/`). Dispatcher change committed he
 in `dispatch/v1-codex/`. Dry tick at 18:56 UTC: representatives 26498718 (W3-20261201 DLI-best), 26498720
 (arxiv W2 DLI-best) and 26498721 (static 768) **verified PASS** by `pg_feasibility_check.py`; 26498716 (A14.3 CLI
 gate) running. Expansion of the three passed waves (66 jobs, within the 71 authorised) follows.
+- **19:05 UTC — expansion dispatched** by `pg_feasibility_wave.py --dispatch` (stage pins and `inputs.sha256`
+  re-checked): 66 jobs (W3–W5 streams 15, A9 cosine 49, static 2), PBS ids 26500540-26500605, all in the ledger (70 lines
+  incl. the 4 representatives); outputs and logs on brno2. The A14.3 C-CLI gate (the 71st) waits for the CLI
+  representative 26498716.
