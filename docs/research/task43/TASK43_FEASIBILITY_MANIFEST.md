@@ -1195,3 +1195,15 @@ Job 26498896 (eluo1-1, exit 0, input checks OK). NFS quota RPC unavailable from 
 `quota.csv` as of 18:30:02 UTC: **970,501 of 1,000,000 files used on budejovice1, 29,499 free** (shared with
 Qdrant's campaign). The planned primary execution adds about 12,650 files plus pilots: the margin is thin, and
 primary submissions stay held until the author decides on file headroom.
+
+### 13 December 2026, 19:00 UTC — feasibility outputs moved to brno2; three representatives verified
+
+Account quotas from MetaCentrum's login cache (`/var/cache/motd.users`, 18:45 UTC): budejovice1 1.24 TB used
+(soft 3.22 TB, hard 5.37 TB; the 3.22 TB recorded on 4 December is this soft block quota) and **970,521 files
+(soft 1,000,000, hard 1,100,000)**; brno2 0.18 TB used (4.29 TB) and 346,672 files (soft 2,500,000). On the user's
+instruction, expansion jobs write outputs and logs to brno2
+`/storage/brno2/home/nico/lmi-metacentrum/pg-feasibility-out-20261213/` (inputs stay on budejovice1, read-only; the
+ledger stays in `$A10/pg-feasibility-20261213/`). Dispatcher change committed here; Codex's deployed original kept
+in `dispatch/v1-codex/`. Dry tick at 18:56 UTC: representatives 26498718 (W3-20261201 DLI-best), 26498720
+(arxiv W2 DLI-best) and 26498721 (static 768) **verified PASS** by `pg_feasibility_check.py`; 26498716 (A14.3 CLI
+gate) running. Expansion of the three passed waves (66 jobs, within the 71 authorised) follows.

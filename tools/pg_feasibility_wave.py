@@ -20,6 +20,9 @@ WAVES = {
                                  'landmark-nomic-768-normalized','imagenet-align-640-normalized','dreams']
            for w in ['W2','W1'] for a in ['dli_best','e1','hnsw','cli','ccli']],
     'static': [('768','slmi'),('640','slmi'),('1024','slmi')]}
+# Expansion outputs and logs go to brno2 (13 Dec 2026, 19:05 UTC): budejovice1 has 29k of 1M files free.
+# Inputs (stages, plans, corpora) stay on budejovice1, read-only; the ledger stays in $A10.
+OUT = Path('/storage/brno2/home/nico/lmi-metacentrum/pg-feasibility-out-20261213')
 STAGES = {'static': ('pg-static-6dddc24','fefaa72e89586323fcc318f23cfcebead387c516fd007808ba58fb834bb4b6ad'),
           'other': ('pg-feasibility-87fce45','f1da6b868431066074a6682be215564bfe90023e30f47f71e297078abf3afc51')}
 
@@ -37,7 +40,7 @@ def state(ids):
 
 def command(root, stage, wave, key, arm, log):
     require((key,arm) in WAVES[wave], 'outside approved scope')
-    settings = f'IN={stage},OUT_ROOT={root}'
+    settings = f'IN={stage},OUT_ROOT={OUT}'
     args = ['qsub','-o',str(log/'stdout'),'-e',str(log/'stderr')]
     if wave == 'static':
         return args+['-v',settings+f',DIM={key}','pg_static_fixture.pbs']
@@ -90,7 +93,7 @@ def tick(dispatch):
         require(hashlib.sha256((stage/'inputs.sha256').read_bytes()).hexdigest()==pin,'stage pin')
         subprocess.run(['sha256sum','-c','--quiet','inputs.sha256'],cwd=stage,check=True)
         for k,a in todo:
-            log = ledger.parent/f'{w}-{k}-{a}'
+            log = OUT/'logs'/f'{w}-{k}-{a}'
             args = command(root,stage,w,k,a,log)
             if not dispatch:
                 print('eligible',w,k,a)
