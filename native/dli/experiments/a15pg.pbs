@@ -15,12 +15,17 @@ if [[ ${A15_IN_CONTAINER:-0} != 1 ]]; then
   test -f "$IN/ubuntu-26.04.sif"
   exec singularity exec --cleanenv \
     --bind "$IN:/inputs:ro" --bind "$LMI_ROOT:/research:ro" --bind "$SCRATCHDIR:/job" --bind "$OUT_ROOT:/outputs" \
-    --env "A15_IN_CONTAINER=1,IN=/inputs,OUT_ROOT=/outputs,LMI_ROOT=/research,SCRATCHDIR=/job,PBS_JOBID=$PBS_JOBID,PBS_O_WORKDIR=/inputs,ARM=$ARM,POINTS=$POINTS" \
+    --env "A15_IN_CONTAINER=1,IN=/inputs,OUT_ROOT=/outputs,LMI_ROOT=/research,SCRATCHDIR=/job,PBS_JOBID=$PBS_JOBID,PBS_O_WORKDIR=/inputs,ARM=$ARM,POINTS=$POINTS,A15_PROFILE=${A15_PROFILE:-0}" \
     "$IN/ubuntu-26.04.sif" /bin/bash /inputs/a15pg.pbs
 fi
 case "$ARM" in e1) index=0;; dli_best) index=1;; cli) index=2;; ccli) index=3;; hnsw) index=4;; *) exit 2;; esac
 work_dir=$(mktemp -d "$SCRATCHDIR/a15.XXXX")
-out_dir="$OUT_ROOT/a15pg-$ARM-${POINTS}-$PBS_JOBID"
+# A15_PROFILE=1 (profiling only, never a result): one trial per kill point, statements >= 1 s in the server log.
+profile=""; server_options=""
+if [[ ${A15_PROFILE:-0} == 1 ]]; then
+  export A15_TRIALS_REHEARSAL=1; profile="-profile"; server_options="-c log_min_duration_statement=1000"
+fi
+out_dir="$OUT_ROOT/a15pg-$ARM-${POINTS}${profile}-$PBS_JOBID"
 mkdir "$out_dir"
 tar -xzf runtime.tar.gz -C "$work_dir"
 (cd "$work_dir" && sha256sum -c "$IN/binaries.sha256")
@@ -45,16 +50,16 @@ tar -xzf trainer.tar.gz -C "$work_dir"
 py="$work_dir/venv/bin/python"
 "$py" -m pip check > "$out_dir/python-check.log"
 job_number=${PBS_JOBID%%.*}
-"$py" - "$work_dir" "$LMI_ROOT" "$ARM" "$index" "$((20000 + job_number % 30000))" > "$out_dir/config.json" <<'PY'
+"$py" - "$work_dir" "$LMI_ROOT" "$ARM" "$index" "$((20000 + job_number % 30000))" "$server_options" > "$out_dir/config.json" <<'PY'
 import json, sys
-work, root, arm, index, port = sys.argv[1:6]
+work, root, arm, index, port, server_options = sys.argv[1:7]
 print(json.dumps({
     "arm": arm, "seed": 20261215 + int(index), "bin": f"{work}/runtime/bin", "data": f"{work}/data",
     "socket": f"{work}/s", "port": int(port), "server_log": f"{work}/server.log", "base_copy": f"{work}/base",
     "plan": f"{root}/a10-20261202/plans/W2/plan.json",
     "plan_sha256": "712b93569570169bffeaa1de0bb8c056b1e5f66522c3cfeafbffa7d0a277b05e",
     "corpus": f"{root}/results/sisap23-matched-final-20261028-01/corpus.f16le",
-    "queries_file": "test.queries.f32", "queries": 1000, "base_batch": 18}, indent=1))
+    "queries_file": "test.queries.f32", "queries": 1000, "base_batch": 18, "server_options": server_options}, indent=1))
 PY
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
 cd "$work_dir/source"
