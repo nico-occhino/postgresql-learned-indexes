@@ -169,13 +169,24 @@ def main():
             return None, "completed batches are not the window's prefix"
         return f"{first}:{evaluated[-1] + 1}", kind
 
-    if study == "fpg":
+    if study in ("fpg", "fpg-sens"):
         replaced = {str(j) for j in FPG_REPLACED}
-        for tsv in sorted(a10.glob("fpg-primary-*-submissions.tsv")):
+        ledgers = sorted(a10.glob("fpg-primary-*-submissions.tsv"))
+        if study == "fpg-sens":
+            ledgers.append(a10 / "fpg-sens-vacuum-submissions.tsv")
+        for tsv in ledgers:
+            control = tsv.name == "fpg-sens-vacuum-submissions.tsv"
+            prefix = "fpg-sens-vacuum" if control else "fpg-primary"
             for line in tsv.read_text().splitlines():
                 job, wl, arm, sets, first, last, q = line.split("\t")
+                if control:
+                    if wl != "W2" or arm not in ("hnsw", "ivfflat"):
+                        raise ValueError("unexpected control window")
+                    q = "-"  # final column is requested walltime
+                elif study == "fpg-sens" and (wl, arm) != ("W2", "dli_best"):
+                    continue
                 q = "" if q == "-" else q
-                d = one(a10, f"fpg-primary-{wl}-{arm}-{sets}-b{first}-{last}{'-q' + q if q else ''}-{job}")
+                d = one(a10, f"{prefix}-{wl}-{arm}-{sets}-b{first}-{last}{'-q' + q if q else ''}-{job}")
                 entry = {"workload": wl, "arm": arm, "sets": sets.split("+"), "first": int(first), "last": int(last),
                          "queries": q.replace("-", ":") if q else "all", "job": job}
                 entry["list"] = tsv.name
@@ -184,6 +195,8 @@ def main():
                                     "replaced": True})
                     continue
                 span, kind = fpg_batches(d, int(first), int(last))
+                if control and d and any(d.rglob("FAILED.json")):
+                    raise ValueError(f"control gate failed {job}")
                 if span is None:
                     missing.append({**entry, "reason": kind})
                     continue
@@ -227,11 +240,16 @@ def main():
             (missing.append({**entry, "reason": reason}) if reason else
              evals.append({**entry, "dir": rel(d, root), "sha256sums_sha256": sha(d / "SHA256SUMS")}))
     else:
-        raise SystemExit("study must be fpg, dpg, dpg-rerun or mpg")
+        raise SystemExit("study must be fpg, fpg-sens, dpg, dpg-rerun or mpg")
     blocking = [m for m in missing if not m.get("replaced")]
     out = {"study": study, "complete": not blocking, "not_admitted": missing}
-    if study == "fpg":
+    if study in ("fpg", "fpg-sens"):
         out["coverage"] = fpg_coverage(runs, {(m["workload"], m["arm"], "+".join(m["sets"])) for m in missing})
+        if study == "fpg-sens":
+            expected = {(arm, "test_ind_" + s) for arm in ("hnsw", "ivfflat", "dli_best")
+                        for s in ("1", "0.3", "0.1", "0.03", "0.01")}
+            if expected != {(r["arm"], name) for r in runs for name in r["sets"]}:
+                out["coverage"]["problems"].append({"problem": "unexpected or missing W2 cells"})
         out["complete"] = not blocking and not out["coverage"]["problems"]
     out.update({"builds": runs, "base": base, "evals": evals} if study == "mpg" else {"runs": runs})
     with output.open("x") as f:

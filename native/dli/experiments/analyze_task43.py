@@ -197,7 +197,7 @@ FPG_FAMILIES = [  # (family, size, rule, X, Y, metrics)
 ]
 
 
-def load_fpg(runs, root):
+def load_fpg(runs, root, sensitivity=False):
     data = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))  # (W, arm) -> (set, batch) -> budget -> q
     for run in runs:
         d = resolve(run["dir"], root)
@@ -205,6 +205,11 @@ def load_fpg(runs, root):
         # Execution-only note of 8 December 2026: a window contributes only its admitted batch range ("lo:hi",
         # half-open): batches completed before a walltime cut or a gate stop; a half-written batch is never read.
         lo, hi = (int(x) for x in run.get("batches", "0:21").split(":"))
+        if sensitivity and run["arm"] != "dli_best":
+            cleanup = [r["batch"] for r in checked_jsonl(d, d / "run/W2/batches.jsonl", table)
+                       if "control_vacuum_s" in r and r["arm"] == run["arm"] and r["workload"] == "W2"]
+            if [b for b in cleanup if b < hi] != list(range(1, hi)):
+                raise ValueError("missing or duplicate control VACUUM in replay or evaluation")
         qlo, qhi = (int(x) for x in run["queries"].split(":")) if run.get("queries", "all") != "all" else (0, 10 ** 9)
         for r in checked_jsonl(d, d / "run" / run["workload"] / "rows.jsonl", table):
             if not lo <= int(r["batch"]) < hi:
@@ -216,8 +221,20 @@ def load_fpg(runs, root):
     return data
 
 
-def fpg(inputs, root, resamples):
-    data = load_fpg(inputs["runs"], root)
+def fpg(inputs, root, resamples, sensitivity=False):
+    if sensitivity:
+        if inputs.get("study") != "fpg-sens" or inputs.get("complete") is not True:
+            raise ValueError("incomplete or incorrect sensitivity inputs")
+        for run in inputs["runs"]:
+            prefix = "fpg-primary" if run["arm"] == "dli_best" else "fpg-sens-vacuum"
+            if run["workload"] != "W2" or not Path(run["dir"]).name.startswith(f"{prefix}-W2-{run['arm']}-"):
+                raise ValueError("incorrect sensitivity source")
+    data = load_fpg(inputs["runs"], root, sensitivity)
+    if sensitivity:
+        expected = {("test_ind_" + s, b) for w, s in CELLS if w == "W2" for b in BATCHES}
+        if set(data) != {("W2", a) for a in ("dli_best", "ivfflat", "hnsw")} or any(
+                not expected.issubset(cells) for cells in data.values()):
+            raise ValueError("missing sensitivity cells")
     obs, excluded = {}, defaultdict(list)
     for (W, arm), cells in data.items():
         for (name, b), grid in cells.items():
@@ -228,7 +245,11 @@ def fpg(inputs, root, resamples):
     view = lambda W, arm, name: {b: obs.get((W, arm, name, b)) for b in BATCHES}  # noqa: E731
     rows = []
     for family, size, rule, X, Y, metrics in FPG_FAMILIES:
+        if sensitivity and Y not in ("hnsw", "ivfflat"):
+            continue
         for W, s in CELLS:
+            if sensitivity and W != "W2":
+                continue
             name = "test_ind_" + s
             for metric in metrics:
                 r = compare(view(W, X, name), view(W, Y, name), metric, resamples, size, rule)
@@ -238,7 +259,7 @@ def fpg(inputs, root, resamples):
                              "metric": metric, **r})
     for X, Y in (("dli_best", "e1"), ("dli_best", "hnsw"), ("dli_best", "ivfflat"), ("cli", "dli_best"),
                  ("ccli", "dli_best")):
-        for W, s in CORRELATED:
+        for W, s in ([] if sensitivity else CORRELATED):
             name = "test_cor_" + s
             r = compare(view(W, X, name), view(W, Y, name), "work", resamples, 1, None)
             # Dated note of 11 December 2026: index-only ratio beside every correlated total-work row, and latency
@@ -346,19 +367,19 @@ def mpg(inputs, root):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("study", choices=("fpg", "dpg", "dpg-rerun", "mpg"))
+    ap.add_argument("study", choices=("fpg", "fpg-sens", "dpg", "dpg-rerun", "mpg"))
     ap.add_argument("--root", type=Path, required=True)
     ap.add_argument("--inputs", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--resamples", type=int, default=RESAMPLES)
     a = ap.parse_args()
     inputs, root = json.loads(a.inputs.read_text()), a.root.resolve()
-    out = (fpg(inputs, root, a.resamples) if a.study == "fpg" else
+    out = (fpg(inputs, root, a.resamples, a.study == "fpg-sens") if a.study in ("fpg", "fpg-sens") else
            dpg(inputs, root, a.resamples) if a.study in ("dpg", "dpg-rerun") else mpg(inputs, root))
-    if a.study == "dpg-rerun":
+    if a.study in ("dpg-rerun", "fpg-sens"):
         # Dated note of 11 December 2026: the single-cluster rerun is a descriptive sensitivity analysis; same
         # estimator, no decisions (the confirmatory cells come from the original runs).
-        out["study"] = "D-PG rerun (descriptive sensitivity)"
+        out["study"] = ("F-PG W2 VACUUM (descriptive sensitivity)" if a.study == "fpg-sens" else "D-PG rerun (descriptive sensitivity)")
         for r in out["comparisons"]:
             if r.get("decision") != "not run":
                 r.pop("decision_before_bound_rule", None)
