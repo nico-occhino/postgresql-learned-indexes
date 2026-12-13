@@ -4,7 +4,19 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
-## Current state — 12 December 2026, 16:00 UTC
+## Current state — 13 December 2026, 18:21 UTC
+
+* Task 4.3 released values remain unchanged. [W2 control cleanup limitation](task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md)
+  affects 20 comparisons. Descriptive sensitivity 12/33 windows complete. Full admission and peer check pending.
+* [A15](engineering/A15_PG_RESULTS.md) learned arms 160/160 checks passed. C-CLI publication never reached.
+  HNSW checkpoints complete, insert/delete/VACUUM running. A16 complete with logical dump limitation.
+* [A9](task43/a9pg/PROTOCOL.md) seven input validations passed. Five cosine candidates, two pending native support.
+  [Feasibility](task43/PG_FEASIBILITY_2026-12-13.md) staged, awaiting author approval.
+* Review [A12](task43/A12_PG_FREEZE_CANDIDATE.md), [cost note](task43/fpg/FPG_MATCHED_COST_PROPOSAL_2026-12-13.md),
+  [audit](task43/PG_AUDIT_2026-12-13.md) and [capacity](task43/PG_CAPACITY_2026-12-13.md).
+  Primary execution target 3 January 2027, results freeze 10 January.
+
+## Historical checkpoint — 12 December 2026, 16:00 UTC
 
 **Task 4.3 results: all three studies released** (M-PG, D-PG work and confirmatory latency plus the descriptive
 single-cluster table, F-PG with 91 agreed comparisons).

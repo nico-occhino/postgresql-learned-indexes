@@ -1,46 +1,40 @@
-# A15-PG crash injection at 1M — results (skeleton, no values)
+# A15-PG crash injection at 1M — interim execution audit, 13 December 2026
 
-**Status: SKELETON, 11 December 2026.** Written before any A15-PG job. Protocol frozen 11 December
-([proposal](../architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md), protocol dated note); the execution questions at the
-end of the proposal (workload, HNSW oracle, job split, unreached kill points) are answered by the author before any
-job. Driver `native/dli/experiments/a15pg.py`; local rehearsal `tools/a15pg_local_rehearsal.sh`.
+Frozen 11 December ([protocol and amendments](../architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md)).
+Sealed 26336463, W2 at 1M, base 18, interrupted batch 19 and follow-up 20.
+Trial ledgers checked on 13 December. Independent agreement and final HNSW results pending.
+The first job in each learned pair covers insert, delete and VACUUM, the second publication and checkpoint.
 
-## 0. Jobs
-| Arm | Seed | Kill points | Job | Node / CPU | Wall time | Outcome |
-|---|---|---|---|---|---|---|
-| E1 | 20261215 | — | — | — | — | — |
-| DLI-best | 20261216 | — | — | — | — | — |
-| CLI | 20261217 | — | — | — | — | — |
-| C-CLI | 20261218 | — | — | — | — | — |
-| HNSW (control) | 20261219 | — | — | — | — | — |
+| Arm | Seed | Jobs | Passed attempts | Proven mid-statement by point in the above order |
+|---|---|---|---|---|
+| E1 | 20261215 | 26476056–57 | 40/40 | 7, 8, 8, 3, 8 |
+| DLI-best | 20261216 | 26476058–59 | 40/40 | 7, 7, 8, 8, 8 |
+| CLI | 20261217 | 26476060–61 | 40/40 | 6, 8, 8, 8, 8 |
+| C-CLI | 20261218 | 26476062–63 | 40/40 | 7, 8, 8, 0, 8 |
+| HNSW | 20261219 | 26494423–24 | open | pending, pending, pending, N/A, 8 |
 
-Build: the sealed Task 4.3 runtime 26336463 (`vector.so` `9cf5bbcb…`); plan — ; base batch 18, trial batch 19, next
-batch 20.
+Each applicable point schedules eight attempts. E1 had one insert after completion and five
+unreached publications. DLI-best had one unproven insert and one unproven delete, CLI two
+unproven inserts and C-CLI one unproven insert. All eight C-CLI publications were unreached,
+so this experiment does not demonstrate crash recovery inside C-CLI publication.
+The two quota-interrupted classifications (26476060 and 26476063) were regenerated from
+complete trial records as recorded in the manifest. The original files remain evidence.
 
-## 1. Trials per arm and kill point (8 each; classification counted exactly)
-Classification: **mid-statement proven** (the working transaction aborted after recovery, or its xid was never
-durable; for VACUUM, WAL written inside the active statement; for the checkpoint, a checkpoint started and not
-completed before the crash), **kill after completion**, **killed, not proven**, **not reached**. Only proven trials count
-as crash trials; the others are reported, not dropped.
-
-| Arm | Kill point | Proven | After completion | Not proven | Not reached | Passed (all checks) |
-|---|---|---:|---:|---:|---:|---:|
-| — | insert | — | — | — | — | — |
-| — | delete | — | — | — | — | — |
-| — | vacuum | — | — | — | — | — |
-| — | publication | — | — | — | — | — |
-| — | checkpoint | — | — | — | — | — |
+HNSW 26494424 finished in 03:53:40 with exit 0 and verified archive checksums. The terminal
+message counts 16 scheduled slots. Its ledger contains eight proven checkpoint interruptions
+and one publication N/A marker. Only eight trials count. The earlier unvacuumed 26476064–65
+are partial attempts, excluded from this rerun. Use the matched batch VACUUM amendment.
 
 ## 2. Checks (after the crash; after the completed batch and the next batch)
 Per trial: server recovered; census (after the crash recorded or its refusal noted; after maintenance required);
 live set through the index at the exhaustive knob = heap; exhaustive 30 best distances = brute force on the 1,000-query
-panel (|Δ| ≤ 1e-4); HNSW control: no phantom ids (recall recorded). — 
+panel (|Δ| ≤ 1e-4); HNSW control: no phantom ids (recall recorded).
 
 ## 3. Failures
-Any failed trial stops its arm (frozen pass rule) and goes to the author with its record and a failing local fixture. —
+Any failed trial stops its arm (frozen pass rule) and goes to the author with its record and a failing local fixture.
 
 ## 4. Limits
-— (scale, one plan, one seed per arm, kill modes, what a passed trial does and does not show)
+One plan and seed per arm. A passed check without a proven interruption does not demonstrate mid-statement recovery.
 
 ## Rehearsal (local, not a result), 11 December 2026
 Sealed build 26336463 (`vector.so` `9cf5bbcb…` checked), synthetic plan `tools/make_a15pg_fixture.py --rows 200000
@@ -72,6 +66,6 @@ publication 20 ms).** Every trial passed every check. Proven mid-statement kills
 | C-CLI | 7 (1 not proven) | 8 | 8 (rerun at 50 ms) | 0 (no publication in the fixture's trial batch) | 1 (6 not proven, 1 not reached) | 56/56 |
 | HNSW (control) | 8 | 8 | — | — | — | 18/18 (stopped after 2 vacuum trials) |
 
-**Not applicable to HNSW:** the HNSW control's controller (`BatchApply`, as in F-PG) runs no VACUUM and has no
+**Historical local controller only, superseded for the 1M run.** the HNSW control's controller (`BatchApply`, as in F-PG) runs no VACUUM and has no
 publication; those points can only be "not reached" for HNSW, at 1M too. **Checkpoint:** hit rarely here (in-memory
 `/tmp`); the 1M counts decide. **C-CLI publication:** its maintenance did not publish in the fixture's trial batch.

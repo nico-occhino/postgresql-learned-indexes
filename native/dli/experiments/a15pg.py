@@ -516,6 +516,10 @@ def complete_batch(arm, db, ctl_factory, checked, base, vectors, r, rc):
             "next_batch": base + 2, "next_live_count": ledger.get("live_count")}
 
 
+def applicable_trials(counts):
+    return sum(n for group in counts.values() for label, n in group.items() if label != "not applicable")
+
+
 def trials(c, out, points):
     arm, base = c["arm"], c["base_batch"]
     state = json.loads((out / "state.json").read_text())
@@ -618,7 +622,7 @@ def trials(c, out, points):
         counts.setdefault(r["kill_point"], {}).setdefault(r["classification"], 0)
         counts[r["kill_point"]][r["classification"]] += 1
     (out / "classification.json").write_text(json.dumps(counts, indent=1) + "\n")
-    print(f"PASS: {arm} {','.join(points)}: {TRIALS * len(points)} trials; by kill point: {json.dumps(counts)}",
+    print(f"PASS: {arm} {','.join(points)}: {applicable_trials(counts)} trials; by kill point: {json.dumps(counts)}",
           flush=True)
 
 

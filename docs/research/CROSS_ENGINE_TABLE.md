@@ -28,6 +28,11 @@ in Qdrant DLI-best degrades already at f = ½. The CLI arms degrade most in Post
 every query re-reads posting chains through `read()`. These are within-engine shapes; the B and storage definitions
 above prevent reading the absolute numbers across engines.
 
+**13 December clarification for F-PG.** W2 HNSW and IVFFlat lacked batch VACUUM.
+The [control limitation](task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md)
+affects 20 comparisons. Descriptive reruns are in progress. Do not infer matched
+cross-engine cleanup from these rows.
+
 **Reading the D-PG ↔ A10.3 row.** Splitting the 1M collection multiplies DLI-best's total work by about 2.2 (S = 2)
 and 2.6 (S = 4) in both engines, the PostgreSQL value from the agreed paired estimator, the Qdrant value derived from
 its published means; HNSW's growth is an upper bound in both.

@@ -1126,3 +1126,37 @@ logs $A10/a9pg-check-logs-aa774c9, output $A10/a9pg-check-<dataset>-<job>.
 
 Validation only. Require exit 0, PASS in check.json and verified SHA256SUMS.
 AG News and llama primary work remains pending a separate native build decision.
+
+## 13 December 2026, 18:21 UTC — integrity checkpoint and proposed parallel waves
+
+A9-PG 26497913–19 all finished exit 0 in 33, 44, 31, 32, 30, 50 and 30 s
+respectively. All seven check.json files report PASS for 42 snapshots each.
+Verified SHA256SUMS in every output. AG News and llama remain pending a new native
+build decision, including controls. No benchmark admission from these checks.
+
+A15 26494423 running with passing insert and first delete lines, no STOP. 26494424
+exit 0, 03:53:40, PASS and verified hashes. Ledger has eight proven checkpoints and
+one N/A publication marker. Terminal message incorrectly reports 16 trials. Future
+summary code counts applicable records. Original logs unchanged. Learned runs
+26476056–63 checked against trials.jsonl, all 160 attempts passed. C-CLI publication
+unreached 8/8. See the [interim report](../engineering/A15_PG_RESULTS.md).
+
+Sensitivity 12 exit 0 (26494956, 58, 60, 62, 64, 65, 66, 68, 69, 71, 73, 75),
+21 running, no FAILED.json observed. Verified runtime and batch file hashes for
+the 12 completed markers. Each evaluation window and every cleanup batch through
+its endpoint matched. Full row-level admission and output hashes pending.
+No retries, submissions or adjustments. Prior status entries remain historical.
+
+Prepared two read-only stages in $A10. All source archives matched locally and
+remotely, inputs.sha256 verified. Runtime 26336463 unchanged.
+- pg-feasibility-87fce45, source 87fce45afaca25b029dc256af44d3591503a1f67,
+  inputs.sha256 digest f1da6b868431066074a6682be215564bfe90023e30f47f71e297078abf3afc51.
+- pg-static-6dddc24, source 6dddc24f7d501f871c862de867207aa29e86f8ad,
+  inputs.sha256 digest fefaa72e89586323fcc318f23cfcebead387c516fd007808ba58fb834bb4b6ad.
+
+[Proposed waves](PG_FEASIBILITY_2026-12-13.md). Local sealed rehearsal passed
+two-server CLI/C-CLI, changing queries and delete streams. Full pilot grids on
+synthetic data passed CLI, IVFFlat, HNSW, DLI-best, C-CLI and E1. Static 16-list
+fixtures passed 640, 768 and 1024 dimensions including two rebuilds. No cluster
+submission authorized here. Filesystem capacity is not account quota. RPC quota
+service unreachable. SSH connected and ticket expiry 20:16 UTC.

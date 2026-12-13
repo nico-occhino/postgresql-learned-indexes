@@ -5,8 +5,8 @@
 `DPG.json` `8d9e4bbbfd0cddf120f7dfb0bbf71177e3c45c2f04e068deda109952701c7d6f`) and the Qdrant side's independent
 `t43_independent.py` (output `9a895284…0ced`, committed before it opened `DPG.json`; record `5fb10dd28`): **18
 comparisons, 618 values, 0 disagreements at 1e-9, identical decisions** ([cross-check request](../TASK43_CROSS_CHECK_REQUEST.md)).
-The latency cells are confounded by inter-cluster placement (manifest, 9 December) and come from the single-cluster
-rerun (26424103–26424127) under the dated note of 9 December; fallback on 2 January 2027 (protocol).
+Original latency retains the cross-cluster confound. The 11 December decision used the
+preregistered fallback. Jobs 26424103–26424127 provide a separate descriptive analysis.
 
 - **Protocol.** [PREREGISTRATION_TASK43_DRAFT.md](../PREREGISTRATION_TASK43_DRAFT.md), "Distributed scale — D-PG",
   the D-PG main design amendment and the HNSW build note (7 December 2026).
@@ -98,5 +98,5 @@ limitation. The rerun's work ratios agree with the agreed work cells within abou
 - Not native PostgreSQL distributed MVCC; no distributed snapshot.
 - HNSW S = 2 and S = 4 halves come from two independent random builds (dated note).
 - Host heterogeneity and co-located jobs can affect latency; the original parts ran across clusters (manifest,
-  9 December), which is why their latency is replaced by the single-cluster rerun.
+  9 December), so the separate rerun is descriptive only.
 - One seed, one 1M collection, W1 primary plan, test panel; S = 1, 2, 4 only.

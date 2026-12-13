@@ -1,9 +1,11 @@
 # Temporal DLI metric scope
 
-**Decision proposed for the 20 December results freeze:** keep the
+**Updated 13 December for the 10 January 2027 results freeze.** Keep the
 validated release cosine-only. Treat Euclidean and inner-product DLI
 as future work on a separate engineering revision. This note proposes
-no change to the running experiments. PostgreSQL has no planned A9 runs.
+no change to the running experiments. The [A9-PG dataset freeze](../task43/a9pg/PROTOCOL.md)
+retains seven datasets. All passed input validation. Five are cosine candidates.
+AG News and llama require a separate native build decision.
 
 The temporal build explicitly requires halfvec cosine
 (`native/dli/fork/dli_am.c:213–221`). Maintenance assignment and scan
