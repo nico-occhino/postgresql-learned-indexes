@@ -1,6 +1,6 @@
 # Consolidated feasibility proposal, 13 December 2026
 
-Prepared, not submitted. Separate author approval required. Use only sealed runtime
+Author approved all 71 feasibility jobs on 13 December. See the manifest for actual submissions. Use only sealed runtime
 26336463, AMD excluding zenon, 8 CPUs, 96 GB RAM and 100 GB local SSD per node.
 No primary decisions, no search tuning and no test query evaluation. Reading shared
 plan metadata does not authorize evaluating test panels. All timings here are planning

@@ -1160,3 +1160,14 @@ synthetic data passed CLI, IVFFlat, HNSW, DLI-best, C-CLI and E1. Static 16-list
 fixtures passed 640, 768 and 1024 dimensions including two rebuilds. No cluster
 submission authorized here. Filesystem capacity is not account quota. RPC quota
 service unreachable. SSH connected and ticket expiry 20:16 UTC.
+
+## 13 December 2026, 18:34 UTC — author freeze and feasibility authorization
+
+Author froze [A12-PG](A12_PG_FREEZE_CANDIDATE.md) including the separately labelled
+D-PG harness proxy and [matched cleanup costs](fpg/FPG_MATCHED_COST_PROPOSAL_2026-12-13.md)
+as descriptive. Approved the 71 feasibility jobs (38.5 estimated, 150 requested node-hours).
+Reverified both sealed stage hashes. Expand each independent wave after its representative
+passes. No primary jobs approved. Concurrency target deferred pending the author's A13
+versus PostgreSQL priority decision. Before primary submissions obtain actual file-count
+quota evidence from a small read-only job and Qdrant-side independent analysis capacity
+agreement via the author. Neither gate is satisfied by available filesystem space.

@@ -1,4 +1,4 @@
-# A12-PG final proposal for author freeze, 13 December 2026
+# A12-PG frozen by the author, 13 December 2026
 
 Post hoc, descriptive. This supersedes the earlier secondary draft. The audit read schema
 keys and operational runtimes for scheduling. No new secondary performance results computed.
@@ -45,19 +45,19 @@ zero-based floor(p n). QPS is reciprocal mean query seconds over equally weighte
 batches, no parallelism implied. Mark missing crossings and suppress incomplete-stream rates.
 
 D-PG and M-PG maintenance_seconds include ANALYZE, membership checks and census.
-Propose reporting separately labelled harness throughput (insert count divided by this
+Report separately labelled harness throughput (insert count divided by this
 interval, aggregate by ratio of sums). No delete rates on insert-only streams. Pure IPS,
 DPS, AC and break-even remain unavailable without compatible timing boundaries. Do not
-substitute wall_seconds. If the author approves a separate D-PG harness proxy, use only
+substitute wall_seconds. For the approved labelled D-PG harness proxy, use only
 matched, complete W1 streams within each S and series. SC is mean client p50 seconds at
 the crossing, MC mean composite interval and I=45,000. Report SC + MC/(I QF) for
 QF = 0.001, 0.01, 0.1, 1, 10, 100, 1000, and positive finite
 (MC_X − MC_Y)/(I (SC_Y − SC_X)) for DLI-best versus HNSW. Otherwise dominance or equality.
 Disclose hardware mixture, independent rebuilds and serialized maintenance. No clean
-algorithmic comparison from original cross-cluster times. Without proxy approval suppress it.
+algorithmic comparison from original cross-cluster times.
 
 A12.3 translation cites Sommerová Tables 4.8–4.9 and Plhák §5.2 only after checking
 hardware, dataset, budget and unit compatibility. Directional comparison only.
-Use tools/pg_secondary.py reductions after independent input validation and author freeze.
+Use tools/pg_secondary.py reductions after independent input validation.
 Commit extraction, admission and output hashes before peer review. Require relative
 agreement 1e-9 and identical exclusions and flags. No new inferential decisions.

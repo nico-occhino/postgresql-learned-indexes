@@ -1,6 +1,6 @@
-# Matched cleanup cost, proposed 13 December 2026 before additional timing inspection
+# Matched cleanup cost, frozen by the author on 13 December 2026
 
-Descriptive only, subject to author freeze. Keep the 20 registered sensitivity rows unchanged.
+Descriptive only. Proposed before additional timing inspection. Keep the 20 registered sensitivity rows unchanged.
 For each W2 control, independent selectivity and batch 1–20 pair original and matched runs
 on plan, query identity, search grid and admitted batch. Report missing pairs and hardware.
 Use only evaluated batches. Collapse split windows to the unique partition containing query
