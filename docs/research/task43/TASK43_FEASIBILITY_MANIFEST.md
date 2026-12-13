@@ -1073,3 +1073,12 @@ for the author: request a quota increase from MetaCentrum, or free space.
   ×1.5 = 17.7 h ≤ 22 h) and **26494424** `publication+checkpoint` (publication recorded "not applicable"; estimate
   4 h + 2.8 h; ×1.5 = 10.2 h). 8 trials per applicable point, seed 20261219 (unchanged), no VACUUM dropped (the
   variant in the 13 December note is not used). Listed in `a15-hnsw-rerun-submissions.tsv`.
+- **13 December, ~15:30 UTC — F-PG W2 control VACUUM sensitivity prepared (not submitted).** Code `bc0843b`
+  (`CONTROL_VACUUM` switch; default path unchanged), dated note `b9b7f5b`. Local rehearsal on the small F-PG fixture
+  (W2, HNSW + IVFFlat): with the switch, driver complete and a VACUUM after each batch with deletes (HNSW 5.3/5.5 s,
+  IVFFlat 0.0 s); without it, driver complete and no VACUUM record. Stage `fpg-sens-vacuum-b9b7f5b`: released runtime,
+  trainer, image and config generator hard-linked from `fpg-primary-74f4330` (hashes unchanged); only `source.tar`,
+  `source_commit.txt` and the job script are new (the control path differs from 74f4330 only by the switch). Window
+  plan `$A10/fpg-sens-vacuum-plan.json`: 33 jobs, ≈ 369 node-h estimated from the released per-batch times plus a
+  VACUUM allowance (HNSW 360 s, IVFFlat 120 s per batch), every window ≤ 22 h by the 1.5 rule. Waiting for the
+  submission go-ahead.
