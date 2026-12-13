@@ -1262,3 +1262,23 @@ byte usage shown as a dash. Both home directories passed a read-only writability
 check. Recheck the account line and EDQUOT before each group. Existing analysis
 and feasibility output stays in place. PostgreSQL independent checks take
 priority if A13 continues into January. The M-PG used-footprint study is draft only.
+
+### 13 December 2026, 22:05 UTC — M-PG used-footprint sensitivity
+
+Author froze 9c9e778 and authorized four jobs. Freeze 907061f pushed before
+submission. Stage $A10/mpg-bdiag-46e1008, inputs.sha256
+`af6048eb83d3caed299a267920f078d1e9ab5382638fa9f8d56bae702702fff0`
+verified, sealed runtime 26336463. Original build manifest pins and released
+input digest verified. plzen1 personal quota showed 5 files of 3M, dash for
+usage, 3221.225472 GB limit. Checked all five entries by direct listing
+(only one 22-byte file plus directories) and verified a stage digest copy.
+Output, receipts and submissions.tsv under plzen1 lmi-metacentrum/mpg-used-20261213.
+One elmu1 AMD node each, all three exclusions, 8 CPUs, 100 GB scratch, 4 h.
+PBS confirmed all four queued with exact memory requests. No primary submissions.
+
+| Job | Arm | Snapshot | Knob | Fraction of U | MiB |
+|---|---|---|---:|---|---:|
+| 26505456 | E1 | 26375533 | 28000 | ½ | 1999 |
+| 26505457 | DLI-best | 26375534 | 20000 | ½ | 1999 |
+| 26505459 | E1 | 26375533 | 28000 | ¼ | 1201 |
+| 26505460 | DLI-best | 26375534 | 20000 | ¼ | 1201 |
