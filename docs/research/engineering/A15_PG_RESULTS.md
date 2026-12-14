@@ -26,7 +26,9 @@ HNSW 26494424 finished in 03:53:40 with exit 0 and verified archive checksums. T
 message counts 16 scheduled slots. Its ledger contains eight proven checkpoint interruptions
 and one publication N/A marker. Only eight trials count. The earlier unvacuumed 26476064 (five trials) and
 26476065 (one trial) hit the 24-hour limit. These partial attempts are excluded.
-[Archive hashes](../EVIDENCE_INDEX.md).
+[Archive hashes](../EVIDENCE_INDEX.md). **Integrity limitation:** archives 26476060 and 26476063 have no job-time `SHA256SUMS` (the quota failure
+also stopped that write); post-hoc manifests (14 Dec) freeze their current state. Independent check requested:
+[A15_PG_CROSS_CHECK_REQUEST.md](A15_PG_CROSS_CHECK_REQUEST.md); primary recount sha256 `1a55134c…` agrees in every cell.
 
 ## 2. Checks (after the crash; after the completed batch and the next batch)
 Per trial: server recovered; census (after the crash recorded or its refusal noted; after maintenance required);
