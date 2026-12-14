@@ -1354,3 +1354,26 @@ already queued fill the 100-node cap; the replacement and new gates go first as 
   and 26505581 after the build-memory failure. A14.3 C-CLI 26508944 is the first admitted
   gate. A14.3 CLI 26508945 and A9 AG News HNSW 26508946 use shorter windows after the cuts
   of 26505570 and 26505577. All six were outstanding at the 09:17 UTC PBS check.
+
+### 14 December 2026, 10:17 UTC — IVFFlat replacements verified
+
+The original FAILED.json files give the precise build requirements. W3 ids (26505581)
+needed 2,942 MB. W4 and W5 (26505579 and 26505580) each needed 4,993 MB.
+All exceeded 2,048 MB. The earlier summary quoted the larger requirement for the group.
+With the approved 8 GB build-only setting, 26508941 (W4), 26508942 (W5) and
+26508943 (W3 ids) exited 0 and passed archive, gate and coverage verification.
+A9 COCO W2 CLI 26508653 also passed. No duplicate attempts issued.
+
+After stage and quota checks, approval-v2 released four IVFFlat windows on plzen1.
+Each requests one node for 17 h, seed 20261201, test queries [0,1000).
+
+| PBS job | Workload | Batch range (end excluded) |
+|---|---|---|
+| 26511682 | W4 | [18,20) |
+| 26511683 | W5 | [18,20) |
+| 26511684 | W4 | [16,18) |
+| 26511685 | W5 | [16,18) |
+
+The v2 ledger now has 22 verified windows and 106 outstanding. The shorter
+A9 AG News HNSW gate 26508946 was running. A14.3 CLI 26508945 and C-CLI
+26508944 were queued. The original cut attempts remain excluded.
