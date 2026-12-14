@@ -1422,3 +1422,11 @@ for 11 nodes. All request 18 h. Ranges exclude the upper bound.
 
 At 14:45:57 UTC, 48 running and 54 queued jobs accounted for 106 nodes.
 C-CLI gate 26508944 was queued. Its 37 follow-up windows remain held.
+
+### 14 December 2026 — author removes local queue limit
+
+The author withdrew the 106-node dispatch ceiling. PBS now controls concurrency.
+Use `dispatch_v5.py --queue-all` (SHA-256 `681c92710389f337a7042086372abf54a015802c9bbc16bcc9df42227149e417`)
+in groups of at most 100 jobs. Each tick reconciles scheduler state, failure markers
+and completed archives. The same approval-v2, stage, per-arm admission, placement,
+walltime and quota gates apply. Outstanding jobs still count against storage reserves.

@@ -1,16 +1,31 @@
 import json
+from argparse import Namespace
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 from collections import defaultdict
 from pg_primary_plan import make,simulate,eligible,group
-from pg_primary_dispatch import command,quota,verify,stage_check
+from pg_primary_dispatch import command,quota,verify,stage_check,node_budget
 
 class Primary(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.jobs=make()
+
+    def test_queue_all(self):
+        args=Namespace(nodes=106, reserve=0, queue_all=False)
+        self.assertEqual(node_budget(args,106),0)
+        args.queue_all=True
+        free=node_budget(args,500)
+        gates={w['id'] for w in self.jobs if w['first']}
+        held=next(w for w in self.jobs if w['first'] and w['arm']=='ccli' and w['study']=='a14.3')
+        ready=list(eligible(self.jobs,gates-{held['id']},set(),{held['id']},free))
+        self.assertGreater(len(ready),106)
+        self.assertFalse(any(w['id'] in gates or w['gate']==held['id'] for w in ready))
+        args.reserve=1
+        with self.assertRaises(ValueError):
+            node_budget(args,0)
 
     def test_tiling(self):
         slots=defaultdict(list)

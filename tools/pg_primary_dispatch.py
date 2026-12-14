@@ -186,12 +186,19 @@ def pbs_states(ids):
     return records
 
 
+def node_budget(args, occupied_nodes):
+    if args.queue_all:
+        require(not args.reserve, 'reserve requires a node limit')
+        return math.inf
+    return args.nodes - args.reserve - occupied_nodes
+
+
 def tick(args):
     jobs=json.loads(args.plan.read_text())
     require(jobs==make(),'unrecognized plan')
     byid={j['id']:j for j in jobs}
     if not args.dispatch:
-        for w in eligible(jobs,set(),set(),set(),args.nodes):
+        for w in eligible(jobs,set(),set(),set(),node_budget(args, 0)):
             print(w['id'],w['S'],w['request_h'])
         return
     require(args.approval and args.pin and digest(args.approval)==args.pin,'missing frozen dispatch pin')
@@ -226,8 +233,8 @@ def tick(args):
     # Inspect only this campaign. No elapsed-time completion or automatic retry.
     active=[e for e in events.values() if e['status'] in ('submitted','resume','stopping')]
     states={}
-    for i in range(0,len(active),30):
-        ids=[e['job'] for e in active[i:i+30]]
+    for i in range(0,len(active),100):
+        ids=[e['job'] for e in active[i:i+100]]
         states.update(pbs_states(ids))
     for e in active:
         job=e['job']
@@ -261,7 +268,7 @@ def tick(args):
             if not any(m!=k and group(byid[m])==group(byid[k]) and x['status'] in ('failed','stopping','reserved')
                        for m,x in events.items()):
                 resumes.append(byid[k])
-    free=args.nodes-args.reserve-sum(byid[k]['S'] for k in occupied)
+    free=node_budget(args, sum(byid[k]['S'] for k in occupied))
     ready=[]
     for w in [*resumes,*eligible(jobs,done,blocked,occupied,10**9)]:
         if w['study'] not in cfg['studies'] or w['S']>free: continue
@@ -295,7 +302,10 @@ def tick(args):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('plan',type=Path)
-    p.add_argument('--nodes',type=int,choices=range(1,107),default=100)  # 106 allowed: author, 14 Dec (gate windows)
+    capacity=p.add_mutually_exclusive_group()
+    capacity.add_argument('--nodes',type=int,default=100)
+    capacity.add_argument('--queue-all',action='store_true',
+                          help='Let PBS schedule eligible windows, still checking each dispatch group')
     p.add_argument('--reserve',type=int,default=0)
     p.add_argument('--group-size',type=int,default=12)
     p.add_argument('--dispatch',action='store_true')
@@ -305,7 +315,7 @@ if __name__=='__main__':
     p.add_argument('--state',type=Path)
     p.add_argument('--storage',choices=['plzen1','vestec1-elixir'],default='plzen1')
     args=p.parse_args()
-    require(args.reserve>=0 and 1<=args.group_size<=100,'capacity')
+    require(args.nodes>0 and args.reserve>=0 and 1<=args.group_size<=100,'capacity')
     if args.dispatch:
         require(args.root and args.state and args.root.is_absolute(),'missing ledger or data root')
     tick(args)
