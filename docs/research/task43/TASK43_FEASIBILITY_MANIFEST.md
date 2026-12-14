@@ -1400,3 +1400,25 @@ Batch ranges exclude the upper bound.
 
 At 13:09:33 UTC PBS accounted for all 106 outstanding jobs (42 running, 64 queued).
 The v2 ledger had 33 verified windows.
+
+### 14 December 2026, 14:45 UTC — A14.3 CLI gate passed
+
+The shorter S = 1 gate 26508945 passed archive and coverage checks. Ten A9 windows
+also passed (26508667, 26508675, 26508681, 26508683, 26508685, 26508686,
+26508691, 26508693, 26508697, 26508782). No new failure or walltime cut.
+
+After stage and quota checks, approval-v2 dispatched seven first attempts on plzen1
+for 11 nodes. All request 18 h. Ranges exclude the upper bound.
+
+| PBS job | Study and arm | Nodes | Seed | Batches | Test queries |
+|---|---|---:|---|---|---|
+| 26515882 | A9 ImageNet W2 HNSW | 1 | 20261206 | [10,19) | [0,1000) |
+| 26515883 | A9 Landmark W2 HNSW | 1 | 20261206 | [10,19) | [0,1000) |
+| 26515884 | A9 Llama W2 HNSW, descriptive | 1 | 20261206 | [10,19) | [0,1000) |
+| 26515885 | A14.3 W1 CLI | 2 | 20261201 | [1,21) | [0,125) |
+| 26515886 | A14.3 W1 CLI | 2 | 20261201 | [1,21) | [125,250) |
+| 26515887 | A14.3 W1 CLI | 2 | 20261201 | [1,21) | [250,375) |
+| 26515888 | A14.3 W1 CLI | 2 | 20261201 | [1,21) | [375,500) |
+
+At 14:45:57 UTC, 48 running and 54 queued jobs accounted for 106 nodes.
+C-CLI gate 26508944 was queued. Its 37 follow-up windows remain held.

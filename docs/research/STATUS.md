@@ -8,19 +8,25 @@ Newest checkpoint first; every section below the first is dated history. The doc
 
 [Primary freeze](task43/primary/FREEZE_2026-12-13.md) `84563d1` and
 [amendment](task43/primary/AMENDMENT_2026-12-14.md) `fb7d604` use sealed build 26336463.
-Approval-v2 allows 106 nodes. At 09:17 UTC PBS showed 10 running and 96 queued.
+At 14:45:57 UTC, **44 of 650 windows passed verification**. PBS listed 48 running
+jobs and 54 queued. Four queued jobs request two nodes each, so all 106 nodes
+allowed by approval-v2 are accounted for. The table counts windows, excluding
+superseded attempts.
 
-| Ledger through 09:15 UTC | Submitted attempts | Passed | Failed | Walltime cuts | Outstanding |
+| Study | Planned | Verified | Running | Queued | Unsubmitted |
 |---|---:|---:|---:|---:|---:|
-| A14.3 | 4 | 1 | 0 | 1 | 2 |
-| A9 | 105 | 5 | 0 | 1 | 99 |
-| W3 | 6 | 4 | 1 | 0 | 1 |
-| W4 | 7 | 4 | 1 | 0 | 2 |
-| W5 | 7 | 4 | 1 | 0 | 2 |
-| Total | 129 | 18 | 3 | 2 | 106 |
+| A14.3 | 71 | 2 | 0 | 5 | 64 |
+| A9 | 368 | 27 | 46 | 45 | 250 |
+| W3 | 149 | 5 | 0 | 0 | 144 |
+| W4 | 31 | 5 | 1 | 2 | 23 |
+| W5 | 31 | 5 | 1 | 2 | 23 |
+| Total | 650 | 44 | 48 | 54 | 504 |
 
-The 129 attempts include three IVFFlat replacements and two superseded cuts.
-Of 650 windows in v2, 124 have passed or are outstanding. [Evidence and pins](EVIDENCE_INDEX.md).
+All three IVFFlat replacements passed with 8 GB during construction. The shorter
+A9 HNSW and A14.3 CLI gates also passed. The [manifest](task43/TASK43_FEASIBILITY_MANIFEST.md)
+retains the three failed builds and two walltime cuts. Of 504 unsubmitted windows,
+37 depend on queued A14.3 C-CLI gate 26508944. The other 467 await capacity.
+[Evidence and pins](EVIDENCE_INDEX.md).
 
 - [A15-PG](engineering/A15_PG_RESULTS.md) completed every arm. HNSW 26494423 and 26494424 ended in PASS. Independent recount agreed on 14 December across all 24 applicable cells.
 - F-PG matched cleanup (26505586) and A12-PG (26503971) finished analysis. M-PG used-footprint evaluations (26505456, 26505457, 26505459, 26505460) finished. All three await independent agreement.
