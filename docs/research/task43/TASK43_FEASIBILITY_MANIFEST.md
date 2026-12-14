@@ -1333,3 +1333,15 @@ AMD EPYC 9554); A15-PG HNSW 26494423 **PASS** (24 trials: insert 7 proven + 1 no
 analysis jobs 26503971 (A12-PG) and 26505586 (F-PG sensitivity) exit 0; M-PG sensitivity 26505456–60 exit 0.
 **Author decisions needed:** IVFFlat build memory (protocol amendment); resume of the two cut gates (approval
 `resume`); admitting A14.3 C-CLI (new approval version).
+
+### 14 December 2026, 09:30 UTC — amendment fb7d604, stage and approval-v2 deployed
+
+Author approved the amendment (`primary/AMENDMENT_2026-12-14.md`, commit `fb7d604`): IVFFlat build-only memory 8GB;
+measured re-plan of A9 HNSW (×2.5) and A14.3 CLI/C-CLI (×2.2); A14.3 C-CLI admitted; dispatcher replaces
+approval-named failed windows and skips superseded ids. Plan v2 `windows.json` `c3e2d822…` (650 windows, about
+7,467 node-h; v1 kept as `windows-v1.json`; every unaffected window id unchanged). Stage `$A10/pg-primary-fb7d604`
+(inputs pin `afe3474a…`; only `source.tar`, `source_commit.txt`, `windows.json` new, every other file hard-linked
+and hash-identical to `pg-primary-84563d1`). Approval `approval-v2.json` (pin `c3658e7e…`): resume of the 3 failed
+IVFFlat gates (26505579–81), superseded ids the two cut gates (26505570, 26505577). Deployed as `dispatch_v3.py` +
+new `pg_primary_plan.py` (v1 files kept read-only). First v2 ticks: nothing submitted, because the 100 windows
+already queued fill the 100-node cap; the replacement and new gates go first as nodes free.
