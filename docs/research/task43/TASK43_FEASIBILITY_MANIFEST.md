@@ -1345,3 +1345,7 @@ and hash-identical to `pg-primary-84563d1`). Approval `approval-v2.json` (pin `c
 IVFFlat gates (26505579–81), superseded ids the two cut gates (26505570, 26505577). Deployed as `dispatch_v3.py` +
 new `pg_primary_plan.py` (v1 files kept read-only). First v2 ticks: nothing submitted, because the 100 windows
 already queued fill the 100-node cap; the replacement and new gates go first as nodes free.
+- **14 December, ~09:45 UTC — node cap 106 (author).** The 100 queued windows filled the 100-node cap, holding back
+  the six gate windows that unblock IVFFlat W3–W5, A9 HNSW and A14.3 CLI/C-CLI. The author raised the dispatcher's
+  limit to 106 nodes; deployed as `dispatch_v4.py` (only the `--nodes` limit differs from v3); ticks run with
+  `--nodes 106`.

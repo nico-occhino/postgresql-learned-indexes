@@ -295,7 +295,7 @@ def tick(args):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('plan',type=Path)
-    p.add_argument('--nodes',type=int,choices=range(1,101),default=100)
+    p.add_argument('--nodes',type=int,choices=range(1,107),default=100)  # 106 allowed: author, 14 Dec (gate windows)
     p.add_argument('--reserve',type=int,default=0)
     p.add_argument('--group-size',type=int,default=12)
     p.add_argument('--dispatch',action='store_true')
