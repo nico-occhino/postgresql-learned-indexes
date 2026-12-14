@@ -1377,3 +1377,26 @@ Each requests one node for 17 h, seed 20261201, test queries [0,1000).
 The v2 ledger now has 22 verified windows and 106 outstanding. The shorter
 A9 AG News HNSW gate 26508946 was running. A14.3 CLI 26508945 and C-CLI
 26508944 were queued. The original cut attempts remain excluded.
+
+### 14 December 2026, 13:09 UTC — A9 HNSW gate passed
+
+The AG News W1 HNSW replacement 26508946 passed in 01:14:48. Ten further A9 windows
+passed verification (26508651, 26508657, 26508659, 26508661, 26508664, 26508665,
+26508669, 26508671, 26508677, 26508687). No new failure or walltime cut.
+
+Approval-v2 dispatched the following W2 HNSW windows after stage and quota checks.
+Each uses one node for up to 18 h on plzen1, seed 20261206, test queries [0,1000).
+Batch ranges exclude the upper bound.
+
+| Dataset | [0,10) | [10,19) |
+|---|---|---|
+| AG News | 26514028 | 26514035 |
+| ArXiv | 26514029 | 26514036 |
+| COCO | 26514030 | 26514037 |
+| DreaMS | 26514031 | 26514038 |
+| ImageNet | 26514032 | — |
+| Landmark | 26514033 | — |
+| Llama | 26514034 | — |
+
+At 13:09:33 UTC PBS accounted for all 106 outstanding jobs (42 running, 64 queued).
+The v2 ledger had 33 verified windows.
