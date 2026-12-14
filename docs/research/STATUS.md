@@ -22,7 +22,7 @@ Approval-v2 allows 106 nodes. At 09:17 UTC PBS showed 10 running and 96 queued.
 The 129 attempts include three IVFFlat replacements and two superseded cuts.
 Of 650 windows in v2, 124 have passed or are outstanding. [Evidence and pins](EVIDENCE_INDEX.md).
 
-- [A15-PG](engineering/A15_PG_RESULTS.md) completed every arm. HNSW 26494423 and 26494424 ended in PASS. Independent check pending.
+- [A15-PG](engineering/A15_PG_RESULTS.md) completed every arm. HNSW 26494423 and 26494424 ended in PASS. Independent recount agreed on 14 December across all 24 applicable cells.
 - F-PG matched cleanup (26505586) and A12-PG (26503971) finished analysis. M-PG used-footprint evaluations (26505456, 26505457, 26505459, 26505460) finished. All three await independent agreement.
 - No open execution decision. PostgreSQL takes priority if independent checks overlap in January.
 

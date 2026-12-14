@@ -2,7 +2,7 @@
 
 Frozen 11 December ([protocol and amendments](../architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md)).
 Sealed 26336463, W2 at 1M, base 18, interrupted batch 19 and follow-up 20.
-**Ready for independent check.** All 160 learned-arm and 32 HNSW attempts passed recovery checks. The final column counts only proven interruptions.
+**Independent recount agreed on 14 December 2026.** All 160 learned-arm and 32 HNSW attempts passed recovery checks. The final column counts only proven interruptions.
 The first job in each learned pair covers insert, delete and VACUUM, the second publication and checkpoint.
 
 | Arm | Seed | Jobs | Passed attempts | Proven mid-statement by point in the above order |
@@ -27,8 +27,30 @@ message counts 16 scheduled slots. Its ledger contains eight proven checkpoint i
 and one publication N/A marker. Only eight trials count. The earlier unvacuumed 26476064 (five trials) and
 26476065 (one trial) hit the 24-hour limit. These partial attempts are excluded.
 [Archive hashes](../EVIDENCE_INDEX.md). **Integrity limitation:** archives 26476060 and 26476063 have no job-time `SHA256SUMS` (the quota failure
-also stopped that write); post-hoc manifests (14 Dec) freeze their current state. Independent check requested:
-[A15_PG_CROSS_CHECK_REQUEST.md](A15_PG_CROSS_CHECK_REQUEST.md); primary recount sha256 `1a55134c…` agrees in every cell.
+also stopped that write); post-hoc manifests (14 Dec) freeze their current state. The [independent recount](A15_PG_CROSS_CHECK_REQUEST.md#agreement-14-december-2026)
+matched every class count across 24 applicable cells. Of 192 attempts, 172 proved interruption,
+one completed before the kill, six lacked proof and 13 never reached the target.
+
+### Classification rule clarified on 14 December 2026
+
+The watcher sets `mid_statement` when it sees the target statement still running before
+it issues the kill. The statement can finish in between. Publication hooks also set this
+flag at a chosen point between statements in the publication transaction. The flag alone
+cannot establish when the kill landed.
+
+Apply the [driver](../../../native/dli/experiments/a15pg.py) rules in order.
+
+1. No kill means **not reached**. For a killed checkpoint, more starts than completions
+   proves interruption. Otherwise the checkpoint kill is **killed, not proven**.
+2. For other kills, **a committed xid takes precedence over WAL written** and gives
+   **kill after completion**. An aborted, never-durable or future xid gives **mid-statement proven**.
+3. Only if the xid checks are inconclusive does `mid_statement = true` together with
+   positive `wal_bytes_in_statement` give **mid-statement proven**. Otherwise record **killed, not proven**.
+
+The independent evidence derivation reproduced 191 of 192 classifications using the shorter
+rule in the original request. In E1 insert trial 7 (26476056), the watcher saw the insert
+running and recorded 30,369,960 WAL bytes, but xid 1202 committed. The recorded class
+**kill after completion** stands. This clarification changes no code, counts or decisions.
 
 ## 2. Checks (after the crash; after the completed batch and the next batch)
 Per trial: server recovered; census (after the crash recorded or its refusal noted; after maintenance required);

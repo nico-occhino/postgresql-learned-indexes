@@ -54,7 +54,7 @@ keep their protocol text; where a status line there is older than this table, th
 | A14.3 distributed CLI | CLI and C-CLI in execution | [Independent agreement](a14_independent/README.md) | PostgreSQL pending |
 | W2 cleanup | W2 HNSW and IVFFlat omitted batch VACUUM | — | [Matched cleanup awaits agreement](task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md) |
 | Memory caps | E1 and DLI-best caps include leaked and reusable pages | — | [Effective budgets differ](task43/mpg/MPG_PAGE_LEAK_LIMITATION_2026-12-13.md) |
-| A15 crash injection | Complete at 1M. All 160 learned-arm and 32 HNSW attempts passed recovery checks. C-CLI never reached publication. ([A15-PG](engineering/A15_PG_RESULTS.md); E) | DLI-best 8/8, CLI 32/32, C-CLI 32/32 (E) | Qdrant released. PostgreSQL ready for independent check. |
+| A15 crash injection | Complete at 1M. All 160 learned-arm and 32 HNSW attempts passed recovery checks. C-CLI never reached publication. ([A15-PG](engineering/A15_PG_RESULTS.md); E) | DLI-best 8/8, CLI 32/32, C-CLI 32/32 (E) | Qdrant released. PostgreSQL independent recount agreed across all 24 applicable cells. |
 | A16 snapshots and shard transfer | A16-PG at 1M: 10/10 passed (replicas, PITR); logical dump loses learned state ([A16-PG](engineering/A16_PG_RESULTS.md); E) | 8/8 after two defects fixed (E) | both complete (different mechanisms) |
 | A13 100M | — | — | pending (data verified, jobs queued) |
 | Q10/Q11 shared scale designs | superseded by M-PG and D-PG | superseded by A10.2 and A10.3 | drafts, not run as written |

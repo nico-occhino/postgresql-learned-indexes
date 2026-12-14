@@ -65,7 +65,7 @@ to `docs/research/`.
 | Cross-check for all three | [cross-check request](task43/TASK43_CROSS_CHECK_REQUEST.md) | two-analyzer rule | agreed (all three) |
 
 | **A16-PG** (physical replication and restore at 1M): replicas under `wal_consistency_checking` replay batches 0–20 with 0 inconsistencies, identical answers and pages; PITR exact; a logical dump loses the learned state (CLI index not restored) | [A16-PG results](engineering/A16_PG_RESULTS.md) | [A15-PG/A16-PG protocol](architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md) (frozen 11 Dec) | E (10/10 jobs) |
-| **A15-PG** at 1M completed all arms. C-CLI never reached publication. | [Trial ledger summary](engineering/A15_PG_RESULTS.md) | [Protocol](architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md) | E, ready for independent check |
+| **A15-PG** at 1M completed all arms. C-CLI never reached publication. | [Trial ledger summary](engineering/A15_PG_RESULTS.md) | [Protocol](architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md) | E, [independent recount agreed](engineering/A15_PG_CROSS_CHECK_REQUEST.md#agreement-14-december-2026) |
 
 ## 6. Independent checks of Qdrant results (this repository as second analyzer)
 
