@@ -1319,3 +1319,17 @@ about 6,224 node-h); dispatcher `dispatch_v2.py` (= `tools/pg_primary_dispatch.p
 dispatcher's own manifest log live in the dispatch directory; outputs on plzen1
 `lmi-metacentrum/pg-primary-20261214/`. At 22:35 UTC: 23 windows submitted (26505570–81, 26505591–601), every
 reservation with a PBS receipt, none ambiguous. Codex stopped at its usage limit; Claude continues the same ticks.
+
+### 14 December 2026, 08:50 UTC — gate windows processed; 100 primary windows submitted
+
+Overnight no tick ran (the monitoring session restarted), so the 23 gate windows were processed at 08:49 UTC by
+`dispatch_v2.py` (approval-v1 unchanged). **18 passed** verification. **3 failed, all IVFFlat** (w3 ids, w4, w5;
+26505579–81): `ProgramLimitExceeded('memory required is 4993 MB, maintenance_work_mem is 2048 MB')` at CREATE INDEX
+of the 10,000-list index at 1M, before any query; the frozen 2 GiB build-only setting came from the small synthetic
+rehearsal. **2 cut at walltime** (−29): A14.3 CLI S=1 gate 26505570 (4 h) and A9 AG News HNSW gate 26505577 (3 h).
+The dispatcher blocks those arms; nothing was resubmitted. Then 8 ticks submitted **100 windows** (A9 98, W4 1,
+W5 1) up to the 100-node limit, outputs on plzen1. Also: C-CLI feasibility gate 26500727 **verified PASS** (adan,
+AMD EPYC 9554); A15-PG HNSW 26494423 **PASS** (24 trials: insert 7 proven + 1 not proven, delete 8, VACUUM 8);
+analysis jobs 26503971 (A12-PG) and 26505586 (F-PG sensitivity) exit 0; M-PG sensitivity 26505456–60 exit 0.
+**Author decisions needed:** IVFFlat build memory (protocol amendment); resume of the two cut gates (approval
+`resume`); admitting A14.3 C-CLI (new approval version).
