@@ -47,7 +47,7 @@ def main(root,window,socket,out):
         if checked.plan['batches'][b]['sets'][w['panel']]['n']!=1000:
             raise ValueError('panel size')
     metric={'agnews-mxbai-1024-euclidean':'euclid','llama-128-ip':'dot'}.get(w['dataset'],'cosine')
-    cfg=dict(arm=arm,metric=metric,ivf_build_2g=arm=='ivfflat',set=w['panel'],threads=4,matched_cleanup=True,changing_panel=True,
+    cfg=dict(arm=arm,metric=metric,ivf_build_mem='8GB' if arm=='ivfflat' else None,set=w['panel'],threads=4,matched_cleanup=True,changing_panel=True,
              last_batch=hi-1,eval_batches=list(range(lo,hi)),query_start=q,query_end=r,
              ivfflat_lists=10000,grid=HNSW if arm=='hnsw' else PROBES if arm in
              ('ivfflat','slmi','slmi4') else CANDIDATES)

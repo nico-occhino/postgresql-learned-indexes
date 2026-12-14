@@ -87,8 +87,15 @@ def group(w):
     return w['study'],w['arm']
 
 
+# 14 December 2026 amendment (timing only, never results): query-time correction factors measured from the cut
+# gate windows. A14.3 CLI S=1 gate: planned 2.25 h, needed about 4.3 h (x1.9, rounded up to 2.2 and also applied to
+# C-CLI, same model). A9 HNSW gate (AG News 1024-d): planned 1.87 h, needed about 4.0 h (x2.1, rounded up to 2.5).
+# Every other group keeps factor 1, so its window ids are unchanged.
+GROUP_FACTOR = {('a14.3','cli'): 2.2, ('a14.3','ccli'): 2.2, ('a9','hnsw'): 2.5}
+
+
 def make(target=12,factor=1,fast_gate=True):
-    jobs=[j for key in streams() for j in windows(key,target,factor)]
+    jobs=[j for key in streams() for j in windows(key,target,factor*GROUP_FACTOR.get((key[0],key[5]),1))]
     groups=defaultdict(list)
     for w in jobs: groups[group(w)].append(w)
     for items in groups.values():
@@ -103,7 +110,7 @@ def make(target=12,factor=1,fast_gate=True):
             else:
                 arm=w['arm']
                 query=(BASE[arm][2] if arm in BASE else (48*3600-4200)/int(20 if w['study']=='w3' else 21))
-                setup=w['hours']-int(w['batches'].split(':')[1])*query*factor/3600
+                setup=w['hours']-int(w['batches'].split(':')[1])*query*factor*GROUP_FACTOR.get(group(w),1)/3600
             cut=lo+max(1,(hi-lo)//10)
             items.remove(w)
             jobs.remove(w)

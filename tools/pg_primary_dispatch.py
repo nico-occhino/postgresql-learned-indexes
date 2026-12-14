@@ -206,9 +206,12 @@ def tick(args):
     manifest=state/'TASK43_FEASIBILITY_MANIFEST.md'
     events={}
     attempts={}
+    superseded=set(cfg.get('superseded',[]))
     for path in state.glob('*.jsonl'):
         for line in path.read_text().splitlines():
             e=json.loads(line)
+            if e['id'] in superseded and e['id'] not in byid:
+                continue  # replaced by the approved re-plan; its events stay in the ledger as evidence
             require(e['id'] in byid and path.stem==byid[e['id']]['study'],'ledger identity')
             events[e['id']]=e
             attempts[e['id']]=e['attempt']
@@ -253,8 +256,9 @@ def tick(args):
     # Author-approved full-window replacement only, original attempt retained and excluded.
     resumes=[]
     for k,e in events.items():
-        if e['status']=='cut' and cfg.get('resume',{}).get(k)==e['job']:
-            if not any(group(byid[m])==group(byid[k]) and x['status'] in ('failed','stopping','reserved')
+        # Cut windows, and (14 Dec amendment) failed windows the author names with their failed PBS job.
+        if e['status'] in ('cut','failed') and cfg.get('resume',{}).get(k)==e['job']:
+            if not any(m!=k and group(byid[m])==group(byid[k]) and x['status'] in ('failed','stopping','reserved')
                        for m,x in events.items()):
                 resumes.append(byid[k])
     free=args.nodes-args.reserve-sum(byid[k]['S'] for k in occupied)

@@ -356,10 +356,15 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                         statement = ("CREATE INDEX control_idx ON live USING " + arm +
                                      "(embedding " + {"cosine":"halfvec_cosine_ops", "dot":"halfvec_ip_ops",
                                      "euclid":"halfvec_l2_ops"}[metric] + ")" + opts)
-                        if arm == "ivfflat" and config.get("ivf_build_2g"):
+                        if arm == "ivfflat" and (config.get("ivf_build_mem") or config.get("ivf_build_2g")):
+                            # Build-only memory for the 10,000-list IVF index (14 Dec amendment: 1M needs 4,993 MB,
+                            # so 8GB; 2GB kept for older configs). Scoped to CREATE INDEX, checked reset before queries.
+                            build_mem = config.get("ivf_build_mem", "2GB")
+                            if build_mem not in ("2GB", "8GB"):
+                                raise ValueError("unregistered IVF build memory")
                             previous = db.execute("SHOW maintenance_work_mem").fetchone()
                             with db.transaction():
-                                db.execute("SET LOCAL maintenance_work_mem='2GB'")
+                                db.execute("SET LOCAL maintenance_work_mem='" + build_mem + "'")
                                 db.execute(statement)
                             if db.execute("SHOW maintenance_work_mem").fetchone() != previous:
                                 raise ValueError("IVF build setting leaked into query phase")
