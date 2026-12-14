@@ -8,24 +8,26 @@ Newest checkpoint first; every section below the first is dated history. The doc
 
 [Primary freeze](task43/primary/FREEZE_2026-12-13.md) `84563d1` and
 [amendment](task43/primary/AMENDMENT_2026-12-14.md) `fb7d604` use sealed build 26336463.
-At 14:45:57 UTC, **44 of 650 windows passed verification**. PBS listed 48 running
-jobs and 54 queued. Four queued jobs request two nodes each, so all 106 nodes
-allowed by approval-v2 are accounted for. The table counts windows, excluding
-superseded attempts.
+At 14:59:55 UTC, **613 of 650 windows had been submitted**, including 47 verified.
+The author removed the local 106-node ceiling. PBS schedules the queue.
+The five dispatch groups added 467 distinct windows requesting 512 nodes.
+Across all active jobs, 46 nodes were running and queued jobs requested 569 nodes.
+The table counts windows and excludes superseded attempts.
 
 | Study | Planned | Verified | Running | Queued | Unsubmitted |
 |---|---:|---:|---:|---:|---:|
-| A14.3 | 71 | 2 | 0 | 5 | 64 |
-| A9 | 368 | 27 | 46 | 45 | 250 |
-| W3 | 149 | 5 | 0 | 0 | 144 |
-| W4 | 31 | 5 | 1 | 2 | 23 |
-| W5 | 31 | 5 | 1 | 2 | 23 |
-| Total | 650 | 44 | 48 | 54 | 504 |
+| A14.3 | 71 | 2 | 0 | 32 | 37 |
+| A9 | 368 | 30 | 44 | 294 | 0 |
+| W3 | 149 | 5 | 0 | 144 | 0 |
+| W4 | 31 | 5 | 1 | 25 | 0 |
+| W5 | 31 | 5 | 1 | 25 | 0 |
+| Total | 650 | 47 | 46 | 520 | 37 |
 
 All three IVFFlat replacements passed with 8 GB during construction. The shorter
 A9 HNSW and A14.3 CLI gates also passed. The [manifest](task43/TASK43_FEASIBILITY_MANIFEST.md)
-retains the three failed builds and two walltime cuts. Of 504 unsubmitted windows,
-37 depend on queued A14.3 C-CLI gate 26508944. The other 467 await capacity.
+retains the three failed builds and two walltime cuts. All 37 unsubmitted windows
+depend on queued A14.3 C-CLI gate 26508944. After it passes archive and placement
+verification, use the same approval-v2 with `dispatch_v5.py --queue-all`.
 [Evidence and pins](EVIDENCE_INDEX.md).
 
 - [A15-PG](engineering/A15_PG_RESULTS.md) completed every arm. HNSW 26494423 and 26494424 ended in PASS. Independent recount agreed on 14 December across all 24 applicable cells.

@@ -98,7 +98,8 @@ Stage hashes cover the manifest file itself. Approval hashes are the dispatcher 
 | `$A10/pg-primary-fb7d604/inputs.sha256` | `afe3474a1142c6961948b812c525ffd377c40d707f8f06417071080c925207f2` |
 | `$D/approval-v1.json` (superseded) | `c6b9fbe878ecdbf8ab47e132de77b150ac666cf1dfcc198221d0b7fe8bfb68ab` |
 | `$D/approval-v2.json` | `c3658e7e2beda21cefa258001a468d0d8c0c56ca3d0ecf35b7b06ca550725a0e` |
-| `$D/dispatch_v4.py` | `f8c62cbb706a06ff3b6f0a5b01572e5e2abff3a606d5c5f09e6fba1af9f93dde` |
+| `$D/dispatch_v4.py` (superseded) | `f8c62cbb706a06ff3b6f0a5b01572e5e2abff3a606d5c5f09e6fba1af9f93dde` |
+| `$D/dispatch_v5.py` (queue all eligible windows, `26e3dc7`) | `681c92710389f337a7042086372abf54a015802c9bbc16bcc9df42227149e417` |
 
 Read `$D/{a14.3,a9,w3,w4,w5}.jsonl` alongside `$D/TASK43_FEASIBILITY_MANIFEST.md`
 and the [campaign log](task43/TASK43_FEASIBILITY_MANIFEST.md). Count each PBS id once.
