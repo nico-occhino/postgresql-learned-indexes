@@ -107,6 +107,11 @@ bound is "not decidable (upper bound)"; attainment below 80% of eligible batches
 |  | (index-only work, descriptive) | | work | 0.860 | [0.857, 0.862] | descriptive | |
 
 ## 2. Family F-PG-B (22): R(DLI-best, HNSW), work and latency, §5.2 + A2
+
+**W2 control rows.** Only the learned arm ran VACUUM after batches with deletes.
+See the [limitation](FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md) and
+[descriptive matched-cleanup sensitivity](SENSITIVITY_AGREEMENT_REQUEST.md).
+The released estimates and decisions stand.
 | Family | X / Y | Cell | Metric | R | 95% CI | Decision | Attained |
 |---|---|---|---|---|---|---|---|
 | F-PG-B | DLI-best / HNSW | W1 ind_1 | work | 1.705 ‡ | [1.680, 1.731] | worse | 20/20 |
@@ -144,6 +149,11 @@ bound is "not decidable (upper bound)"; attainment below 80% of eligible batches
 | F-PG-B | DLI-best / HNSW | W2 ind_0.01 | latency | 0.099 ‡ | [0.099, 0.099] | not decidable (upper bound) | 20/20 |
 
 ## 3. Family F-PG-IVF (22): R(DLI-best, IVFFlat), work and latency, §5.2 + A2
+
+**W2 control rows.** Only the learned arm ran VACUUM after batches with deletes.
+See the [limitation](FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md) and
+[descriptive matched-cleanup sensitivity](SENSITIVITY_AGREEMENT_REQUEST.md).
+The released estimates and decisions stand.
 | Family | X / Y | Cell | Metric | R | 95% CI | Decision | Attained |
 |---|---|---|---|---|---|---|---|
 | F-PG-IVF | DLI-best / IVFFlat | W1 ind_1 | work | 1.038 | [1.023, 1.057] | inconclusive | 20/20 |

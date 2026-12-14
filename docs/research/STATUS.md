@@ -4,7 +4,29 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
-## Current state — 13 December 2026, 18:21 UTC
+## Current state, 14 December 2026
+
+[Primary freeze](task43/primary/FREEZE_2026-12-13.md) `84563d1` and
+[amendment](task43/primary/AMENDMENT_2026-12-14.md) `fb7d604` use sealed build 26336463.
+Approval-v2 allows 106 nodes. At 09:17 UTC PBS showed 10 running and 96 queued.
+
+| Ledger through 09:15 UTC | Submitted attempts | Passed | Failed | Walltime cuts | Outstanding |
+|---|---:|---:|---:|---:|---:|
+| A14.3 | 4 | 1 | 0 | 1 | 2 |
+| A9 | 105 | 5 | 0 | 1 | 99 |
+| W3 | 6 | 4 | 1 | 0 | 1 |
+| W4 | 7 | 4 | 1 | 0 | 2 |
+| W5 | 7 | 4 | 1 | 0 | 2 |
+| Total | 129 | 18 | 3 | 2 | 106 |
+
+The 129 attempts include three IVFFlat replacements and two superseded cuts.
+Of 650 windows in v2, 124 have passed or are outstanding. [Evidence and pins](EVIDENCE_INDEX.md).
+
+- [A15-PG](engineering/A15_PG_RESULTS.md) completed every arm. HNSW 26494423 and 26494424 ended in PASS. Independent check pending.
+- F-PG matched cleanup (26505586) and A12-PG (26503971) finished analysis. M-PG used-footprint evaluations (26505456, 26505457, 26505459, 26505460) finished. All three await independent agreement.
+- No open execution decision. PostgreSQL takes priority if independent checks overlap in January.
+
+## History — 13 December 2026, 18:21 UTC
 
 * Task 4.3 released values remain unchanged. [W2 control cleanup limitation](task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md)
   affects 20 comparisons. Descriptive sensitivity 12/33 windows complete. Full admission and peer check pending.

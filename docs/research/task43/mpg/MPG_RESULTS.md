@@ -18,18 +18,22 @@ admitted, one attempt. M-PG is descriptive: there are no decisions.
 ## 1. Builds, knobs and budgets
 | Arm | F (bytes) | Knob | Recall at knob | Budget f = 1 / ½ / ¼ (MiB) |
 |---|---:|---:|---:|---|
-| E1 | 5,684,077,882 | 28,000 | 0.9112 | 5,825 / 3,114 / 1,759 |
-| DLI-best | 6,278,718,778 | 20,000 | 0.9238 | 6,392 / 3,398 / 1,901 |
+| [E1](MPG_PAGE_LEAK_LIMITATION_2026-12-13.md) | 5,684,077,882 | 28,000 | 0.9112 | 5,825 / 3,114 / 1,759 |
+| [DLI-best](MPG_PAGE_LEAK_LIMITATION_2026-12-13.md) | 6,278,718,778 | 20,000 | 0.9238 | 6,392 / 3,398 / 1,901 |
 | HNSW | 3,723,960,728 | 30 | 0.9042 | 3,955 / 2,180 / 1,292 |
 | IVFFlat | 3,332,448,664 | 8 | 0.9395 | 3,582 / 1,993 / 1,198 |
 | CLI | 2,088,394,927 | 20,000 | 0.9150 | 2,396 / 1,400 / 902 |
 | C-CLI | 2,280,186,031 | 7,000 | 0.9270 | 2,579 / 1,491 / 948 |
 
+**Cap limitation.** Leaked and reusable pages account for 41–47% of F on the two dynamic arms.
+At nominal ¼, the budget above B covers about 0.42 of the used footprint for E1 and 0.47 for DLI-best.
+See the [page census](MPG_PAGE_LEAK_LIMITATION_2026-12-13.md). W1 HNSW and IVFFlat lack this slack.
+
 ## 2. Latency under the caps (warm pass 3; p50 and p95 per request, ms; order statistic s[⌊p·n⌋])
 | Arm | f = 1 p50 / p95 | f = ½ p50 / p95 | f = ¼ p50 / p95 | p50 at ¼ ÷ p50 at 1 (derived) |
 |---|---|---|---|---:|
-| E1 | 30.297 / 35.281 | 30.928 / 35.976 | 72.280 / 199.192 | 2.39 |
-| DLI-best | 27.465 / 31.310 | 27.512 / 31.480 | 50.715 / 108.748 | 1.85 |
+| [E1](MPG_PAGE_LEAK_LIMITATION_2026-12-13.md) | 30.297 / 35.281 | 30.928 / 35.976 | 72.280 / 199.192 | 2.39 |
+| [DLI-best](MPG_PAGE_LEAK_LIMITATION_2026-12-13.md) | 27.465 / 31.310 | 27.512 / 31.480 | 50.715 / 108.748 | 1.85 |
 | HNSW | 2.623 / 3.783 | 13.026 / 19.606 | 37.171 / 58.966 | 14.2 |
 | IVFFlat | 27.225 / 39.429 | 31.926 / 45.468 | 262.441 / 435.811 | 9.64 |
 | CLI | 77.256 / 79.826 | 828.421 / 890.613 | 1,287.817 / 1,322.183 | 16.7 |
@@ -38,7 +42,7 @@ admitted, one attempt. M-PG is descriptive: there are no decisions.
 - **Answers never change:** recall in every pass of every capped run equals the uncapped recall at the knob, and every
   run passed its consistency gate (same answers across passes, with the build and with the uncapped base run).
 - **Every cap was enforced:** each job's cgroup limit equals its budget in bytes.
-- **Reading pressure, warm pass 3 (bytes read by the server):** at f = 1 every arm reads nothing after the cold pass;
+- **Reading pressure, warm pass 3 (bytes read by the server):** interpret reads against the [effective cap](MPG_PAGE_LEAK_LIMITATION_2026-12-13.md). At f = 1 every arm reads nothing after the cold pass;
   at f = ¼, E1 6.6 GB, DLI-best 3.3 GB, HNSW 5.7 GB, IVFFlat 41.2 GB, CLI 165.7 GB and C-CLI 60.8 GB per pass of 1,000
   queries. CLI and C-CLI already read 160 GB and 49 GB per pass at f = ½: their posting chains are re-read from disk
   for every query once they no longer fit.

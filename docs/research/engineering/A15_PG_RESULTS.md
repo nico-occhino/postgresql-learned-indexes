@@ -1,8 +1,8 @@
-# A15-PG crash injection at 1M — interim execution audit, 13 December 2026
+# A15-PG crash injection at 1M — final execution record, 14 December 2026
 
 Frozen 11 December ([protocol and amendments](../architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md)).
 Sealed 26336463, W2 at 1M, base 18, interrupted batch 19 and follow-up 20.
-Trial ledgers checked on 13 December. Independent agreement and final HNSW results pending.
+**Ready for independent check.** All 160 learned-arm and 32 HNSW attempts passed recovery checks. The final column counts only proven interruptions.
 The first job in each learned pair covers insert, delete and VACUUM, the second publication and checkpoint.
 
 | Arm | Seed | Jobs | Passed attempts | Proven mid-statement by point in the above order |
@@ -11,7 +11,7 @@ The first job in each learned pair covers insert, delete and VACUUM, the second 
 | DLI-best | 20261216 | 26476058–59 | 40/40 | 7, 7, 8, 8, 8 |
 | CLI | 20261217 | 26476060–61 | 40/40 | 6, 8, 8, 8, 8 |
 | C-CLI | 20261218 | 26476062–63 | 40/40 | 7, 8, 8, 0, 8 |
-| HNSW | 20261219 | 26494423–24 | open | pending, pending, pending, N/A, 8 |
+| HNSW | 20261219 | 26494423–24 | 32/32 | 7, 8, 8, N/A, 8 |
 
 Each applicable point schedules eight attempts. E1 had one insert after completion and five
 unreached publications. DLI-best had one unproven insert and one unproven delete, CLI two
@@ -20,10 +20,13 @@ so this experiment does not demonstrate crash recovery inside C-CLI publication.
 The two quota-interrupted classifications (26476060 and 26476063) were regenerated from
 complete trial records as recorded in the manifest. The original files remain evidence.
 
+Both matched-VACUUM archives passed checksum verification and both trial logs end in PASS.
+HNSW 26494423 passed 24 checks. One insert kill lacked proof of interruption inside the statement.
 HNSW 26494424 finished in 03:53:40 with exit 0 and verified archive checksums. The terminal
 message counts 16 scheduled slots. Its ledger contains eight proven checkpoint interruptions
-and one publication N/A marker. Only eight trials count. The earlier unvacuumed 26476064–65
-are partial attempts, excluded from this rerun. Use the matched batch VACUUM amendment.
+and one publication N/A marker. Only eight trials count. The earlier unvacuumed 26476064 (five trials) and
+26476065 (one trial) hit the 24-hour limit. These partial attempts are excluded.
+[Archive hashes](../EVIDENCE_INDEX.md).
 
 ## 2. Checks (after the crash; after the completed batch and the next batch)
 Per trial: server recovered; census (after the crash recorded or its refusal noted; after maintenance required);
@@ -52,8 +55,7 @@ counts as an aborted transaction).
 
 **Checkpoint point: not hit reliably in the rehearsal.** The driver keeps issuing CHECKPOINTs while the batch runs, but
 on this machine `/tmp` is an in-memory filesystem and a checkpoint completes within the watcher's 5 ms poll; no trial
-landed inside one. Whether the point is hit at 1M (SSD scratch, gigabytes of dirty buffers per batch) is not yet
-shown; the 1M jobs report the counts exactly.
+landed inside one. At 1M all five arms reached the checkpoint point in every attempt.
 
 **Rehearsal, all arms (11–12 December 2026; same fixture; final driver delays: delete 20 ms, VACUUM 50 ms, CLI
 publication 20 ms).** Every trial passed every check. Proven mid-statement kills per kill point:

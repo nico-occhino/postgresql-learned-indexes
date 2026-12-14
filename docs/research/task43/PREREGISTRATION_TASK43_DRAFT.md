@@ -1,5 +1,7 @@
 # PostgreSQL Task 4.3 — proposed protocol
 
+14 December 2026 — See the [primary freeze](primary/FREEZE_2026-12-13.md) and [execution amendment](primary/AMENDMENT_2026-12-14.md).
+
 **Engineering amendment, 5 December 2026 (draft):** D-PG requests `select=S:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd` with `place=scatter`; this is S × 8 CPUs and S × 96 GiB, within one AMD cluster. No whole-node exclusivity or same-model condition is imposed. Each node records its own CPU model and resolves its own writable `/scratch.ssd/<user>/job_<id>` or `/scratch/local.ssd/<user>/job_<id>` directory. PostgreSQL ports derive from the PBS job number and are checked free on each node. A separate per-node stop script uses `pg_ctl` on the known data directory and waits for shutdown before the job hashes logs or removes staged binaries. This avoids self-matching process-name kills and changing files after checksumming. The author approved the per-node resource reading; the full study protocol still awaits freeze.
 
 **DRAFT — freeze package incomplete; no primary data collected under this protocol.** Author approved the study scope on 4 December 2026. Job durations below are planning ceilings, not measured estimates; the feasibility gates must price and, if needed, split windows before submission. Freeze is a separate author decision. Qdrant A10 is the shared scientific reference, not a claim that the engines have the same physical execution model.

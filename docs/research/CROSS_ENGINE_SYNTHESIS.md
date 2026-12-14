@@ -20,7 +20,7 @@ was read at commit 33140583f953eabedc52b626a0047a1a714c56a5.
 SHA-256 f19130bd42f1297c1e863d8555980df86e88293ad7fb1e5a3b4829e75b282589.
 This pins the document and its reported status, not new benchmark outcomes.
 
-## Released results, 7 December 2026 (PostgreSQL column updated 12 December 2026)
+## Released results, 7 December 2026 (PostgreSQL column updated 14 December 2026)
 
 Updated on 7 December 2026 with **released** results only (reported after their verification, from both engines);
 everything else is marked pending. Qdrant entries are copied from Qdrant's
@@ -43,16 +43,18 @@ keep their protocol text; where a status line there is older than this table, th
 | Q7 filtering, shared fixture | routed R@30 at 50K 90.31–100% ([fixture](FILTER_FIXTURE_PG_RESULTS.md)); warm timing: exact faster at every measured selectivity ([latency](Q7_WARM_FILTER_LATENCY.md)) | exploratory 300K run only | PostgreSQL released; matched Qdrant fixture run pending |
 | Q8 DLI-best vs E1, validation pilots | work ratio 0.9014 (Insert-only), 0.8815 / 0.7788 / 0.7066 (Shift MQ / IDS / OOD) ([pilot](DLI_BEST_NATIVE_PILOT_RESULTS.md)) | 0.614–0.909 over jointly attaining validation snapshots | released (validation only) |
 | CLI replication (seed 20261201 plans) | C-CLI/CLI work 0.392 (W1) … 0.610 (W2); CLI-I/CLI 0.728 (W3 ids), 0.862 (W3 mq) ([CLI replication](cli/CLI_PG_REPLICATION_RESULTS.md); [comparison](cli/CLI_PG_CROSS_ENGINE_COMPARISON.md)) | A8: CLI arms beat both DLI variants everywhere; C-CLI beats CLI in every cell (2A) | both released |
-| Final benchmark primary (Qdrant §1–§13) | not run on PostgreSQL (shared subset deferred) | DLI-best needs 7–35% less work than E1 at matched recall, 11 of 12 decisions supported (2A); 4–17× a per-batch rebuilt static LMI, 9–35× IVF, about 27× HNSW on insert-only (2A) | Qdrant released |
-| A9 cross-dataset | — | DLI-best's edge over E1 in 6 of 14 cells (2A) | Qdrant released |
+| Final benchmark primary (Qdrant §1–§13) | W3–W5 in execution | DLI-best needs 7–35% less work than E1 at matched recall, 11 of 12 decisions supported (2A); 4–17× a per-batch rebuilt static LMI, 9–35× IVF, about 27× HNSW on insert-only (2A) | Qdrant released |
+| A9 cross-dataset | In execution. AG News and Llama are descriptive HNSW only. | DLI-best's edge over E1 in 6 of 14 cells (2A) | Qdrant released |
 | A10.1 filtering / F-PG | **released 11 Dec**: DLI-best < E1 in 11/11 cells (R 0.64–0.87); HNSW leads on W1 wherever decidable; C-CLI 0.31–0.70× DLI-best ([F-PG](task43/fpg/FPG_RESULTS.md); 2A) | DLI-best keeps its edge over E1 down to 10% selectivity; HNSW leads wherever decidable (2A) | both released; directions agree |
 | A10.2 memory / M-PG | **released 9 Dec**: answers unchanged under caps; p50 at ¼ F ×1.85 DLI-best … ×16.7 CLI ([M-PG](task43/mpg/MPG_RESULTS.md); 2A) | under a cap DLI-best 125–191× its in-memory latency, HNSW 12–14× (D, cross-checked) | both released; directions agree |
 | A10.3 distribution / D-PG | **released 9/11 Dec**: work ×2.18 / ×2.55 (DLI-best, 2 / 4 shards); single-cluster latency ×1.17 / ×1.21, DLI-best 4.6–5.6× HNSW (descriptive) ([D-PG](task43/dpg/DPG_RESULTS.md); 2A + D) | sharding multiplies DLI-best's work 2.2–2.6×; 4 nodes 35% faster than 1; HNSW 6–10× faster (2A; this repository was the second analyzer) | both released; directions agree |
 | A11 production-path latency | — | HNSW 12–46× faster than every learned arm (D, 2A) | Qdrant released |
-| A12 secondaries | — | amortized break-even and footprints (2A; this repository was the second analyzer) | Qdrant released |
-| A14.1 / A14.2 / A14.4 (CLI arms) | — | A12 for CLI; memory: C-CLI degrades like DLI-best, CLI does not fit B + F at f = 1; F-CLI: C-CLI 0.24–0.51× DLI-best's work at s ≥ 0.1 (2A; this repository was the second analyzer) | Qdrant released; PostgreSQL F-PG-CLI pending |
-| A14.3 distributed CLI | — | — | pending (runs finishing) |
-| A15 crash injection | A15-PG at 1M in progress (E1, DLI-best 80/80 passed) ([A15-PG](engineering/A15_PG_RESULTS.md); E) | DLI-best 8/8, CLI 32/32, C-CLI 32/32 (E) | Qdrant released; PostgreSQL in progress |
+| A12 secondaries | Analysis complete, agreement pending. Harness proxy separate. | amortized break-even and footprints (2A; this repository was the second analyzer) | Qdrant released |
+| A14.1 / A14.2 / A14.4 (CLI arms) | — | A12 for CLI; memory: C-CLI degrades like DLI-best, CLI does not fit B + F at f = 1; F-CLI: C-CLI 0.24–0.51× DLI-best's work at s ≥ 0.1 (2A; this repository was the second analyzer) | Qdrant released; PostgreSQL F-PG-CLI released |
+| A14.3 distributed CLI | CLI and C-CLI in execution | [Independent agreement](a14_independent/README.md) | PostgreSQL pending |
+| W2 cleanup | W2 HNSW and IVFFlat omitted batch VACUUM | — | [Matched cleanup awaits agreement](task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md) |
+| Memory caps | E1 and DLI-best caps include leaked and reusable pages | — | [Effective budgets differ](task43/mpg/MPG_PAGE_LEAK_LIMITATION_2026-12-13.md) |
+| A15 crash injection | Complete at 1M. All 160 learned-arm and 32 HNSW attempts passed recovery checks. C-CLI never reached publication. ([A15-PG](engineering/A15_PG_RESULTS.md); E) | DLI-best 8/8, CLI 32/32, C-CLI 32/32 (E) | Qdrant released. PostgreSQL ready for independent check. |
 | A16 snapshots and shard transfer | A16-PG at 1M: 10/10 passed (replicas, PITR); logical dump loses learned state ([A16-PG](engineering/A16_PG_RESULTS.md); E) | 8/8 after two defects fixed (E) | both complete (different mechanisms) |
 | A13 100M | — | — | pending (data verified, jobs queued) |
 | Q10/Q11 shared scale designs | superseded by M-PG and D-PG | superseded by A10.2 and A10.3 | drafts, not run as written |
@@ -285,7 +287,7 @@ validation cohorts and stored-representation/tie-aware gold. See the pinned fina
 at Qdrant revision 34dbeffd7517c829f305c7887859a9544de7c867, SHA-256
 f55bf2117aa19538be046748ba5c8b485871b775228db153fa4bddce5350f1c6.
 Qdrant's final campaign has released its primary and A8–A12, A14.1/2/4, A15 and A16 (table above).
-There is no PostgreSQL run of the final primary and so no same-question estimate across engines. The conditional native PostgreSQL
+PostgreSQL [W3–W5 windows](task43/primary/FREEZE_2026-12-13.md) are in execution. No paired estimate is available yet. The conditional native PostgreSQL
 10.12M comparator has its own [protocol](dli_10m/PREREGISTRATION_DLI_10M_SAME_NODE.md)
 and [dated resource amendment](dli_10m/DLI_10M_SAME_NODE_AMENDMENT_2026-11-27.md).
 The [updated projection](dli_10m/DLI_10M_SAME_NODE_PROJECTION_1M.md) is 42.90 h

@@ -12,6 +12,23 @@ hashes: `native/dli/experiments/verified_r3_pilot.json` and the three `metacentr
 The JSON evidence records (and `derived/`, `recall_boundary/`, `static_*.json`) were not moved: they are
 records cited by path, and only markdown documents were reorganised.
 
+## 10–14 December 2026
+
+- [Primary campaign](task43/primary/) — [freeze](task43/primary/FREEZE_2026-12-13.md),
+  [amendment](task43/primary/AMENDMENT_2026-12-14.md), [original windows](task43/primary/windows-v1.json),
+  [current windows](task43/primary/windows.json), [chains](task43/primary/chains.tsv) and [peer interfaces](task43/peer-interfaces/).
+- [A9-PG](task43/a9pg/) — [protocol](task43/a9pg/PROTOCOL.md) and [input hashes](task43/a9pg/inputs-a9.sha256).
+- [A12-PG freeze](task43/A12_PG_FREEZE_CANDIDATE.md), [footprint supplement](task43/A12_PG_FOOTPRINT_NOTE_2026-12-13.md)
+  and [agreement request](task43/A12_PG_AGREEMENT_REQUEST.md).
+- Planning records — [feasibility](task43/PG_FEASIBILITY_2026-12-13.md), [capacity](task43/PG_CAPACITY_2026-12-13.md),
+  [audit](task43/PG_AUDIT_2026-12-13.md) and [campaign draft](task43/PG_CAMPAIGNS_DRAFT_2026-12-13.md).
+- F-PG — [W2 control limitation](task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md),
+  [matched cost](task43/fpg/FPG_MATCHED_COST_PROPOSAL_2026-12-13.md) and [sensitivity check](task43/fpg/SENSITIVITY_AGREEMENT_REQUEST.md).
+- M-PG — [page-leak limitation](task43/mpg/MPG_PAGE_LEAK_LIMITATION_2026-12-13.md),
+  [census](task43/mpg/page-census-20261213/) and [used-footprint sensitivity](task43/mpg/MPG_USED_FOOTPRINT_2026-12-13.md).
+- [Crash injection](engineering/A15_PG_RESULTS.md), [replication and restore](engineering/A16_PG_RESULTS.md),
+  [training variability](task43/TRAINING_NONDETERMINISM_2026-12-10.md) and [journal and compendium handoff](QDRANT_HANDOFF_2026-12-14.md).
+
 ## Top level
 
 `STATUS.md`, `EVIDENCE_INDEX.md`, `CROSS_ENGINE_SYNTHESIS.md` and `FREEZE_RESULTS.md` are the entry points. The other eleven

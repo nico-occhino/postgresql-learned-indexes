@@ -1349,3 +1349,8 @@ already queued fill the 100-node cap; the replacement and new gates go first as 
   the six gate windows that unblock IVFFlat W3–W5, A9 HNSW and A14.3 CLI/C-CLI. The author raised the dispatcher's
   limit to 106 nodes; deployed as `dispatch_v4.py` (only the `--nodes` limit differs from v3); ticks run with
   `--nodes 106`.
+- **14 December, approval-v2 submissions (ledger reconciliation).** IVFFlat W4, W5 and W3
+  replacements 26508941, 26508942 and 26508943 respectively replace 26505579, 26505580
+  and 26505581 after the build-memory failure. A14.3 C-CLI 26508944 is the first admitted
+  gate. A14.3 CLI 26508945 and A9 AG News HNSW 26508946 use shorter windows after the cuts
+  of 26505570 and 26505577. All six were outstanding at the 09:17 UTC PBS check.

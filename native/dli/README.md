@@ -144,4 +144,5 @@ benchmarks** ([record](../../docs/research/ENGINEERING_CRASH_WAL_TESTS_2026-12-1
 | Search during maintenance, writer contention (MVCC) | 0 visibility violations in 3,200 snapshot-checked reads with 1, 4 and 8 readers, a continuous writer and a publishing maintainer |
 | Posting/directory corruption | existing `run_wsl.sh --learned --corruption` fixtures fail closed (hierarchy, level directory, stored router, buffer anchor; CLI posting damage); not re-run tonight |
 | Logical dump/restore | DLI index rebuilt by `CREATE INDEX`, learned state lost (retraining needed); **a CLI index is not restored** (its build needs a trained model in the session) |
-| Mixed-generation fault injection, PITR, scale | not tested locally; proposed in A15-PG / A16-PG |
+| [A15-PG](../../docs/research/engineering/A15_PG_RESULTS.md), 1M cluster | Complete for all five arms. C-CLI never reached publication. Independent check pending. |
+| [A16-PG](../../docs/research/engineering/A16_PG_RESULTS.md), 1M cluster | Physical replication and PITR complete. Logical dumps lose learned state. |

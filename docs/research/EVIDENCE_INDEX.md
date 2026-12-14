@@ -1,6 +1,6 @@
 # Evidence index (PostgreSQL): what the thesis may claim, and where the evidence is
 
-**As of 12 December 2026.** One line per claim: the claim in short, the document that reports it, the protocol it was
+**As of 14 December 2026.** One line per claim: the claim in short, the document that reports it, the protocol it was
 run under, and how it was verified. Numbers are copied from the cited documents, which govern. This file mirrors
 Qdrant's `research/EVIDENCE_INDEX.md` so that the thesis has one map per engine; it adds no result. Paths are relative
 to `docs/research/`.
@@ -65,7 +65,7 @@ to `docs/research/`.
 | Cross-check for all three | [cross-check request](task43/TASK43_CROSS_CHECK_REQUEST.md) | two-analyzer rule | agreed (all three) |
 
 | **A16-PG** (physical replication and restore at 1M): replicas under `wal_consistency_checking` replay batches 0–20 with 0 inconsistencies, identical answers and pages; PITR exact; a logical dump loses the learned state (CLI index not restored) | [A16-PG results](engineering/A16_PG_RESULTS.md) | [A15-PG/A16-PG protocol](architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md) (frozen 11 Dec) | E (10/10 jobs) |
-| **A15-PG** (crash injection at 1M): every trial so far recovered with live set = heap and exhaustive answers = brute force; kills proven mid-statement at every kill point | [A15-PG results](engineering/A15_PG_RESULTS.md) | the same; execution decisions of 11 Dec | E (in progress: E1, DLI-best 80/80) |
+| **A15-PG** at 1M completed all arms. C-CLI never reached publication. | [Trial ledger summary](engineering/A15_PG_RESULTS.md) | [Protocol](architecture/A15_PG_A16_PG_PROPOSAL_2026-12-11.md) | E, ready for independent check |
 
 ## 6. Independent checks of Qdrant results (this repository as second analyzer)
 
@@ -84,3 +84,33 @@ to `docs/research/`.
 - The Task 4.3 build lacks the page-leak fix and the planner cost estimator (both on unmerged engineering branches).
 - HNSW builds are random in pgvector; split runs use independent builds (dated note in the Task 4.3 protocol).
 - Latency is compared within PostgreSQL only; no cross-engine latency ratio.
+
+## 14 December 2026 — sealed stages and dispatch
+
+Paths below use `$A10` on budejovice1 and `$D = $A10/pg-primary-dispatch-20261213`.
+Stage hashes cover the manifest file itself. Approval hashes are the dispatcher pins.
+
+| File | SHA-256 |
+|---|---|
+| `$A10/pg-feasibility-87fce45/inputs.sha256` | `f1da6b868431066074a6682be215564bfe90023e30f47f71e297078abf3afc51` |
+| `$A10/pg-static-6dddc24/inputs.sha256` | `fefaa72e89586323fcc318f23cfcebead387c516fd007808ba58fb834bb4b6ad` |
+| `$A10/pg-primary-84563d1/inputs.sha256` | `8b5b61534f9133fa5711f18c2854f2b9f3c3ac405b80cf9d38312c917d07cb6d` |
+| `$A10/pg-primary-fb7d604/inputs.sha256` | `afe3474a1142c6961948b812c525ffd377c40d707f8f06417071080c925207f2` |
+| `$D/approval-v1.json` (superseded) | `c6b9fbe878ecdbf8ab47e132de77b150ac666cf1dfcc198221d0b7fe8bfb68ab` |
+| `$D/approval-v2.json` | `c3658e7e2beda21cefa258001a468d0d8c0c56ca3d0ecf35b7b06ca550725a0e` |
+| `$D/dispatch_v4.py` | `f8c62cbb706a06ff3b6f0a5b01572e5e2abff3a606d5c5f09e6fba1af9f93dde` |
+
+Read `$D/{a14.3,a9,w3,w4,w5}.jsonl` alongside `$D/TASK43_FEASIBILITY_MANIFEST.md`
+and the [campaign log](task43/TASK43_FEASIBILITY_MANIFEST.md). Count each PBS id once.
+Output directories relative to the account home on each volume are
+`lmi-metacentrum/pg-primary-20261214` and `lmi-metacentrum/mpg-used-20261213`
+on plzen1 and `lmi-metacentrum/pg-feasibility-out-20261213` on brno2.
+
+### A15-PG HNSW rerun
+
+Both trial logs end in PASS. Both archives verified against their own SHA256SUMS.
+
+| Archive manifest | SHA-256 |
+|---|---|
+| `$A10/a15pg-hnsw-insert+delete+vacuum-26494423.pbs-m1.metacentrum.cz/SHA256SUMS` | `af6f66f67308d84d9cf4654bfd693e525ad758707c6bf244d8911239f122ef14` |
+| `$A10/a15pg-hnsw-publication+checkpoint-26494424.pbs-m1.metacentrum.cz/SHA256SUMS` | `6f9cc09828b0f5441b33b4d6cda3998c953d915349d1f5063759124a0cf0b22e` |

@@ -1,5 +1,15 @@
 # Drained-buffer page leak: re-measurement proposal — 7 December 2026
 
+## Effect on released results
+
+The [snapshot census](../task43/mpg/page-census-20261213/) distinguishes leaked pages from reusable pages.
+Search traverses neither, so the leak leaves scored work, recall and answers unchanged.
+Both categories increase the on-disk footprint relative to reachable bytes. M-PG used the
+whole stopped data directory except WAL for F, so both increased the cap above B.
+See the [arm-specific accounting](../task43/mpg/MPG_PAGE_LEAK_LIMITATION_2026-12-13.md).
+Resizing the cap leaves file layout and potential readahead effects intact.
+The measurements retain build 26336463. Merge the engineering fix after the freeze.
+
 **Status: done — PASS at 10M (9 December 2026).** The author approved the re-measurement on 8 December; the result is in
 § Result below.
 
