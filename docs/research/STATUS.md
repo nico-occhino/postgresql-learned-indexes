@@ -8,16 +8,16 @@ Newest checkpoint first; every section below the first is dated history. The doc
 
 At 15:22 UTC all 675 [v5 windows](task43/primary/windows-v5.json) had PBS receipts. The plan follows the
 [first recovery](task43/primary/RECOVERY_2026-12-15.md), the [AG News split](task43/primary/AGNEWS_RECOVERY_2026-12-15.md)
-and [six later cuts](task43/primary/CUTS_RECOVERY_2026-12-15.md). The table counts the latest attempt per window.
+and [six later cuts](task43/primary/CUTS_RECOVERY_2026-12-15.md). The table counts the latest attempt per window at 18:25 UTC.
 
 | Study | Verified | Running | Queued | Failed | Total |
 |---|---:|---:|---:|---:|---:|
-| A14.3 | 29 | 3 | 39 | 0 | 71 |
-| A9 | 357 | 17 | 3 | 1 | 378 |
+| A14.3 | 32 | 13 | 26 | 0 | 71 |
+| A9 | 363 | 11 | 3 | 1 | 378 |
 | W3 | 143 | 0 | 21 | 0 | 164 |
-| W4 | 29 | 2 | 0 | 0 | 31 |
-| W5 | 23 | 8 | 0 | 0 | 31 |
-| Total | 581 | 30 | 63 | 1 | 675 |
+| W4 | 30 | 1 | 0 | 0 | 31 |
+| W5 | 26 | 5 | 0 | 0 | 31 |
+| Total | 594 | 30 | 50 | 1 | 675 |
 
 - A14.3 C-CLI gate 26508944 passed. All 37 follow-up jobs were submitted.
   Four incomplete windows involving adan42 were resubmitted on other adan nodes.

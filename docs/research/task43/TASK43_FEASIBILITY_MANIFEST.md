@@ -2106,3 +2106,13 @@ ledgers: 26516130, 26516131, 26516133, 26516134, 26516135, 26516416. Eleven jobs
 Ledger after submission: 581 verified, 93 submitted or running, 1 failed (Llama), 675 windows. Nodes of 555 jobs are saved in
 `lmi-metacentrum/pg-primary-hosts-20261215b.json` (brno2), sha256
 `3031849f5be37ec9341628ada664023de36653875b323835702c4f8acb3131bb`.
+
+### 15 December 2026, 19:25 CET — thirteen windows verified, no new cuts
+
+Passed archive checks: 26516000, 26516491, 26516492 (A14.3); 26516242, 26516374, 26516392, 26532224, 26532225, 26532226
+(A9 DreaMS W1); 26532238 (W4) and 26532240, 26532245, 26532246 (W5). The last four are IVFFlat attempt-2 windows. Each
+evaluated batch that has an empty reply (W4 4 and 5; W5 1 to 5) has exactly one, at 1 probe. The audits verified.
+
+Ledger: 594 verified, 80 running or queued, 1 failed (Llama), 675 windows. No submission in this tick. Nodes of 568 jobs:
+`lmi-metacentrum/pg-primary-hosts-20261215c.json` (brno2), sha256
+`d5b21113583e8d5cb18389f61745b5fac64494535a305955ddc61f69417ae9d9`.
