@@ -2076,3 +2076,11 @@ before any replacement. The diagnostic remains outside primary input lists.
 - PBS no longer holds 26 of the 564 admitted jobs. Nodes of the other 538 are saved in
   `lmi-metacentrum/pg-primary-hosts-20261215.json` (brno2), sha256
   `dea8ee88ffcaa59c909c600e329979e714a32e9657cd8af6e0d2ae83f4e233c7`. Later jobs must be added before PBS drops them.
+
+### 15 December 2026, 15:15 CET — three descriptive studies released
+
+Independent agreement recorded in the Qdrant repository (`5e40c0df7`, `bfcc9a1b5`, `3f65cf367`): F-PG matched cleanup
+(14,237 values), M-PG used footprint (448) and A12-PG (14,971, after the author's `search_s` decision). Results pages were
+generated from the committed outputs. The released F-PG W2 rows against HNSW and IVFFlat keep their numbers and now
+carry a correction. Six more primary windows passed at 13:41 UTC: 26516159, 26516418, 26516421, 26516439, 26516445
+and 26516199. The [Llama diagnostic](primary/LLAMA_DIAGNOSTIC_2026-12-15.md) ended and changes no primary row.

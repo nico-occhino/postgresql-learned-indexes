@@ -21,6 +21,9 @@ records cited by path, and only markdown documents were reorganised.
   [IVFFlat amendment](task43/primary/IVFFLAT_EMPTY_2026-12-15.md),
   [empty replies by batch and probe](task43/primary/IVFFLAT_EMPTY_COUNTS_2026-12-15.csv) and [peer interfaces](task43/peer-interfaces/).
 - [A9-PG](task43/a9pg/) — [protocol](task43/a9pg/PROTOCOL.md) and [input hashes](task43/a9pg/inputs-a9.sha256).
+- Released 15 December, descriptive — [F-PG matched cleanup](task43/fpg/FPG_MATCHED_CLEANUP_RESULTS.md) (read before quoting
+  any W2 row against HNSW or IVFFlat), [M-PG used footprint](task43/mpg/MPG_USED_FOOTPRINT_RESULTS.md),
+  [A12-PG](task43/A12_PG_RESULTS.md).
 - [A12-PG freeze](task43/A12_PG_FREEZE_CANDIDATE.md), [footprint supplement](task43/A12_PG_FOOTPRINT_NOTE_2026-12-13.md)
   and [agreement request](task43/A12_PG_AGREEMENT_REQUEST.md).
 - Planning records — [feasibility](task43/PG_FEASIBILITY_2026-12-13.md), [capacity](task43/PG_CAPACITY_2026-12-13.md),
@@ -184,7 +187,8 @@ evidence and are not edited, so these documents keep their paths.
 | [FPG_HNSW_VALIDATION_DIAGNOSTIC.md](task43/fpg/FPG_HNSW_VALIDATION_DIAGNOSTIC.md) | Validation-wide HNSW coverage diagnostic | historical |
 | [FPG_INTERACTIVE_RUNTIME_26336124.md](task43/fpg/FPG_INTERACTIVE_RUNTIME_26336124.md) | Interactive combined-runtime gate — 26336124 | complete |
 | [FPG_NATIVE_E2E_2026-12-07.md](task43/fpg/FPG_NATIVE_E2E_2026-12-07.md) | F-PG local native end-to-end gate — 7 December 2026 | complete |
-| [FPG_RESULTS.md](task43/fpg/FPG_RESULTS.md) | F-PG filtering results | skeleton (no numbers before agreement) |
+| [FPG_RESULTS.md](task43/fpg/FPG_RESULTS.md) | F-PG filtering results | released 11 Dec; W2 reading corrected 15 Dec |
+| [FPG_MATCHED_CLEANUP_RESULTS.md](task43/fpg/FPG_MATCHED_CLEANUP_RESULTS.md) | F-PG W2 with matched cleanup | released 15 Dec, descriptive |
 | [FPG_REHEARSAL_VERDICT_2026-12-07.md](task43/fpg/FPG_REHEARSAL_VERDICT_2026-12-07.md) | F-PG 100K rehearsal verdict, 7 December 2026 (validation panels only) | complete |
 | [FPG_TIMING_FAILURE_26327337.md](task43/fpg/FPG_TIMING_FAILURE_26327337.md) | F-PG timing attempt 26327337 — startup failure | record (failure, resolved) |
 | [FPG_TIMING_FAILURE_26336570.md](task43/fpg/FPG_TIMING_FAILURE_26336570.md) | F-PG timing coverage stop — 6 December 2026 | record (failure, resolved) |
@@ -203,7 +207,8 @@ evidence and are not edited, so these documents keep their paths.
 | [MPG_EVAL_RECOVERY_2026-12-07.md](task43/mpg/MPG_EVAL_RECOVERY_2026-12-07.md) | M-PG evaluation startup recovery — 7 December 2026 | record (recovery, resolved) |
 | [MPG_MEMORY_BASE_B_1M_2026-12-08.md](task43/mpg/MPG_MEMORY_BASE_B_1M_2026-12-08.md) | M-PG B measured at 1M and budgets | current (supersedes the 100K B) |
 | [MPG_MEMORY_BASE_B_2026-12-07.md](task43/mpg/MPG_MEMORY_BASE_B_2026-12-07.md) | M-PG memory base B and budgets — dated note, 7 December 2026 | current: B (author approved) and budgets |
-| [MPG_RESULTS.md](task43/mpg/MPG_RESULTS.md) | M-PG memory-budget results | skeleton (no numbers before agreement) |
+| [MPG_RESULTS.md](task43/mpg/MPG_RESULTS.md) | M-PG memory-budget results | released 9 Dec |
+| [MPG_USED_FOOTPRINT_RESULTS.md](task43/mpg/MPG_USED_FOOTPRINT_RESULTS.md) | M-PG with caps on the used footprint | released 15 Dec, descriptive |
 | [MPG_MEMORY_BASE_REVIEW_2026-12-07.md](task43/mpg/MPG_MEMORY_BASE_REVIEW_2026-12-07.md) | M-PG six-arm base and feasibility review — 7 December 2026 | record (review that led to the B amendment) |
 
 ## task43/dpg/ — distributed (D-PG)
@@ -212,7 +217,7 @@ evidence and are not edited, so these documents keep their paths.
 |---|---|---|
 | [A10_POSTGRES_DISTRIBUTED_OPTIONS.md](task43/dpg/A10_POSTGRES_DISTRIBUTED_OPTIONS.md) | PostgreSQL distributed scale: options for Task 4.3 | historical (options before the design) |
 | [DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md](task43/dpg/DPG_MAIN_LOCAL_REHEARSAL_2026-12-07.md) | D-PG main: local end-to-end rehearsal of query-range parts — 7 December 2026 | complete |
-| [DPG_RESULTS.md](task43/dpg/DPG_RESULTS.md) | D-PG distributed-scale results | skeleton (no numbers before agreement) |
+| [DPG_RESULTS.md](task43/dpg/DPG_RESULTS.md) | D-PG distributed-scale results | released 9 and 11 Dec |
 | [TASK43_ACCOUNTED_SHARD_PROTOTYPE.md](task43/dpg/TASK43_ACCOUNTED_SHARD_PROTOTYPE.md) | Task 4.3 accounted shard-query prototype | complete |
 | [TASK43_BATCH_REPLAY_PROTOTYPE.md](task43/dpg/TASK43_BATCH_REPLAY_PROTOTYPE.md) | Task 4.3 quiescent shard-update prototype | complete |
 | [TASK43_PBSDSH_BOOTSTRAP.md](task43/dpg/TASK43_PBSDSH_BOOTSTRAP.md) | Task 4.3 PBS worker bootstrap — local gate | complete |

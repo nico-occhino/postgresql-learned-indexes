@@ -1,5 +1,9 @@
 # M-PG memory-budget results (PostgreSQL, 1M)
 
+> **15 December 2026.** The E1 and DLI-best caps below count pages no search can read, so their ½ and ¼ are looser than
+> the nominal fraction. See the [used-footprint results](MPG_USED_FOOTPRINT_RESULTS.md) beside those rows. Released
+> numbers are unchanged.
+
 **Status: released, 9 December 2026.** Two analyzers agree: this repository's `analyze_task43.py mpg` (output
 `MPG.json`, SHA-256 `b64713bdd93cdb1646a46d08b8c8d60c8bb46928a061b8e24301c8954269c713`, input list `mpg_inputs.json`
 `510f7f94…e3c5`) and the Qdrant side's independent `t43_independent.py` (output `475a1020…8e4a`, committed `5649bb2f7`

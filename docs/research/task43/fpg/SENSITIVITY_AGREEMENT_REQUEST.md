@@ -21,3 +21,5 @@ analysis-commitments-20261215/OUTPUT_SHA256SUMS, without result values.
 Storage aliases are account-relative and contain no usernames. Resolve BRNO to
 the brno2 account project directory, USED to the plzen1 mpg-used-20261213
 directory, and A10 to the pinned original evidence root.
+
+**Closed, 15 December 2026: agreed and released as descriptive.** [FPG_MATCHED_CLEANUP_RESULTS.md](FPG_MATCHED_CLEANUP_RESULTS.md)

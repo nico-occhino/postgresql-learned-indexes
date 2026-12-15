@@ -28,7 +28,9 @@ with twelve single-batch jobs. The table counts only the latest primary attempt 
   [batch and probe report](task43/primary/IVFFLAT_EMPTY_COUNTS_2026-12-15.csv)
   has 330 fully verified cells and 300 pending. No new performance claims.
 - [A15-PG](engineering/A15_PG_RESULTS.md) has independent agreement.
-  F-PG matched cleanup, A12-PG and M-PG used-footprint checks remain pending.
+- **Released 15 December, descriptive, two analyzers agreed:** [F-PG matched cleanup](task43/fpg/FPG_MATCHED_CLEANUP_RESULTS.md),
+  [M-PG used footprint](task43/mpg/MPG_USED_FOOTPRINT_RESULTS.md) and [A12-PG](task43/A12_PG_RESULTS.md).
+  **With equal cleanup DLI-best no longer beats IVFFlat on work on W2.** Quote the released W2 control rows only with it.
 - Analyzers for W3–W5, A9 and A14.3 are written and tested on synthetic data. Each study is analysed once, when
   all of its windows are verified ([analysis note](task43/primary/ANALYSIS_NOTE_2026-12-15.md)).
 

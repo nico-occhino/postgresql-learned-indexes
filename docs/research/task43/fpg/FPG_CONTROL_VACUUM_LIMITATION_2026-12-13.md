@@ -53,3 +53,9 @@ waited for optimisation to finish after each batch. The PostgreSQL W2 controls, 
    learned arms' cleanup), keeping the confirmatory numbers unchanged, as was done for the D-PG latency rerun.
 3. Treat the vacuumed rerun as a corrected confirmatory row. That would change a released result and needs an explicit
    protocol decision.
+
+## Outcome, 15 December 2026
+The author chose option 2. The 33 reruns agreed between both analyzers and are published as
+[FPG_MATCHED_CLEANUP_RESULTS.md](FPG_MATCHED_CLEANUP_RESULTS.md). The expected direction was right, and the effect is
+large: with cleanup IVFFlat needs about a fifth of the work, and DLI-best no longer beats it on work at any selectivity.
+Released decisions stay on record with a correction beside them.

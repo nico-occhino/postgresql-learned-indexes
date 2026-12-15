@@ -80,3 +80,9 @@ If both attain add delta {median_ns,recall,W}, omitting W if either upper.
 Differences are matched minus original. Summary keys original_, matched_, delta_
 plus W, median_ns, recall or fixed_<knob> use A12 summaries for available
 values only. Omit empty keys and bounded work. No replay or inferred write time.
+
+## 15 December — definition of service.search_s
+
+The field was named but not defined, and the two sides filled it differently. Author decision: publish both, as
+search_p50_mean_s (mean over batches of the median, the PostgreSQL value and the SC term of the proxy) and
+search_mean_s (mean over batches of the mean, 1 / qps, the Qdrant value). Committed outputs keep the old name.

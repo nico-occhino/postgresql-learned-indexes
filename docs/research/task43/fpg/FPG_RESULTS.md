@@ -1,5 +1,11 @@
 # F-PG filtering results (PostgreSQL, 1M) — RELEASED
 
+> **Correction to the reading of W2, 15 December 2026.** In these runs HNSW and IVFFlat were never vacuumed on W2, while
+> DLI-best was. With the same cleanup on both sides DLI-best needs *more* work than IVFFlat at every selectivity
+> (1.31–1.62) and is faster at only three of five. **Do not quote the W2 rows against HNSW or IVFFlat without the
+> [matched-cleanup results](FPG_MATCHED_CLEANUP_RESULTS.md).** The released numbers and decisions below are unchanged.
+> W1 and the rows among learned arms are not affected.
+
 **Status: RELEASED, 11 December 2026.** Two analyzers agree on every row: the 77 decision comparisons (10 December;
 Qdrant record `c87a79bbf`) and, after the author's dated note of 11 December, the 9 added descriptive correlated rows
 (index-only beside the 5 correlated work rows, 4 correlated latency rows): 91/91 comparisons, 4,562 values at 1e-9,
@@ -53,7 +59,7 @@ bound is "not decidable (upper bound)"; attainment below 80% of eligible batches
 |---|---|
 | F-PG-A (11): DLI-best / E1, total work, F-A rule | **supported in 11 of 11** |
 | F-PG-B (22): DLI-best / HNSW, work and latency | **worse 7** (work W1 s = 1, 0.3, 0.1, 0.03, 0.003; latency W1 0.3, 0.1), **not decidable (upper bound) 15** (all W2 rows; W1 work 0.01 and W1 latency 1, 0.03, 0.01, 0.003) |
-| F-PG-IVF (22): DLI-best / IVFFlat, work and latency | **better 13** (all 10 W2 rows; W1 latency 0.1, 0.03, 0.003), **worse 6** (W1 work 0.03, 0.01, 0.003; W1 latency 1, 0.3, 0.01), equivalent 1 (W1 work 0.3), inconclusive 2 (W1 work 1, 0.1) |
+| F-PG-IVF (22): DLI-best / IVFFlat, work and latency | **better 13** (all 10 W2 rows; W1 latency 0.1, 0.03, 0.003), **worse 6** (W1 work 0.03, 0.01, 0.003; W1 latency 1, 0.3, 0.01), equivalent 1 (W1 work 0.3), inconclusive 2 (W1 work 1, 0.1). **The ten W2 verdicts used an uncleaned control; see the correction above** |
 | F-PG-CLI (22): CLI / DLI-best and C-CLI / DLI-best, total work | **C-CLI better in 11 of 11**; CLI better 6 (s ≥ 0.1 in both workloads), equivalent 3 (W1 0.03, W2 0.03, W2 0.01), worse 2 (W1 0.01, 0.003) |
 
 ## Analysis
@@ -68,8 +74,10 @@ bound is "not decidable (upper bound)"; attainment below 80% of eligible batches
   an arm's W@0.90 is only an upper bound there (its crossing falls at the highest grid point, A2), so the small ratios
   on W2 (work 0.20–0.37, latency 0.05–0.10) must not be read as DLI-best winning. A work-only verdict against HNSW is
   never reported alone.
-- **DLI-best against IVFFlat (F-PG-IVF).** On W2 DLI-best beats IVFFlat clearly on both work (0.23–0.33) and latency
-  (0.12–0.24). On W1 the two are close on work (0.30 equivalent; 1.04–1.20, worse at 0.03 and narrower) and split on
+- **DLI-best against IVFFlat (F-PG-IVF).** On W2 the released ratios favour DLI-best on work (0.23–0.33) and latency
+  (0.12–0.24), but against an IVFFlat index that kept every deleted entry. **With matched cleanup the work result reverses**
+  (1.31–1.62) and latency splits: lower at 1, 0.1 and 0.03, higher at 0.3 and 0.01
+  ([descriptive](FPG_MATCHED_CLEANUP_RESULTS.md)). On W1 the two are close on work (0.30 equivalent; 1.04–1.20, worse at 0.03 and narrower) and split on
   latency (better at 0.1, 0.03, 0.003; worse at 1, 0.3, 0.01).
 - **CLI arms against DLI-best (F-PG-CLI).** C-CLI needs 31–70% of DLI-best's work in every cell, its advantage
   shrinking as the filter narrows (W1 0.310 at s = 1 to 0.578 at 0.003). CLI is better at s ≥ 0.1, equivalent around

@@ -20,9 +20,9 @@ differ (column "Definitions"). Pending studies are marked pending and carry no v
 | **D-PG ↔ A14.3** (distributed CLI) | CLI and C-CLI in execution | [Freeze](task43/primary/FREEZE_2026-12-13.md) | CLI S = 2 / S = 1 work 1.405 [1.384, 1.428]; C-CLI 1.523 [1.505, 1.543] (released 9 Dec) | `RESULTS_A14_3_DISTRIBUTED_CLI.md` | — |
 | **F-PG ↔ A10.1 / A14.4** (filtering, 1M W1/W2, total work at W@0.90) | DLI-best/E1 R 0.735–0.872 (W1), 0.635–0.860 (W2), supported in 11/11 cells; DLI-best/HNSW on W1 worse wherever decidable (1.43–2.69), W2 not decidable (upper bound); C-CLI/DLI-best 0.310–0.701 (better 11/11); CLI/DLI-best better at s ≥ 0.1 (0.70–0.86), worse at W1 0.01 and 0.003 | [task43/fpg/FPG_RESULTS.md](task43/fpg/FPG_RESULTS.md) (released 11 Dec; 91 comparisons agreed) | DLI-best's edge over E1 down to 10% selectivity; HNSW leads wherever decidable; F-CLI: C-CLI 0.24–0.51× DLI-best's work at s ≥ 0.1 | `RESULTS_A10_FILTERING.md`, `RESULTS_A14_4_FILTERING_CLI.md` | filter model per engine (PostgreSQL: fixed raw cap L, payload predicate, exact rerank); selectivity grids differ (PostgreSQL down to 0.003 on W1) |
 | W3–W5 and A9 | In execution | [Freeze](task43/primary/FREEZE_2026-12-13.md) | Released | [Synthesis](CROSS_ENGINE_SYNTHESIS.md) | AG News and Llama are descriptive HNSW only |
-| A12 | Analysis complete, agreement pending | [Protocol](task43/A12_PG_FREEZE_CANDIDATE.md) | Released | [Synthesis](CROSS_ENGINE_SYNTHESIS.md) | Harness proxy separate |
-| W2 cleanup | W2 HNSW and IVFFlat omitted batch VACUUM | [Limitation](task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md) | — | — | Cleanup parity unverified |
-| Memory caps | E1 and DLI-best caps include leaked and reusable pages | [Census](task43/mpg/MPG_PAGE_LEAK_LIMITATION_2026-12-13.md) | — | — | Equal nominal fractions give different effective budgets |
+| A12 | Released as descriptive, 15 Dec | [A12-PG](task43/A12_PG_RESULTS.md) | Released | [Synthesis](CROSS_ENGINE_SYNTHESIS.md) | Harness proxy separate |
+| W2 cleanup | Released W2 controls lacked batch VACUUM. Matched: DLI-best / IVFFlat work 1.31–1.62, latency 0.60–1.42; HNSW not decidable | [Matched cleanup](task43/fpg/FPG_MATCHED_CLEANUP_RESULTS.md) (descriptive) | — | — | Cross-engine cleanup parity unverified |
+| Memory caps | E1 and DLI-best caps include leaked and reusable pages. With caps on the used footprint, warm p50 rises ×1.33 / ×2.91 (E1) and ×1.23 / ×4.04 (DLI-best) at ½ / ¼ | [Used footprint](task43/mpg/MPG_USED_FOOTPRINT_RESULTS.md) (descriptive) | — | — | Equal nominal fractions give different effective budgets |
 | A15 ↔ crash recovery | Complete at 1M. All 160 learned-arm and 32 HNSW attempts passed recovery checks. C-CLI never reached publication. Independent recount agreed on 14 December across all 24 applicable cells. | [engineering/A15_PG_RESULTS.md](engineering/A15_PG_RESULTS.md) | DLI-best 8/8, CLI 32/32, C-CLI 32/32 | Qdrant A15 | different fault model (backend SIGKILL / immediate stop vs process SIGKILL) |
 | A16 ↔ replication / restore | **A16-PG at 1M: 10/10 passed** (replicas: 0 WAL inconsistencies, identical answers and pages; PITR exact; logical dump loses learned state) | [engineering/A16_PG_RESULTS.md](engineering/A16_PG_RESULTS.md) | 4/4 snapshot/restore and shard transfer | Qdrant A16 | physical WAL replication and PITR vs snapshot transfer |
 
@@ -34,8 +34,8 @@ above prevent reading the absolute numbers across engines.
 
 **13 December clarification for F-PG.** W2 HNSW and IVFFlat lacked batch VACUUM.
 The [control limitation](task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md)
-affects 20 comparisons. The descriptive sensitivity awaits agreement. Do not infer matched
-cross-engine cleanup from these rows.
+affects 20 comparisons. **15 December:** with [matched cleanup](task43/fpg/FPG_MATCHED_CLEANUP_RESULTS.md) the W2 work
+advantage of DLI-best over IVFFlat reverses. Do not infer matched cross-engine cleanup from these rows.
 
 **Reading the D-PG ↔ A10.3 row.** Splitting the 1M collection multiplies DLI-best's total work by about 2.2 (S = 2)
 and 2.6 (S = 4) in both engines, the PostgreSQL value from the agreed paired estimator, the Qdrant value derived from
