@@ -85,3 +85,43 @@ class Primary(unittest.TestCase):
             with self.assertRaises(ValueError):verify(p,self.jobs[0])
             (p/'inputs.sha256').write_text('tampered')
             with self.assertRaises(ValueError):stage_check(p,{'sha256':'bad'},p,'pg_primary.pbs')
+
+
+class Recovery(unittest.TestCase):
+    def test_exact_replacement(self):
+        from pg_recovery_20261215 import CUTS, recovery, diagnostic
+        v2 = {w['id']:w for w in make()}
+        v3 = {w['id']:w for w in recovery()}
+        self.assertEqual(len(recovery()),len(v3))
+        self.assertEqual(set(v2)-set(v3),set(CUTS))
+        for k in set(v2)&set(v3):
+            self.assertEqual(v2[k],v3[k])
+        expected = set()
+        for k in CUTS:
+            w = v2[k]
+            for b in range(*map(int,w['batches'].split(':'))):
+                expected.add((w['stream'],f'{b}:{b+1}',w['queries'],w['gate']))
+        fresh = [w for k,w in v3.items() if k not in v2]
+        self.assertEqual(len(fresh),12)
+        self.assertEqual({(w['stream'],w['batches'],w['queries'],w['gate']) for w in fresh},expected)
+        for w in fresh+diagnostic():
+            self.assertLessEqual(w['hours'],12)
+            self.assertLessEqual(w['request_h'],22)
+            self.assertGreaterEqual(w['request_h'],1.5*w['hours'])
+            self.assertIn('WINDOW='+w['id'],','.join(command(w,Path('/s'),Path('/o'),Path('/r'),1)))
+        diag, = diagnostic()
+        self.assertNotIn(diag['id'],v3)
+        self.assertEqual((diag['dataset'],diag['batches'],diag['queries']),('llama-128-ip','17:18','805:806'))
+
+    def test_named_pair(self):
+        from pg_recovery_20261215 import DROPS, recovery
+        from pg_primary_dispatch import named_retries
+        jobs = {w['id']:w for w in recovery()}
+        events = {k:dict(status='failed',job=v) for k,v in DROPS.items()}
+        self.assertEqual(len(named_retries(events,jobs,DROPS)),2)
+        k = next(iter(events))
+        events[k]['job']='unexpected'
+        self.assertEqual(named_retries(events,jobs,DROPS),[])
+        for state in ('reserved','cut','stopping'):
+            events[k]['status']=state
+            self.assertEqual(named_retries(events,jobs,DROPS),[])

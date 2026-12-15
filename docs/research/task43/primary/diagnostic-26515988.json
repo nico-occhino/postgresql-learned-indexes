@@ -1,0 +1,22 @@
+[
+ {
+  "S": 1,
+  "arm": "hnsw",
+  "batches": "17:18",
+  "chain_h": 2,
+  "dataset": "llama-128-ip",
+  "first": true,
+  "gate": "diagnostic-26515988-llama-b17-q805",
+  "hours": 2,
+  "id": "diagnostic-26515988-llama-b17-q805",
+  "panel": "test",
+  "priority": 2,
+  "queries": "805:806",
+  "replay_node_h": 1.5,
+  "request_h": 3,
+  "seed": 20261206,
+  "stream": "a9-llama-128-ip-W1-20261206-test-hnsw-1",
+  "study": "a9",
+  "workload": "W1"
+ }
+]

@@ -51,6 +51,8 @@ def main(root,window,socket,out):
              last_batch=hi-1,eval_batches=list(range(lo,hi)),query_start=q,query_end=r,
              ivfflat_lists=10000,grid=HNSW if arm=='hnsw' else PROBES if arm in
              ('ivfflat','slmi','slmi4') else CANDIDATES)
+    if window == 'diagnostic-26515988-llama-b17-q805':
+        cfg['diagnostic_ip'] = True
     run(cfg,checked,vectors,socket,out)
 
 

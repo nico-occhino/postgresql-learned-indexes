@@ -408,7 +408,22 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                     q = literal(vector)
                     base = {"arm": arm, "S": S, "batch": b, "set": set_name, "query": qi}
                     oracle = global_oracle(conns, q, dim * 2.0 ** -24, metric)
-                    agree = oracles_agree(oracle, independent(vector))
+                    reference = independent(vector)
+                    agree = oracles_agree(oracle, reference)
+                    if config.get("diagnostic_ip"):
+                        if (arm, metric, dim, b, qi, S) != ("hnsw", "dot", 128, 17, 805, 1):
+                            raise ValueError("unexpected diagnostic scope")
+                        ids = sorted(set(reference[1]) | set(oracle["ties"]))
+                        rows = conns[0].execute(
+                            "SELECT id, embedding <#> %s::halfvec FROM live WHERE id = ANY(%s) ORDER BY id",
+                            (q, ids)).fetchall()
+                        q64 = np.asarray(vector, np.float32).astype(np.float16).astype(np.float64)
+                        scores = -(independent.rows @ q64)
+                        oracle["diagnostic"] = dict(
+                            independent_gold=reference[0], independent_ties=reference[1],
+                            epsilon=dim * 2.0 ** -24, postgres=rows,
+                            float64=[(i, float(scores[np.searchsorted(independent.ids, i)])) for i in ids])
+
                     write(logs["oracle"], {**base, "gold": oracle["gold"], "ties": oracle["ties"],
                                            "d30": oracle["d30"], "independent_agrees": agree,
                                            "shards": oracle["shards"]})

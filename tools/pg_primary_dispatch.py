@@ -193,9 +193,22 @@ def node_budget(args, occupied_nodes):
     return args.nodes - args.reserve - occupied_nodes
 
 
+def named_retries(events, byid, authorized):
+    # Multiple infrastructure failures can share a group. An unnamed failure,
+    # an uncertain receipt or an in-progress stop still blocks the entire group.
+    candidates = {k for k,e in events.items() if e['status'] in ('cut','failed')
+                  and authorized.get(k)==e['job']}
+    held = {group(byid[k]) for k,e in events.items() if k not in candidates
+            and e['status'] in ('cut','failed','stopping','reserved')}
+    return [byid[k] for k in sorted(candidates) if group(byid[k]) not in held]
+
+
 def tick(args):
     jobs=json.loads(args.plan.read_text())
-    require(jobs==make(),'unrecognized plan')
+    from pg_recovery_20261215 import recovery, diagnostic, CUTS
+    is_diag = jobs == diagnostic()
+    is_recovery = jobs == recovery()
+    require(is_diag or is_recovery or jobs==make(),'unrecognized plan')
     byid={j['id']:j for j in jobs}
     if not args.dispatch:
         for w in eligible(jobs,set(),set(),set(),node_budget(args, 0)):
@@ -208,20 +221,31 @@ def tick(args):
     out=home/'lmi-metacentrum'/'pg-primary-20261214'
     state=args.state.resolve()
     require(state.is_dir() and state.is_relative_to(args.root.resolve()),'use one persistent campaign ledger')
+    require(is_diag == (state.name=='diagnostic-26515988'), 'diagnostic ledger isolation')
+    if is_diag:
+        out=out.parent/'pg-diagnostic-26515988'
     lock=(state/'dispatch.lock').open('a')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     manifest=state/'TASK43_FEASIBILITY_MANIFEST.md'
     events={}
     attempts={}
     superseded=set(cfg.get('superseded',[]))
+    replaced={}
     for path in state.glob('*.jsonl'):
         for line in path.read_text().splitlines():
             e=json.loads(line)
             if e['id'] in superseded and e['id'] not in byid:
+                if e['id'] in CUTS:
+                    replaced[e['id']]=e
                 continue  # replaced by the approved re-plan; its events stay in the ledger as evidence
             require(e['id'] in byid and path.stem==byid[e['id']]['study'],'ledger identity')
             events[e['id']]=e
             attempts[e['id']]=e['attempt']
+    if is_recovery:
+        for k,job in CUTS.items():
+            e=replaced.get(k,{})
+            require(e.get('status')=='cut' and e.get('job')==job+'.pbs-m1.metacentrum.cz',
+                    'recovery requires the recorded walltime cut')
     def record(w,status,job,attempt,dest,detail=''):
         now=dt.datetime.now(dt.timezone.utc).isoformat()
         e=dict(id=w['id'],status=status,job=job,attempt=attempt,out=str(dest),detail=detail,time=now)
@@ -261,13 +285,7 @@ def tick(args):
     occupied={k for k,e in events.items() if e['status'] in ('submitted','resume','stopping','reserved')}
     blocked={group(byid[k]) for k,e in events.items() if e['status'] in ('failed','stopping','reserved','cut')}
     # Author-approved full-window replacement only, original attempt retained and excluded.
-    resumes=[]
-    for k,e in events.items():
-        # Cut windows, and (14 Dec amendment) failed windows the author names with their failed PBS job.
-        if e['status'] in ('cut','failed') and cfg.get('resume',{}).get(k)==e['job']:
-            if not any(m!=k and group(byid[m])==group(byid[k]) and x['status'] in ('failed','stopping','reserved')
-                       for m,x in events.items()):
-                resumes.append(byid[k])
+    resumes=named_retries(events,byid,cfg.get('resume',{}))
     free=node_budget(args, sum(byid[k]['S'] for k in occupied))
     ready=[]
     for w in [*resumes,*eligible(jobs,done,blocked,occupied,10**9)]:
