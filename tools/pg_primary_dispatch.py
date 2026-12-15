@@ -250,7 +250,7 @@ def tick(args):
         for line in path.read_text().splitlines():
             e=json.loads(line)
             if e['id'] in superseded and e['id'] not in byid:
-                if e['id'] in CUTS:
+                if e['id'] in CUTS or (is_agnews and e['id']==ORIGINAL):
                     replaced[e['id']]=e
                 continue  # replaced by the approved re-plan; its events stay in the ledger as evidence
             require(e['id'] in byid and path.stem==byid[e['id']]['study'],'ledger identity')
