@@ -8,7 +8,15 @@ from math import ceil
 from pathlib import Path
 from pg_recovery_20261215_agnews import make as agnews
 
-CUTS = {}
+# W3 S-LMI: one size for all five, from the slowest job (rebuild extrapolated to batch 19, last batch rounded up).
+CUTS = {
+    'w3-anchor-W3-20261201-ids-slmi-1-b16-20-q0-1000': ('26516130', 6.2, 3.9),
+    'w3-anchor-W3-20261201-mq-slmi-1-b16-20-q0-1000': ('26516131', 6.2, 3.9),
+    'w3-anchor-W3-20261205-ids-slmi-1-b16-20-q0-1000': ('26516133', 6.2, 3.9),
+    'w3-anchor-W3-20261205-mq-slmi-1-b16-20-q0-1000': ('26516134', 6.2, 3.9),
+    'w3-anchor-W3-20261205-ood-slmi-1-b16-20-q0-1000': ('26516135', 6.2, 3.9),
+    'a9-dreams-W1-20261206-test-cli-1-b18-20-q0-1000': ('26516416', 0.7, 8.0),
+}
 
 
 def split(w, rebuild, per_batch):

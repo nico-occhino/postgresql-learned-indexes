@@ -2084,3 +2084,9 @@ Independent agreement recorded in the Qdrant repository (`5e40c0df7`, `bfcc9a1b5
 generated from the committed outputs. The released F-PG W2 rows against HNSW and IVFFlat keep their numbers and now
 carry a correction. Six more primary windows passed at 13:41 UTC: 26516159, 26516418, 26516421, 26516439, 26516445
 and 26516199. The [Llama diagnostic](primary/LLAMA_DIAGNOSTIC_2026-12-15.md) ended and changes no primary row.
+
+### 15 December 2026, 16:20 CET — six walltime cuts confirmed
+
+[Recovery note](primary/CUTS_RECOVERY_2026-12-15.md) and `windows-v5.json` `a5633442…` (675 windows). Cuts recorded in the
+ledgers: 26516130, 26516131, 26516133, 26516134, 26516135, 26516416. Eleven jobs passed archive checks in the same tick:
+26515996, 26515997, 26515998, 26515999, 26516337, 26516114, 26516136, 26516316, 26516349, 26516132 and 26516196.
