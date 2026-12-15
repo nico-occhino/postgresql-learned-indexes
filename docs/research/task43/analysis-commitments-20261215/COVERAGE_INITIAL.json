@@ -1,0 +1,5927 @@
+{
+ "note": "Ledger snapshot before the 12:10 UTC verification. Status only. Every unverified window is named.",
+ "windows": [
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q0-9",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508944.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-1-b1-21-q0-12",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508945.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-hnsw-1-b0-21-q0-100",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26505571.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-hnsw-1-b0-21-q0-100",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26505572.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-slmi4-1-b0-5-q0-100",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26505573.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-slmi-1-b0-5-q0-100",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26505574.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-slmi-1-b0-5-q0-100",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26505575.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-agnews-mxbai-1024-euclidean-W1-20261206-test-hnsw-1-b0-10-q0-100",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "agnews-mxbai-1024-euclidean",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26508946.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-cli-1-b0-3-q0-100",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26505576.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-ccli-1-b0-3-q0-100",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26505578.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b0-2-q0-100",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26508941.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b0-2-q0-100",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26508942.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-ivfflat-1-b0-2-q0-100",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26508943.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-slmi-1-b0-4-q0-100",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26505591.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-e1-1-b0-6-q0-100",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26505592.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-e1-1-b0-6-q0-100",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26505593.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-e1-1-b0-6-q0-100",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26505594.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-e1-1-b0-6-q0-100",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26505595.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-dli_best-1-b0-5-q0-100",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26505596.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-dli_best-1-b0-5-q0-100",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26505597.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-dli_best-1-b0-5-q0-100",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26505598.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-dli_best-1-b0-5-q0-100",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26505599.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-hnsw-1-b0-20-q0-100",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26505600.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-hnsw-2-b1-21-q0-50",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26505601.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-cli-1-b15-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508650.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-cli-1-b15-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508651.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-cli-1-b15-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508652.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-cli-1-b15-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508653.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-cli-1-b15-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508655.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-cli-1-b15-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508656.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-cli-1-b15-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508657.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-cli-1-b15-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508658.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-cli-1-b15-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508659.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-slmi4-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508660.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-slmi4-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508661.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-slmi4-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508664.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-slmi4-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508665.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-slmi4-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508666.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-slmi4-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508667.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-slmi4-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508668.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-slmi4-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508669.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-slmi4-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508670.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-slmi4-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508671.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q133-200",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532170.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q266-333",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532173.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q333-400",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532174.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q466-533",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532175.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q533-600",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532176.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q66-133",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532177.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q666-733",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532178.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q733-800",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532179.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q866-933",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532180.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q933-1000",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532181.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q181-272",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532182.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q272-363",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532183.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q363-454",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532184.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q454-545",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532185.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q545-636",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532186.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q636-727",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532187.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q727-818",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532188.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q818-909",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532189.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q90-181",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532190.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q909-1000",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532191.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q0-90",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532192.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q0-66",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532193.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q200-266",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532194.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q400-466",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532195.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q600-666",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532196.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q800-866",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532197.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-slmi-1-b5-10-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26508672.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-slmi-1-b5-10-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26508673.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-cli-1-b12-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508674.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-cli-1-b12-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508675.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-cli-1-b12-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508676.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-cli-1-b12-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508677.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-cli-1-b12-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508679.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-cli-1-b12-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508680.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-cli-1-b12-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508681.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-cli-1-b12-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508682.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-cli-1-b12-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508683.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-agnews-mxbai-1024-euclidean-W2-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "agnews-mxbai-1024-euclidean",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26514028.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26514029.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26514030.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26514031.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26514032.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26514033.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-llama-128-ip-W2-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "llama-128-ip",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26514034.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-slmi4-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508684.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-slmi4-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508685.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-slmi4-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508686.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-slmi4-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508687.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-slmi4-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508688.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-slmi4-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508689.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-slmi4-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508690.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-slmi4-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508691.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-slmi4-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508692.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-slmi4-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508693.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-agnews-mxbai-1024-euclidean-W2-20261206-test-hnsw-1-b10-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "agnews-mxbai-1024-euclidean",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26514035.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-hnsw-1-b10-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26514036.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-hnsw-1-b10-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26514037.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-hnsw-1-b10-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26514038.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-hnsw-1-b10-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26515882.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-hnsw-1-b10-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26515883.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-llama-128-ip-W2-20261206-test-hnsw-1-b10-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "llama-128-ip",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26515884.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q181-272",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532198.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q272-363",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532199.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q363-454",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532200.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q454-545",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532201.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q545-636",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532202.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q636-727",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532203.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q727-818",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532204.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q818-909",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532205.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q90-181",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532206.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q909-1000",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532207.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-2-b1-21-q0-125",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26515885.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-2-b1-21-q125-250",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26515886.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-2-b1-21-q250-375",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26515887.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-2-b1-21-q375-500",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26515888.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-2-b1-21-q500-625",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26515946.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-2-b1-21-q625-750",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "resume",
+   "job": "26532211.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-2-b1-21-q750-875",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26515956.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-2-b1-21-q875-1000",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26515961.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-agnews-mxbai-1024-euclidean-W1-20261206-test-hnsw-1-b10-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "agnews-mxbai-1024-euclidean",
+   "arm": "hnsw",
+   "status": "submitted",
+   "job": "26515966.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-hnsw-1-b10-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26515971.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-hnsw-1-b10-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26515976.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-hnsw-1-b10-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26515982.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-hnsw-1-b10-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26515986.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-hnsw-1-b10-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26515987.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-llama-128-ip-W1-20261206-test-hnsw-1-b10-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "llama-128-ip",
+   "arm": "hnsw",
+   "status": "failed",
+   "job": "26515988.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-cli-1-b9-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508694.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-cli-1-b9-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508695.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-cli-1-b9-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508696.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-cli-1-b9-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508697.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b9-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508698.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-cli-1-b9-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508699.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-cli-1-b9-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508701.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-cli-1-b9-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508702.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-cli-1-b9-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508703.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-cli-1-b9-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508704.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-slmi4-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508705.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-slmi4-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508706.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-slmi4-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508707.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-slmi4-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508708.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-slmi4-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508710.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-slmi4-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508711.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-slmi4-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508712.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-slmi4-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508713.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-slmi4-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26508771.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-4-b1-21-q181-272",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "resume",
+   "job": "26532212.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-4-b1-21-q272-363",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26515990.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-4-b1-21-q363-454",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26515992.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-4-b1-21-q454-545",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26515993.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-4-b1-21-q545-636",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26515994.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-4-b1-21-q636-727",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26515995.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-4-b1-21-q727-818",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26515996.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-4-b1-21-q818-909",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26515997.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-4-b1-21-q90-181",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26515998.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-4-b1-21-q909-1000",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26515999.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-ccli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508774.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508777.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-ccli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508780.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-ccli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508782.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-ccli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508785.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-ccli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508788.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-ccli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508791.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-ccli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508794.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-ccli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508797.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-ccli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508800.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-ccli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508802.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508860.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-ccli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508861.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-ccli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508862.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-ccli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508863.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-ccli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508864.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-ccli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508865.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-ccli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508866.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-ccli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508867.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-ccli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26508868.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-4-b1-21-q0-90",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26516000.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-cli-1-b6-9-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508869.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-cli-1-b6-9-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508870.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-cli-1-b6-9-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508871.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-cli-1-b6-9-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508873.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-cli-1-b6-9-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508875.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-cli-1-b6-9-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508876.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-cli-1-b6-9-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508877.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-cli-1-b6-9-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508878.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-cli-1-b6-9-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508879.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b18-20-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26511682.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b18-20-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "resume",
+   "job": "26532244.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-1-b1-21-q125-250",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516001.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-1-b1-21-q250-375",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516002.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-1-b1-21-q375-500",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516003.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-1-b1-21-q500-625",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516004.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-1-b1-21-q625-750",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516005.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-1-b1-21-q750-875",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516006.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-1-b1-21-q875-1000",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516007.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b16-18-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26511684.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b16-18-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26511685.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b14-16-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516008.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b14-16-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "resume",
+   "job": "26532243.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b12-14-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516010.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b12-14-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "resume",
+   "job": "26532242.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-ivfflat-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516012.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-ivfflat-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516013.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-ivfflat-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516014.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-ivfflat-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516015.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-ivfflat-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516016.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-ivfflat-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516017.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b10-12-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516018.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b10-12-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "resume",
+   "job": "26532241.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-ivfflat-1-b16-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516020.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-ivfflat-1-b16-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516021.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-ivfflat-1-b16-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516022.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-ivfflat-1-b16-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516023.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-ivfflat-1-b16-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516024.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-ivfflat-1-b16-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516025.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-ivfflat-1-b14-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516026.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-ivfflat-1-b14-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516027.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-ivfflat-1-b14-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516028.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-ivfflat-1-b14-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516029.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-ivfflat-1-b14-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516030.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-ivfflat-1-b14-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516032.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b8-10-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "resume",
+   "job": "26532239.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b8-10-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "resume",
+   "job": "26532247.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-ivfflat-1-b12-14-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516035.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-ivfflat-1-b12-14-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516036.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-ivfflat-1-b12-14-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516037.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-ivfflat-1-b12-14-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516038.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-ivfflat-1-b12-14-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516040.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-ivfflat-1-b12-14-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516041.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-ivfflat-1-b10-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516042.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-ivfflat-1-b10-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516043.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-ivfflat-1-b10-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516044.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-ivfflat-1-b10-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516045.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-ivfflat-1-b10-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516046.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-ivfflat-1-b10-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516047.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b6-8-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516048.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b6-8-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516049.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-ivfflat-1-b8-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516050.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-ivfflat-1-b8-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516051.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-ivfflat-1-b8-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516052.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-ivfflat-1-b8-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516053.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-ivfflat-1-b8-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516054.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-ivfflat-1-b8-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516055.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b4-6-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "resume",
+   "job": "26532238.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b4-6-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "resume",
+   "job": "26532246.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-ivfflat-1-b6-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516058.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-ivfflat-1-b6-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516059.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-ivfflat-1-b6-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516060.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-ivfflat-1-b6-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516061.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-ivfflat-1-b6-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516062.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-ivfflat-1-b6-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516063.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-ivfflat-1-b4-6-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516064.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-ivfflat-1-b4-6-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516065.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-ivfflat-1-b4-6-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516066.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-ivfflat-1-b4-6-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516067.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-ivfflat-1-b4-6-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516068.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-ivfflat-1-b4-6-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516069.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b2-4-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516070.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b2-4-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "resume",
+   "job": "26532245.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-ivfflat-1-b2-4-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516072.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-ivfflat-1-b2-4-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516073.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-ivfflat-1-b2-4-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516074.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-ivfflat-1-b2-4-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516075.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-ivfflat-1-b2-4-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516076.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-ivfflat-1-b2-4-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516077.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-ivfflat-1-b0-2-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516078.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-ivfflat-1-b0-2-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516079.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-ivfflat-1-b0-2-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516080.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-ivfflat-1-b0-2-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516091.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-ivfflat-1-b0-2-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516092.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-cli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508880.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-cli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508881.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-cli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508882.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-cli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508883.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508884.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-cli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508889.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-cli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508891.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-cli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508892.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-cli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26508893.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-cli-1-b3-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516093.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516094.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516095.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516096.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516097.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516098.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-llama-128-ip-W1-20261206-test-hnsw-1-b0-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "llama-128-ip",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516100.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-cli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516101.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-cli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516102.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-cli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516103.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516104.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-cli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516105.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-cli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516106.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-cli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516107.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-cli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516108.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-cli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516109.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-ccli-1-b16-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26516110.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b16-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "resume",
+   "job": "26532213.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-ccli-1-b16-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516112.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-ccli-1-b16-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516113.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-ccli-1-b16-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26516114.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-ccli-1-b16-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516115.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-ccli-1-b16-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516116.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-ccli-1-b16-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516117.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-ccli-1-b16-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516118.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-ccli-1-b16-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516119.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q9-90",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26532208.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516120.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-ccli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516121.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-ccli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516122.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-ccli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516123.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-ccli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516124.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-ccli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516125.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-ccli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516126.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-ccli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516127.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-ccli-1-b0-3-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516129.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-slmi-1-b16-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "submitted",
+   "job": "26516130.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-slmi-1-b16-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "submitted",
+   "job": "26516131.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-slmi-1-b16-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "submitted",
+   "job": "26516132.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-slmi-1-b16-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "submitted",
+   "job": "26516133.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-slmi-1-b16-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "submitted",
+   "job": "26516134.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-slmi-1-b16-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "submitted",
+   "job": "26516135.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-ccli-1-b14-16-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26516136.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b14-16-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516137.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-ccli-1-b14-16-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516138.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-ccli-1-b14-16-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516139.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-ccli-1-b14-16-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26516140.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-ccli-1-b14-16-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516141.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-ccli-1-b14-16-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516142.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-ccli-1-b14-16-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516143.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-ccli-1-b14-16-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516144.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-ccli-1-b14-16-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516145.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-slmi4-1-b0-5-q100-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516146.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-slmi-1-b0-5-q100-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516147.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-slmi-1-b0-5-q100-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516148.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-e1-1-b12-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516149.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-e1-1-b12-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516150.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-e1-1-b12-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "resume",
+   "job": "26532214.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-e1-1-b12-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516152.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-e1-1-b12-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516153.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-e1-1-b12-18-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516154.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-e1-1-b12-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516155.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-e1-1-b12-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516156.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-e1-1-b12-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516157.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-e1-1-b12-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516158.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-e1-1-b12-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "e1",
+   "status": "submitted",
+   "job": "26516159.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-e1-1-b12-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516160.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-e1-1-b12-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516161.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-e1-1-b12-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516162.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-e1-1-b12-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516163.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-e1-1-b12-18-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516167.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-e1-1-b12-18-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516169.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-e1-1-b12-18-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516171.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-hnsw-1-b0-21-q100-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516172.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-hnsw-1-b0-21-q100-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516173.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-e1-1-b6-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516174.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-e1-1-b6-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516175.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-e1-1-b6-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516176.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-e1-1-b6-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516177.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-e1-1-b6-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516178.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-e1-1-b6-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516179.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-e1-1-b6-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516180.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-e1-1-b6-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516181.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-e1-1-b6-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516182.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-e1-1-b6-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516183.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-e1-1-b6-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516184.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-e1-1-b6-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516186.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-e1-1-b6-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516188.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-e1-1-b6-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516189.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-e1-1-b6-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516190.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-e1-1-b6-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516192.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-e1-1-b6-12-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516193.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-e1-1-b6-12-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516195.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-slmi-1-b12-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "submitted",
+   "job": "26516196.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-slmi-1-b12-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "submitted",
+   "job": "26516197.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-slmi-1-b12-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "submitted",
+   "job": "26516198.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-slmi-1-b12-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "submitted",
+   "job": "26516199.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-slmi-1-b12-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516200.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-slmi-1-b12-16-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516201.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-e1-1-b0-6-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516217.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-e1-1-b0-6-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516218.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-e1-1-b0-6-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516219.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-e1-1-b0-6-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516220.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-e1-1-b0-6-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516221.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-e1-1-b0-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516222.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-e1-1-b0-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516223.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-e1-1-b0-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516224.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-e1-1-b0-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516225.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-e1-1-b0-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516226.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-e1-1-b0-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516227.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-e1-1-b0-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516228.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-e1-1-b0-6-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516229.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-e1-1-b0-6-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516230.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-dli_best-1-b15-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516231.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-dli_best-1-b15-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516232.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-dli_best-1-b15-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516233.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-dli_best-1-b15-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516234.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-dli_best-1-b15-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516235.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-dli_best-1-b15-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516236.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-cli-1-b1-21-q12-125",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26516237.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-dli_best-1-b15-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516238.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-dli_best-1-b15-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516239.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-dli_best-1-b15-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516240.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-dli_best-1-b15-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516241.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-dli_best-1-b15-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "dli_best",
+   "status": "submitted",
+   "job": "26516242.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-dli_best-1-b15-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516243.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-dli_best-1-b15-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516244.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-dli_best-1-b15-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516245.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-dli_best-1-b15-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516246.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-dli_best-1-b15-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516247.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-dli_best-1-b15-20-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516248.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-dli_best-1-b15-20-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516249.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-dli_best-1-b10-15-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516250.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-dli_best-1-b10-15-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516251.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-dli_best-1-b10-15-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516252.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-dli_best-1-b10-15-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516253.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-dli_best-1-b10-15-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516254.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-dli_best-1-b10-15-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516256.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-dli_best-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516257.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-dli_best-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516258.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-dli_best-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516259.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-dli_best-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516260.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-dli_best-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516261.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-dli_best-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516262.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-dli_best-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516263.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-dli_best-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516264.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-dli_best-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516265.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-dli_best-1-b10-15-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516266.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-dli_best-1-b10-15-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516267.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-dli_best-1-b10-15-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516268.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-dli_best-1-b5-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516269.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-dli_best-1-b5-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516270.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-dli_best-1-b5-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516271.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-dli_best-1-b5-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516272.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-dli_best-1-b5-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516273.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-dli_best-1-b5-10-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516274.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-dli_best-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516275.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-dli_best-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516276.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-dli_best-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516277.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-dli_best-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516278.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-dli_best-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516279.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-dli_best-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516280.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-dli_best-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516281.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-dli_best-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516282.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-dli_best-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516283.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-dli_best-1-b5-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516284.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-dli_best-1-b5-10-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516285.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-dli_best-1-b5-10-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516286.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-slmi-1-b8-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516287.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-slmi-1-b8-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516288.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-slmi-1-b8-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516290.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-slmi-1-b8-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516291.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-slmi-1-b8-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516292.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-slmi-1-b8-12-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516293.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-dli_best-1-b0-5-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516294.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-dli_best-1-b0-5-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516295.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-dli_best-1-b0-5-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516296.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-dli_best-1-b0-5-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516297.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-dli_best-1-b0-5-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516298.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-dli_best-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516299.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-dli_best-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516300.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-dli_best-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516301.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-dli_best-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516302.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-dli_best-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516303.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-dli_best-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516304.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-dli_best-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516305.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-dli_best-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516306.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-dli_best-1-b0-5-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516307.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b0-2-q100-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516308.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b0-2-q100-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "resume",
+   "job": "26532240.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-ivfflat-1-b0-2-q100-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516310.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-agnews-mxbai-1024-euclidean-W1-20261206-test-hnsw-1-b0-10-q100-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "agnews-mxbai-1024-euclidean",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516311.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b12-13-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26532215.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b13-14-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26532216.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b14-15-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26532217.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b15-16-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26532218.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b16-17-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26532219.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b17-18-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26532220.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b6-7-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26532221.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b7-8-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26532222.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b8-9-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26532223.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-ccli-1-b12-14-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516312.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b12-14-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516313.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-ccli-1-b12-14-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516314.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-ccli-1-b12-14-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516315.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-ccli-1-b12-14-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26516316.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-ccli-1-b12-14-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516317.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-ccli-1-b12-14-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516318.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-ccli-1-b12-14-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516334.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-ccli-1-b12-14-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516335.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-ccli-1-b12-14-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516336.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-slmi-1-b14-18-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "submitted",
+   "job": "26516337.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-slmi-1-b14-18-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516338.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-slmi-1-b4-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516339.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-slmi-1-b4-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516340.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-slmi-1-b4-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516341.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-slmi-1-b4-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516342.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-slmi-1-b4-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516343.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-slmi-1-b4-8-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516344.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-slmi4-1-b15-19-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516345.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-slmi4-1-b15-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516346.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-slmi4-1-b15-19-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516347.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-slmi4-1-b15-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516348.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-slmi4-1-b15-19-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "slmi4",
+   "status": "submitted",
+   "job": "26516349.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-slmi4-1-b15-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516350.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-slmi4-1-b15-19-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516351.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-slmi4-1-b15-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516352.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-slmi4-1-b15-19-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516353.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-slmi4-1-b15-19-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516354.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-cli-1-b0-3-q100-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516355.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-slmi-1-b10-14-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516356.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-slmi-1-b10-14-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516357.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-slmi-1-b0-4-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516359.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-slmi-1-b0-4-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516360.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-slmi-1-b0-4-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516361.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-slmi-1-b0-4-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516362.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-slmi-1-b0-4-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516363.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-ccli-1-b0-3-q100-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516364.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-hnsw-1-b0-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516365.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-hnsw-1-b0-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516366.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-hnsw-1-b0-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516367.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-hnsw-1-b0-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516368.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-hnsw-1-b0-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516369.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-ccli-1-b10-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516370.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b10-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516371.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-ccli-1-b10-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516372.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-ccli-1-b10-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516373.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-ccli-1-b10-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26516374.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-ccli-1-b10-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516375.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-ccli-1-b10-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516376.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-ccli-1-b10-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516377.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-ccli-1-b10-12-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516378.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-ccli-1-b10-12-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516379.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-e1-1-b0-6-q100-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516380.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-e1-1-b0-6-q100-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516381.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-e1-1-b0-6-q100-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516382.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-e1-1-b0-6-q100-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516383.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-dli_best-1-b0-5-q100-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516384.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-dli_best-1-b0-5-q100-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516385.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-dli_best-1-b0-5-q100-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516386.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-dli_best-1-b0-5-q100-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516387.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-ccli-1-b8-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516388.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b8-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516389.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-ccli-1-b8-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516390.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-ccli-1-b8-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516391.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-ccli-1-b8-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26516392.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-ccli-1-b8-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516393.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-ccli-1-b8-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516394.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-ccli-1-b8-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516395.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-ccli-1-b8-10-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516396.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-ccli-1-b8-10-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516397.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-slmi-1-b0-4-q100-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516398.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-hnsw-1-b0-20-q100-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516399.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-ccli-1-b6-8-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26516400.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b6-8-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516401.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-ccli-1-b6-8-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516402.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-ccli-1-b6-8-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516403.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-ccli-1-b6-8-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516404.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-ccli-1-b6-8-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516405.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-ccli-1-b6-8-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516406.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-ccli-1-b6-8-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516407.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-ccli-1-b6-8-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516408.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-ccli-1-b6-8-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516411.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-cli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26516412.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-cli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516413.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-cli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516414.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-cli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516415.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26516416.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-cli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516417.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-cli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26516418.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-cli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516419.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-cli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "submitted",
+   "job": "26516421.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-cli-1-b18-20-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516423.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-ccli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516425.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516429.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-ccli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516432.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-ccli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516435.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-ccli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26516439.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-ccli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516443.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-ccli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26516445.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-ccli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516447.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-ccli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "submitted",
+   "job": "26516448.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-ccli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "ccli",
+   "status": "passed",
+   "job": "26516449.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-slmi-1-b18-21-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516450.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-slmi-1-b18-21-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "slmi",
+   "status": "passed",
+   "job": "26516451.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-slmi4-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516452.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-slmi4-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516453.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-slmi4-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516454.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-slmi4-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516460.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-slmi4-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516461.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-slmi4-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516462.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-slmi4-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516463.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-slmi4-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516464.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-slmi4-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516465.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-slmi4-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "slmi4",
+   "status": "passed",
+   "job": "26516466.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-ivfflat-1-b20-21-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516467.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-ivfflat-1-b20-21-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "ivfflat",
+   "status": "passed",
+   "job": "26516468.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-e1-1-b18-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516469.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-e1-1-b18-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516470.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-e1-1-b18-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516471.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-e1-1-b18-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516472.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-e1-1-b18-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516474.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-e1-1-b18-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516475.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-e1-1-b18-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516476.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-e1-1-b18-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516477.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-e1-1-b18-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516478.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-e1-1-b18-21-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516479.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-e1-1-b18-21-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516480.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-cli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516481.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-cli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516482.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-cli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516483.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-cli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516484.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-cli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516485.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-cli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516486.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-cli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516487.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-cli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516488.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-cli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516489.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-cli-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "cli",
+   "status": "passed",
+   "job": "26516490.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-hnsw-4-b1-21-q0-500",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "submitted",
+   "job": "26516491.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-hnsw-4-b1-21-q500-1000",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "submitted",
+   "job": "26516492.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-hnsw-2-b1-21-q500-1000",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516493.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-agnews-mxbai-1024-euclidean-W2-20261206-test-hnsw-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "agnews-mxbai-1024-euclidean",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516494.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-hnsw-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516495.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-hnsw-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516496.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-hnsw-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516497.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-hnsw-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516498.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-hnsw-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516499.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-llama-128-ip-W2-20261206-test-hnsw-1-b19-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "llama-128-ip",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516500.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a14.3-anchor-W1-20261201-test-hnsw-2-b1-21-q50-500",
+   "study": "a14.3",
+   "workload": "W1",
+   "dataset": "anchor",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516501.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-e1-1-b18-19-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "e1",
+   "status": "submitted",
+   "job": "26532224.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-e1-1-b19-20-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "e1",
+   "status": "submitted",
+   "job": "26532225.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-e1-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "e1",
+   "status": "submitted",
+   "job": "26532226.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ids-e1-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516502.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-mq-e1-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516503.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261201-ood-e1-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516504.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ids-e1-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516505.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-mq-e1-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516506.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w3-anchor-W3-20261205-ood-e1-1-b18-20-q0-1000",
+   "study": "w3",
+   "workload": "W3",
+   "dataset": "anchor",
+   "arm": "e1",
+   "status": "passed",
+   "job": "26516507.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-dli_best-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516508.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W2-20261206-test-dli_best-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516509.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-dli_best-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516510.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W2-20261206-test-dli_best-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516511.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-dli_best-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516512.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W2-20261206-test-dli_best-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "dreams",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516514.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-dli_best-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516516.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W2-20261206-test-dli_best-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516517.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-dli_best-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516518.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W2-20261206-test-dli_best-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W2",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516519.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w4-anchor-W4-20261201-test-dli_best-1-b20-21-q0-1000",
+   "study": "w4",
+   "workload": "W4",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516520.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "w5-anchor-W5-20261201-test-dli_best-1-b20-21-q0-1000",
+   "study": "w5",
+   "workload": "W5",
+   "dataset": "anchor",
+   "arm": "dli_best",
+   "status": "passed",
+   "job": "26516521.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-agnews-mxbai-1024-euclidean-W1-20261206-test-hnsw-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "agnews-mxbai-1024-euclidean",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516522.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-arxiv-nomic-768-normalized-W1-20261206-test-hnsw-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "arxiv-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516523.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-coco-nomic-768-normalized-W1-20261206-test-hnsw-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "coco-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516524.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-dreams-W1-20261206-test-hnsw-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "dreams",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516525.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-imagenet-align-640-normalized-W1-20261206-test-hnsw-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "imagenet-align-640-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516526.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-landmark-nomic-768-normalized-W1-20261206-test-hnsw-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "landmark-nomic-768-normalized",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516527.pbs-m1.metacentrum.cz"
+  },
+  {
+   "window": "a9-llama-128-ip-W1-20261206-test-hnsw-1-b20-21-q0-1000",
+   "study": "a9",
+   "workload": "W1",
+   "dataset": "llama-128-ip",
+   "arm": "hnsw",
+   "status": "passed",
+   "job": "26516530.pbs-m1.metacentrum.cz"
+  }
+ ]
+}
