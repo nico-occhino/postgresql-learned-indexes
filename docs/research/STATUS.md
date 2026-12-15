@@ -6,23 +6,23 @@ Newest checkpoint first; every section below the first is dated history. The doc
 
 ## Current state, 15 December 2026
 
-At 10:58 UTC all 658 [v3 windows](task43/primary/windows-v3.json) had PBS receipts.
-The [recovery plan](task43/primary/RECOVERY_2026-12-15.md) replaces four cuts
-with twelve single-batch jobs. The table counts only the latest primary attempt per window.
+At 15:22 UTC all 675 [v5 windows](task43/primary/windows-v5.json) had PBS receipts. The plan follows the
+[first recovery](task43/primary/RECOVERY_2026-12-15.md), the [AG News split](task43/primary/AGNEWS_RECOVERY_2026-12-15.md)
+and [six later cuts](task43/primary/CUTS_RECOVERY_2026-12-15.md). The table counts the latest attempt per window.
 
 | Study | Verified | Running | Queued | Failed | Total |
 |---|---:|---:|---:|---:|---:|
-| A14.3 | 21 | 10 | 40 | 0 | 71 |
-| A9 | 343 | 19 | 13 | 1 | 376 |
-| W3 | 138 | 10 | 1 | 0 | 149 |
-| W4 | 28 | 1 | 2 | 0 | 31 |
-| W5 | 23 | 0 | 8 | 0 | 31 |
-| Total | 553 | 40 | 64 | 1 | 658 |
+| A14.3 | 29 | 3 | 39 | 0 | 71 |
+| A9 | 357 | 17 | 3 | 1 | 378 |
+| W3 | 143 | 0 | 21 | 0 | 164 |
+| W4 | 29 | 2 | 0 | 0 | 31 |
+| W5 | 23 | 8 | 0 | 0 | 31 |
+| Total | 581 | 30 | 63 | 1 | 675 |
 
 - A14.3 C-CLI gate 26508944 passed. All 37 follow-up jobs were submitted.
   Four incomplete windows involving adan42 were resubmitted on other adan nodes.
-- Llama W1 26515988 failed mutual tie containment. Diagnostic 26532128 is
-  queued separately. Its observations cannot replace primary data.
+- Llama W1 26515988 failed mutual tie containment. The [diagnostic](task43/primary/LLAMA_DIAGNOSTIC_2026-12-15.md)
+  repeated it: float32 rounding at a near-tie. Llama W1 stays unavailable.
 - The [IVFFlat admission amendment](task43/primary/IVFFLAT_EMPTY_2026-12-15.md)
   followed the failures. All ten attempt-2 jobs were queued. The
   [batch and probe report](task43/primary/IVFFLAT_EMPTY_COUNTS_2026-12-15.csv)

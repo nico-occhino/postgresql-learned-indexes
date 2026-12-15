@@ -2090,3 +2090,19 @@ and 26516199. The [Llama diagnostic](primary/LLAMA_DIAGNOSTIC_2026-12-15.md) end
 [Recovery note](primary/CUTS_RECOVERY_2026-12-15.md) and `windows-v5.json` `a5633442…` (675 windows). Cuts recorded in the
 ledgers: 26516130, 26516131, 26516133, 26516134, 26516135, 26516416. Eleven jobs passed archive checks in the same tick:
 26515996, 26515997, 26515998, 26515999, 26516337, 26516114, 26516136, 26516316, 26516349, 26516132 and 26516196.
+
+**Submitted at 15:21 UTC, all attempt 1, one node each.** Stage `pg-cuts-1a7a6d0` inputs.sha256 `481d2944…`, `dispatch_v12.py`
+`a5936b31…`, `approval-v6-cuts.json` pin `b66e5e21…`.
+
+| Window | b16 | b17 | b18 | b19 | Walltime |
+|---|---|---|---|---|---|
+| W3 ids 20261201 S-LMI | 26539601 | 26539602 | 26539603 | 26539604 | 16 h |
+| W3 mq 20261201 S-LMI | 26539605 | 26539606 | 26539607 | 26539608 | 16 h |
+| W3 ids 20261205 S-LMI | 26539609 | 26539610 | 26539611 | 26539612 | 16 h |
+| W3 mq 20261205 S-LMI | 26539613 | 26539615 | 26539616 | 26539617 | 16 h |
+| W3 ood 20261205 S-LMI | 26539618 | 26539619 | 26539620 | 26539621 | 16 h |
+| A9 DreaMS W1 CLI | — | — | 26539622 | 26539623 | 14 h |
+
+Ledger after submission: 581 verified, 93 submitted or running, 1 failed (Llama), 675 windows. Nodes of 555 jobs are saved in
+`lmi-metacentrum/pg-primary-hosts-20261215b.json` (brno2), sha256
+`3031849f5be37ec9341628ada664023de36653875b323835702c4f8acb3131bb`.
