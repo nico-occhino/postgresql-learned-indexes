@@ -16,8 +16,9 @@ define. They computed two different, correct quantities. Both are kept under the
 The frozen cost formula uses the median, and both sides applied it. The original files are unchanged. Each side
 also wrote a copy with only this key renamed: `A12-PG-renamed.json` `606929aa…` (brno2,
 `lmi-metacentrum/pg-analysis-a12-renamed-20261215/`, [hash](analysis-commitments-20261215/RENAMED_OUTPUT_SHA256SUMS)) and
-Qdrant's `A12_PG_independent_renamed.json` `b5b002da…` (`e0e622fad`). **A last comparison of the two renamed files is still
-to be recorded by the Qdrant side.**
+Qdrant's `A12_PG_independent_renamed.json` `b5b002da…` (`e0e622fad`). The renamed files agree: 14,887
+numbers and 1,958 other values equal, and each side's field recomputed from the other's per-batch values in all 84
+cells (Qdrant record `52bfd24fe`).
 
 **How to read the tables.** Time and QPS are at the first setting that reaches 0.90 recall, one query at a time. Recall at
 50K is interpolated at 50,000 scored vectors. Where an arm's whole grid stays below that work, recall at its largest
