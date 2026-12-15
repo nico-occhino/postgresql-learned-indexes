@@ -8,12 +8,16 @@ decisions. Job 26503971, `A12-PG.json` `afac786b…`.
 **Field name (author, 15 December).** Both sides published `service.search_s`, which the exchange format names but does not
 define. They computed two different, correct quantities. Both are kept under their own names:
 
-| Name | Meaning | In the PostgreSQL file | In the Qdrant file |
+| Name | Meaning | In the original PostgreSQL file | In the original Qdrant file |
 |---|---|---|---|
 | `search_p50_mean_s` | mean over batches of the median query time | `search_s` | from its per-batch medians |
 | `search_mean_s` | mean over batches of the mean query time, 1 / QPS | 1 / `qps` | `search_s` |
 
-The frozen cost formula uses the median, and both sides applied it. No committed output file was edited.
+The frozen cost formula uses the median, and both sides applied it. The original files are unchanged. Each side
+also wrote a copy with only this key renamed: `A12-PG-renamed.json` `606929aa…` (brno2,
+`lmi-metacentrum/pg-analysis-a12-renamed-20261215/`, [hash](analysis-commitments-20261215/RENAMED_OUTPUT_SHA256SUMS)) and
+Qdrant's `A12_PG_independent_renamed.json` `b5b002da…` (`e0e622fad`). **A last comparison of the two renamed files is still
+to be recorded by the Qdrant side.**
 
 **How to read the tables.** Time and QPS are at the first setting that reaches 0.90 recall, one query at a time. Recall at
 50K is interpolated at 50,000 scored vectors. Where an arm's whole grid stays below that work, recall at its largest

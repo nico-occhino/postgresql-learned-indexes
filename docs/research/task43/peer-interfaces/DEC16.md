@@ -85,4 +85,7 @@ values only. Omit empty keys and bounded work. No replay or inferred write time.
 
 The field was named but not defined, and the two sides filled it differently. Author decision: publish both, as
 search_p50_mean_s (mean over batches of the median, the PostgreSQL value and the SC term of the proxy) and
-search_mean_s (mean over batches of the mean, 1 / qps, the Qdrant value). Committed outputs keep the old name.
+search_mean_s (mean over batches of the mean, 1 / qps, the Qdrant value). Both are in seconds and belong to service.
+Each side renames its key in all 84 cells (66 F-PG, 12 D-PG and rerun, 6 M-PG build) in a new file. Values do not
+change and the original outputs stay as evidence. Renamed files: PostgreSQL A12-PG-renamed.json 606929aae0d97b86ba2c38a19f8328e1aa9d40f306f1338f96be7f7fada1f56a,
+Qdrant A12_PG_independent_renamed.json b5b002daec1b71d13cb13fa17c3bebb15e9d0c82561d4ac1a9cb941fa9de3b31.
