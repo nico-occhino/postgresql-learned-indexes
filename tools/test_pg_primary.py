@@ -169,3 +169,27 @@ class EmptyCounts(unittest.TestCase):
                 audit.write_text(''.join(json.dumps(r)+'\n' for r in broken))
                 with self.assertRaises(ValueError):
                     validate(p,cfg)
+
+    def test_partial_report(self):
+        import hashlib
+        from pg_ivf_empty_report import report
+        from pg_ivf_empty import GRID, REPLACES
+        key=next(iter(REPLACES))
+        w=dict(study='w4',workload='W4',arm='ivfflat',id=key,batches='4:5',queries='0:1000')
+        event=dict(job='123.pbs',status='resume',attempt=2)
+        self.assertEqual(next(report([w],{key:event}))[4:6],('pending','pending'))
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/('pg-primary-'+key+'-123.pbs')
+            (root/'ivfflat').mkdir(parents=True)
+            data=json.dumps([dict(batch=4,budget=k,measured=int(k==1),warmup=int(k==1))
+                             for k in GRID]).encode()
+            (root/'ivfflat/empty_counts.json').write_bytes(data)
+            manifest=(hashlib.sha256(data).hexdigest()+'  ./ivfflat/empty_counts.json\n').encode()
+            (root/'SHA256SUMS').write_bytes(manifest)
+            event.update(out=tmp,status='passed',detail=hashlib.sha256(manifest).hexdigest())
+            rows=list(report([w],{key:event}))
+            self.assertEqual(rows[0][4:6],(1,1))
+            self.assertEqual(rows[-1][4:6],(0,0))
+            (root/'ivfflat/empty_counts.json').write_bytes(b'[]')
+            with self.assertRaises(ValueError):
+                list(report([w],{key:event}))

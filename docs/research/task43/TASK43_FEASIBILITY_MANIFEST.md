@@ -1915,3 +1915,120 @@ a job ID. Only a verified archive counts as passed.
 | 14:59:48 | passed | 26508707 | a9-coco-nomic-768-normalized-W2-20261206-test-slmi4-1-b0-5-q0-1000 | 1 | 1 | 18 |
 
 </details>
+
+### 15 December 2026 — overnight reconciliation and recovery
+
+See [dated recovery decisions](primary/RECOVERY_2026-12-15.md) and
+[stage, dispatcher and approval hashes](../EVIDENCE_INDEX.md).
+The C-CLI primary gate 26508944 passed with manifest digest
+`23b6e1340b351fcd5c1188ada20df5fe966f0518fb9a76b38848e4ca883c6ee5`.
+The original IVFFlat and Llama failures remain excluded. No thresholds changed.
+
+**Isolated diagnostic.** At 10:42 UTC qsub refused the connection (15010)
+before issuing a receipt. A separate PBS query also failed. After service returned,
+the account history showed no new pg-primary job and the diagnostic root contained
+only quota.log. The diagnostic ledger records the released reservation. At 10:44 UTC
+PBS accepted 26532128 (one node, 3 h, plzen1). It replays Llama W1 b17 q805
+under the original containment rule. Its ledger is `$D/diagnostic-26515988/a9.jsonl`.
+Never include that job in the primary input list.
+
+### 15 December 2026 — primary failures and submission receipts
+
+All times UTC. Each row references the original v2 or recovery v3 plan. Walltime
+cuts retain the original ID here. The twelve new DreaMS windows each reconstruct
+the prefix and replace only those cuts. Infrastructure replacements use attempt 2.
+Full pass hashes and reservations remain in the per-study dispatch ledgers.
+
+| Time | Event | PBS | Window | Attempt | Nodes | Request (h) | Detail |
+|---|---|---|---|---:|---:|---:|---|
+| 10:37:32 | failed | 26515952 | a14.3-anchor-W1-20261201-test-cli-2-b1-21-q625-750 | 1 | 2 | 18 | exit=1 failure_marker=True |
+| 10:37:37 | failed | 26515989 | a14.3-anchor-W1-20261201-test-cli-4-b1-21-q181-272 | 1 | 4 | 18 | exit=1 failure_marker=True |
+| 10:38:11 | failed | 26516033 | w4-anchor-W4-20261201-test-ivfflat-1-b8-10-q0-1000 | 1 | 1 | 17 | exit=1 failure_marker=True |
+| 10:38:13 | failed | 26516056 | w4-anchor-W4-20261201-test-ivfflat-1-b4-6-q0-1000 | 1 | 1 | 17 | exit=1 failure_marker=True |
+| 10:38:47 | failed | 26511683 | w5-anchor-W5-20261201-test-ivfflat-1-b18-20-q0-1000 | 1 | 1 | 17 | exit=1 failure_marker=True |
+| 10:38:48 | failed | 26516009 | w5-anchor-W5-20261201-test-ivfflat-1-b14-16-q0-1000 | 1 | 1 | 17 | exit=1 failure_marker=True |
+| 10:38:48 | failed | 26516011 | w5-anchor-W5-20261201-test-ivfflat-1-b12-14-q0-1000 | 1 | 1 | 17 | exit=1 failure_marker=True |
+| 10:38:48 | failed | 26516019 | w5-anchor-W5-20261201-test-ivfflat-1-b10-12-q0-1000 | 1 | 1 | 17 | exit=1 failure_marker=True |
+| 10:38:48 | failed | 26516034 | w5-anchor-W5-20261201-test-ivfflat-1-b8-10-q0-1000 | 1 | 1 | 17 | exit=1 failure_marker=True |
+| 10:38:49 | failed | 26516057 | w5-anchor-W5-20261201-test-ivfflat-1-b4-6-q0-1000 | 1 | 1 | 17 | exit=1 failure_marker=True |
+| 10:38:49 | failed | 26516071 | w5-anchor-W5-20261201-test-ivfflat-1-b2-4-q0-1000 | 1 | 1 | 17 | exit=1 failure_marker=True |
+| 10:39:10 | failed | 26516309 | w5-anchor-W5-20261201-test-ivfflat-1-b0-2-q100-1000 | 1 | 1 | 16 | exit=1 failure_marker=True |
+| 10:39:24 | cut | 26508654 | a9-dreams-W1-20261206-test-cli-1-b15-18-q0-1000 | 1 | 1 | 18 | exit=-29 failure_marker=False |
+| 10:39:36 | cut | 26508678 | a9-dreams-W1-20261206-test-cli-1-b12-15-q0-1000 | 1 | 1 | 18 | exit=-29 failure_marker=False |
+| 10:40:42 | cut | 26508874 | a9-dreams-W1-20261206-test-cli-1-b6-9-q0-1000 | 1 | 1 | 18 | exit=-29 failure_marker=False |
+| 10:42:06 | failed | 26515988 | a9-llama-128-ip-W1-20261206-test-hnsw-1-b10-20-q0-1000 | 1 | 1 | 18 | exit=1 failure_marker=True |
+| 10:42:41 | failed | 26516111 | a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b16-18-q0-1000 | 1 | 1 | 17 | CalledProcessError archive or gate check failed |
+| 10:47:27 | cut | 26516473 | a9-dreams-W1-20261206-test-e1-1-b18-21-q0-1000 | 1 | 1 | 8 | exit=-29 failure_marker=False |
+| 10:49:21 | failed | 26516151 | w3-anchor-W3-20261201-ood-e1-1-b12-18-q0-1000 | 1 | 1 | 16 | CalledProcessError archive or gate check failed |
+| 10:52:33 | submitted | 26532170 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q133-200 | 1 | 4 | 18 |  |
+| 10:52:33 | submitted | 26532173 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q266-333 | 1 | 4 | 18 |  |
+| 10:52:33 | submitted | 26532174 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q333-400 | 1 | 4 | 18 |  |
+| 10:52:34 | submitted | 26532175 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q466-533 | 1 | 4 | 18 |  |
+| 10:52:34 | submitted | 26532176 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q533-600 | 1 | 4 | 18 |  |
+| 10:52:34 | submitted | 26532177 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q66-133 | 1 | 4 | 18 |  |
+| 10:52:34 | submitted | 26532178 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q666-733 | 1 | 4 | 18 |  |
+| 10:52:34 | submitted | 26532179 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q733-800 | 1 | 4 | 18 |  |
+| 10:52:34 | submitted | 26532180 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q866-933 | 1 | 4 | 18 |  |
+| 10:52:35 | submitted | 26532181 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q933-1000 | 1 | 4 | 18 |  |
+| 10:52:35 | submitted | 26532182 | a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q181-272 | 1 | 2 | 18 |  |
+| 10:52:35 | submitted | 26532183 | a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q272-363 | 1 | 2 | 18 |  |
+| 10:52:35 | submitted | 26532184 | a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q363-454 | 1 | 2 | 18 |  |
+| 10:52:35 | submitted | 26532185 | a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q454-545 | 1 | 2 | 18 |  |
+| 10:52:36 | submitted | 26532186 | a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q545-636 | 1 | 2 | 18 |  |
+| 10:52:36 | submitted | 26532187 | a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q636-727 | 1 | 2 | 18 |  |
+| 10:52:36 | submitted | 26532188 | a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q727-818 | 1 | 2 | 18 |  |
+| 10:52:36 | submitted | 26532189 | a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q818-909 | 1 | 2 | 18 |  |
+| 10:52:36 | submitted | 26532190 | a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q90-181 | 1 | 2 | 18 |  |
+| 10:52:36 | submitted | 26532191 | a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q909-1000 | 1 | 2 | 18 |  |
+| 10:52:37 | submitted | 26532192 | a14.3-anchor-W1-20261201-test-ccli-2-b1-21-q0-90 | 1 | 2 | 18 |  |
+| 10:52:37 | submitted | 26532193 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q0-66 | 1 | 4 | 18 |  |
+| 10:52:37 | submitted | 26532194 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q200-266 | 1 | 4 | 18 |  |
+| 10:52:37 | submitted | 26532195 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q400-466 | 1 | 4 | 18 |  |
+| 10:52:37 | submitted | 26532196 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q600-666 | 1 | 4 | 18 |  |
+| 10:52:37 | submitted | 26532197 | a14.3-anchor-W1-20261201-test-ccli-4-b1-21-q800-866 | 1 | 4 | 18 |  |
+| 10:52:38 | submitted | 26532198 | a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q181-272 | 1 | 1 | 18 |  |
+| 10:52:38 | submitted | 26532199 | a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q272-363 | 1 | 1 | 18 |  |
+| 10:52:38 | submitted | 26532200 | a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q363-454 | 1 | 1 | 18 |  |
+| 10:52:38 | submitted | 26532201 | a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q454-545 | 1 | 1 | 18 |  |
+| 10:52:38 | submitted | 26532202 | a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q545-636 | 1 | 1 | 18 |  |
+| 10:52:38 | submitted | 26532203 | a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q636-727 | 1 | 1 | 18 |  |
+| 10:52:39 | submitted | 26532204 | a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q727-818 | 1 | 1 | 18 |  |
+| 10:52:39 | submitted | 26532205 | a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q818-909 | 1 | 1 | 18 |  |
+| 10:52:39 | submitted | 26532206 | a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q90-181 | 1 | 1 | 18 |  |
+| 10:52:39 | submitted | 26532207 | a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q909-1000 | 1 | 1 | 18 |  |
+| 10:52:39 | submitted | 26532208 | a14.3-anchor-W1-20261201-test-ccli-1-b1-21-q9-90 | 1 | 1 | 17 |  |
+| 10:52:54 | resume | 26532211 | a14.3-anchor-W1-20261201-test-cli-2-b1-21-q625-750 | 2 | 2 | 18 | replaces 26515952 |
+| 10:52:55 | resume | 26532212 | a14.3-anchor-W1-20261201-test-cli-4-b1-21-q181-272 | 2 | 4 | 18 | replaces 26515989 |
+| 10:52:55 | resume | 26532213 | a9-arxiv-nomic-768-normalized-W2-20261206-test-ccli-1-b16-18-q0-1000 | 2 | 1 | 17 | replaces 26516111 |
+| 10:52:55 | resume | 26532214 | w3-anchor-W3-20261201-ood-e1-1-b12-18-q0-1000 | 2 | 1 | 16 | replaces 26516151 |
+| 10:52:55 | submitted | 26532215 | a9-dreams-W1-20261206-test-cli-1-b12-13-q0-1000 | 1 | 1 | 15 |  |
+| 10:52:56 | submitted | 26532216 | a9-dreams-W1-20261206-test-cli-1-b13-14-q0-1000 | 1 | 1 | 15 |  |
+| 10:52:56 | submitted | 26532217 | a9-dreams-W1-20261206-test-cli-1-b14-15-q0-1000 | 1 | 1 | 15 |  |
+| 10:52:56 | submitted | 26532218 | a9-dreams-W1-20261206-test-cli-1-b15-16-q0-1000 | 1 | 1 | 15 |  |
+| 10:52:56 | submitted | 26532219 | a9-dreams-W1-20261206-test-cli-1-b16-17-q0-1000 | 1 | 1 | 15 |  |
+| 10:52:56 | submitted | 26532220 | a9-dreams-W1-20261206-test-cli-1-b17-18-q0-1000 | 1 | 1 | 15 |  |
+| 10:52:56 | submitted | 26532221 | a9-dreams-W1-20261206-test-cli-1-b6-7-q0-1000 | 1 | 1 | 15 |  |
+| 10:52:57 | submitted | 26532222 | a9-dreams-W1-20261206-test-cli-1-b7-8-q0-1000 | 1 | 1 | 15 |  |
+| 10:52:57 | submitted | 26532223 | a9-dreams-W1-20261206-test-cli-1-b8-9-q0-1000 | 1 | 1 | 15 |  |
+| 10:52:57 | submitted | 26532224 | a9-dreams-W1-20261206-test-e1-1-b18-19-q0-1000 | 1 | 1 | 6 |  |
+| 10:52:57 | submitted | 26532225 | a9-dreams-W1-20261206-test-e1-1-b19-20-q0-1000 | 1 | 1 | 6 |  |
+| 10:52:57 | submitted | 26532226 | a9-dreams-W1-20261206-test-e1-1-b20-21-q0-1000 | 1 | 1 | 6 |  |
+| 10:57:21 | resume | 26532238 | w4-anchor-W4-20261201-test-ivfflat-1-b4-6-q0-1000 | 2 | 1 | 17 | replaces 26516056 |
+| 10:57:21 | resume | 26532239 | w4-anchor-W4-20261201-test-ivfflat-1-b8-10-q0-1000 | 2 | 1 | 17 | replaces 26516033 |
+| 10:57:21 | resume | 26532240 | w5-anchor-W5-20261201-test-ivfflat-1-b0-2-q100-1000 | 2 | 1 | 16 | replaces 26516309 |
+| 10:57:22 | resume | 26532241 | w5-anchor-W5-20261201-test-ivfflat-1-b10-12-q0-1000 | 2 | 1 | 17 | replaces 26516019 |
+| 10:57:22 | resume | 26532242 | w5-anchor-W5-20261201-test-ivfflat-1-b12-14-q0-1000 | 2 | 1 | 17 | replaces 26516011 |
+| 10:57:22 | resume | 26532243 | w5-anchor-W5-20261201-test-ivfflat-1-b14-16-q0-1000 | 2 | 1 | 17 | replaces 26516009 |
+| 10:57:22 | resume | 26532244 | w5-anchor-W5-20261201-test-ivfflat-1-b18-20-q0-1000 | 2 | 1 | 17 | replaces 26511683 |
+| 10:57:22 | resume | 26532245 | w5-anchor-W5-20261201-test-ivfflat-1-b2-4-q0-1000 | 2 | 1 | 17 | replaces 26516071 |
+| 10:57:22 | resume | 26532246 | w5-anchor-W5-20261201-test-ivfflat-1-b4-6-q0-1000 | 2 | 1 | 17 | replaces 26516057 |
+| 10:57:23 | resume | 26532247 | w5-anchor-W5-20261201-test-ivfflat-1-b8-10-q0-1000 | 2 | 1 | 17 | replaces 26516034 |
+
+**IVFFlat amendment and tests.** 1747905 superseded the initial exclusion decision
+before any IVFFlat retry. On a disposable instance of sealed 26336463, removing
+one of two clusters and running VACUUM produced paired NULL aggregates and the
+zero-candidate trace at one probe. The strict gate rejected it. The amended
+path retained zero work and recall, and two probes returned 30 IDs. The separate
+10,000-list synthetic rehearsal passed all 15 probes for both fixture queries.
+W3 26516310 passed the original gate. Only W4 and W5 were retried, as listed above.
+[Analyzer contract](peer-interfaces/DEC20.md) and [coverage by probe](primary/IVFFLAT_EMPTY_COUNTS_2026-12-15.csv).

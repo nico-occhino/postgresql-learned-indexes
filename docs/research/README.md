@@ -12,11 +12,14 @@ hashes: `native/dli/experiments/verified_r3_pilot.json` and the three `metacentr
 The JSON evidence records (and `derived/`, `recall_boundary/`, `static_*.json`) were not moved: they are
 records cited by path, and only markdown documents were reorganised.
 
-## 10–14 December 2026
+## 10–15 December 2026
 
 - [Primary campaign](task43/primary/) — [freeze](task43/primary/FREEZE_2026-12-13.md),
   [amendment](task43/primary/AMENDMENT_2026-12-14.md), [original windows](task43/primary/windows-v1.json),
-  [current windows](task43/primary/windows.json), [chains](task43/primary/chains.tsv) and [peer interfaces](task43/peer-interfaces/).
+  [v2 windows](task43/primary/windows.json), [v2 chains](task43/primary/chains.tsv),
+  [15 December recovery](task43/primary/RECOVERY_2026-12-15.md), [v3 windows](task43/primary/windows-v3.json),
+  [IVFFlat amendment](task43/primary/IVFFLAT_EMPTY_2026-12-15.md),
+  [empty replies by batch and probe](task43/primary/IVFFLAT_EMPTY_COUNTS_2026-12-15.csv) and [peer interfaces](task43/peer-interfaces/).
 - [A9-PG](task43/a9pg/) — [protocol](task43/a9pg/PROTOCOL.md) and [input hashes](task43/a9pg/inputs-a9.sha256).
 - [A12-PG freeze](task43/A12_PG_FREEZE_CANDIDATE.md), [footprint supplement](task43/A12_PG_FOOTPRINT_NOTE_2026-12-13.md)
   and [agreement request](task43/A12_PG_AGREEMENT_REQUEST.md).

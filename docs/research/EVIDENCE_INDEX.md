@@ -115,3 +115,39 @@ Both trial logs end in PASS. Both archives verified against their own SHA256SUMS
 |---|---|
 | `$A10/a15pg-hnsw-insert+delete+vacuum-26494423.pbs-m1.metacentrum.cz/SHA256SUMS` | `af6f66f67308d84d9cf4654bfd693e525ad758707c6bf244d8911239f122ef14` |
 | `$A10/a15pg-hnsw-publication+checkpoint-26494424.pbs-m1.metacentrum.cz/SHA256SUMS` | `6f9cc09828b0f5441b33b4d6cda3998c953d915349d1f5063759124a0cf0b22e` |
+
+## 15 December 2026 — recovery
+
+The [recovery record](task43/primary/RECOVERY_2026-12-15.md) specifies exclusions,
+authority, replay scope and timing. [v3](task43/primary/windows-v3.json) retains
+all v2 IDs except the four superseded cuts. Its source archive remains fb7d604.
+The [isolated diagnostic](task43/primary/diagnostic-26515988.json) uses source
+6a18227 and separate storage under plzen1 `lmi-metacentrum/pg-diagnostic-26515988`.
+Both use the same sealed binaries as v2.
+
+| File | SHA-256 |
+|---|---|
+| `$A10/pg-recovery-6a18227/inputs.sha256` | `1f53ee836ccc2da8e8708b6beaeb53416aac3b4301f3b0ec92ccd94dc78fe8d4` |
+| `$A10/pg-diagnostic-6a18227/inputs.sha256` | `8efe396b0d2c5df4616d5a666a8fb79e0e3997e365a80cd07a61b999009c3c4e` |
+| `$D/dispatch_v6.py` (diagnostic) | `8f09570e0e9c5404a17a9e3cfb3cfa2831a3f2609b969a22efa44d78992bac61` |
+| `$D/diagnostic-26515988/approval-storage.json` | `e6cb0d022c3bd5b5db00cecc0228db4bc36d95406ad3c18fd83d662722a00f5a` |
+| `$D/pg_recovery_20261215.py` | `4188a3c5975e4dc91b1bbe6e726ba55f19402a94c535b894f4037b880bf246b6` |
+| `$D/dispatch_v7.py` (primary recovery) | `a6f095669ea3d20e1650b56e6e69ba86b4130b8b3ae514f2c4c25b0e8886f1ad` |
+| `$D/approval-v3-adan.json` | `9edadc7e6adad9f4dde887197421068dc7b0d7f3cbcca5b3bd9dd8a2a635e655` |
+
+### IVFFlat attempt 2
+
+The [admission amendment](task43/primary/IVFFLAT_EMPTY_2026-12-15.md) was
+committed as 1747905 before implementation 089e008. Only the ten authorized
+replacement IDs are enabled. The [coverage report](task43/primary/IVFFLAT_EMPTY_COUNTS_2026-12-15.csv)
+uses zero only for fully verified batches. Regenerate with
+`python3 tools/pg_ivf_empty_report.py <windows-v3.json> <ledger-directory>`
+where the verified archives are mounted. The report checks manifest and count
+hashes for attempt 2. The dispatcher checks the underlying rows and trace records.
+
+| File | SHA-256 |
+|---|---|
+| `$A10/pg-ivf-089e008/inputs.sha256` | `26b5b08c18fbb74219c8d5c3885f00a682729c5e723ff13ceaefbdcd7b7f3ecb` |
+| `$D/dispatch_v8.py` | `271d08a2862d93a0b4742d709616018ee29c20fedb64b99776d1f1899b5f0bb3` |
+| `$D/pg_ivf_empty.py` | `c0752ba284b76bf6c803ed95aaa6c7d799203aef823b560fb0ff79906ee9e901` |
+| `$D/approval-v4-ivf.json` | `16df21bcaea5db1a6c452c0e6fb7ae48c36fce87ed317e695be0e42088ead87f` |

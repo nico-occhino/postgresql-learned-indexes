@@ -4,7 +4,33 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
-## Current state, 14 December 2026
+## Current state, 15 December 2026
+
+At 10:58 UTC all 658 [v3 windows](task43/primary/windows-v3.json) had PBS receipts.
+The [recovery plan](task43/primary/RECOVERY_2026-12-15.md) replaces four cuts
+with twelve single-batch jobs. The table counts only the latest primary attempt per window.
+
+| Study | Verified | Running | Queued | Failed | Total |
+|---|---:|---:|---:|---:|---:|
+| A14.3 | 21 | 10 | 40 | 0 | 71 |
+| A9 | 343 | 19 | 13 | 1 | 376 |
+| W3 | 138 | 10 | 1 | 0 | 149 |
+| W4 | 28 | 1 | 2 | 0 | 31 |
+| W5 | 23 | 0 | 8 | 0 | 31 |
+| Total | 553 | 40 | 64 | 1 | 658 |
+
+- A14.3 C-CLI gate 26508944 passed. All 37 follow-up jobs were submitted.
+  Four incomplete windows involving adan42 were resubmitted on other adan nodes.
+- Llama W1 26515988 failed mutual tie containment. Diagnostic 26532128 is
+  queued separately. Its observations cannot replace primary data.
+- The [IVFFlat admission amendment](task43/primary/IVFFLAT_EMPTY_2026-12-15.md)
+  followed the failures. All ten attempt-2 jobs were queued. The
+  [batch and probe report](task43/primary/IVFFLAT_EMPTY_COUNTS_2026-12-15.csv)
+  has 330 fully verified cells and 300 pending. No new performance claims.
+- [A15-PG](engineering/A15_PG_RESULTS.md) has independent agreement.
+  F-PG matched cleanup, A12-PG and M-PG used-footprint checks remain pending.
+
+## History, 14 December 2026
 
 [Primary freeze](task43/primary/FREEZE_2026-12-13.md) `84563d1` and
 [amendment](task43/primary/AMENDMENT_2026-12-14.md) `fb7d604` use sealed build 26336463.
