@@ -29,6 +29,8 @@ with twelve single-batch jobs. The table counts only the latest primary attempt 
   has 330 fully verified cells and 300 pending. No new performance claims.
 - [A15-PG](engineering/A15_PG_RESULTS.md) has independent agreement.
   F-PG matched cleanup, A12-PG and M-PG used-footprint checks remain pending.
+- Analyzers for W3–W5, A9 and A14.3 are written and tested on synthetic data. Each study is analysed once, when
+  all of its windows are verified ([analysis note](task43/primary/ANALYSIS_NOTE_2026-12-15.md)).
 
 ## History, 14 December 2026
 

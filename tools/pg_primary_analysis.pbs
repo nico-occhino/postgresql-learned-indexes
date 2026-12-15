@@ -1,0 +1,23 @@
+#!/bin/bash
+#PBS -N pg-analysis
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=10gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
+#PBS -l walltime=06:00:00
+# One study, once, after all of its windows are verified. -v IN,ROOT,OUT,DEST,STUDY,HOSTS
+set -eo pipefail
+cd "${IN:?}"
+test "$PBS_O_WORKDIR" -ef "$IN"
+sha256sum -c inputs.sha256
+case "$STUDY" in w3-w5|a9|a14.3) ;; *) exit 2 ;; esac
+out="${DEST:?}/pg-primary-analysis-$STUDY-$PBS_JOBID"
+mkdir "$out"
+exec > >(tee "$out/job.log") 2>&1
+source "${ROOT:?}/development-search-timeout-24900597-20261026/sisap23-build-environment-v1.sh"
+sisap23_export_build_environment
+py="$SISAP23_PYTHON_ENV/bin/python"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH="$IN:$IN/tools"
+"$py" -c "import sys,numpy; print(sys.version,numpy.__version__); sys.exit(numpy.__version__ != '1.26.4')" | tee "$out/toolchain.txt"
+cp source_commit.txt inputs.sha256 "$out/"
+"$py" -B tools/pg_primary_inputs.py "$STUDY" --root "$ROOT" --plan windows.json --out-root "${OUT:?}" --hosts "${HOSTS:?}" --output "$out/$STUDY-inputs.json"
+"$py" -B tools/pg_primary_analysis.py "$STUDY" --plan windows.json --out-root "$OUT" --inputs "$out/$STUDY-inputs.json" --output "$out/$STUDY.json"
+(cd "$out" && sha256sum *.json inputs.sha256 source_commit.txt toolchain.txt > OUTPUT_SHA256SUMS && sha256sum -c OUTPUT_SHA256SUMS)
+echo "END rc=0 $(date -u +%FT%TZ)"

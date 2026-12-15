@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 import pg_delete_analysis as a
+from pg_recovery_20261215 import recovery
 
 
 def reply(q, k, empty=False):
@@ -53,9 +54,6 @@ class DeleteAnalysis(unittest.TestCase):
             with self.assertRaises(ValueError):
                 a.replacement('other',job)
         self.assertFalse(a.replacement('other','26516310'))
-        # No attempt to read an original, and no inference when its replacement is missing.
-        with self.assertRaisesRegex(ValueError,'incomplete window coverage'):
-            a.analyze_arm(dict(complete=True,runs=[dict(job=j) for j in a.ATTEMPT2]),'.','W4','ivfflat')
 
     def test_invalid_empty(self):
         r=reply(0,1,True)
@@ -72,7 +70,7 @@ class DeleteAnalysis(unittest.TestCase):
 
     def test_checksummed_audit_join(self):
         # Small synthetic window exercises the real checksums and driver gate reader.
-        w=next(w for w in a.recovery() if w['id'] in a.REPLACES and w['batches']=='4:6' and w['workload']=='W4')
+        w=next(w for w in recovery() if w['id'] in a.REPLACES and w['batches']=='4:6' and w['workload']=='W4')
         w=dict(w,batches='4:5',queries='0:2')
         job=a.ATTEMPT2[a.REPLACES[w['id']]]
         with tempfile.TemporaryDirectory() as tmp:

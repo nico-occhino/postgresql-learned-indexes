@@ -2062,3 +2062,17 @@ authorized AG News children despite the unrelated Llama HNSW hold.
 The seven at-risk jobs were running on the initial PBS check. No stop, extension
 or replacement was issued. A later cut must be confirmed by PBS and documented
 before any replacement. The diagnostic remains outside primary input lists.
+
+### 15 December 2026, 13:30 CET — analyzers for the primary studies (no analysis run)
+
+- [Analysis note](primary/ANALYSIS_NOTE_2026-12-15.md) `3fe9297`, committed before the code. Author decision: empty S-LMI
+  and S-LMI/4 replies with zero work stay in every denominator with recall 0 (409 rows in 39 of 84 verified windows,
+  at 1, 2 or 4 probes). DEC20 updated for the independent analyzers.
+- `tools/pg_primary_analysis.py`, `tools/pg_primary_inputs.py`, `tools/pg_primary_analysis.pbs`: one complete-input run
+  per study (`w3-w5`, `a9`, `a14.3`). The estimator in `analyze_task43.py` is unchanged.
+- Checks: synthetic end-to-end runs of all three studies (families, pairing, replication, refusal of incomplete inputs).
+  On the cluster, one verified window per study, arm and shard count (26), plus three S-LMI windows with empty
+  replies, were read for admission only: every row count matched. No recall, work or time summary was computed or shown.
+- PBS no longer holds 26 of the 564 admitted jobs. Nodes of the other 538 are saved in
+  `lmi-metacentrum/pg-primary-hosts-20261215.json` (brno2), sha256
+  `dea8ee88ffcaa59c909c600e329979e714a32e9657cd8af6e0d2ae83f4e233c7`. Later jobs must be added before PBS drops them.
