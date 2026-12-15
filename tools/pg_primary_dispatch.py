@@ -220,7 +220,9 @@ def tick(args):
     jobs=json.loads(args.plan.read_text())
     from pg_recovery_20261215 import recovery, diagnostic, CUTS
     is_diag = jobs == diagnostic()
-    is_recovery = jobs == recovery()
+    from pg_recovery_20261215_agnews import make as agnews, ORIGINAL
+    is_agnews = jobs == agnews()
+    is_recovery = jobs == recovery() or is_agnews
     require(is_diag or is_recovery or jobs==make(),'unrecognized plan')
     byid={j['id']:j for j in jobs}
     if not args.dispatch:
@@ -255,7 +257,7 @@ def tick(args):
             events[e['id']]=e
             attempts[e['id']]=e['attempt']
     if is_recovery:
-        for k,job in CUTS.items():
+        for k,job in {**CUTS, **({ORIGINAL:'26515966'} if is_agnews else {})}.items():
             e=replaced.get(k,{})
             require(e.get('status')=='cut' and e.get('job')==job+'.pbs-m1.metacentrum.cz',
                     'recovery requires the recorded walltime cut')
