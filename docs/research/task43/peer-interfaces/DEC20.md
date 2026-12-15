@@ -43,3 +43,11 @@ measured empty record, one IVFFlat trace confirming zero scores, zero executor
 scores, zero total work, k_eff=30 and zero hits. Keep the row and its latency.
 Separate warm-ups and check counts by batch and probes. Reject every other empty
 reply. Exhaustive gates, estimators, families and grids remain unchanged.
+
+## 15 December — S-LMI empty replies and output details
+
+See the [analysis note](../primary/ANALYSIS_NOTE_2026-12-15.md). For arms slmi and slmi4,
+ids=[] is valid when index, executor, delta and total work are all zero. Keep the
+query with recall 0 and its time. This supersedes "Reject every other empty reply"
+above for these two arms only. The note also fixes study names, family labels, the
+replication rule and the diagnostic fields.
