@@ -16,7 +16,7 @@ agreement means identical counts per arm and kill point.
   A committed xid overrides WAL activity. The watcher flag records observation before the kill.
 - **Not part of the result:** HNSW 26476064 (5 trials) and 26476065 (1 trial), cut at 24 h on an unvacuumed base.
 
-## Inputs (`$A10` = `/storage/budejovice1/home/nico/lmi-metacentrum/a10-20261202`)
+## Inputs (`$A10` = the campaign directory `lmi-metacentrum/a10-20261202` in the budejovice1 home)
 | Archive (`$A10/…`) | Checksum manifest | sha256 of the manifest |
 |---|---|---|
 | `a15pg-e1-insert+delete+vacuum-26476056.pbs-m1.metacentrum.cz` | `SHA256SUMS` (job time) | `257122d5dec5ad798a083940e9ba309f62f2ca2798348d3f45b965bb082ac24e` |
@@ -39,7 +39,7 @@ not job-time hashes.
 
 ## Primary side
 Recount from the raw ledgers by the PostgreSQL side (14 Dec, after verifying the eight job-time manifests):
-`/storage/brno2/home/nico/lmi-metacentrum/a15pg_recount_primary.json`, sha256
+`lmi-metacentrum/a15pg_recount_primary.json` in the brno2 home, sha256
 `1a55134cf491b2d72a4e022e57063b4b7d000be2c561fe641ab9224db9bb8b95`. It agrees with `A15_PG_RESULTS.md` in every cell.
 **Independence note:** the PostgreSQL side (Claude) wrote the A15-PG driver and its classification rule, so the
 primary recount is not independent of the driver; the Qdrant side's check is.
