@@ -41,14 +41,15 @@ class ShardReply:
     server_ns: int
 
 
-def merge_replies(replies, count, limit=30):
+def merge_replies(replies, count, limit=30, *, verified_empty_ivf=False):
     if limit <= 0 or count not in (1, 2, 4, 8):
         raise ValueError("invalid merge configuration")
     if len(replies) != count or {r.shard for r in replies} != set(range(count)):
         raise ValueError("missing, duplicate or unexpected shard")
     seen, rows, work = set(), [], 0
     for reply in replies:
-        if type(reply.scored) is not int or reply.scored <= 0:
+        zero_ok = verified_empty_ivf and count == 1 and reply.rows == () and reply.scored == 0
+        if type(reply.scored) is not int or (reply.scored <= 0 and not zero_ok):
             raise ValueError("missing or zero per-request scored work")
         if type(reply.server_ns) is not int or reply.server_ns < 0:
             raise ValueError("invalid shard time")

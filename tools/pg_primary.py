@@ -23,6 +23,9 @@ def run(cfg,checked,vectors,socket,out):
     else:
         gates=run_arm(cfg,checked,vectors,z,z,[dict(address=socket,port=5432)],'',psycopg.connect,a)
     n=len(cfg['eval_batches'])*(cfg['query_end']-cfg['query_start'])
+    if cfg.get('empty_ivf_20261215'):
+        from pg_ivf_empty import validate
+        validate(a,cfg)
     k=len(cfg['grid'])
     if gates!=dict(membership=cfg['last_batch']+1,accounting=n*k,named_plans=k*len(cfg['eval_batches']),
                    global_oracle_independent=n,exhaustive_global=0 if arm=='hnsw' else n,
@@ -51,6 +54,10 @@ def main(root,window,socket,out):
              last_batch=hi-1,eval_batches=list(range(lo,hi)),query_start=q,query_end=r,
              ivfflat_lists=10000,grid=HNSW if arm=='hnsw' else PROBES if arm in
              ('ivfflat','slmi','slmi4') else CANDIDATES)
+    if arm == 'ivfflat':
+        from pg_ivf_empty import REPLACES
+        if window in REPLACES:
+            cfg['empty_ivf_20261215'] = True
     if window == 'diagnostic-26515988-llama-b17-q805':
         cfg['diagnostic_ip'] = True
     run(cfg,checked,vectors,socket,out)

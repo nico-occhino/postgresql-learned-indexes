@@ -343,6 +343,13 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
     gates = {"membership": 0, "global_oracle_independent": 0, "exhaustive_global": 0, "exhaustive_shard": 0,
              "named_plans": 0, "accounting": 0}
     logs = {n: (output / (n + ".jsonl")).open("x") for n in ("batches", "rows", "oracle", "plans", "runtime")}
+    audit = config.get("empty_ivf_20261215", False)
+    if audit:
+        if arm != "ivfflat" or S != 1:
+            raise ValueError("invalid empty-reply scope")
+        logs["empty"] = (output / "empty_replies.jsonl").open("x")
+        counts = {(b, k): dict(batch=b, budget=k, warmup=0, measured=0)
+                  for b in sorted(evaluate) for k in grid}
     live = set()
     try:
         last = config.get("last_batch", len(checked.plan["batches"]) - 1)  # local tests only; jobs replay all
@@ -436,8 +443,19 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
                                 plan = audit_plan(db, method, knob, index, q, metric=metric)
                                 write(logs["plans"], {**base, "shard": i, "budget": knob, "plan": plan})
                                 gates["named_plans"] += 1
-                        coordinate(conns, method, knob, q)  # untimed warm-up
-                        merged = coordinate(conns, method, knob, q)
+                        if audit:
+                            for phase in ("warmup", "measured"):
+                                evidence = []
+                                try:
+                                    merged = coordinate(conns, method, knob, q, empty_audit=evidence)
+                                finally:
+                                    for raw in evidence:
+                                        write(logs["empty"], {**base, "phase": phase, "budget": knob, **raw})
+                                if not merged["rows"]:
+                                    counts[b, knob][phase] += 1
+                        else:
+                            coordinate(conns, method, knob, q)  # untimed warm-up
+                            merged = coordinate(conns, method, knob, q)
                         gates["accounting"] += 1
                         ids = [r[0] for r in merged["rows"]]
                         rec = recall_g1(ids, oracle["ties"], k)
@@ -475,4 +493,6 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
             f.close()
         for db in conns + admin:
             db.close()
+    if audit:
+        (output / "empty_counts.json").write_text(json.dumps(list(counts.values())) + "\n")
     return gates

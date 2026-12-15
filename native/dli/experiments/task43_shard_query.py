@@ -205,9 +205,12 @@ class AccountedReply:
     index_scored: int
     executor_scored: int
     client_elapsed_ns: int
+    verified_empty_ivf: bool = False
 
 
-def request(db, shard, method, budget, query, predicate=None, rerank_limit=None):
+def request(db, shard, method, budget, query, predicate=None, rerank_limit=None, *, empty_audit=None):
+    if empty_audit is not None and (method != "ivfflat" or predicate is not None or rerank_limit is not None):
+        raise ValueError("empty admission requires unfiltered IVFFlat")
     _require_idle_autocommit(db)
     if not isinstance(query, str) or not query:
         raise ValueError("query vector is required")
@@ -217,6 +220,7 @@ def request(db, shard, method, budget, query, predicate=None, rerank_limit=None)
     if rerank_limit is not None and (type(rerank_limit) is not int or rerank_limit < 30):
         raise ValueError("invalid explicit rerank limit")
     notices = []
+    messages = []
     pattern = INDEX_TRACE[method]
 
     def capture(diag):
@@ -224,6 +228,8 @@ def request(db, shard, method, budget, query, predicate=None, rerank_limit=None)
         if match:
             numbers = tuple(map(int, match.groups()))
             notices.append(numbers)
+            if empty_audit is not None:
+                messages.append(diag.message_primary)
 
     start = perf_counter_ns()
     db.add_notice_handler(capture)
@@ -249,10 +255,19 @@ def request(db, shard, method, budget, query, predicate=None, rerank_limit=None)
     finally:
         db.remove_notice_handler(capture)
     elapsed = perf_counter_ns() - start
+    if empty_audit is not None and (not ids or distances is None or len(ids) != len(distances)):
+        empty_audit.append(dict(raw_ids=ids, raw_distances=distances, traces=messages,
+                                executor_scored=executor_scored, server_ns=server_ns))
     if len(notices) != 1:
         raise ValueError("request must produce exactly one named scan trace")
     trace = notices[0]
     index_scored = index_work(method, trace)
+    if (empty_audit is not None and ((ids is None and distances is None) or (ids == [] and distances == []))
+            and trace == (0,) and messages == ["IVFFlat candidate distance calls=0"]
+            and type(executor_scored) is int and executor_scored == 0
+            and type(server_ns) is int and server_ns > 0):
+        return AccountedReply(ShardReply(shard, (), 0, server_ns), index_scored,
+                              executor_scored, elapsed, verified_empty_ivf=True)
     if not ids or distances is None or len(ids) != len(distances):
         raise ValueError("empty or inconsistent result")
     if index_scored <= 0 or executor_scored != candidate_count or server_ns <= 0:

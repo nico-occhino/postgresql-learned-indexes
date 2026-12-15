@@ -139,3 +139,33 @@ class Recovery(unittest.TestCase):
         for nodes in [[],['adan42','adan39'],['adan38']*2,['adan38','other']]:
             with self.assertRaises(ValueError):
                 command(w,*paths,2,replacement_vnodes=nodes)
+
+
+class EmptyCounts(unittest.TestCase):
+    def test_count_evidence(self):
+        from pg_ivf_empty import validate, GRID, REPLACES
+        self.assertEqual(len(REPLACES),10)
+        self.assertTrue(set(REPLACES)<={j['id'] for j in make()})
+        self.assertNotIn('26516310',REPLACES.values())
+        cfg=dict(arm='ivfflat',grid=GRID,empty_ivf_20261215=True,
+                 eval_batches=[4],query_start=3,query_end=4)
+        counts=[dict(batch=4,budget=k,warmup=int(k==1),measured=int(k==1)) for k in GRID]
+        empty=dict(arm='ivfflat',batch=4,query=3,budget=1,raw_ids=None,
+                   raw_distances=None,traces=['IVFFlat candidate distance calls=0'],
+                   executor_scored=0,server_ns=100)
+        measured=dict(empty,phase='measured')
+        rows=[dict(batch=4,query=3,budget=k,ids=[] if k==1 else [5],
+                   scored_total=0 if k==1 else 2,shard_scored=[0],index_scored=[0],
+                   executor_scored=[0],k_eff=30,recall30_g1=0) for k in GRID]
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)
+            (p/'empty_counts.json').write_text(json.dumps(counts))
+            (p/'rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
+            audit=p/'empty_replies.jsonl'
+            audit.write_text(json.dumps(dict(empty,phase='warmup'))+'\n'+json.dumps(measured))
+            self.assertEqual(validate(p,cfg),counts)
+            for broken in ([],[measured,measured],[dict(measured,traces=[])],
+                           [dict(measured,raw_ids=[5])],[dict(measured,budget=10000)]):
+                audit.write_text(''.join(json.dumps(r)+'\n' for r in broken))
+                with self.assertRaises(ValueError):
+                    validate(p,cfg)

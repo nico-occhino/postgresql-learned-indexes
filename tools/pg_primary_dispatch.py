@@ -144,6 +144,12 @@ def verify(d,w):
     g=json.loads(checked(a/'gates.json'))
     require(g['pass'] is True and g['arm']==arm and g['S']==w['S'],'gate failure')
     cfg=json.loads(checked(d/f'config-{arm}.json'))
+    if arm=='ivfflat':
+        from pg_ivf_empty import REPLACES,validate
+        if w['id'] in REPLACES:
+            for name in ('empty_replies.jsonl','empty_counts.json'):
+                require('ivfflat/'+name in names, 'unhashed empty reply audit')
+            validate(a,cfg)
     lo,hi=map(int,w['batches'].split(':'))
     q,r=map(int,w['queries'].split(':'))
     require(cfg['arm']==arm and cfg['set']==w['panel'] and cfg['eval_batches']==list(range(lo,hi))
