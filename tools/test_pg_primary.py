@@ -193,3 +193,25 @@ class EmptyCounts(unittest.TestCase):
             (root/'ivfflat/empty_counts.json').write_bytes(b'[]')
             with self.assertRaises(ValueError):
                 list(report([w],{key:event}))
+
+
+class LaterCuts(unittest.TestCase):
+    def test_splits_keep_coverage(self):
+        from pg_recovery_20261215_agnews import make as agnews
+        from pg_recovery_20261215_cuts import make as later
+        old = {w['id']:w for w in agnews()}
+        k = 'w3-anchor-W3-20261205-ids-slmi-1-b16-20-q0-1000'
+        c = 'a9-dreams-W1-20261206-test-cli-1-b18-20-q0-1000'
+        new = {w['id']:w for w in later({k:('1',4.96,3.6), c:('2',0.5,7.6)})}
+        self.assertEqual(set(old)-set(new),{k,c})
+        for x in set(old)&set(new):
+            self.assertEqual(old[x],new[x])
+        for cut,count in ((k,4),(c,2)):
+            fresh = [w for x,w in new.items() if x not in old and w['stream']==old[cut]['stream']]
+            self.assertEqual(len(fresh),count)
+            batches = sorted(b for w in fresh for b in range(*map(int,w['batches'].split(':'))))
+            self.assertEqual(batches,list(range(*map(int,old[cut]['batches'].split(':')))))
+            for w in fresh:
+                self.assertEqual(w['queries'],old[cut]['queries'])
+                self.assertFalse(w['first'])
+                command(w,Path('/s'),Path('/o'),Path('/r'),1)  # enforces the 12 h and 22 h limits

@@ -222,7 +222,11 @@ def tick(args):
     is_diag = jobs == diagnostic()
     from pg_recovery_20261215_agnews import make as agnews, ORIGINAL
     is_agnews = jobs == agnews()
+    from pg_recovery_20261215_cuts import make as later, CUTS as LATER
+    is_later = bool(LATER) and jobs == later()
+    is_agnews = is_agnews or is_later
     is_recovery = jobs == recovery() or is_agnews
+    later_cuts = {k: v[0] for k,v in LATER.items()} if is_later else {}
     require(is_diag or is_recovery or jobs==make(),'unrecognized plan')
     byid={j['id']:j for j in jobs}
     if not args.dispatch:
@@ -250,14 +254,14 @@ def tick(args):
         for line in path.read_text().splitlines():
             e=json.loads(line)
             if e['id'] in superseded and e['id'] not in byid:
-                if e['id'] in CUTS or (is_agnews and e['id']==ORIGINAL):
+                if e['id'] in CUTS or (is_agnews and e['id']==ORIGINAL) or e['id'] in later_cuts:
                     replaced[e['id']]=e
                 continue  # replaced by the approved re-plan; its events stay in the ledger as evidence
             require(e['id'] in byid and path.stem==byid[e['id']]['study'],'ledger identity')
             events[e['id']]=e
             attempts[e['id']]=e['attempt']
     if is_recovery:
-        for k,job in {**CUTS, **({ORIGINAL:'26515966'} if is_agnews else {})}.items():
+        for k,job in {**CUTS, **({ORIGINAL:'26515966'} if is_agnews else {}), **later_cuts}.items():
             e=replaced.get(k,{})
             require(e.get('status')=='cut' and e.get('job')==job+'.pbs-m1.metacentrum.cz',
                     'recovery requires the recorded walltime cut')
@@ -304,7 +308,7 @@ def tick(args):
     free=node_budget(args, sum(byid[k]['S'] for k in occupied))
     ready=[]
     authorized_children = [w for w in jobs if is_agnews and w['stream'] == ORIGINAL.rsplit('-b',1)[0]
-                           and w['batches'] in ('10:15','15:20') and w['id'] not in occupied|done]
+                           and w['batches'] in ('10:15','15:20') and w['id'] not in events]  # never an automatic retry
     for w in [*resumes,*authorized_children,*eligible(jobs,done,blocked,occupied,10**9)]:
         if w['study'] not in cfg['studies'] or w['S']>free: continue
         if w['arm'] not in cfg['studies'][w['study']]['admitted_arms']: continue
