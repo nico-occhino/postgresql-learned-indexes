@@ -2032,3 +2032,33 @@ path retained zero work and recall, and two probes returned 30 IDs. The separate
 10,000-list synthetic rehearsal passed all 15 probes for both fixture queries.
 W3 26516310 passed the original gate. Only W4 and W5 were retried, as listed above.
 [Analyzer contract](peer-interfaces/DEC20.md) and [coverage by probe](primary/IVFFLAT_EMPTY_COUNTS_2026-12-15.csv).
+
+### 15 December 2026, 12:15 UTC — AG News confirmed cut recovery
+
+PBS confirmed 26515966 exit −29 at 18:00:21. The original archive is retained
+and all of its rows excluded. The dated AGNEWS_RECOVERY_2026-12-15.md and
+windows-v4.json were committed in 96b4e8c before submission.
+
+Ten ended jobs passed full archive checks and were recorded in the dispatch
+ledgers: 26515993, 26515994, 26515995, 26516237, 26516110, 26516140,
+26516400, 26516412, 26516448 and 26516198. An additional completion,
+26516197, passed during the dispatch tick. No other failure was found.
+
+| New PBS | Workload | Batches | Queries | Nodes | Walltime |
+|---|---|---|---|---:|---|
+| 26533094 | A9 AG News W1 HNSW | [15,20) | [0,1000) | 1 | 17 h |
+| 26533095 | A9 AG News W1 HNSW | [10,15) | [0,1000) | 1 | 13 h |
+
+Both reconstruct from batch zero using sealed build 26336463. Stage
+pg-agnews-96b4e8c inputs.sha256 is
+3ae50e3d285fecc60f38e6548b0666f1b5e3c93c0877b45d77911b4e34802ab6.
+Approval approval-v5-agnews-plan.json is
+ec3a1aea369c6c4e2a8e66c16a5f7db61cb356b723c18216bebd9e819117cba3.
+The initial approval had an old plan digest and failed before submission.
+A dispatcher check also stopped before submission until the superseded AG News
+cut was retained for validation. dispatch_v11.py allows only the two expressly
+authorized AG News children despite the unrelated Llama HNSW hold.
+
+The seven at-risk jobs were running on the initial PBS check. No stop, extension
+or replacement was issued. A later cut must be confirmed by PBS and documented
+before any replacement. The diagnostic remains outside primary input lists.
