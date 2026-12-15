@@ -303,7 +303,9 @@ def tick(args):
     resumes=named_retries(events,byid,cfg.get('resume',{}))
     free=node_budget(args, sum(byid[k]['S'] for k in occupied))
     ready=[]
-    for w in [*resumes,*eligible(jobs,done,blocked,occupied,10**9)]:
+    authorized_children = [w for w in jobs if is_agnews and w['stream'] == ORIGINAL.rsplit('-b',1)[0]
+                           and w['batches'] in ('10:15','15:20') and w['id'] not in occupied|done]
+    for w in [*resumes,*authorized_children,*eligible(jobs,done,blocked,occupied,10**9)]:
         if w['study'] not in cfg['studies'] or w['S']>free: continue
         if w['arm'] not in cfg['studies'][w['study']]['admitted_arms']: continue
         ready.append(w)
