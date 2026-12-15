@@ -34,3 +34,12 @@ Freeze family tables, search grids and exact replication criteria with each stud
 * A9 uses W1 and W2 at 20261206. Preserve all seven datasets, five cosine eligible.
   AG News and Llama remain unavailable pending native metric decision. Record
   static rebuilds at 0,4,8,12,16,20. Do not treat fixture grids as search settings.
+
+## 15 December — IVFFlat admission update for independent analyzers
+
+See the [author amendment](../primary/IVFFLAT_EMPTY_2026-12-15.md).
+For the named W4/W5 IVFFlat replacements only, ids=[] is valid with a matching
+measured empty record, one IVFFlat trace confirming zero scores, zero executor
+scores, zero total work, k_eff=30 and zero hits. Keep the row and its latency.
+Separate warm-ups and check counts by batch and probes. Reject every other empty
+reply. Exhaustive gates, estimators, families and grids remain unchanged.
