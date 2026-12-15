@@ -125,3 +125,17 @@ class Recovery(unittest.TestCase):
         for state in ('reserved','cut','stopping'):
             events[k]['status']=state
             self.assertEqual(named_retries(events,jobs,DROPS),[])
+
+    def test_replacement_placement(self):
+        from pg_recovery_20261215 import DROPS, recovery
+        w=next(w for w in recovery() if w['id'] in DROPS and w['S']==2)
+        paths=[Path('/s'),Path('/o'),Path('/r')]
+        cmd=command(w,*paths,2,replacement_vnodes=['adan38','adan39'])
+        self.assertIn('place=scatter:group=cluster',cmd)
+        for node,chunk in zip(['adan38','adan39'],cmd[2].split('+'),strict=True):
+            for token in ('vnode='+node,'cl_adan=True','cl_zenon=False','cl_halmir=False',
+                          'cl_turin=False','mem=96gb','ncpus=8','cpu_vendor=amd','scratch_ssd=100gb'):
+                self.assertIn(token,chunk)
+        for nodes in [[],['adan42','adan39'],['adan38']*2,['adan38','other']]:
+            with self.assertRaises(ValueError):
+                command(w,*paths,2,replacement_vnodes=nodes)

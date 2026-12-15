@@ -108,7 +108,7 @@ def outpath(out,w,job):
     return out/(prefix+'-'+job)
 
 
-def command(w,stage,out,root,attempt):
+def command(w,stage,out,root,attempt,*,replacement_vnodes=None):
     require(0<w['hours']<=12 and 1.5*w['hours']<=w['request_h']<=22,'unsafe duration')
     select=f"select={w['S']}:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:{EXCLUDE}"
     env=f'IN={stage},OUT_ROOT={out},LMI_ROOT={root}'
@@ -119,6 +119,13 @@ def command(w,stage,out,root,attempt):
         env+=f",MODE=main,S={w['S']},ARMS={w['arm']},PART="+w['queries'].replace(':','-')
     else:
         env+=',WINDOW='+w['id']
+    if replacement_vnodes is not None:
+        require(attempt==2 and len(replacement_vnodes)==w['S']
+                and len(set(replacement_vnodes))==w['S']
+                and all(re.fullmatch(r'adan[1-9][0-9]*',v) and v!='adan42'
+                        for v in replacement_vnodes),'invalid replacement placement')
+        resources=select.split(':',1)[1]
+        select='select='+'+'.join(f'1:{resources}:vnode={v}' for v in replacement_vnodes)
     log=out/(w['id']+f'.{attempt}')
     return ['qsub','-l',select,'-l',f"walltime={w['request_h']:02}:00:00",*flags,
             '-o',str(log)+'.out','-e',str(log)+'.err','-v',env,script_for(w)]
@@ -309,7 +316,8 @@ def tick(args):
     for w in ready:
         stage=Path(cfg['studies'][w['study']]['stage'])
         attempt=1+attempts.get(w['id'],0)
-        cmd=command(w,stage,out,args.root,attempt)
+        cmd=command(w,stage,out,args.root,attempt,
+                    replacement_vnodes=cfg.get('replacement_vnodes',{}).get(w['id']))
         record(w,'reserved','pending',attempt,out,pins[stage,script_for(w)]['sha256'])
         job=subprocess.check_output(cmd,cwd=stage,text=True).strip()
         require(re.fullmatch(r'\d+\.pbs[\w.-]+',job),'ambiguous PBS receipt')
