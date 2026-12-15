@@ -1,26 +1,23 @@
-# Independent review request, prepared 13 December 2026, unsent
+# F-PG matched cleanup independent check request, 15 December
 
-Please independently analyze only the W2 control VACUUM sensitivity after notification
-that both source and output hashes are committed. Use the 13 December dated Task 4.3
-note and released F-PG estimators. Input manifest and SHA-256 will accompany that
-notification. Keep peer outputs closed until your own hashes are committed.
+Use the frozen Task 4.3 sensitivity note, FPG_MATCHED_COST_PROPOSAL_2026-12-13.md
+and peer-interfaces/DEC16.md. Analysis 26505586 completed using source 08042c3.
+Raw input list at BRNO/pg-analysis-fpg-sens-26505586.pbs-m1.metacentrum.cz/fpg-sens_inputs.json
+has SHA-256 78ac688f718b26910ff949fdc657945264b3323066597da2d241cf2001a48de6.
+Its run entries pin the 33 sensitivity windows and released DLI-best evidence.
+Require 20 descriptive comparisons, unchanged released estimators and 10,000
+bootstrap draws. Verify query tiling, batches, VACUUM and ownership of maintenance.
+The released F-PG input manifest is pinned at
+6c67d586eab967bd7d68cad077d5bac504b5267411abb1ca2f9ed96e793b9ce8.
+The original W2 controls lacked matched cleanup. Released decisions remain as
+recorded. Missing hardware metadata and incompatible write boundaries stay explicit.
 
-Use released DLI-best versus matched HNSW and IVFFlat, independent test sets
-1, 0.3, 0.1, 0.03 and 0.01, work and latency, including supplemental index-only
-ratios. Require exactly 20 descriptive comparisons. Check archive and ledger identity,
-prefix cleanup 1 through last admitted batch, contiguous 0–20 coverage, each original
-grid and queries 0–999 exactly once. Report k=0 exclusions, nonattainment, bounds,
-attained batches, bootstrap rejection counts, both intervals and labels. Keep the
-released query pairing, 10,000 resamples, generator reset per comparison, seed
-20261204, fixed latency crossing and family sizes. Require relative agreement to
-1e-9 and identical decisions. Stop and report discrepancies. Do not combine costs
-from the separate proposed note or revise confirmatory verdicts.
+Commit your analyzer and output hashes before opening primary outputs. Exchange
+only raw-input paths, hashes and status until both commitments exist. Require
+identical keys and flags and 1e-9 relative numerical agreement. No release on
+disagreement. The primary output hashes are recorded in
+analysis-commitments-20261215/OUTPUT_SHA256SUMS, without result values.
 
-Also independently implement the frozen 13 December matched-cost note using the
-release-pinned F-PG input manifest and the new sensitivity manifest. Check that the
-DLI-best W2 reference jobs, admission ranges and archive hashes are identical.
-For each paired batch report explicit VACUUM seconds, first crossing and fixed-grid
-G1 recall, interpolated work and crossing median latency. Keep upper bounds out of
-point differences and means. Compare missingness, denominators, ranges and paired
-deltas (matched minus original). Check replay exclusion and query-zero ownership.
-Flag absent hardware metadata and incomparable write boundaries explicitly.
+Storage aliases are account-relative and contain no usernames. Resolve BRNO to
+the brno2 account project directory, USED to the plzen1 mpg-used-20261213
+directory, and A10 to the pinned original evidence root.

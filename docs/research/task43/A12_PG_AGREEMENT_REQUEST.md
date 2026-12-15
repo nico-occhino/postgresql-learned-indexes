@@ -1,16 +1,24 @@
-# A12-PG independent check request, pending output hash commitment
+# A12-PG independent check request, 15 December
 
-Use the author-frozen 13 December A12_PG_FREEZE_CANDIDATE.md and the four
-release input manifests for F-PG, D-PG, its single-cluster rerun and M-PG.
-Independently verify archive identities and admission ranges. Commit your
-implementation and output hashes before opening our results.
+Use A12_PG_FREEZE_CANDIDATE.md, its footprint supplement and peer-interfaces/DEC16.md.
+Primary analysis 26503971 completed using source 211a564. Raw inputs are the four
+release manifests pinned in tools/pg_secondary_extract.py. Their SHA-256 values are
+6c67d586eab967bd7d68cad077d5bac504b5267411abb1ca2f9ed96e793b9ce8 (F-PG),
+510f7f946b2a4e7d5d1cecbd2e61df6b4078c6a1d2537c7708184feb7468e3c5 (M-PG),
+7eeb42fab0a0f6cc0b16aa82b8a00f7f8212cf7214f36d0511d00b2414d61b09 (D-PG),
+700da7bfb83656d49d14c18677a5593b568f3e1d8d287c5c9ed7bad71f3d955c (D-PG rerun).
+Resolve archive lists through these manifests, preserving their hashes.
+Completion artifacts are at BRNO/pg-analysis-a12-26503971.pbs-m1.metacentrum.cz.
+Keep local, distributed and rerun sources separate. Label amortization as a
+harness proxy. Concurrent service was not performed. Dynamic footprints include
+unread pages. Preserve unknown counters and original control-cleanup differences.
 
-Compare each source, arm, workload, panel, batch, topology and pass separately.
-Check exclusions, interpolation, first crossings, bounds, counters and the timing
-boundary for serial service rates. Verify the query-zero owner for each composite
-update. Keep the two D-PG series separate and mark the amortisation and break-even
-calculations as harness proxies. Preserve unknown measurements, the original
-cleanup limitation and the absence of concurrent-service runs.
+Commit your analyzer and output hashes before opening primary outputs. Exchange
+only raw-input paths, hashes and status until both commitments exist. Require
+identical keys and flags and 1e-9 relative numerical agreement. No release on
+disagreement. The primary output hashes are recorded in
+analysis-commitments-20261215/OUTPUT_SHA256SUMS, without result values.
 
-Please return input and output digests, exact agreement on keys and flags, maximum
-relative error (threshold 1e-9) and the first mismatch if any. No release on mismatch.
+Storage aliases are account-relative and contain no usernames. Resolve BRNO to
+the brno2 account project directory, USED to the plzen1 mpg-used-20261213
+directory, and A10 to the pinned original evidence root.
