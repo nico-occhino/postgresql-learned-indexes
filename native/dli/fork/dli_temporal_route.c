@@ -5,12 +5,17 @@
 #include <math.h>
 
 #include "catalog/pg_type_d.h"
+#include "common/int.h"
+#include "common/sha2.h"
 #include "fmgr.h"
 #include "utils/array.h"
 #include "utils/lsyscache.h"
 #include "vector.h"
 
+#include "ivfflat.h"
+#include "lmi_router.h"
 #include "dli_temporal_route.h"
+#include "dli_directory.h"
 
 static int
 CompareBuckets(const void *a, const void *b)
@@ -36,10 +41,12 @@ AddEntries(int64 left, int64 right)
 
 DliRoutePlan
 DliRouteSelect(const DliRouteBucket *input, int count, int arity,
-               int64 bufferEntries, int64 budget, bool density, bool exhaustive)
+               int64 bufferEntries, int64 budget, bool density, bool exhaustive,
+               const int64 *liveByLevel)
 {
     DliRoutePlan result = {0};
     int inserted = 0;
+    int64 learnedLive = 0;
     int previousLevel = 0;
 
     if (arity < 2 || budget <= 0 || bufferEntries < 0 || count < 0 || count == INT_MAX)
@@ -49,17 +56,26 @@ DliRouteSelect(const DliRouteBucket *input, int count, int arity,
     result.buckets = palloc_array(DliRouteBucket, count + 1);
     if (bufferEntries > 0)
         result.buckets[inserted++] = (DliRouteBucket) {0, 0, bufferEntries, 1.0};
+    if (liveByLevel != NULL)
+    {
+        for (int i = 0; i < DLI_MAX_LEVELS; i++)
+            learnedLive = AddEntries(learnedLive, liveByLevel[i]);
+        /* Only learned levels share the quota. Buffer cost is additional. */
+        result.count = inserted;
+        result.entries = bufferEntries;
+    }
 
     for (int first = 0; first < count;)
     {
         int level = input[first].level;
         int stop = first;
+        int begin = inserted;
         double maximum = -INFINITY;
         double total = 0.0;
         double scale = 1.0;
         int64 population = 0;
 
-        if (level <= previousLevel)
+        if (level <= previousLevel || level > DLI_MAX_LEVELS)
             ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
                             errmsg("DLI buckets are not grouped by increasing learned level")));
         previousLevel = level;
@@ -77,7 +93,7 @@ DliRouteSelect(const DliRouteBucket *input, int count, int arity,
         {
             /* The source code uses its zero-based list index. Doing the
              * softmax per level also preserves empty classes in its denominator. */
-            if (!density)
+            if (!density && liveByLevel == NULL)
                 scale = pow((double) arity, level - 1);
             if (!isfinite(scale))
                 ereport(ERROR, (errcode(ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE),
@@ -98,8 +114,37 @@ DliRouteSelect(const DliRouteBucket *input, int count, int arity,
                 result.buckets[inserted++] = bucket;
             }
         }
+        if (liveByLevel != NULL)
+        {
+            int64 live = liveByLevel[level - 1];
+            int64 quota = 1;
+            int64 bought = 0;
+
+            if (live > population)
+                ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED),
+                                errmsg("DLI live population exceeds physical slots")));
+            if (learnedLive > 0)
+            {
+                int64 product;
+
+                /* Native GUC is bounded by INT_MAX and each level by
+                 * buffer capacity times the native router bucket limit. */
+                if (pg_mul_s64_overflow(budget, live, &product))
+                    ereport(ERROR, (errcode(ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE),
+                                    errmsg("DLI proportional quota overflow")));
+                quota = Max(1, product / learnedLive);
+            }
+            qsort(result.buckets + begin, inserted - begin, sizeof(*result.buckets), CompareBuckets);
+            while (result.count < inserted && (exhaustive || bought < quota))
+                bought = AddEntries(bought, result.buckets[result.count++].entries);
+            result.entries = AddEntries(result.entries, bought);
+            inserted = result.count;
+        }
         first = stop;
     }
+
+    if (liveByLevel != NULL)
+        return result;
 
     qsort(result.buckets, inserted, sizeof(*result.buckets), CompareBuckets);
     while (result.count < inserted && (exhaustive || result.entries < budget))
@@ -158,7 +203,7 @@ dli_temporal_preview(PG_FUNCTION_ARGS)
         buckets[i].score = DatumGetFloat8(logitItems[i]);
     }
     plan = DliRouteSelect(buckets, nlevels, PG_GETARG_INT32(0), PG_GETARG_INT64(2),
-                          PG_GETARG_INT64(1), PG_GETARG_BOOL(6), PG_GETARG_BOOL(7));
+                          PG_GETARG_INT64(1), PG_GETARG_BOOL(6), PG_GETARG_BOOL(7), NULL);
     selected = palloc_array(Datum, plan.count);
     for (int i = 0; i < plan.count; i++)
         selected[i] = Int32GetDatum(plan.buckets[i].ordinal);

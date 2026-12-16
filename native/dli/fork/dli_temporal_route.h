@@ -20,6 +20,7 @@ typedef struct DliRoutePlan
 } DliRoutePlan;
 
 extern DliRoutePlan DliRouteSelect(const DliRouteBucket *input, int count, int arity,
-                                  int64 bufferEntries, int64 budget, bool density, bool exhaustive);
+                                  int64 bufferEntries, int64 budget, bool density, bool exhaustive,
+                                  const int64 *liveByLevel);
 
 #endif

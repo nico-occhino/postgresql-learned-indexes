@@ -130,6 +130,10 @@ ivf_lmi_exact_handler(PG_FUNCTION_ARGS)
 ''')
 
 edit("ivfbuild.c",
+     ('\tbuildstate->typeInfo = IvfflatGetTypeInfo(index);',
+      '\tbuildstate->typeInfo = IvfflatGetTypeInfo(index);\n'
+      '\t/* Parallel participants use stack build state without importing a router. */\n'
+      '\tbuildstate->lmiModel = NULL;'),
      ('Datum		value = PointerGetDatum(PG_DETOAST_DATUM(values[0]));\n\n\t/* Normalize if needed */',
       'Datum		value = PointerGetDatum(PG_DETOAST_DATUM(values[0]));\n\tDatum rawValue = value;\n\n\t/* Normalize if needed */'),
      ('slot->tts_values[2] = value;', 'slot->tts_values[2] = LmiExactScores(buildstate->index) ? rawValue : value;'),
@@ -345,6 +349,10 @@ dli_learned_options(Datum options, bool validate)
 \t\t{"model_sha256", RELOPT_TYPE_STRING, offsetof(IvfflatOptions, digest_offset)},
 \t\t{"temporal", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, temporal)},
 \t\t{"recycle_postings", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, recycle_postings)},
+\t\t{"recycle_drained_buffer", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, recycle_drained_buffer)},
+\t\t{"recycle_buffer_anchors", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, recycle_buffer_anchors)},
+\t\t{"recycle_metadata", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, recycle_metadata)},
+\t\t{"track_live", RELOPT_TYPE_BOOL, offsetof(IvfflatOptions, track_live)},
 \t};
 \tbytea *result = (bytea *) build_reloptions(options, validate, dli_relopt_kind,
 \t\t\t\t\t\t\t\t\t sizeof(IvfflatOptions), table, lengthof(table));
@@ -355,6 +363,15 @@ dli_learned_options(Datum options, bool validate)
 \t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 \t\t\t\t\t errmsg("temporal DLI starts with a buffer and takes no frozen-level options")));
 
+\tif (validate && opts != NULL && opts->recycle_metadata && !opts->recycle_postings)
+\t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+\t\t\t\t\t errmsg("metadata recycling requires posting recycling")));
+\tif (validate && opts != NULL && opts->recycle_buffer_anchors && !opts->recycle_drained_buffer)
+\t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+\t\t\t\t\t errmsg("buffer anchor recycling requires drained buffer recycling")));
+\tif (validate && opts != NULL && opts->recycle_drained_buffer && !opts->recycle_postings)
+\t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+\t\t\t\t\t errmsg("drained buffer recycling requires posting recycling")));
 \tif (validate && opts != NULL && opts->recycle_postings && !opts->temporal)
 \t\tereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
 \t\t\t\t\t errmsg("posting recycling requires temporal DLI")));
@@ -420,10 +437,10 @@ edit("ivfscan.c",
 
 # Temporal is an explicit DLI relation format. Static and v5 callers keep
 # their original physical metadata and execution callbacks.
-edit("ivfflat.h", ("\tint digest_offset;", "\tint digest_offset;\n\tbool temporal;\n\tbool recycle_postings;"))
+edit("ivfflat.h", ("\tint digest_offset;", "\tint digest_offset;\n\tbool temporal;\n\tbool recycle_postings;\n\tbool recycle_drained_buffer;\n\tbool recycle_buffer_anchors;\n\tbool recycle_metadata;\n\tbool track_live;"))
 edit("ivfflat.c",
      ('#include "lmi_router.h"', '#include "lmi_router.h"\n#include "dli_postings.h"\n#include "dli_am.h"'),
-     ("int dli_probes;", "int dli_probes;\nint dli_temporal_budget;\nbool dli_temporal_trace_buckets;\nstatic relopt_kind dli_relopt_kind;"),
+     ("int dli_probes;", "int dli_probes;\nint dli_temporal_budget;\nbool dli_temporal_consolidate;\nint dli_temporal_allocation;\nstatic const struct config_enum_entry dli_temporal_policies[] = {\n\t{\"mdn_code\", DLI_ALLOC_MDN, false},\n\t{\"proportional\", DLI_ALLOC_PROPORTIONAL, false},\n\t{NULL, 0, false}\n};\nbool dli_temporal_trace_buckets;\nstatic relopt_kind dli_relopt_kind;"),
      ('\tMarkGUCPrefixReserved("dli");', '''\tdli_relopt_kind = add_reloption_kind();
 \tadd_int_reloption(dli_relopt_kind, "lists", "Number of learned buckets",
 \t\t\t\t\t  1, 1, IVFFLAT_MAX_LISTS, AccessExclusiveLock);
@@ -435,9 +452,23 @@ edit("ivfflat.c",
 \t\t\t\t\t   false, AccessExclusiveLock);
 \tadd_bool_reloption(dli_relopt_kind, "recycle_postings", "Recycle retired immutable temporal posting blocks",
 \t\t\t\t\t   false, AccessExclusiveLock);
+\tadd_bool_reloption(dli_relopt_kind, "recycle_drained_buffer", "Recycle committed drained buffer posting chains",
+\t\t\t\t\t   false, AccessExclusiveLock);
+\tadd_bool_reloption(dli_relopt_kind, "recycle_buffer_anchors", "Recycle committed drained buffer anchors",
+\t\t\t\t\t   false, AccessExclusiveLock);
+\tadd_bool_reloption(dli_relopt_kind, "recycle_metadata", "Recycle committed obsolete temporal metadata",
+\t\t\t\t\t   false, AccessExclusiveLock);
 \tDefineCustomIntVariable("dli.temporal_budget", "Requested temporal posting slots",
 \t\t\t\t\t\t\tNULL, &dli_temporal_budget, 2000, 1, INT_MAX,
 \t\t\t\t\t\t\tPGC_USERSET, 0, NULL, NULL, NULL);
+\tadd_bool_reloption(dli_relopt_kind, "track_live", "Maintain WAL-backed live populations for temporal routing",
+\t\t\t\t\t   false, AccessExclusiveLock);
+\tDefineCustomEnumVariable("dli.temporal_allocation", "Temporal DLI posting budget allocation",
+\t\t\t\t\t\t\t NULL, &dli_temporal_allocation, DLI_ALLOC_MDN,
+\t\t\t\t\t\t\t dli_temporal_policies, PGC_USERSET, 0, NULL, NULL, NULL);
+\tDefineCustomBoolVariable("dli.temporal_consolidate", "Consolidate shallow temporal levels into an occupied deeper level",
+\t\t\t\t\t\t\t NULL, &dli_temporal_consolidate, false, PGC_USERSET,
+\t\t\t\t\t\t\t 0, NULL, NULL, NULL);
 \tDefineCustomBoolVariable("dli.temporal_trace_buckets", "Emit purchased temporal buckets",
 \t\t\t\t\t\t\t NULL, &dli_temporal_trace_buckets, false, PGC_USERSET,
 \t\t\t\t\t\t\t 0, NULL, NULL, NULL);
@@ -445,6 +476,8 @@ edit("ivfflat.c",
      ("\tbool learned;", "\tbool learned;\n\tbool dli;\n\tbool temporal;"),
      ("\tIvfflatGetMetaPageInfo(index, &lists, NULL);\n\tlearned = LmiModelIndex(index);",
       "\ttemporal = DliTemporalOption(index);\n\tdli = DliIsIndex(index);\n\tlists = 1;\n\tif (!temporal)\n\t\tIvfflatGetMetaPageInfo(index, &lists, NULL);\n\tlearned = LmiModelIndex(index);"),
+     ("\tindex_close(index, NoLock);\n\n\t/* Get the ratio of lists that we need to visit */",
+      "\tif (temporal && DliEstimateTemporalCost(index, root, path, indexStartupCost, indexTotalCost, indexPages))\n\t{\n\t\t*indexSelectivity = costs.indexSelectivity;\n\t\t*indexCorrelation = 0;\n\t\tindex_close(index, NoLock);\n\t\treturn;\n\t}\n\tindex_close(index, NoLock);\n\n\t/* Get the ratio of lists that we need to visit */"),
      ("ratio = ((double) (learned ? (DliIsIndex(index) ? dli_probes + 1 : lmi_probes) : ivfflat_probes)) / lists;",
       "ratio = temporal ? 1.0 : ((double) (learned ? (dli ? dli_probes + 1 : lmi_probes) : ivfflat_probes)) / lists;"))
 edit("ivfscan.c",

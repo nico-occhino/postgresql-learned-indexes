@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+#PBS -N pg-dli-engineering
+#PBS -l select=1:ncpus=4:mem=16gb:scratch_ssd=15gb:cpu_vendor=amd
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -S /bin/bash
+set -euo pipefail
+umask 077
+
+if [[ ${1:-} == --inside ]]; then
+    cd "$2"
+    work=$PWD
+    export LD_LIBRARY_PATH="$work/runtime/extra-libs:$work/runtime/usr/lib/x86_64-linux-gnu"
+    export PYTHONPATH="$work/source" OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2
+    mkdir -m 700 checks
+    export TMPDIR="$work/checks"
+    if [[ ! -x env/bin/python ]]; then
+        python/bin/python3.12 -m venv env
+        env/bin/python -m pip install --disable-pip-version-check --no-index --no-deps wheels/*.whl
+        env/bin/python -m pip check
+    fi
+    env/bin/python -m unittest discover -s source/tests 2>&1 | tee evidence/offline.log
+    cp vector-test.so runtime/usr/lib/postgresql/18/lib/vector.so
+    for mode in legacy drained-buffer buffer-anchors metadata; do
+        if [[ "$mode" == legacy ]]; then args=(); else args=(--"$mode"); fi
+        bash source/native/dli/tests/run_recycle.sh "$work/runtime" "${args[@]}" 2>&1 | tee "evidence/$mode.log"
+        fixture=$(awk '/^Recycling evidence:/ {print $3; exit}' "evidence/$mode.log")
+        [[ "$fixture" == "$TMPDIR/"* ]]
+        mkdir "evidence/$mode"
+        cp "$fixture"/{final-census.json,events.jsonl,forged-pool.log,older-snapshot.log,server.log,split-validation.log} "evidence/$mode/"
+    done
+    grep -Fq 'PASS: flushed WAL crash at retired_metadata_page_wal' evidence/metadata.log
+    grep -Fq 'PASS: committed metadata pages reused after WAL crash and retry' evidence/metadata.log
+
+    # The performance smoke uses the separate release library without fault hooks.
+    cp vector-release.so runtime/usr/lib/postgresql/18/lib/vector.so
+    bin="$work/runtime/usr/lib/postgresql/18/bin"
+    mkdir -m 700 socket bench
+    export PGHOST="$work/socket" PGDATABASE=postgres
+    "$bin/initdb" -D db -L "$work/runtime/usr/share/postgresql/18" \
+        --no-locale --encoding=UTF8 --auth-local=trust --auth-host=reject > evidence/initdb.log
+    trap 'if [[ -e db/postmaster.pid ]]; then "$bin/pg_ctl" -D db -m fast -w stop; fi' EXIT
+    "$bin/pg_ctl" -D db -l "$work/evidence/server.log" -o "-h '' -k $PGHOST -c autovacuum=off" -w start
+    trap 'if [[ -e db/postmaster.pid ]]; then "$bin/pg_ctl" -D db -m fast -w stop; fi; cp -p bench/*.jsonl bench/*.err evidence/ 2>/dev/null || true' EXIT
+    env/bin/python -m native.dli.tests.engineering_mixed_smoke "$work/bench" | tee evidence/mixed.json
+    exit
+fi
+
+: "${PBS_JOBID:?}" "${PBS_O_WORKDIR:?}" "${SCRATCHDIR:?}" "${DLI_STAGE:?}"
+output="$PBS_O_WORKDIR/runs/$PBS_JOBID"
+mkdir "$output"
+work=$(mktemp -d "$SCRATCHDIR/dli-eng.XXXXXXXX")
+mkdir "$work/evidence"
+exec > >(tee "$output/job.log") 2>&1
+archive() {
+    local rc=$?
+    trap - EXIT
+    set +e
+    cp -r "$work/evidence/." "$output/" || rc=1
+    for file in DEPLOYMENT.SHA256 revision.txt; do
+        if [[ -f "$work/$file" ]]; then cp "$work/$file" "$output/" || rc=1; fi
+    done
+    if ((rc)); then printf '%s\n' "$rc" > "$output/FAILED"
+    else printf '%s\n' "$PBS_JOBID" > "$output/COMPLETE"; fi
+    (cd "$output" && find . -type f ! -name ARTIFACTS.SHA256 ! -name job.log -print0 |
+        sort -z | xargs -0 sha256sum > ARTIFACTS.SHA256 &&
+        sha256sum --quiet -c ARTIFACTS.SHA256) || {
+            if [[ -e "$output/COMPLETE" ]]; then mv "$output/COMPLETE" "$output/UNVERIFIED"; fi
+            printf '%s\n' 1 > "$output/FAILED"
+            rc=1
+        }
+    exit "$rc"
+}
+trap archive EXIT
+trap 'exit 143' TERM INT
+{ hostname -f; date -u +%FT%TZ; lscpu; df -PB1 "$SCRATCHDIR"; } > "$work/evidence/host.txt"
+case "$(findmnt -n -T "$SCRATCHDIR" -o FSTYPE)" in nfs*|cifs|fuse*|"") exit 1 ;; esac
+df -PB1 "$SCRATCHDIR" | awk 'NR==2 {exit !($4 >= 12*1024^3)}'
+cp "$DLI_STAGE/"{ubuntu-26.04.sif,postgres18-pgvector087.tar.gz,python.tar.gz,wheels.tar.gz,source.tar.gz,revision.txt,DEPLOYMENT.SHA256,vector-release.so,vector-test.so,run_native_engineering.pbs} "$work/"
+cd "$work"
+sha256sum -c DEPLOYMENT.SHA256
+mkdir runtime python wheels source
+tar -xzf postgres18-pgvector087.tar.gz -C runtime
+tar -xzf python.tar.gz -C python
+tar -xzf wheels.tar.gz -C wheels
+tar -xzf source.tar.gz -C source
+cp source/native/dli/extension/*.sql source/native/dli/extension/dli.control runtime/usr/share/postgresql/18/extension/
+singularity exec --cleanenv --bind "$work:/lab" ubuntu-26.04.sif \
+    /bin/bash /lab/run_native_engineering.pbs --inside /lab

@@ -130,12 +130,12 @@ def read_stream(db, data, index, retrain, ordered, positions, header):
             "export_sha256": source_hash}
 
 
-def train_stream(db, iteration, retrain, threads, index, mode, observe=None):
+def export_stream(db, index, retrain, iteration, threads, mode, temp):
     start = time.perf_counter()
     header = db.execute("SELECT dli_research.temporal_training_range(%s::regclass,%s,0,0)",
                         (index, retrain), binary=True).fetchone()[0]
     if not header:
-        return None, None
+        return None
     header_seconds = time.perf_counter() - start
     dimensions, buckets, population = struct.unpack(">III", header)
     seed = 42 + iteration
@@ -145,24 +145,66 @@ def train_stream(db, iteration, retrain, threads, index, mode, observe=None):
     ordered = ordinals[positions].tolist() if ordinals is not None else None
     select_seconds = time.perf_counter() - start
     count = len(ordinals) if ordinals is not None else population
-    with tempfile.TemporaryDirectory(prefix="dli-training-") as temp:
-        data = np.memmap(Path(temp) / "vectors.f16le", mode="w+", dtype="<f2", shape=(count, dimensions))
-        profile = read_stream(db, data, index, retrain, ordered, positions, header)
-        if observe:
-            observe("after_export")
-        compute_started = time.perf_counter()
-        model, training = train(data, buckets, seed, threads, population=population, ordinals=ordinals)
-        training["trainer_wall_seconds"] = time.perf_counter() - compute_started
-        if observe:
-            observe("after_training")
-        del data
-    training.update(profile, export_mode=mode, metadata_seconds=header_seconds, select_ordinals_seconds=select_seconds)
+    data = np.memmap(Path(temp) / "vectors.f16le", mode="w+", dtype="<f2", shape=(count, dimensions))
+    profile = read_stream(db, data, index, retrain, ordered, positions, header)
+    profile.update(export_mode=mode, metadata_seconds=header_seconds, select_ordinals_seconds=select_seconds)
+    return header, data, ordinals, profile
+
+
+def train_export(export, iteration, threads, observe=None):
+    header, data, ordinals, profile = export
+    _, buckets, population = struct.unpack(">III", header)
+    compute_started = time.perf_counter()
+    model, training = train(data, buckets, 42 + iteration, threads, population=population, ordinals=ordinals)
+    training["trainer_wall_seconds"] = time.perf_counter() - compute_started
+    if observe:
+        observe("after_training")
+    training.update(profile)
     return model, training
 
 
+def train_stream(db, iteration, retrain, threads, index, mode, observe=None):
+    with tempfile.TemporaryDirectory(prefix="dli-training-") as temp:
+        export = export_stream(db, index, retrain, iteration, threads, mode, temp)
+        if export is None:
+            return None, None
+        if observe:
+            observe("after_export")
+        model, training = train_export(export, iteration, threads, observe)
+        del export
+        return model, training
+
+
+def publish(db, index, model, retrain, training, wal, observe=None):
+    native_started = time.perf_counter()
+    event = db.execute("SELECT dli_research.compact_temporal(%s::regclass,%s,%s)",
+                       (index, model, retrain)).fetchone()[0]
+    native_seconds = time.perf_counter() - native_started
+    if observe:
+        observe("after_native_publication")
+    size, wal_bytes = db.execute(
+        "SELECT pg_relation_size(%s),pg_wal_lsn_diff(pg_current_wal_insert_lsn(),%s)",
+        (index, wal)).fetchone()
+    if event["published"]:
+        if (training is None) != event["model_reused"]:
+            raise ValueError("training and model-reuse markers disagree")
+        if training and training["model_sha256"] != event["model_sha256"]:
+            raise ValueError("trained model does not match the published router")
+        if training and training.get("source_generation", event["generation"] - 1) != event["generation"] - 1:
+            raise ValueError("training stream and publication generations disagree")
+    return event, size, int(wal_bytes), native_seconds
+
+
+def finish_compaction(result, training, started, commit_started, iteration):
+    event, size, wal_bytes, native_seconds = result
+    event.update(iteration=iteration, index_bytes=size, wal_bytes=wal_bytes,
+                 maintenance_ms=1000 * (time.perf_counter() - started), training=training,
+                 native_call_seconds=native_seconds, commit_seconds=time.perf_counter() - commit_started)
+    return event
+
+
 def compact(db, events, iteration, retrain, threads, chunk_rows=0, index=INDEX, *, export_mode="range", observe=None):
-    # The training export and publication share the same transaction and
-    # heap/index locks. The sample therefore comes from the actual postings.
+    # The default path keeps the original locks from training export to commit.
     with db.transaction():
         started = time.perf_counter()
         wal = db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
@@ -170,26 +212,9 @@ def compact(db, events, iteration, retrain, threads, chunk_rows=0, index=INDEX, 
             model, training = train_locked(db, iteration, retrain, threads, chunk_rows, index)
         else:
             model, training = train_stream(db, iteration, retrain, threads, index, export_mode, observe)
-        native_started = time.perf_counter()
-        event = db.execute("SELECT dli_research.compact_temporal(%s::regclass,%s,%s)",
-                           (index, model, retrain)).fetchone()[0]
-        native_seconds = time.perf_counter() - native_started
-        if observe:
-            observe("after_native_publication")
-        size, wal_bytes = db.execute(
-            "SELECT pg_relation_size(%s),pg_wal_lsn_diff(pg_current_wal_insert_lsn(),%s)",
-            (index, wal)).fetchone()
-        if event["published"]:
-            if (training is None) != event["model_reused"]:
-                raise ValueError("training and model-reuse markers disagree")
-            if training and training["model_sha256"] != event["model_sha256"]:
-                raise ValueError("trained model does not match the published router")
-            if training and training.get("source_generation", event["generation"] - 1) != event["generation"] - 1:
-                raise ValueError("training stream and publication generations disagree")
+        result = publish(db, index, model, retrain, training, wal, observe)
         commit_started = time.perf_counter()
-    event.update(iteration=iteration, index_bytes=size, wal_bytes=int(wal_bytes),
-                 maintenance_ms=1000 * (time.perf_counter() - started), training=training,
-                 native_call_seconds=native_seconds, commit_seconds=time.perf_counter() - commit_started)
+    event = finish_compaction(result, training, started, commit_started, iteration)
     write(events, event)
     return event
 

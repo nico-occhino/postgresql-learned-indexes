@@ -59,7 +59,9 @@ def run(db, args):
         "CREATE TABLE queries(LIKE incoming INCLUDING ALL)",
         "CREATE TABLE live(LIKE incoming INCLUDING ALL)",
         "CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops) "
-        + ("WITH(temporal=true, recycle_postings=true)" if args.recycle_postings else "WITH(temporal=true)"),
+        + ("WITH(temporal=true, recycle_postings=true, recycle_drained_buffer=true, recycle_buffer_anchors=true, "
+           "recycle_metadata=true)" if args.recycle_drained else
+           "WITH(temporal=true, recycle_postings=true)" if args.recycle_postings else "WITH(temporal=true)"),
         "SET max_parallel_workers_per_gather=0",
         "SET jit=off",
         "SET work_mem='96MB'",
@@ -201,7 +203,9 @@ def run(db, args):
             "deep_publications":[e for e in events if e["target_level"] >= 3],
             "scratch_reserve_bytes":args.scratch_reserve_bytes,
             "index_peak_bytes":max(final_index_bytes, *(e["index_bytes"] for e in events)),
-            "recycle_postings":args.recycle_postings, "final_page_census":census,
+            "recycle_postings":args.recycle_postings, "recycle_drained":args.recycle_drained,
+            "unpinned_fixture":args.unpinned_fixture,
+            "final_page_census":census,
             "final_buffered_rows":tail_rows, "quality":quality}
 
 
@@ -216,6 +220,10 @@ def main():
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--training-chunk-rows",type=int,default=100_000)
     p.add_argument("--recycle-postings", action="store_true")
+    p.add_argument("--unpinned-fixture", action="store_true",
+                   help="local tests only: skip the canonical-corpus pin (never passed by the PBS job)")
+    p.add_argument("--recycle-drained", action="store_true",
+                   help="also reuse drained buffer chains, buffer anchors and obsolete metadata (page-leak fix)")
     p.add_argument("--training-export", choices=("range", "full", "sample"), default="sample")
     p.add_argument("--quality", type=Path,
                    help="run the preregistered query-quality phase with this hash-checked input directory")
@@ -239,7 +247,9 @@ def main():
     source = Path(__file__).resolve().parents[2] / "lmi/experiments"
     pin = json.loads((source / "sisap10m_router_pin.json").read_text())
     expected = json.loads((Path(__file__).with_name("verified_temporal300k_exact.json")).read_text())
-    if digest(a.corpus)!=pin["corpus_sha256"] or digest(a.queries)!=expected["input_manifest"]["sha256"]["queries.copy"]:
+    if a.unpinned_fixture:
+        print("LOCAL FIXTURE: corpus pin not checked; this run is not evidence", flush=True)
+    elif digest(a.corpus)!=pin["corpus_sha256"] or digest(a.queries)!=expected["input_manifest"]["sha256"]["queries.copy"]:
         raise ValueError("pilot inputs do not match their source pins")
     sys.path.insert(0,str(source))
     from sisap300k_prepare import write_copy
