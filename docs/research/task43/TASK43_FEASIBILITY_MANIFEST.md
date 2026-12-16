@@ -2169,3 +2169,7 @@ waits for adan40, adan43, adan46 and adan47 together, as fixed in the 15 Decembe
 four adan machines except adan42 ([note](primary/PLACEMENT_2026-12-16.md), `1b836cb`, committed before submission).
 Dispatcher `dispatch_v13.py` is `tools/pg_primary_dispatch.py` at that commit. Approval `approval-v9-placement.json`, sha256
 `5b9a1e84dc323c5ca6c5bdda5def949fcded37a8d6ec62805727248fe35a8c3a`.
+
+### 16 December 2026 — A9-PG released
+
+Second analyzer agreed ([comparison](primary/A9_ANALYSIS_2026-12-16.md)). [Results](A9_PG_RESULTS.md).

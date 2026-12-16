@@ -22,8 +22,8 @@ on 16 December.
 
 - A [storage fault](task43/primary/STORAGE_RECOVERY_2026-12-16.md) on 15 December stopped eight W3 S-LMI windows before any
   measurement; their reruns are verified. It also damaged the rebuild logs of three more, resubmitted by author decision.
-- The [A9 analysis](task43/primary/A9_ANALYSIS_2026-12-16.md) finished as job 26552772. Its hash is
-  committed, and no result is released before the second analyzer agrees.
+- The [A9 analysis](task43/primary/A9_ANALYSIS_2026-12-16.md) agrees between two analyzers.
+  **[A9-PG results](task43/A9_PG_RESULTS.md) are released.**
 - A14.3 C-CLI gate 26508944 passed. All 37 follow-up jobs were submitted.
   Four incomplete windows involving adan42 were resubmitted on other adan nodes.
 - Llama W1 26515988 failed mutual tie containment. The [diagnostic](task43/primary/LLAMA_DIAGNOSTIC_2026-12-15.md)
