@@ -61,4 +61,8 @@ if mode == "main":
     config.update(plan={"path": str(root / "final-benchmark-20261126/plans/W1-20261201/plan.json"),
                         "sha256": "b152106545873b531529d951847a6a6b85cda5afa8148c2f8e2fdfbe0a5d34a6"},
                   set="test", eval_batches=list(range(1, 21)), query_start=start, query_end=end)
+if (Path(__file__).resolve().parent / "page_reuse").exists():  # sealed stage marker, M-PG rebuilds only
+    if mode != "mpg-build" or arm not in ("e1", "dli_best"):
+        raise SystemExit("page reuse applies only to DLI M-PG builds")
+    config["page_reuse"] = True
 output.write_text(json.dumps(config, indent=2) + "\n")

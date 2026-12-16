@@ -47,6 +47,8 @@ def main(socket, work, arm, metric, deletes, reuse=""):
             db.execute("DROP DATABASE IF EXISTS dpg_" + arm)
         gates = run_arm(cfg, plan, vectors, zeros, zeros, [dict(address=socket, port=5432)], "",
                         psycopg.connect, fixture, log=lambda *a, **k: None)
+        with psycopg.connect(host=socket, user="task43", dbname="postgres", autocommit=True) as db:
+            db.execute("DROP DATABASE dpg_" + arm)
     rows = [json.loads(line) for line in (fixture / "rows.jsonl").open()]
     recall = {k: round(float(np.mean([r["recall30_g1"] for r in rows if r["budget"] == k])) / 30, 3)
               for k in cfg["grid"]}

@@ -1,0 +1,18 @@
+#!/bin/bash
+#PBS -N pg-metrics-build
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=40gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
+#PBS -l walltime=01:00:00
+# Authorisation and pushed source pin required before submission.
+set -eo pipefail
+: "${IN:?sealed build stage}" "${OUT_ROOT:?output root}" "${LMI_ROOT:?research storage}"
+cd "$IN"
+test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
+sha256sum -c inputs.sha256
+work_dir=$(mktemp -d "$SCRATCHDIR/fpg-build.XXXXXXXX")
+out_dir="$OUT_ROOT/metrics-build-$PBS_JOBID"
+# Shared-storage aliases can resolve through symlinks that Singularity
+# rejects as bind destinations. Use only flat container-owned mount points.
+singularity exec --cleanenv --bind "$IN:/inputs:ro" --bind "$work_dir:/work" \
+  --bind "$OUT_ROOT:/outputs" --bind "$LMI_ROOT:/research:ro" \
+  --env "BUILD_INPUT=/inputs,BUILD_WORK=/work,BUILD_OUTPUT=/outputs/metrics-build-$PBS_JOBID,BUILD_PYTHON=/research/envs/py312-torch251/bin/python" \
+  "$IN/ubuntu-26.04.sif" /bin/bash /inputs/metrics_cluster_build.sh

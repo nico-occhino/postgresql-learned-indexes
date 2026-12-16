@@ -53,7 +53,7 @@ def inputs(root, stream, arm, *, primary=False):
         meta = json.loads((namespace / key).read_text())
         expected_metric = {'agnews-mxbai-1024-euclidean':'euclid','llama-128-ip':'dot'}.get(dataset,'cosine')
         if (wl not in ('W1','W2') or meta['metric'] != expected_metric or
-                (expected_metric!='cosine' and not (primary and arm=='hnsw'))):
+                (expected_metric!='cosine' and not (primary and arm in ('hnsw','e1','dli_best','slmi4')))):
             raise ValueError('pending native metric or workload')
         rel = f'plans/{stream}/plan.json'
         dim, panel = meta['d'], 'synthetic'
