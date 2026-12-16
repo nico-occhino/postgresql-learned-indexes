@@ -8,20 +8,20 @@ Newest checkpoint first; every section below the first is dated history. The doc
 
 On 15 December at 15:22 UTC all 675 [v5 windows](task43/primary/windows-v5.json) had PBS receipts. The plan follows the
 [first recovery](task43/primary/RECOVERY_2026-12-15.md), the [AG News split](task43/primary/AGNEWS_RECOVERY_2026-12-15.md)
-and [six later cuts](task43/primary/CUTS_RECOVERY_2026-12-15.md). The table counts the latest attempt per window at 02:09 UTC
+and [six later cuts](task43/primary/CUTS_RECOVERY_2026-12-15.md). The table counts the latest attempt per window at 10:56 UTC
 on 16 December.
 
 | Study | Verified | Running | Queued | Failed | Total |
 |---|---:|---:|---:|---:|---:|
-| A14.3 | 37 | 30 | 4 | 0 | 71 |
-| A9 | 374 | 3 | 0 | 1 | 378 |
-| W3 | 143 | 13 | 8 | 0 | 164 |
+| A14.3 | 70 | 0 | 1 | 0 | 71 |
+| A9 | 377 | 0 | 0 | 1 | 378 |
+| W3 | 161 | 0 | 0 | 3 | 164 |
 | W4 | 31 | 0 | 0 | 0 | 31 |
 | W5 | 31 | 0 | 0 | 0 | 31 |
-| Total | 616 | 46 | 12 | 1 | 675 |
+| Total | 670 | 0 | 1 | 4 | 675 |
 
-- Eight W3 S-LMI windows lost storage access on 15 December, before any measurement. They are
-  [resubmitted unchanged](task43/primary/STORAGE_RECOVERY_2026-12-16.md) as attempt 2.
+- A [storage fault](task43/primary/STORAGE_RECOVERY_2026-12-16.md) on 15 December stopped eight W3 S-LMI windows before any
+  measurement; their reruns are verified. It also damaged the rebuild logs of three more, which need a decision on rerunning.
 - A14.3 C-CLI gate 26508944 passed. All 37 follow-up jobs were submitted.
   Four incomplete windows involving adan42 were resubmitted on other adan nodes.
 - Llama W1 26515988 failed mutual tie containment. The [diagnostic](task43/primary/LLAMA_DIAGNOSTIC_2026-12-15.md)

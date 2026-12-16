@@ -29,3 +29,26 @@ them as failed from their exit status.
 **Action.** The author authorized fixing and resubmitting errors on 16 December. Each window is rerun once as attempt 2,
 unchanged: same v5 plan (`a5633442…`), stage, runtime 26336463, batches, queries, grid, gates and 16 h request. The first
 attempts stay as evidence. Machines are not excluded, because access has recovered on them.
+
+## Three more windows damaged by the same fault, found 16 December, 11:57 CET
+
+All eight attempt-2 windows above passed verification. Three windows that had seemed to survive the fault did not:
+
+| Job | Window | Ended (CET) | Rebuild records lost |
+|---|---|---|---|
+| 26539602 | ids 20261201, batch 17 | 04:44 | two in `batches.jsonl`, two in `runtime.jsonl` |
+| 26539612 | ids 20261205, batch 19 | 05:42 | one in each |
+| 26539616 | mq 20261205, batch 18 | 05:05 | one in each |
+
+Writes made during the fault were lost, leaving zero bytes in the files. The system reported the error only when the
+files were closed, after the evaluated batch had finished. This corrects the statement above that other jobs were
+writing normally: that was judged from file times, not contents.
+
+**Measurements exist this time.** `rows.jsonl` (15,000 lines), `oracle.jsonl` (1,000) and `plans.jsonl` (15) parse in full.
+Only file structure and line counts were checked. No recall, work or latency value was summarised. The archives have no
+`gates.json` or `driver_complete.json`, so the windows stay failed and their rows are not used.
+
+**Other windows.** All 69 verified windows whose rows were last written after 21:00 CET on 15 December were scanned. Every
+line parses, every row, oracle and batch count is as planned, and no file contains a zero byte.
+
+**Not resubmitted.** Rerunning a window that already holds measurements needs the author's decision.

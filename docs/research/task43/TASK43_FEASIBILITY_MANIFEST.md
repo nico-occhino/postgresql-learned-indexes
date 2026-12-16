@@ -2135,3 +2135,16 @@ in each of W5 batches 10 to 13. The 15 December entry covered only the first fou
 Ledger: 616 verified, 46 running, 12 queued, 1 failed (Llama), 675 windows. No walltime cut. Nodes of 590 jobs:
 `lmi-metacentrum/pg-primary-hosts-20261216a.json` (brno2), sha256
 `009d79a12e7c5e7ae7590e215fbcb5d90fc9c2ff2ee90a207c0a5cb582811756`.
+
+### 16 December 2026, 11:56 CET — 54 windows verified, three failures held for a decision
+
+Passed archive checks: 26532177–26532208 and 26532211 (33 A14.3); 26533094, 26539622, 26539623 (A9); 26532214 (W3 E1);
+26539601, 26539604, 26539605, 26539608, 26539609, 26539610, 26539611, 26539613, 26539615 (W3 S-LMI) and the eight
+attempt-2 windows 26547413–26547420. **Every A9 window is verified except Llama W1 26515988**, which stays unavailable.
+
+Failed, exit 1: 26539602, 26539612, 26539616. Rebuild records were lost in the 15 December storage fault
+([note](primary/STORAGE_RECOVERY_2026-12-16.md)). Not resubmitted.
+
+Ledger: 670 verified, 1 queued (26532212, A14.3 CLI S=4), 4 failed, 675 windows. No walltime cut. Nodes of 644 jobs:
+`lmi-metacentrum/pg-primary-hosts-20261216b.json` (brno2), sha256
+`910c6ccf34c5ebe054e6b6cdc12d3a537f1b92046f3b67f664e76c1ad238d335`.
