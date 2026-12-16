@@ -108,7 +108,7 @@ def outpath(out,w,job):
     return out/(prefix+'-'+job)
 
 
-def command(w,stage,out,root,attempt,*,replacement_vnodes=None):
+def command(w,stage,out,root,attempt,*,replacement_vnodes=None,avoid_vnode=None):
     require(0<w['hours']<=12 and 1.5*w['hours']<=w['request_h']<=22,'unsafe duration')
     select=f"select={w['S']}:ncpus=8:mem=96gb:scratch_ssd=100gb:cpu_vendor=amd:{EXCLUDE}"
     env=f'IN={stage},OUT_ROOT={out},LMI_ROOT={root}'
@@ -119,6 +119,10 @@ def command(w,stage,out,root,attempt,*,replacement_vnodes=None):
         env+=f",MODE=main,S={w['S']},ARMS={w['arm']},PART="+w['queries'].replace(':','-')
     else:
         env+=',WINDOW='+w['id']
+    if avoid_vnode is not None:
+        require(attempt>1 and replacement_vnodes is None and w['study']=='a14.3'
+                and re.fullmatch(r'adan[1-9][0-9]*',avoid_vnode),'invalid avoided node')
+        select+=':vnode=^'+avoid_vnode
     if replacement_vnodes is not None:
         require(attempt==2 and len(replacement_vnodes)==w['S']
                 and len(set(replacement_vnodes))==w['S']
@@ -331,7 +335,8 @@ def tick(args):
         stage=Path(cfg['studies'][w['study']]['stage'])
         attempt=1+attempts.get(w['id'],0)
         cmd=command(w,stage,out,args.root,attempt,
-                    replacement_vnodes=cfg.get('replacement_vnodes',{}).get(w['id']))
+                    replacement_vnodes=cfg.get('replacement_vnodes',{}).get(w['id']),
+                    avoid_vnode=cfg.get('avoid_vnode',{}).get(w['id']))
         record(w,'reserved','pending',attempt,out,pins[stage,script_for(w)]['sha256'])
         job=subprocess.check_output(cmd,cwd=stage,text=True).strip()
         require(re.fullmatch(r'\d+\.pbs[\w.-]+',job),'ambiguous PBS receipt')

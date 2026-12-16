@@ -140,6 +140,18 @@ class Recovery(unittest.TestCase):
             with self.assertRaises(ValueError):
                 command(w,*paths,2,replacement_vnodes=nodes)
 
+    def test_avoided_node(self):
+        from pg_recovery_20261215 import DROPS, recovery
+        w=next(w for w in recovery() if w['id'] in DROPS and w['S']==2)
+        paths=[Path('/s'),Path('/o'),Path('/r')]
+        plain,avoid=command(w,*paths,3),command(w,*paths,3,avoid_vnode='adan42')
+        self.assertEqual(avoid[2],plain[2]+':vnode=^adan42')
+        self.assertEqual(avoid[:2]+avoid[3:],plain[:2]+plain[3:])
+        for attempt,kw in [(1,dict(avoid_vnode='adan42')),(2,dict(avoid_vnode='elmu1')),
+                           (2,dict(avoid_vnode='adan42',replacement_vnodes=['adan38','adan39']))]:
+            with self.assertRaises(ValueError):
+                command(w,*paths,attempt,**kw)
+
 
 class EmptyCounts(unittest.TestCase):
     def test_count_evidence(self):
