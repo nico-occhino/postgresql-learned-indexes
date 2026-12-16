@@ -2148,3 +2148,11 @@ Failed, exit 1: 26539602, 26539612, 26539616. Rebuild records were lost in the 1
 Ledger: 670 verified, 1 queued (26532212, A14.3 CLI S=4), 4 failed, 675 windows. No walltime cut. Nodes of 644 jobs:
 `lmi-metacentrum/pg-primary-hosts-20261216b.json` (brno2), sha256
 `910c6ccf34c5ebe054e6b6cdc12d3a537f1b92046f3b67f664e76c1ad238d335`.
+
+### 16 December 2026, after 12:07 CET — three W3 reruns and the A9 analysis submitted
+
+Attempt 2 of 26539602, 26539612 and 26539616: 26552549, 26552551, 26552552 ([decision](primary/STORAGE_RECOVERY_2026-12-16.md),
+`05f6d65`, committed before submission). Approval `approval-v8-storage.json`, sha256
+`fea1c8bc9f7e7086735ecc1acd9a7c1e385f04e15a1b72d622c40f29b4bb42f0`.
+
+A9-PG analysis: job 26552772, 8 CPUs, 96 GB, 6 h ([frozen inputs](primary/A9_ANALYSIS_2026-12-16.md), `926e10f`).
