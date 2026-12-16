@@ -2156,3 +2156,9 @@ Attempt 2 of 26539602, 26539612 and 26539616: 26552549, 26552551, 26552552 ([dec
 `fea1c8bc9f7e7086735ecc1acd9a7c1e385f04e15a1b72d622c40f29b4bb42f0`.
 
 A9-PG analysis: job 26552772, 8 CPUs, 96 GB, 6 h ([frozen inputs](primary/A9_ANALYSIS_2026-12-16.md), `926e10f`).
+
+### 16 December 2026, 14:11 CET — A9 analysis finished, no new cuts
+
+Job 26552772 passed (exit 0, 18 minutes). [Output hash](primary/A9_ANALYSIS_2026-12-16.md) committed before reading.
+Running: 26552549, 26552551, 26552552 (W3 attempt 2), all rebuilding after 2 of 16 h. Queued: 26532212 (A14.3 CLI S=4), which
+waits for adan40, adan43, adan46 and adan47 together, as fixed in the 15 December recovery. No submission in this check.

@@ -8,21 +8,22 @@ Newest checkpoint first; every section below the first is dated history. The doc
 
 On 15 December at 15:22 UTC all 675 [v5 windows](task43/primary/windows-v5.json) had PBS receipts. The plan follows the
 [first recovery](task43/primary/RECOVERY_2026-12-15.md), the [AG News split](task43/primary/AGNEWS_RECOVERY_2026-12-15.md)
-and [six later cuts](task43/primary/CUTS_RECOVERY_2026-12-15.md). The table counts the latest attempt per window at 11:07 UTC
+and [six later cuts](task43/primary/CUTS_RECOVERY_2026-12-15.md). The table counts the latest attempt per window at 13:11 UTC
 on 16 December.
 
 | Study | Verified | Running | Queued | Failed | Total |
 |---|---:|---:|---:|---:|---:|
 | A14.3 | 70 | 0 | 1 | 0 | 71 |
 | A9 | 377 | 0 | 0 | 1 | 378 |
-| W3 | 161 | 0 | 3 | 0 | 164 |
+| W3 | 161 | 3 | 0 | 0 | 164 |
 | W4 | 31 | 0 | 0 | 0 | 31 |
 | W5 | 31 | 0 | 0 | 0 | 31 |
-| Total | 670 | 0 | 4 | 1 | 675 |
+| Total | 670 | 3 | 1 | 1 | 675 |
 
 - A [storage fault](task43/primary/STORAGE_RECOVERY_2026-12-16.md) on 15 December stopped eight W3 S-LMI windows before any
   measurement; their reruns are verified. It also damaged the rebuild logs of three more, resubmitted by author decision.
-- The [A9 analysis](task43/primary/A9_ANALYSIS_2026-12-16.md) is submitted as job 26552772. No result is released.
+- The [A9 analysis](task43/primary/A9_ANALYSIS_2026-12-16.md) finished as job 26552772. Its hash is
+  committed, and no result is released before the second analyzer agrees.
 - A14.3 C-CLI gate 26508944 passed. All 37 follow-up jobs were submitted.
   Four incomplete windows involving adan42 were resubmitted on other adan nodes.
 - Llama W1 26515988 failed mutual tie containment. The [diagnostic](task43/primary/LLAMA_DIAGNOSTIC_2026-12-15.md)
