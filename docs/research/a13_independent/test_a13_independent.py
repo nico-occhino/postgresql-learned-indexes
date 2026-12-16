@@ -1,6 +1,7 @@
 """Known-answer tests of the independent A13 analyzer on synthetic run directories (no real data)."""
 import hashlib
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,7 +14,8 @@ KNOBS = [1000, 2000, 4000]
 N = 40
 
 
-PLAN = {"batches": [{"index": b, "live_count": 1000 * (b + 1), "live_sha256": f"sha{b}"} for b in range(21)]}
+# The last knob covers every live point here. A1316 below plants a larger stream.
+PLAN = {"batches": [{"index": b, "live_count": 100 * (b + 1), "live_sha256": f"sha{b}"} for b in range(21)]}
 
 
 def write_run(archive, arm, batches, hits, work, lat=None, policy=None, extra=None, dirname="run", ledger=range(21),
@@ -241,6 +243,146 @@ class Additions2026_12_11(unittest.TestCase):
         self.assertEqual(reasons["66666666"], "not admitted")
         self.assertNotIn("77777777", reasons)   # not a window job
 
+
+
+class A1316(unittest.TestCase):
+    """E1 and DLI-best where the last budget is below the live count. One planted defect per condition."""
+    LIVE, N = 10_000, 6
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.budget, A.FULL_BUDGET = A.FULL_BUDGET, 2 * self.LIVE
+        self.addCleanup(lambda: setattr(A, "FULL_BUDGET", self.budget))
+        self.addCleanup(self.tmp.cleanup)
+        plan_dir = self.root / "plan"
+        plan_dir.mkdir()
+        gold = np.arange(self.N * 30, dtype="<u8")
+        ties = gold.copy()
+        ties[0] = 999_999  # query 0: one source-gold id lies outside its tie set
+        offsets = np.arange(0, self.N * 30 + 1, 30, dtype="<u8")
+        files = {}
+        for name, data in (("gold", gold), ("tie", ties), ("off", offsets)):
+            (plan_dir / name).write_bytes(data.tobytes())
+            files[name] = hashlib.sha256(data.tobytes()).hexdigest()
+        test = {"n": self.N, "gold": "gold", "tie": "tie", "tie_offsets": "off"}
+        self.plan = {"files": files, "batches": [
+            {"index": b, "live_count": self.LIVE, "live_sha256": f"sha{b}", "sets": {"test": test}} for b in range(21)]}
+
+    def seal(self, archive):
+        (archive / "SHA256SUMS").unlink(missing_ok=True)
+        (archive / "SHA256SUMS").write_text("".join(
+            f"{hashlib.sha256(f.read_bytes()).hexdigest()}  ./{f.relative_to(archive)}\n"
+            for f in sorted(archive.rglob("*")) if f.is_file()))
+
+    def rows(self, policy, cells, missed=0):
+        return [{"set": "test", "query": q, "policy": policy, "budget": kn, "recall30_g1": hits, "scored_total": work,
+                 "miss_bucket_unselected": 30 - hits - missed, "miss_plain_unselected": 0, "elapsed_ns": 5}
+                for kn, hits, work in cells for q in range(self.N)]
+
+    def put(self, path, rows):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+    def build(self, arm="DLI-best", full_hits=30, full_work=None, replay_work=4000, topology=None, control=0, missed=0,
+              parity_hits=30, binary="aa", check=True, sampled=5, cover=True):
+        policy, live = A.POLICY[arm], self.LIVE
+        shape = {"total_live": live, "members": [{"uuid": "u", "level": 1, "live": live, "bucket_sizes": [live]}]}
+        grid = [(1000, 24, 1000), (2000, 28, 2000), (4000, 29, 4000)]
+        w = self.root / f"a13-window-{arm}-w0-21"
+        self.put(w / "run" / "batches.jsonl", [{"batch": b, "live": live, "live_sha256": f"sha{b}"} for b in range(21)])
+        for b in A.EVALUATED:
+            d = w / "run" / f"batch_{b:02d}"
+            self.put(d / "rows.jsonl", self.rows(policy, grid, missed))
+            self.put(d / "timed_rows.jsonl", self.rows(policy, grid))
+            (d / "topology.json").write_text(json.dumps(shape))
+        (w / "binary.sha256").write_text("aa  collection\n")
+        self.seal(w)
+        f = self.root / f"full-{arm}"
+        replay = self.rows(policy, [(4000, 29, replay_work), (2 * live, full_hits, full_work or live)])
+        for r in replay:  # the replayed rows equal the window's except for the time
+            r["miss_bucket_unselected"] = 30 - r["recall30_g1"] - (missed if r["budget"] == 4000 else 0)
+            r["elapsed_ns"] = 7
+        self.put(f / "full" / "rows.jsonl", replay if cover else replay[:-1])
+        (f / "full" / "topology.json").write_text(json.dumps(topology or shape))
+        if arm == "DLI-best":
+            self.put(f / "control" / "rows.jsonl", self.rows(policy, grid) + self.rows(
+                "proportional", [(kn, h, s + control) for kn, h, s in grid]))
+        self.seal(f)
+        p = self.root / f"parity-{arm}"
+        self.put(p / "run" / "batches.jsonl", [{"batch": 5, "live": 3000, "live_sha256": "x"}])
+        self.put(p / "run" / "batch_05" / "rows.jsonl", self.rows(policy, [(4000, parity_hits, 3000)]))
+        (p / "binary.sha256").write_text(binary + "  collection\n")
+        self.seal(p)
+        record = {"windows": [{"window": w.name, "checks": {"same binary": check}}],
+                  "oracle": [{"batch": b, "identical": 5, "sampled": sampled} for b in ("batch_00", "batch_20")]}
+        accept = self.root / f"accept-{arm}.json"
+        accept.write_text(json.dumps(record))
+        run = {"arm": arm, "path": str(w / "run"), "batches": "0:21", "admission": A.ADMISSION}
+        entry = {"full": str(f), "parity": str(p), "accept": str(accept), "accept_sha256": A.sha256(accept)}
+        return {"runs": [run], "a13_16": {arm: entry}}
+
+    def gate(self, inputs, arm="DLI-best"):
+        out = A.analyze(inputs, self.root, 5, plan=self.plan, plan_dir=self.root / "plan")
+        return out["gates"][arm]
+
+    def test_pass(self):
+        for arm in ("E1", "DLI-best"):
+            g = self.gate(self.build(arm), arm)
+            self.assertTrue(g["pass"], g)
+            self.assertEqual([x[0] for x in g["not_full_search"]], [0, 5, 10, 15, 20])
+            self.assertEqual(g["a13_16"]["accepted_without_gate4"], [0, 5, 10, 15])
+            self.assertEqual(g["a13_16"]["gate5_not_run"], [0, 5, 10, 15] if arm == "DLI-best" else None)
+            self.assertEqual("control: native equals offline in every row" in g["a13_16"]["checks"], arm == "DLI-best")
+            for d in (f"parity-{arm}", f"full-{arm}", f"a13-window-{arm}-w0-21"):
+                shutil.rmtree(self.root / d)
+
+    def test_each_condition(self):
+        other = {"total_live": self.LIVE, "members": [{"uuid": "v", "level": 1, "live": self.LIVE, "bucket_sizes": [1]}]}
+        cases = [(dict(full_hits=29), "full: recall at least 0.999", False),
+                 (dict(full_work=9_999), "full: every query scored every live point", False),
+                 (dict(cover=False), "full: every query scored every live point", False),
+                 (dict(replay_work=3_999), "full: window rows reproduced", False),
+                 (dict(topology=other), "full: topology equals the window", False),
+                 (dict(control=1), "control: native equals offline in every row", False),
+                 (dict(missed=1), "other: every lost neighbour explained", True),
+                 (dict(parity_hits=29), "other: 1M parity run complete, recall 1.0", True),
+                 (dict(binary="bb"), "other: parity run used the windows' binary", True),
+                 (dict(check=False), "other: provenance checks in every window", True),
+                 (dict(sampled=6), "other: stored vectors read back", True)]
+        for change, name, point2 in cases:
+            with self.subTest(name=name, **{k: str(v) for k, v in change.items()}):
+                g = self.gate(self.build(**change))
+                self.assertFalse(g["pass"])
+                self.assertFalse(g["a13_16"]["checks"][name])
+                self.assertEqual(g["a13_16"]["point2_pass"], point2)
+                for d in ("parity-DLI-best", "full-DLI-best", "a13-window-DLI-best-w0-21"):
+                    shutil.rmtree(self.root / d)
+
+    def test_missing_evidence_and_altered_record(self):
+        inputs = self.build()
+        (self.root / "accept-DLI-best.json").write_text("{}")
+        with self.assertRaises(ValueError):
+            self.gate(inputs)
+        del inputs["a13_16"]
+        g = self.gate(inputs)
+        self.assertFalse(g["pass"])
+        self.assertEqual(g["a13_16"]["reason"], "no A13.16 evidence")
+
+    def test_failed_arm_gets_no_decision(self):
+        inputs = self.build(full_hits=29)
+        inputs["runs"] += self.build("E1")["runs"]
+        out = A.analyze(inputs, self.root, 5, plan=self.plan, plan_dir=self.root / "plan")
+        row, = [r for r in out["comparisons"] if r["family"] == "A-100M"]
+        self.assertEqual(row["decision"], "failed gate")
+
+    def test_cli_keeps_its_gate(self):
+        g = self.gate(self.build("E1"), "E1")
+        self.assertTrue(g["pass"])
+        data = {20: {"work": {"cli_budget": {4000: {q: {"recall30_g1": 29, "scored_total": 4000} for q in range(self.N)}}},
+                     "timed": {}}}
+        _, g = A.observe("CLI", data, "cli_budget", self.plan)
+        self.assertEqual((g["counts"]["known_answer"], g["counts"]["not_full_search"]), (1, 0))
 
 if __name__ == "__main__":
     unittest.main()

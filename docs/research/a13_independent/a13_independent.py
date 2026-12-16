@@ -36,14 +36,25 @@ keeps only "better"/"supported", on Y only keeps only "worse"/"not supported", o
 decidable (upper bound)". §5.3: attainment share below 80% of eligible batches gives "descriptive". Exploratory
 (interval only, no decision): R(C-CLI, CLI) on work and latency, and R(CLI, Y) on latency for each Y.
 Gates re-checked from the rows (§6, A13.6): completeness (every grid point x query, one grid and query set per batch,
-timed rows matching work rows in recall), known answer at the exhaustive grid point (mean G1 recall >= 0.999; HNSW via
-its exact rows), native equals control for DLI-best (proportional_native work == proportional work, where present),
+timed rows matching work rows in recall), known answer at the last grid point (mean G1 recall >= 0.999; HNSW via
+its exact rows; E1 and DLI-best by A13.16 where that point is below the live count), native equals control for DLI-best (proportional_native work == proportional work, where present),
 monotone work in the knob with the A3.3 widening restart for IVF (step n -> min(2n, B), each falling query < 30).
+
+A13.16 (frozen by the author, 16 December 2026; Qdrant 4ac52ae93). Budget 2,000,000 is not a full search at 100M. For E1
+and DLI-best, gate 4 is a replay of the saved batch-20 state at budget 200,000,000. Batches 0, 5, 10 and 15 are accepted
+without gate 4 only if that replay passes, every other gate passes, every lost neighbour is explained, and the 1M parity
+run of the same binary was complete. All of it is recomputed here from checksummed rows; the peer's verdict files are
+not read. INPUTS then also holds
+  "a13_16": {"E1": {"full": "$ROOT/.../a13-fullcheck-E1-...", "parity": "$ROOT/.../a13-parity-...",
+                    "accept": "$ROOT/.../accept.json", "accept_sha256": "..."}, "DLI-best": {...}}
+"accept" is the a13_accept.py record. Only its provenance and stored-vector checks are taken from it, because they need
+files that this analyzer does not load. Missing evidence fails the arm.
 """
 import argparse
 import hashlib
 import json
 import re
+import struct
 from collections import defaultdict
 from pathlib import Path
 
@@ -87,7 +98,18 @@ def checked_rows(archive, path, sums):
     return out
 
 
+def checked_bytes(archive, path, sums):
+    name = str(path.relative_to(archive))
+    data = path.read_bytes()
+    if sums.get(name) != hashlib.sha256(data).hexdigest():
+        raise ValueError("missing or wrong checksum: " + name)
+    return data
+
+
 ALIASES = {"IVF/5": "IVF5"}
+FULL_SEARCH_ARMS = ("E1", "DLI-best")  # A13.16
+FULL_BUDGET = 200_000_000
+TOP = 30
 ADMISSION = "A13 gates passed"
 MANIFEST_ADMISSION = "PBS_MANIFEST: COMPLETED (exit 0)"
 
@@ -201,10 +223,10 @@ def load_parts(arm, parts, root, plan, batches=EVALUATED):
     return data, source, policy, part_gates
 
 
-def observe(arm, data, policy):
+def observe(arm, data, policy, plan=None):
     """Per batch: matrices and W@0.90; plus the gate findings."""
     out, gates = {}, {"completeness": [], "known_answer": [], "native_control": [], "monotone": [],
-                      "timed_equals_work": [], "widening_restarts": []}
+                      "timed_equals_work": [], "widening_restarts": [], "not_full_search": []}
     for b, d in sorted(data.items()):
         grid = d["work"].get(policy)
         if not grid:
@@ -233,6 +255,8 @@ def observe(arm, data, policy):
                 ex = [int(r["recall30_g1"]) for rows in exact.values() for r in rows.values()]
                 if len(ex) != n or 1000 * sum(ex) < 999 * n * k:
                     gates["known_answer"].append([b, "exact search below 0.999", sum(ex) / (len(ex) * k)])
+        elif arm in FULL_SEARCH_ARMS and plan is not None and knobs[-1] < plan["batches"][b]["live_count"]:
+            gates["not_full_search"].append([b, knobs[-1], int(hits[-1].sum()) / (n * k)])  # A13.16 decides
         elif 1000 * int(hits[-1].sum()) < 999 * n * k:
             gates["known_answer"].append([b, knobs[-1], int(hits[-1].sum()) / (n * k)])
         # Native equals control (§6.5), where the control rows exist.
@@ -277,6 +301,119 @@ def observe(arm, data, policy):
                                         "timed_equals_work"))
     return out, {"pass": passed, **{g: v[:50] for g, v in gates.items()},
                  "counts": {g: len(v) for g, v in gates.items()}}
+
+
+def test_rows(rows, policy):
+    """{(budget, query): row} of one policy on the test panel."""
+    out = {}
+    for row in rows:
+        if row.get("set", "test") == "test" and row["policy"] == policy:
+            key = int(row["budget"]), int(row["query"])
+            if key in out:
+                raise ValueError(f"duplicate row {policy} {key}")
+            out[key] = row
+    return out
+
+
+def topology(data):
+    t = json.loads(data)
+    return t["total_live"], sorted([m["uuid"], m["level"], m["live"], m["bucket_sizes"]] for m in t["members"])
+
+
+def untimed(row):
+    return {k: v for k, v in row.items() if k != "elapsed_ns"}
+
+
+def stored_vectors(record):
+    """Section 6, gate 3, from the acceptance record: every sampled vector identical, batches 0 and 20 present."""
+    found = record["oracle"]
+    return {q["batch"] for q in found} >= {"batch_00", "batch_20"} and all(
+        q["identical"] == q["sampled"] > 0 for q in found)
+
+
+def attribution(grid, plan, plan_dir, b):
+    """Rows whose lost neighbours exceed unsearched source-gold neighbours plus source gold outside the G1 tie set."""
+    s = plan["batches"][b]["sets"]["test"]
+    ids = {}
+    for name in ("gold", "tie", "tie_offsets"):
+        raw = (plan_dir / s[name]).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != plan["files"][s[name]]:
+            raise ValueError("plan file differs: " + s[name])
+        ids[name] = struct.unpack(f"<{len(raw) // 8}Q", raw)
+    bad = []
+    for budget, rows in grid.items():
+        if sorted(rows) != list(range(s["n"])):
+            bad.append([b, budget, "incomplete"])
+            continue
+        for q, row in rows.items():
+            ties = set(ids["tie"][ids["tie_offsets"][q]:ids["tie_offsets"][q + 1]])
+            outside = len(set(ids["gold"][q * TOP:(q + 1) * TOP]) - ties)
+            if TOP - row["recall30_g1"] > row["miss_bucket_unselected"] + row["miss_plain_unselected"] + outside:
+                bad.append([b, budget, q])
+    return bad
+
+
+def a13_16(arm, entry, data, policy, gates, parts, root, plan, plan_dir):
+    """The A13.16 rule for one arm. Returns the checks, what was accepted without gate 4, and one verdict."""
+    full, parity = (Path(entry[k].replace("$ROOT", str(root))) for k in ("full", "parity"))
+    last = plan["batches"][20]
+    n, live = last["sets"]["test"]["n"], last["live_count"]
+    window = data[20]["work"][policy]
+    budget = max(window)
+    part, = [p for p in parts if span(p["batches"])[0] <= 20 < span(p["batches"])[1]]
+    run = Path(part["path"].replace("$ROOT", str(root)))
+    sums, window_sums = manifest(full), manifest(run.parent)
+    rows = test_rows(checked_rows(full, full / "full" / "rows.jsonl", sums), policy)
+    at = [rows.get((FULL_BUDGET, q)) for q in range(n)]
+    complete = None not in at
+    seen = topology(checked_bytes(full, full / "full" / "topology.json", sums))
+    same = topology(checked_bytes(run.parent, run / "batch_20" / "topology.json", window_sums))
+    checks = {
+        "full: topology equals the window": seen == same,
+        "full: live count is the plan's": seen[0] == live,
+        "full: budget covers the live points": FULL_BUDGET >= 2 * live,
+        "full: every query scored every live point": complete and all(x["scored_total"] == live for x in at),
+        "full: recall at least 0.999": complete and 1000 * sum(x["recall30_g1"] for x in at) >= 999 * n * TOP,
+        "full: window rows reproduced": sorted(window[budget]) == list(range(n)) and all(
+            (budget, q) in rows and untimed(rows[budget, q]) == untimed(window[budget][q]) for q in range(n))}
+    if arm == "DLI-best":  # section 6, gate 5, batch 20 only
+        raw = checked_rows(full, full / "control" / "rows.jsonl", sums)
+        native, control = test_rows(raw, "proportional_native"), test_rows(raw, "proportional")
+        want = {(kn, q) for kn in window for q in range(n)}
+        checks["control: native equals offline in every row"] = set(native) == set(control) == want and all(
+            native[c]["scored_total"] == control[c]["scored_total"] for c in want)
+    point2 = all(checks.values())
+    unexplained = [x for b in sorted(data) for x in attribution(data[b]["work"][policy], plan, plan_dir, b)]
+    checks["other: every lost neighbour explained"] = not unexplained
+    parity_sums = manifest(parity)
+    binaries = {checked_bytes(a, a / "binary.sha256", s).split()[0] for a, s in
+                [(parity, parity_sums)] + [(x, manifest(x)) for x in
+                 {Path(p["path"].replace("$ROOT", str(root))).parent for p in parts}]}
+    checks["other: parity run used the windows' binary"] = len(binaries) == 1
+    ledger = {int(x["batch"]): x["live"] for x in checked_rows(parity, parity / "run" / "batches.jsonl", parity_sums)}
+    cells = []
+    for d in sorted((parity / "run").glob("batch_*")):
+        got = test_rows(checked_rows(parity, d / "rows.jsonl", parity_sums), policy)
+        top = [x for (kn, _), x in got.items() if kn == budget]
+        cells.append(bool(top) and all(x["scored_total"] == ledger[int(d.name[6:])] and x["recall30_g1"] == TOP
+                                       for x in top))
+    checks["other: 1M parity run complete, recall 1.0"] = bool(cells) and all(cells)
+    accept = Path(entry["accept"].replace("$ROOT", str(root)))
+    if sha256(accept) != entry["accept_sha256"]:
+        raise ValueError("acceptance record hash differs")
+    record = json.loads(accept.read_text())
+    names = {Path(p["path"].replace("$ROOT", str(root))).parent.name for p in parts}
+    checks["other: provenance checks in every window"] = (
+        {w["window"] for w in record["windows"]} == names
+        and all(w["checks"] and all(w["checks"].values()) for w in record["windows"]))
+    checks["other: stored vectors read back"] = stored_vectors(record)
+    others = ("completeness", "known_answer", "native_control", "monotone", "timed_equals_work")
+    checks["other: remaining row, ledger and resume gates"] = not any(gates[g] for g in others) and not any(
+        p["ledger"] or (span(p["batches"])[0] > 0 and not p["resume"]) for p in parts)
+    return {"pass": all(checks.values()), "point2_pass": point2, "checks": checks, "unexplained": unexplained[:50],
+            "full_recall": sum(x["recall30_g1"] for x in at) / (n * TOP) if complete else None,
+            "accepted_without_gate4": [b for b in sorted(data) if b != 20],
+            "gate5_not_run": [b for b in sorted(data) if b != 20] if arm == "DLI-best" else None}
 
 
 def w090(hits_sum, work_mean, n, k):
@@ -386,7 +523,7 @@ COMPARISONS = [  # (family, size, rule, X, Y, metric)
 ]
 
 
-def analyze(inputs, root, resamples, batches=ESTIMAND, plan=None):
+def analyze(inputs, root, resamples, batches=ESTIMAND, plan=None, plan_dir=None):
     """inputs["runs"]: one entry per admitted window part {arm, path, batches "lo:hi", cpu, admission}."""
     obs, gates, sources = {}, {}, {}
     groups = defaultdict(list)
@@ -396,11 +533,17 @@ def analyze(inputs, root, resamples, batches=ESTIMAND, plan=None):
         if arm not in POLICY:
             raise ValueError("unknown arm " + arm)
         data, source, policy, part_gates = load_parts(arm, parts, root, plan, tuple(sorted({0, *batches})))
-        obs[arm], gates[arm] = observe(arm, data, policy)
+        obs[arm], gates[arm] = observe(arm, data, policy, plan)
         failures = [g for g in part_gates if g["ledger"] or (g["batches"].split(":")[0] != "0" and not g["resume"])]
         gates[arm]["parts"] = part_gates
         gates[arm]["counts"]["part_ledger_or_resume"] = len(failures)
         gates[arm]["pass"] = gates[arm]["pass"] and not failures
+        if gates[arm]["not_full_search"]:  # A13.16: E1 and DLI-best at 100M
+            entry = inputs.get("a13_16", {}).get(arm)
+            rule = (a13_16(arm, entry, data, policy, gates[arm], part_gates, root, plan, plan_dir) if entry else
+                    {"pass": False, "reason": "no A13.16 evidence"})
+            gates[arm]["a13_16"] = rule
+            gates[arm]["pass"] = gates[arm]["pass"] and rule["pass"]
         sources[arm] = {str(b): s for b, s in sorted(source.items())}
     rows = []
     for family, size, rule, X, Y, metric in COMPARISONS:
@@ -449,7 +592,7 @@ def main():
     if sha256(a.plan) != a.plan_sha256:
         raise ValueError("plan hash differs")
     out = analyze(json.loads(a.inputs.read_text()), a.root.resolve(), a.resamples, batches,
-                  json.loads(a.plan.read_text()))
+                  json.loads(a.plan.read_text()), a.plan.parent)
     out["inputs_sha256"] = sha256(a.inputs)
     with a.output.open("x") as f:
         json.dump(out, f, indent=1, allow_nan=False)

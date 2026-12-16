@@ -100,3 +100,34 @@ harness's A14 runs (analysed and agreed earlier).
 
 `python3 -m unittest test_a13_independent`: 11 tests OK (the 8 earlier ones plus E-9 timing at W@0.90, an
 all-budgets C-CLI part read at W@0.90, and manifest admission / exclusion / replacement, with planted answers).
+
+## Update, 16 December 2026: A13.16, the known-answer gate at 100M (before any A13 output is opened)
+
+Source: `PREREGISTRATION.md` A13.16, Qdrant commit `4ac52ae93`, frozen by the author on 16 December. The file layout
+comes from `a13_fullcheck.py`, `a13_fullcheck.pbs`, `a13_accept.py` and `A13_ENGINEERING.md` (E-17, E-18). `a13_analyze.py`
+and every A13 output stay unread. The recall values quoted in A13.16 and E-17 were seen here with the rule.
+
+Budget 2,000,000 is not a full search at this scale. For E1 and DLI-best, where that budget is below the live count:
+
+| Condition | How it is checked here |
+|---|---|
+| Batch 20: full search at budget 200,000,000 | Recomputed from the replay's rows: topology, live count, every point scored, recall ≥ 0.999, window rows reproduced in all fields but the time |
+| DLI-best, batch 20: native equals control | Recomputed from the control rows, on the window's grid |
+| Every lost neighbour explained, every evaluated batch | Recomputed from the window rows and the plan's gold and tie files |
+| 1M parity run complete, recall 1.0, same binary | Recomputed from its rows, ledger and binary hash |
+| Provenance and stored-vector read-back | Taken from the `a13_accept.py` record, whose hash the input list must name |
+| All other row, ledger and resume gates | As before |
+
+- Batches 0, 5, 10 and 15 are listed under `accepted_without_gate4`, and for DLI-best under `gate5_not_run`.
+- A failed or missing condition fails the arm. Its comparisons then say "failed gate" and carry no decision.
+- HNSW, IVF/5, CLI and C-CLI keep their gates. Grids, families, estimator and bootstrap are unchanged.
+- **New input needed from Qdrant:** an `a13_16` entry per arm with the replay, the parity run, and the acceptance record with
+  its SHA-256. The analyzer's docstring gives the format.
+
+| File | SHA-256 (16 December, supersedes the 11 December hashes above) |
+|---|---|
+| `a13_independent.py` | `b62322eba8ed00d4142e61d6b048c913f079b4ee44c68290fbedc4d34bae51c6` |
+| `test_a13_independent.py` | `e2db0cc4a60ef49196d14685fb61877c91bd1d2307b9db898a386004d82899b9` |
+
+Tests: 16 pass. The five new ones plant one defect for each of eleven cases, and check missing evidence, an altered
+record, the "failed gate" outcome, and that CLI keeps its own gate.
