@@ -308,7 +308,14 @@ AppendValue(Relation index, const DliBufferRoot *buffer, int dimensions,
     DliPostingInput posting = {*tid, value};
     bool indexed = false;
 
-    /* The cosine operator class excludes zero vectors as pgvector does. */
+    /* The cosine operator class excludes zero vectors as pgvector does.
+     * They are valid L2 and inner-product rows. */
+    if (DliIndexMetric(index) != DLI_METRIC_COSINE)
+    {
+        DliAppendMutableBuffer(index, buffer->root, buffer->component, dimensions, &posting);
+        indexed = true;
+    }
+    else
     for (int i = 0; i < value->dim; i++)
     {
         if (HalfToFloat4(value->x[i]) != 0)
@@ -346,7 +353,8 @@ DliBuild(Relation heap, Relation index, IndexInfo *indexInfo)
         ereport(ERROR, (errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
                         errmsg("temporal DLI requires a logged, non-concurrent index build")));
     if (!LmiHalfInput(IvfflatGetTypeInfo(index)))
-        ereport(ERROR, (errcode(ERRCODE_FEATURE_NOT_SUPPORTED), errmsg("temporal DLI requires halfvec cosine")));
+        ereport(ERROR, (errcode(ERRCODE_FEATURE_NOT_SUPPORTED), errmsg("temporal DLI requires halfvec")));
+    (void) DliIndexMetric(index);
     build.dimensions = TupleDescAttr(RelationGetDescr(index), 0)->atttypmod;
     if (build.dimensions < 1 || build.dimensions > IVFFLAT_MAX_DIM)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
@@ -495,6 +503,7 @@ typedef struct DliMerge
 {
     DliBucketBuild *buckets;
     LmiModel *router;
+    DliMetric metric;
     int retainedBucket;
     int64 assigned;
     DliRecycle *pool;
@@ -517,10 +526,11 @@ StoreMerged(ItemPointer tid, HalfVector *value, void *context)
 
     if (bucket < 0)
     {
-        Datum normalized = DirectFunctionCall1(halfvec_l2_normalize, PointerGetDatum(value));
+        HalfVector *routed = DliRouteInput(merge->metric, value);
 
-        bucket = LmiAssign(merge->router, normalized);
-        pfree(DatumGetPointer(normalized));
+        bucket = LmiAssign(merge->router, PointerGetDatum(routed));
+        if (routed != value)
+            pfree(routed);
         merge->assigned++;
     }
     build = &merge->buckets[bucket];
@@ -1073,6 +1083,7 @@ MaintainTemporal(FunctionCallInfo fcinfo, bool export, DliTrainingStream *stream
         destination.modelRoot = DliWriteLevelModel(index, meta.dimensions, &destination,
                               (unsigned char *) VARDATA_ANY(model), VARSIZE_ANY_EXHDR(model));
     }
+    merge.metric = DliIndexMetric(index);
     merge.router = DliReadLevelModel(index, meta.dimensions, &destination);
     modelMs = EndPhase(&stage);
     merge.buckets = palloc0_array(DliBucketBuild, buckets);

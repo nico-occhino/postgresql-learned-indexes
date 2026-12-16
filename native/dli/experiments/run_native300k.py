@@ -34,7 +34,7 @@ def write(stream, row):
     stream.flush()
 
 
-def train_locked(db, iteration, retrain, threads, chunk_rows, index=INDEX):
+def train_locked(db, iteration, retrain, threads, chunk_rows, index=INDEX, metric="cosine"):
     if not chunk_rows:
         payload = db.execute("SELECT dli_research.temporal_training(%s::regclass,%s)",
                              (index, retrain), binary=True).fetchone()[0]
@@ -42,7 +42,7 @@ def train_locked(db, iteration, retrain, threads, chunk_rows, index=INDEX):
             return None, None
         dims, buckets, rows = struct.unpack_from(">III", payload)
         data = np.frombuffer(payload, dtype=">f2", offset=12).reshape(rows, dims)
-        model, training = train(data.astype("<f2"), buckets, 42 + iteration, threads)
+        model, training = train(data.astype("<f2"), buckets, 42 + iteration, threads, metric=metric)
         training["export_sha256"] = hashlib.sha256(payload).hexdigest()
         return model, training
 
@@ -70,7 +70,7 @@ def train_locked(db, iteration, retrain, threads, chunk_rows, index=INDEX):
             write_seconds += time.perf_counter() - before_write
         export_seconds = time.perf_counter() - started
         export_cpu = time.process_time() - cpu_started
-        model,training = train(data,buckets,42+iteration,threads)
+        model,training = train(data,buckets,42+iteration,threads,metric=metric)
         del data
     training["export_sha256"] = digest.hexdigest()
     training.update(export_mode="range", export_chunk_rows=chunk_rows,
@@ -151,11 +151,12 @@ def export_stream(db, index, retrain, iteration, threads, mode, temp):
     return header, data, ordinals, profile
 
 
-def train_export(export, iteration, threads, observe=None):
+def train_export(export, iteration, threads, observe=None, metric="cosine"):
     header, data, ordinals, profile = export
     _, buckets, population = struct.unpack(">III", header)
     compute_started = time.perf_counter()
-    model, training = train(data, buckets, 42 + iteration, threads, population=population, ordinals=ordinals)
+    model, training = train(data, buckets, 42 + iteration, threads, population=population, ordinals=ordinals,
+                            metric=metric)
     training["trainer_wall_seconds"] = time.perf_counter() - compute_started
     if observe:
         observe("after_training")
@@ -163,14 +164,14 @@ def train_export(export, iteration, threads, observe=None):
     return model, training
 
 
-def train_stream(db, iteration, retrain, threads, index, mode, observe=None):
+def train_stream(db, iteration, retrain, threads, index, mode, observe=None, metric="cosine"):
     with tempfile.TemporaryDirectory(prefix="dli-training-") as temp:
         export = export_stream(db, index, retrain, iteration, threads, mode, temp)
         if export is None:
             return None, None
         if observe:
             observe("after_export")
-        model, training = train_export(export, iteration, threads, observe)
+        model, training = train_export(export, iteration, threads, observe, metric)
         del export
         return model, training
 
@@ -203,15 +204,16 @@ def finish_compaction(result, training, started, commit_started, iteration):
     return event
 
 
-def compact(db, events, iteration, retrain, threads, chunk_rows=0, index=INDEX, *, export_mode="range", observe=None):
+def compact(db, events, iteration, retrain, threads, chunk_rows=0, index=INDEX, *, export_mode="range", observe=None,
+            metric="cosine"):
     # The default path keeps the original locks from training export to commit.
     with db.transaction():
         started = time.perf_counter()
         wal = db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
         if export_mode == "range":
-            model, training = train_locked(db, iteration, retrain, threads, chunk_rows, index)
+            model, training = train_locked(db, iteration, retrain, threads, chunk_rows, index, metric)
         else:
-            model, training = train_stream(db, iteration, retrain, threads, index, export_mode, observe)
+            model, training = train_stream(db, iteration, retrain, threads, index, export_mode, observe, metric)
         result = publish(db, index, model, retrain, training, wal, observe)
         commit_started = time.perf_counter()
     event = finish_compaction(result, training, started, commit_started, iteration)

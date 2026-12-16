@@ -24,14 +24,14 @@ def posting_count(census):
 
 class TemporalBatch:
     def __init__(self, replay, db, vectors, payload_r, payload_rc, arm,
-                 *, threads=4, compact_fn=compact):
+                 *, threads=4, compact_fn=compact, metric="cosine"):
         if replay.shards != 1 or arm not in ("e1", "dli_best"):
             raise ValueError("temporal F-PG uses one shard and a declared arm")
         if not db.autocommit or db.info.transaction_status.name != "IDLE":
             raise ValueError("dedicated idle autocommit connection required")
         self.replay, self.db, self.arm = replay, db, arm
         self.vectors, self.payload_r, self.payload_rc = vectors, payload_r, payload_rc
-        self.threads, self.compact_fn = threads, compact_fn
+        self.threads, self.compact_fn, self.metric = threads, compact_fn, metric
         self.iteration = 0
         self.poisoned = False
         self.trained_publications = 0
@@ -68,7 +68,8 @@ class TemporalBatch:
                     self.iteration += 1
                     event = self.compact_fn(
                         self.db, StringIO(), self.iteration, False, self.threads,
-                        export_mode="sample"
+                        export_mode="sample",
+                        **({} if self.metric == "cosine" else {"metric": self.metric})
                     )
                     if not event.get("published"):
                         raise ValueError("full temporal buffer did not publish")

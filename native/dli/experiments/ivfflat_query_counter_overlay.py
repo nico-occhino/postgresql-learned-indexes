@@ -25,12 +25,16 @@ DLI_BEST_PINS = {
     "ivfflat.c": "7d8fa6154e93af79f0a2ad3a7a832f655b658875723de62261dcb8807e378e84",
 }
 
+# The metric extension changes only the DLI part of ivfscan.c (16 December 2026).
+METRIC_PINS = dict(DLI_BEST_PINS, **{
+    "ivfscan.c": "78ae8df695f9f09c7f30822ff1721b129e33470d26c03ac99ccb861ac2a397d0"})
+
 
 def apply(tree):
     src = Path(tree) / "src"
     raw_files = {name: (src / name).read_bytes() for name in PINS}
     hashes = {name: hashlib.sha256(raw).hexdigest() for name, raw in raw_files.items()}
-    if hashes not in (PINS, DLI_BEST_PINS):
+    if hashes not in (PINS, DLI_BEST_PINS, METRIC_PINS):
         raise ValueError("unrecognized or mixed IVFFlat source profile")
     texts = {name: raw.decode("utf-8") for name, raw in raw_files.items()}
     h = once(texts["ivfflat.h"], "extern int\tivfflat_probes;",

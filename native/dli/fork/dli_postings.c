@@ -741,6 +741,46 @@ DliPruneMutableBuffer(Relation index, BlockNumber root, int64 component, int dim
     return stats;
 }
 
+extern Datum halfvec_cosine_distance(PG_FUNCTION_ARGS);
+extern Datum halfvec_l2_squared_distance(PG_FUNCTION_ARGS);
+extern Datum halfvec_negative_inner_product(PG_FUNCTION_ARGS);
+
+/* Compare function identity, not the operator class name. Fail closed. */
+DliMetric
+DliIndexMetric(Relation index)
+{
+    PGFunction score = index_getprocinfo(index, 1, IVFFLAT_DISTANCE_PROC)->fn_addr;
+
+    if (score == halfvec_cosine_distance)
+        return DLI_METRIC_COSINE;
+    if (score == halfvec_l2_squared_distance)
+        return DLI_METRIC_L2;
+    if (score == halfvec_negative_inner_product)
+        return DLI_METRIC_IP;
+    ereport(ERROR, (errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
+                    errmsg("temporal DLI supports halfvec cosine, L2 and inner product only")));
+}
+
+PGFunction
+DliScoreFunction(DliMetric metric)
+{
+    if (metric == DLI_METRIC_L2)
+        return halfvec_l2_squared_distance;
+    if (metric == DLI_METRIC_IP)
+        return halfvec_negative_inner_product;
+    return halfvec_cosine_distance;
+}
+
+/* Cosine routers see normalized rows. L2 and IP routers see stored rows, so
+ * that magnitudes are kept. The trainer applies the same rule. */
+HalfVector *
+DliRouteInput(DliMetric metric, HalfVector *value)
+{
+    if (metric != DLI_METRIC_COSINE)
+        return value;
+    return DatumGetHalfVector(DirectFunctionCall1(halfvec_l2_normalize, PointerGetDatum(value)));
+}
+
 /* Enumerate a candidate stream. PostgreSQL remains the authority for TID visibility. */
 int64
 DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, HalfVector *query,
@@ -760,7 +800,7 @@ DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, H
     int totalBuckets = 0;
     int offset = 0;
     int64 visited = 0;
-    Datum normalized = DirectFunctionCall1(halfvec_l2_normalize, PointerGetDatum(query));
+    HalfVector *routed = DliRouteInput(DliIndexMetric(index), query);
     Buffer anchor = InvalidBuffer;
     DliBufferState bufferState = {0};
 
@@ -775,7 +815,7 @@ DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, H
         DliBucketRoot *buckets = proportional ?
             DliReadTrackedLevelDirectory(index, query->dim, level, &liveByLevel[level->position]) :
             DliReadLevelDirectory(index, query->dim, level);
-        float *logits = LmiPredict(model, normalized);
+        float *logits = LmiPredict(model, PointerGetDatum(routed));
 
         if (proportional && liveByLevel[level->position] < 0)
             ereport(ERROR, (errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE),
@@ -874,7 +914,8 @@ DliVisitTemporalCandidates(Relation index, BlockNumber root, int64 generation, H
             ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("DLI routed posting population mismatch")));
         visited += count;
     }
-    pfree(DatumGetPointer(normalized));
+    if (routed != query)
+        pfree(routed);
     pfree(plan.buckets);
     pfree(roots);
     pfree(input);
@@ -942,10 +983,9 @@ dli_test_seal_postings(PG_FUNCTION_ARGS)
     PG_RETURN_INT64(first);
 }
 
-extern Datum halfvec_cosine_distance(PG_FUNCTION_ARGS);
-
 typedef struct DliFixtureScore
 {
+    PGFunction score;
     TupleDesc desc;
     Tuplestorestate *store;
     HalfVector *query;
@@ -959,7 +999,7 @@ CollectScore(ItemPointer tid, HalfVector *value, void *context)
     bool nulls[2] = {false, false};
 
     fields[0] = PointerGetDatum(tid);
-    fields[1] = DirectFunctionCall2(halfvec_cosine_distance, PointerGetDatum(value),
+    fields[1] = DirectFunctionCall2(state->score, PointerGetDatum(value),
                                     PointerGetDatum(state->query));
     tuplestore_putvalues(state->store, state->desc, fields, nulls);
 }
@@ -979,7 +1019,7 @@ dli_test_score_postings(PG_FUNCTION_ARGS)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI fixture index or root")));
     InitMaterializedSRF(fcinfo, MAT_SRF_USE_EXPECTED_DESC);
     rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
-    state = (DliFixtureScore) {rsinfo->setDesc, rsinfo->setResult, query};
+    state = (DliFixtureScore) {DliScoreFunction(DliIndexMetric(index)), rsinfo->setDesc, rsinfo->setResult, query};
     DliVisitPostings(index, &key, (BlockNumber) block, query->dim, CollectScore, &state);
     index_close(index, AccessShareLock);
     return (Datum) 0;
@@ -1090,7 +1130,7 @@ dli_test_hierarchy_scores(PG_FUNCTION_ARGS)
     levels = DliReadHierarchy(index, root, generation, query->dim, &nlevels, &buffer);
     InitMaterializedSRF(fcinfo, MAT_SRF_USE_EXPECTED_DESC);
     rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
-    state = (DliFixtureScore) {rsinfo->setDesc, rsinfo->setResult, query};
+    state = (DliFixtureScore) {DliScoreFunction(DliIndexMetric(index)), rsinfo->setDesc, rsinfo->setResult, query};
 
     for (int i = 0; i < nlevels; i++)
     {
@@ -1158,7 +1198,7 @@ dli_test_routed_hierarchy_scores(PG_FUNCTION_ARGS)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI hierarchy fixture root")));
     InitMaterializedSRF(fcinfo, MAT_SRF_USE_EXPECTED_DESC);
     rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
-    state = (DliFixtureScore) {rsinfo->setDesc, rsinfo->setResult, query};
+    state = (DliFixtureScore) {DliScoreFunction(DliIndexMetric(index)), rsinfo->setDesc, rsinfo->setResult, query};
     DliVisitTemporalCandidates(index, root, generation, query, PG_GETARG_INT32(4), PG_GETARG_INT64(5),
                         PG_GETARG_BOOL(6), PG_GETARG_BOOL(7), CollectScore, &state, NULL);
     index_close(index, AccessShareLock);
@@ -1210,7 +1250,7 @@ dli_test_score_buffer(PG_FUNCTION_ARGS)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("bad DLI buffer fixture root")));
     InitMaterializedSRF(fcinfo, MAT_SRF_USE_EXPECTED_DESC);
     rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
-    state = (DliFixtureScore) {rsinfo->setDesc, rsinfo->setResult, query};
+    state = (DliFixtureScore) {DliScoreFunction(DliIndexMetric(index)), rsinfo->setDesc, rsinfo->setResult, query};
     DliVisitMutableBuffer(index, root, PG_GETARG_INT64(2), query->dim, CollectScore, &state);
     index_close(index, AccessShareLock);
     return (Datum) 0;

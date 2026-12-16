@@ -284,7 +284,7 @@ edit("ivfscan.c",
 		model = LmiLoad(scan->indexRelation, so->dimensions, lists);
 		if (DatumGetPointer(value) == NULL)
 			ereport(ERROR, (errcode(ERRCODE_NULL_VALUE_NOT_ALLOWED),
-							errmsg("LMI cosine query must not be NULL")));
+							errmsg("LMI query must not be NULL")));
 		ranks = LmiRanks(model, value);
 		if (!model->cached) pfree(model);
 	}'''),
@@ -489,9 +489,8 @@ edit("ivfscan.c",
 \tIvfflatScanOpaque opaque;
 \tHalfVector *query;
 \tuint64 scored;
+\tPGFunction score;
 } DliSortContext;
-
-extern Datum halfvec_cosine_distance(PG_FUNCTION_ARGS);
 
 static void
 DliCollectServingPosting(ItemPointer tid, HalfVector *value, void *context)
@@ -502,7 +501,7 @@ DliCollectServingPosting(ItemPointer tid, HalfVector *value, void *context)
 \tExecClearTuple(slot);
 \tslot->tts_isnull[0] = state->query == NULL;
 \tif (state->query != NULL)
-\t\tslot->tts_values[0] = DirectFunctionCall2(halfvec_cosine_distance,
+\t\tslot->tts_values[0] = DirectFunctionCall2(state->score,
 \t\t\t\t\t\t\t\t\t\t\t PointerGetDatum(value), PointerGetDatum(state->query));
 \tslot->tts_values[1] = PointerGetDatum(tid);
 \tslot->tts_isnull[1] = false;
@@ -517,7 +516,7 @@ DliGetServingItems(IndexScanDesc scan)
 \tIvfflatScanOpaque so = (IvfflatScanOpaque) scan->opaque;
 \tScanKey order = scan->orderByData;
 \tMemoryContext oldCtx = MemoryContextSwitchTo(so->tmpCtx);
-\tDliSortContext state = {so, NULL, 0};
+\tDliSortContext state = {so, NULL, 0, DliScoreFunction(DliIndexMetric(scan->indexRelation))};
 \tint64 examined;
 
 \tif (!(order->sk_flags & SK_ISNULL))

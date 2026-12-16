@@ -69,4 +69,16 @@ extern DliPostingPruneStats DliPruneMutableBuffer(Relation index, BlockNumber ro
                                                  int dimensions, IndexBulkDeleteCallback isDead,
                                                  void *context);
 
+/* The first support function fixes the metric of a temporal index. */
+typedef enum DliMetric
+{
+    DLI_METRIC_COSINE = 0,
+    DLI_METRIC_L2,
+    DLI_METRIC_IP
+} DliMetric;
+
+extern DliMetric DliIndexMetric(Relation index);
+extern PGFunction DliScoreFunction(DliMetric metric);
+extern HalfVector *DliRouteInput(DliMetric metric, HalfVector *value);
+
 #endif

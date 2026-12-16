@@ -156,6 +156,20 @@ class CliShard:
                 "cleanup": cleanup, **{k: trace.get(k) for k in keep}}
 
 
+def tie_width(query, max_norm, dim, metric):
+    """Float32 accumulation bound, as in the Qdrant A9 plan. Squared units for euclid."""
+    unit = dim * 2.0 ** -24
+    if metric == "cosine":
+        return unit
+    norm = float(np.linalg.norm(np.asarray(query, np.float32).astype(np.float16).astype(np.float64)))
+    return unit * norm * max_norm if metric == "dot" else unit * (norm + max_norm) ** 2
+
+
+def tie_bound(distance, epsilon, metric):
+    """Largest operator value inside the tie set of a 30th distance."""
+    return (distance * distance + epsilon) ** 0.5 if metric == "euclid" else distance + epsilon
+
+
 def exact_top(db, query, limit=K, metric="cosine"):
     """(rows [(id, distance)], plan) from a verified sequential plan on one shard."""
     statement = metric_sql("SELECT id, embedding <=> %s::halfvec AS distance FROM live ORDER BY distance, id LIMIT %s", metric)
@@ -208,14 +222,14 @@ def global_oracle(connections, query, epsilon=EPS, metric="cosine"):
     merged = sorted((r for rows, _ in local for r in rows), key=lambda r: (r[1], r[0]))[:K]
     if len(merged) != K:
         raise ValueError("global exact oracle underfilled")
-    bound = merged[-1][1] + epsilon
+    bound = tie_bound(merged[-1][1], epsilon, metric)
     ties = sorted(i for db in connections for i in within(db, query, bound, metric))
     gold = [i for i, _ in merged]
     if not set(gold) <= set(ties):
         raise ValueError("global gold outside its own tie set")
     shards = []
     for db, (rows, plan) in zip(connections, local):
-        shard_ties = within(db, query, rows[-1][1] + epsilon, metric) if len(rows) == K else [i for i, _ in rows]
+        shard_ties = within(db, query, tie_bound(rows[-1][1], epsilon, metric), metric) if len(rows) == K else [i for i, _ in rows]
         shards.append({"gold": [i for i, _ in rows], "ties": shard_ties, "plan": plan})
     return {"gold": gold, "ties": ties, "d30": merged[-1][1], "shards": shards}
 
@@ -226,8 +240,8 @@ class NumpyOracle:
     The normalised float64 matrix of one live set is built once and reused for that snapshot's queries.
     """
 
-    def __init__(self, vectors, live, metric="cosine"):
-        self.metric = metric
+    def __init__(self, vectors, live, metric="cosine", max_norm=None):
+        self.metric, self.max_norm = metric, max_norm
         self.ids = np.array(sorted(live), dtype=np.int64)
         rows = np.asarray(vectors[self.ids - 1], dtype=np.float64)
         if metric == "cosine":
@@ -245,12 +259,18 @@ class NumpyOracle:
         else:
             d = 1.0 - self.rows @ (q / np.linalg.norm(q))
         order = np.lexsort((self.ids, d))[:K]
-        bound = d[order[-1]] + self.rows.shape[1] * 2.0 ** -24
+        bound = tie_bound(d[order[-1]], tie_width(query, self.max_norm, self.rows.shape[1], self.metric), self.metric)
         return [int(i) for i in self.ids[order]], sorted(int(i) for i in self.ids[d <= bound])
 
 
 def numpy_oracle(vectors, live, query):
     return NumpyOracle(vectors, live)(query)
+
+
+def corpus_max_norm(vectors, chunk=65536):
+    """Largest stored row norm of the whole corpus, as in the Qdrant A9 plan."""
+    return max(float(np.sqrt(np.einsum("ij,ij->i", x, x).max()))
+               for x in (np.asarray(vectors[i:i + chunk], np.float64) for i in range(0, len(vectors), chunk)))
 
 
 def oracles_agree(pg, independent):
@@ -269,9 +289,9 @@ def connect_all(shards, dbname, password, connect):
     return out
 
 
-def setup_arm(admin, shards, arm, dbname, password, connect, dim=768, metric="cosine"):
+def setup_arm(admin, shards, arm, dbname, password, connect, dim=768, metric="cosine", reuse=False):
     if metric != "cosine":
-        if arm != "hnsw" or len(shards) != 1 or (metric, dim) not in (("euclid",1024),("dot",128)):
+        if arm not in ("hnsw", "e1", "dli_best") or len(shards) != 1 or (metric, dim) not in (("euclid",1024),("dot",128)):
             raise ValueError("unsupported native metric cell")
     elif dim not in (640, 768, 1024):
         raise ValueError("unapproved cosine dimension")
@@ -286,7 +306,10 @@ def setup_arm(admin, shards, arm, dbname, password, connect, dim=768, metric="co
                    " payload_rc int NOT NULL) WITH (autovacuum_enabled=off)")
         if arm in ("dli_best", "e1"):
             flags = ",track_live=true" if arm == "dli_best" else ""
-            db.execute("CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_cosine_ops)"
+            if reuse:  # page reuse, off in the Task 4.3 runs
+                flags += ",recycle_drained_buffer=true,recycle_buffer_anchors=true,recycle_metadata=true"
+            opclass = {"cosine": "cosine", "euclid": "l2", "dot": "ip"}[metric]
+            db.execute("CREATE INDEX temporal_idx ON live USING dli(embedding dli_research.dli_halfvec_" + opclass + "_ops)"
                        " WITH (temporal=true,recycle_postings=true" + flags + ")")
             db.execute("SET dli.temporal_consolidate=" + ("on" if arm == "dli_best" else "off"))
         prepare(db, metric)
@@ -314,11 +337,11 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
     dbname = "dpg_" + arm
     dim = vectors.shape[1]
     metric = config.get("metric", "cosine")
-    conns = setup_arm(admin, shards, arm, dbname, password, connect, dim, metric)
+    conns = setup_arm(admin, shards, arm, dbname, password, connect, dim, metric, config.get("page_reuse", False))
     replay = PlanReplay(checked, S)
     views = [ShardView(i, S) for i in range(S)]
     if arm in ("dli_best", "e1"):
-        ctrl = [TemporalBatch(v, db, vectors, payload_r, payload_rc, arm, threads=config.get("threads", 4))
+        ctrl = [TemporalBatch(v, db, vectors, payload_r, payload_rc, arm, threads=config.get("threads", 4), metric=metric)
                 for v, db in zip(views, conns)]
     elif arm in ("hnsw", "ivfflat"):
         ctrl = BatchApply(replay, conns, vectors, payload_r, payload_rc, arm)
@@ -327,6 +350,7 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
         configure_runtime(1)
         ctrl = [CliShard(v, db, vectors, payload_r, payload_rc, arm, Settings()) for v, db in zip(views, conns)]
     set_name, k = config["set"], K
+    max_norm = None if metric == "cosine" else corpus_max_norm(vectors)
     first = config.get("query_start", 0)
 
     def panel(b):
@@ -410,11 +434,11 @@ def run_arm(config, checked, vectors, payload_r, payload_rc, shards, password, c
             if b in evaluate:
                 if config.get("changing_panel"):
                     queries = panel(b)
-                independent = NumpyOracle(vectors, live, metric)
+                independent = NumpyOracle(vectors, live, metric, max_norm)
                 for qi, vector in enumerate(queries, start=first):
                     q = literal(vector)
                     base = {"arm": arm, "S": S, "batch": b, "set": set_name, "query": qi}
-                    oracle = global_oracle(conns, q, dim * 2.0 ** -24, metric)
+                    oracle = global_oracle(conns, q, tie_width(vector, max_norm, dim, metric), metric)
                     reference = independent(vector)
                     agree = oracles_agree(oracle, reference)
                     if config.get("diagnostic_ip"):

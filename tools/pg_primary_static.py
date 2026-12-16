@@ -3,7 +3,8 @@ from contextlib import ExitStack
 from time import perf_counter
 import re
 from native.dli.experiments.task43_dpg import (NumpyOracle, PlanReplay, copy_to_live, literal,
-    oracles_agree, prepare, recall_g1, require_plan, write)
+    corpus_max_norm, oracles_agree, prepare, recall_g1, require_plan, tie_bound, tie_width, write)
+from native.dli.experiments.task43_shard_query import metric_sql
 from native.dli.experiments.task43_copy import copy_chunks
 from native.dli.train_router import train
 
@@ -38,11 +39,13 @@ def run(db,cfg,checked,vectors,zero,out):
     db.execute('SET jit=off')
     db.execute('SET max_parallel_workers_per_gather=0')
     db.execute('CREATE EXTENSION vector')
-    db.execute("CREATE EXTENSION lmi VERSION '0.4'")
+    metric=cfg.get('metric','cosine')
+    cfg=dict(cfg,max_norm=None if metric=='cosine' else corpus_max_norm(vectors))
+    db.execute("CREATE EXTENSION lmi VERSION '%s'" % ('0.4' if metric=='cosine' else '0.5'))
     db.execute(f'CREATE TABLE live(id int PRIMARY KEY,embedding halfvec({dim}),payload_r int,payload_rc int)')
     db.execute('CREATE TABLE delta (LIKE live INCLUDING ALL)')
-    prepare(db)
-    db.execute(FUNCTION)
+    prepare(db,metric)
+    db.execute(metric_sql(FUNCTION,metric))
     traces=[]
     def capture(diag):
         m=re.search(r'LMI route: probes=(\d+) scored=(\d+) fallbacks=(\d+)',diag.message_primary)
@@ -79,11 +82,11 @@ def run(db,cfg,checked,vectors,zero,out):
                     db.execute('DROP INDEX static_idx')
                     db.execute('TRUNCATE live,delta')
                     copy_to_live(db,ordered,vectors,zero,zero)
-                model,meta=train(vectors[[i-1 for i in ordered]],buckets,42+b,1)
+                model,meta=train(vectors[[i-1 for i in ordered]],buckets,42+b,1,metric=metric)
                 shard['model_sha256']=meta['model_sha256']
                 db.execute('INSERT INTO lmi_research.models VALUES(%s,%s)',(f'm{b}',model))
                 db.execute(f"""CREATE INDEX static_idx ON live USING lmi
-                    (embedding lmi_research.lmi_halfvec_cosine_ops) WITH (lists={buckets},model_name='m{b}')""")
+                    (embedding lmi_research.lmi_halfvec_{dict(cosine='cosine',euclid='l2',dot='ip')[metric]}_ops) WITH (lists={buckets},model_name='m{b}')""")
             db.execute('ANALYZE live')
             db.execute('ANALYZE delta')
             members=[r[0] for r in db.execute('SELECT id FROM live UNION ALL SELECT id FROM delta')]
@@ -100,7 +103,8 @@ def run(db,cfg,checked,vectors,zero,out):
 
 def evaluate(db,cfg,checked,vectors,live,b,nd,logs,gates,traces):
     import numpy as np
-    oracle=NumpyOracle(vectors,live)
+    metric=cfg.get('metric','cosine')
+    oracle=NumpyOracle(vectors,live,metric,cfg['max_norm'])
     dim=vectors.shape[1]
     meta=checked.plan['batches'][b]['sets'][cfg['set']]
     queries=np.frombuffer(checked.read(meta['queries']),'<f4').reshape(meta['n'],dim)
@@ -108,11 +112,12 @@ def evaluate(db,cfg,checked,vectors,live,b,nd,logs,gates,traces):
         q=literal(queries[qi])
         base=dict(arm=cfg['arm'],S=1,batch=b,query=qi,set=cfg['set'])
         sql='SELECT id,embedding <=> %s::halfvec d FROM (SELECT * FROM live UNION ALL SELECT * FROM delta) u'
+        sql=metric_sql(sql,metric)
         with db.transaction():
             db.execute('SET LOCAL enable_indexscan=off')
             db.execute('SET LOCAL enable_bitmapscan=off')
             exact=db.execute(sql+' ORDER BY d,id LIMIT 30',(q,)).fetchall()
-            bound=exact[-1][1]+dim*2**-24
+            bound=tie_bound(exact[-1][1],tie_width(queries[qi],cfg['max_norm'],dim,metric),metric)
             ties=sorted(r[0] for r in db.execute('SELECT id FROM ('+sql+') t WHERE d<=%s',(q,bound)))
         gold=dict(gold=[r[0] for r in exact],ties=ties)
         check(oracles_agree(gold,oracle(queries[qi])),'oracle')
@@ -124,7 +129,7 @@ def evaluate(db,cfg,checked,vectors,live,b,nd,logs,gates,traces):
                 db.execute('SET LOCAL lmi.trace=on')
                 db.execute(f'SET LOCAL lmi.probes={knob}')
                 if qi==cfg['query_start']:
-                    statement=re.sub(r'\bq\b','%s::halfvec',QUERY)
+                    statement=re.sub(r'\bq\b','%s::halfvec',metric_sql(QUERY,metric))
                     plan=db.execute('EXPLAIN (ANALYZE,FORMAT JSON) '+statement,(q,)*3).fetchone()[0]
                     proof=require_plan(plan,index_name='static_idx')
                     write(logs['plans'],dict(**base,plan=proof,budget=knob,shard=0))

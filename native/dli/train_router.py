@@ -33,6 +33,36 @@ def normalize_halfvec(vectors):
     return np.ascontiguousarray((x / norms).astype(np.float32).astype(np.float16).astype(np.float32))
 
 
+def router_input(vectors, metric):
+    """Cosine routers see normalized rows. L2 and IP routers see stored rows."""
+    if metric == "cosine":
+        return normalize_halfvec(vectors)
+    if metric not in ("euclid", "dot"):
+        raise ValueError("unknown router metric")
+    x = np.ascontiguousarray(vectors.astype(np.float32))
+    if not np.isfinite(x).all():
+        raise ValueError("router input must be finite")
+    return x
+
+
+def cluster(x, buckets, seed, metric):
+    """Teacher labels. L2: smallest distance. IP: largest dot product, plain means."""
+    import faiss
+
+    dimensions = x.shape[1]
+    if metric != "dot":
+        clustering = faiss.Kmeans(dimensions, buckets, seed=seed, spherical=metric == "cosine")
+        clustering.train(x)
+        index = clustering.index
+    else:
+        params = faiss.ClusteringParameters()
+        params.seed = seed
+        clustering = faiss.Clustering(dimensions, buckets, params)
+        index = faiss.IndexFlatIP(dimensions)
+        clustering.train(x, index)
+    return index.search(x, 1)[1].reshape(-1)
+
+
 def export_model(model, dimensions, buckets):
     """Use the little-endian LMI1 format consumed by the existing C decoder."""
     params = model.state_dict()
@@ -54,7 +84,7 @@ def sample_indices(population, buckets, seed, threads):
     return torch.randperm(population, generator=torch.Generator().manual_seed(seed))[:samples].numpy()
 
 
-def train(vectors, buckets, seed, threads, *, population=None, ordinals=None):
+def train(vectors, buckets, seed, threads, *, population=None, ordinals=None, metric="cosine"):
     # Keep optional training dependencies out of the policy and legacy suites.
     import faiss
     import torch
@@ -88,12 +118,10 @@ def train(vectors, buckets, seed, threads, *, population=None, ordinals=None):
         indices = ordinals
         selected = vectors
     raw_sample_sha256 = hashlib.sha256(memoryview(np.ascontiguousarray(selected)).cast("B")).hexdigest()
-    x = normalize_halfvec(selected)
+    x = router_input(selected, metric)
     del selected
     sampled = time.perf_counter()
-    clustering = faiss.Kmeans(dimensions, buckets, seed=seed, spherical=True)
-    clustering.train(x)
-    labels = clustering.index.search(x, 1)[1].reshape(-1)
+    labels = cluster(x, buckets, seed, metric)
     if np.any(labels < 0) or np.any(labels >= buckets):
         raise ValueError("clustering produced an invalid bucket label")
     clustered = time.perf_counter()
@@ -119,7 +147,7 @@ def train(vectors, buckets, seed, threads, *, population=None, ordinals=None):
         "shape":[dimensions,HIDDEN,buckets], "population":population,
         "sample_count":samples, "sample_order_sha256":hashlib.sha256(indices.astype("<i8").tobytes()).hexdigest(),
         "sample_sha256":raw_sample_sha256, "seed":seed, "threads":threads, "epochs":EPOCHS, "batch_size":BATCH_SIZE,
-        "learning_rate":LEARNING_RATE, "training_invocations":1,
+        "learning_rate":LEARNING_RATE, "training_invocations":1, "metric":metric,
         "model_sha256":hashlib.sha256(payload).hexdigest(), "format":"LMI1",
         "sampling_seconds":sampled-started, "clustering_seconds":clustered-sampled,
         "model_fit_and_export_seconds":time.perf_counter()-clustered,
