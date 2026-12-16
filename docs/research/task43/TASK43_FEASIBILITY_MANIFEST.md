@@ -2162,3 +2162,10 @@ A9-PG analysis: job 26552772, 8 CPUs, 96 GB, 6 h ([frozen inputs](primary/A9_ANA
 Job 26552772 passed (exit 0, 18 minutes). [Output hash](primary/A9_ANALYSIS_2026-12-16.md) committed before reading.
 Running: 26552549, 26552551, 26552552 (W3 attempt 2), all rebuilding after 2 of 16 h. Queued: 26532212 (A14.3 CLI S=4), which
 waits for adan40, adan43, adan46 and adan47 together, as fixed in the 15 December recovery. No submission in this check.
+
+### 16 December 2026, 14:15 CET — stuck A14.3 job replaced
+
+26532212 (A14.3 CLI S=4, queries 181–271) was withdrawn by author decision before it started. Attempt 3 is 26557171, on any
+four adan machines except adan42 ([note](primary/PLACEMENT_2026-12-16.md), `1b836cb`, committed before submission).
+Dispatcher `dispatch_v13.py` is `tools/pg_primary_dispatch.py` at that commit. Approval `approval-v9-placement.json`, sha256
+`5b9a1e84dc323c5ca6c5bdda5def949fcded37a8d6ec62805727248fe35a8c3a`.
