@@ -123,11 +123,13 @@ PostingBuffer(Relation index, DliRecycle *pool, BlockNumber next, int dimensions
     page = BufferGetPage(buffer);
     /* The free-space grant survives an aborted physical overwrite. A high
      * component may be that private image. All active components are still
-     * forbidden. A drained-buffer grant encodes the old low odd component
-     * and its successor generation. Component 1 is always protected. */
+     * forbidden. A drained-buffer grant encodes the old low odd component,
+     * which names the generation that created the buffer. That generation
+     * precedes the retiring one, and is older than its predecessor when a
+     * vacuum publication kept the buffer. Component 1 is always protected. */
     bufferGrant = retiredGeneration >= 3 && retiredComponent > 1 &&
         retiredComponent < DLI_RECYCLE_COMPONENT_MIN && (retiredComponent & 1) != 0 &&
-        retiredComponent / 2 == retiredGeneration - 1;
+        retiredComponent / 2 <= retiredGeneration - 1;
     if (anchorGrant)
     {
         uint32 magic;
@@ -693,8 +695,9 @@ DliRememberDrainedBuffer(Relation index, const DliBufferRoot *buffer,
 
     if (generation == 1)
         return;
+    /* A vacuum publication advances the generation and keeps the buffer. */
     if (buffer->component <= 1 || buffer->component >= DLI_RECYCLE_COMPONENT_MIN ||
-        (buffer->component & 1) == 0 || buffer->component / 2 != generation)
+        (buffer->component & 1) == 0 || buffer->component / 2 > generation)
         elog(ERROR, "inconsistent temporal DLI drained buffer generation");
     anchor = LockBufferState(index, buffer->root, buffer->component, dimensions,
                              BUFFER_LOCK_SHARE, &state);
