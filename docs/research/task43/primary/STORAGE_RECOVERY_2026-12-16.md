@@ -51,4 +51,6 @@ Only file structure and line counts were checked. No recall, work or latency val
 **Other windows.** All 69 verified windows whose rows were last written after 21:00 CET on 15 December were scanned. Every
 line parses, every row, oracle and batch count is as planned, and no file contains a zero byte.
 
-**Not resubmitted.** Rerunning a window that already holds measurements needs the author's decision.
+**Decision, 16 December.** These windows already held measurements, so they were not rerun until the author decided. The
+author chose to rerun all three once, as attempt 2, with the same plan, stage, runtime, grid, gates and 16 h request. The
+first attempts stay as evidence. Their measurements are not used, whatever the reruns show. No value had been examined.
