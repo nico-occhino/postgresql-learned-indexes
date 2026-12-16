@@ -2116,3 +2116,22 @@ evaluated batch that has an empty reply (W4 4 and 5; W5 1 to 5) has exactly one,
 Ledger: 594 verified, 80 running or queued, 1 failed (Llama), 675 windows. No submission in this tick. Nodes of 568 jobs:
 `lmi-metacentrum/pg-primary-hosts-20261215c.json` (brno2), sha256
 `d5b21113583e8d5cb18389f61745b5fac64494535a305955ddc61f69417ae9d9`.
+
+### 16 December 2026, 03:09 CET — 22 windows verified, eight storage failures resubmitted
+
+Passed archive checks: 26532170, 26532173, 26532174, 26532175, 26532176 (A14.3 C-CLI S=4); 26532213 (A9 Arxiv W2 C-CLI,
+attempt 2), 26532215–26532223 (A9 DreaMS W1 CLI), 26533095 (A9 AG News W1 HNSW, batches 10–14); 26532239 (W4) and
+26532241–26532244, 26532247 (W5), all six IVFFlat attempt 2. **Every W4 and W5 window is verified.**
+
+Failed, exit 1, storage access refused: 26539603, 26539606, 26539607, 26539617, 26539618, 26539619, 26539620, 26539621.
+[Recovery note](primary/STORAGE_RECOVERY_2026-12-16.md), committed as `c3344d1` before submission. Attempt 2, same order:
+26547413, 26547414, 26547415, 26547416, 26547417, 26547418, 26547419, 26547420. Same stage, plan and dispatcher as the cuts.
+Approval `approval-v7-storage.json`, sha256 `ff9f13a17c4146403338a25fa7eae6cfdb493bf1b29a06135228503e07b278eb`.
+
+The [empty-reply report](primary/IVFFLAT_EMPTY_COUNTS_2026-12-15.csv) is regenerated with all 630 cells verified; the 330
+earlier cells are unchanged. 18 measured queries are empty, all at 1 probe, in 14 of 42 batches: one per batch, except two
+in each of W5 batches 10 to 13. The 15 December entry covered only the first four windows.
+
+Ledger: 616 verified, 46 running, 12 queued, 1 failed (Llama), 675 windows. No walltime cut. Nodes of 590 jobs:
+`lmi-metacentrum/pg-primary-hosts-20261216a.json` (brno2), sha256
+`009d79a12e7c5e7ae7590e215fbcb5d90fc9c2ff2ee90a207c0a5cb582811756`.

@@ -4,29 +4,32 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
-## Current state, 15 December 2026
+## Current state, 16 December 2026
 
-At 15:22 UTC all 675 [v5 windows](task43/primary/windows-v5.json) had PBS receipts. The plan follows the
+On 15 December at 15:22 UTC all 675 [v5 windows](task43/primary/windows-v5.json) had PBS receipts. The plan follows the
 [first recovery](task43/primary/RECOVERY_2026-12-15.md), the [AG News split](task43/primary/AGNEWS_RECOVERY_2026-12-15.md)
-and [six later cuts](task43/primary/CUTS_RECOVERY_2026-12-15.md). The table counts the latest attempt per window at 18:25 UTC.
+and [six later cuts](task43/primary/CUTS_RECOVERY_2026-12-15.md). The table counts the latest attempt per window at 02:09 UTC
+on 16 December.
 
 | Study | Verified | Running | Queued | Failed | Total |
 |---|---:|---:|---:|---:|---:|
-| A14.3 | 32 | 13 | 26 | 0 | 71 |
-| A9 | 363 | 11 | 3 | 1 | 378 |
-| W3 | 143 | 0 | 21 | 0 | 164 |
-| W4 | 30 | 1 | 0 | 0 | 31 |
-| W5 | 26 | 5 | 0 | 0 | 31 |
-| Total | 594 | 30 | 50 | 1 | 675 |
+| A14.3 | 37 | 30 | 4 | 0 | 71 |
+| A9 | 374 | 3 | 0 | 1 | 378 |
+| W3 | 143 | 13 | 8 | 0 | 164 |
+| W4 | 31 | 0 | 0 | 0 | 31 |
+| W5 | 31 | 0 | 0 | 0 | 31 |
+| Total | 616 | 46 | 12 | 1 | 675 |
 
+- Eight W3 S-LMI windows lost storage access on 15 December, before any measurement. They are
+  [resubmitted unchanged](task43/primary/STORAGE_RECOVERY_2026-12-16.md) as attempt 2.
 - A14.3 C-CLI gate 26508944 passed. All 37 follow-up jobs were submitted.
   Four incomplete windows involving adan42 were resubmitted on other adan nodes.
 - Llama W1 26515988 failed mutual tie containment. The [diagnostic](task43/primary/LLAMA_DIAGNOSTIC_2026-12-15.md)
   repeated it: float32 rounding at a near-tie. Llama W1 stays unavailable.
 - The [IVFFlat admission amendment](task43/primary/IVFFLAT_EMPTY_2026-12-15.md)
-  followed the failures. All ten attempt-2 jobs were queued. The
+  followed the failures. All ten attempt-2 jobs are verified. The
   [batch and probe report](task43/primary/IVFFLAT_EMPTY_COUNTS_2026-12-15.csv)
-  has 330 fully verified cells and 300 pending. No new performance claims.
+  is complete: 18 empty measured queries, all at 1 probe, at most two per batch. No new performance claims.
 - [A15-PG](engineering/A15_PG_RESULTS.md) has independent agreement.
 - **Released 15 December, descriptive, two analyzers agreed:** [F-PG matched cleanup](task43/fpg/FPG_MATCHED_CLEANUP_RESULTS.md),
   [M-PG used footprint](task43/mpg/MPG_USED_FOOTPRINT_RESULTS.md) and [A12-PG](task43/A12_PG_RESULTS.md).
