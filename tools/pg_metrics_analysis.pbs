@@ -1,0 +1,17 @@
+#!/bin/bash
+#PBS -N pg-metrics-analysis
+#PBS -l select=1:ncpus=8:mem=96gb:scratch_ssd=1gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
+#PBS -l walltime=06:00:00
+# -v IN=<stage>,OUT=<pg-metrics output>,ROOT=<research root>,PY=<python>. The stage pins the code and the input list.
+set -eo pipefail
+cd "${IN:?}"
+test "$PBS_O_WORKDIR" -ef "$IN"
+sha256sum -c --quiet inputs.sha256
+d="${OUT:?}/analysis-metrics-$PBS_JOBID"
+mkdir "$d"
+tar -xf source.tar -C "${SCRATCHDIR:?}"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH="$SCRATCHDIR:$SCRATCHDIR/tools"
+"${PY:?}" -B "$SCRATCHDIR/tools/pg_metrics_analysis.py" inputs "$OUT" "${ROOT:?}" windows.json "$d/metrics-inputs.json"
+cmp "$d/metrics-inputs.json" metrics-inputs.json
+"$PY" -B "$SCRATCHDIR/tools/pg_metrics_analysis.py" analyze "$OUT" windows.json "$d/metrics-inputs.json" "$d/metrics.json" > "$d/output.txt"
+(cd "$d" && sha256sum metrics-inputs.json metrics.json > SHA256SUMS && cat SHA256SUMS)
