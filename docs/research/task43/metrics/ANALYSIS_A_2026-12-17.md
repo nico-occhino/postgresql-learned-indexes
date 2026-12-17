@@ -30,3 +30,7 @@ The last window (26570874) passed at 46 of 46. No result had been read when thes
 | `windows.json` | `c419448322f43f46f89f537ba16427bc2dbaa527cd12138fb7dd0e70397a6b77` |
 | `source.tar` | `5b519fbd79eac434dd78651e248c108a721309fa7192f67baa27b36b5c8524c5` |
 | `inputs.sha256` | `e25fb1d64655b6d712bf4967dbe6388955e3d6a2fb78587407f8dd84af098a68` |
+
+## Output hash, committed before the output was opened
+
+Job 26587853, exit 0. `metrics.json`: `315eb575334298374a8a417c28f96ca446373c8790c34b51ccc27813df2ad53c`. The results stay unreleased until the second analyzer agrees.
