@@ -1,0 +1,102 @@
+# A13-PG at 100M: protocol draft
+
+**DRAFT of 17 December 2026 for the author. Not frozen. No 100M job may be submitted from it.** It becomes the protocol only when the
+author approves it and the final version is committed. No 100M value exists for PostgreSQL. A13-Qdrant recall, work and latency have not
+been read for this draft. Costs come from [TRIAL_RESULTS_2026-12-17.md](TRIAL_RESULTS_2026-12-17.md).
+
+## 1. Question
+Do the comparisons of the 1M studies hold in PostgreSQL when the collection grows from 10M to 100M rows? Each comparison is made inside
+PostgreSQL. Ratios are placed next to Qdrant's A13 descriptively; no test is made across engines.
+
+## 2. Data and stream
+Corpus `corpus-100m.f16` and plan `W1-100M`, both as used by Qdrant: 10M rows, then 20 batches of 4.5M in corpus order, insert only.
+Evaluation at batches 0, 5, 10, 15 and 20; the estimator uses 5, 10, 15 and 20, batch 0 is the baseline. 1,000 test and 1,000 validation
+queries of the plan. The live-set hash must equal the plan's hash at every batch.
+
+## 3. Arms
+
+| Arm | Setting | Role |
+|---|---|---|
+| E1 | Buffer 10,000, arity 10, page reuse on | Confirmatory |
+| DLI-best | As E1, with consolidation, live counts and proportional allocation | Confirmatory |
+| HNSW | m = 16, pgvector's construction default, 16 insert connections | Confirmatory |
+| IVF/5 | 10,000 lists, rebuilt before each evaluation | Confirmatory |
+| CLI | At most 10,240 rows per bucket, one maintenance per batch, model kept in memory | Confirmatory |
+| C-CLI | As CLI, with centroids | **Proposed: not run at 100M** (section 9) |
+
+All arms use one build, 4 training threads (the released value) and `shared_buffers` 16 GB.
+
+## 4. Comparisons
+
+| Family | Comparisons | Size | Rule |
+|---|---|---|---|
+| PG-A13-A | DLI-best against E1, work | 1 | A: ratio ≤ 0.90 and upper 95% bound < 1 |
+| PG-A13-B | DLI-best against HNSW and IVF/5, work and latency | 4 | B: better < 0.95, worse > 1.05, equivalent inside, else inconclusive |
+| PG-A13-CLI | CLI against E1, DLI-best, IVF/5 and HNSW, work | 4 | B |
+| Exploratory | CLI latency against each arm; growth of work from batch 0 to 20 | – | Interval only |
+
+Family sizes do not change if an arm is not completed; its comparisons are reported as "not run". Estimator as in Task 4.3: W at the first
+crossing of recall 0.90, 10,000 paired resamples over queries, seed 20261204 restarted per comparison, the upper-bound rule and the 80%
+attainment rule. Latency is the server time at the same grid point, one client, warm (second of two passes).
+
+## 5. Grids and the pilot rule
+Grids are those of `rehearsal.json`, plus 10,000 probes for IVF/5. The whole grid is not affordable for IVF/5 (about 12 s per query at 10M,
+about ten times more at 100M). So at each evaluated batch the driver first runs the first 100 **validation** queries from the smallest grid
+point upwards, and stops three points after the first one with mean recall ≥ 0.90. The 1,000 test queries then use the grid points from the
+smallest to that stop. The driver applies the rule by itself and records it; nobody changes a grid after seeing a value. If no point reaches
+0.90, all points are used.
+
+## 6. Exact answers
+One separate job computes the exact top 30 and the tie sets over the stored Float16 rows for both query sets at the five batches, and writes
+hashes. All arms read the same file. Tie width 768·2⁻²⁴, as before. In every arm and at every evaluated batch, 2 queries are checked by a
+full SQL scan.
+
+## 7. Gates
+1. Table IDs equal the plan's live set after every batch. The index holds every row at each evaluated batch (DLI census, CLI membership).
+2. Two full searches per evaluated batch score exactly the live set and return the exact top 30 within ties (IVF/5: at least 29).
+   This is a real full search, so the 2,000,000 budget is never used as one (Qdrant's A13.16). HNSW has no full search; stated as such.
+3. Named index plan at every grid point, and complete work accounting.
+4. Saved and restored archives have equal SHA-256, and ten queries answer the same before the stop and after the resume.
+5. Two independent analyzers agree to 1e-9 relative with identical decisions before any value is released.
+
+## 8. Jobs and cost estimates
+Four windows per arm, one after the other: batches 0–5, 6–10, 11–15, 16–20. Each job: **16 CPUs, 384 GB, 800 GB local SSD**. This is above
+the normal 8 CPUs and 96 GB and needs the author's approval, as in Qdrant's A13. All arms on cluster `adan` (48 nodes, EPYC 9554, 756 GB;
+8 nodes fitted on 17 December, 21:28), so that latency is compared on one processor model.
+
+| Arm | Maintenance, all 100M | Evaluation | Basis and main uncertainty |
+|---|---|---|---|
+| E1 | about 23 h (38 h with the present routing loop) | about 5–10 h | Time model, 1.3 times above the trial. Peak memory about 210 GB |
+| DLI-best | about 30 h | about 7–12 h | E1 × 1.3 from the trial, which is too high because of the thread stall |
+| HNSW | 15–30 h | under 2 h | 0.56 ms per row at 10M with 8 connections; growth with size is unknown |
+| IVF/5 | about 13 h for five builds | about 5–10 h | 10M build 0.9 h; clustering assumed constant, assignment linear |
+| CLI | about 20 h (36 h with the present loop) | about 10–15 h | Table hashing 8 h, reassignment after splits 8 h. A full reclustering would cost more |
+
+No window may be planned above 12 h; the request is 1.5 times the plan, at most 22 h. After an arm's first window, its remaining windows are sized
+again from measured times, with a dated note. Saved states go to brno2 and plzen1, up to about 500 GB each. Each window deletes the previous
+state of its own arm only after its new state is saved and verified; the approval of this protocol includes that deletion.
+
+## 9. Why C-CLI is proposed out
+It appears only in exploratory comparisons in Qdrant's A13, so no decision is lost. At 100M it would have about 18,000 centroids: 3.6 ms
+per row even with the faster loop, and about 100M reassignments after splits on one connection, so about 50 h of maintenance for that part alone
+(about 120 h with the present loop). Its 10M trial result stays a cost measurement.
+
+## 10. Work before the first 100M job
+1. The side-by-side routing loop in the index code. It must return bit-identical scores; native, crash and resume suites are repeated.
+2. Training threads set to 4, and a test that training does not stall next to a busy server.
+3. The pilot rule, the shared exact answers and 16 connections in the driver, with tests.
+4. A new cluster build and the resume gate, then one 10M check of E1 and CLI to confirm the faster costs.
+
+## 11. Stop rules
+- A window that cannot end by **31 December** is not submitted, and its arm is reported as not completed.
+- Only a confirmed walltime cut may be replaced, after a dated note. Any other failure is reported to the author before a rerun.
+- Order of priority if machines are scarce: E1, DLI-best, HNSW, IVF/5, CLI.
+- An arm that stops at batch 10 or 15 is described up to there, without a decision. No estimator is changed to fit fewer batches.
+- If E1 or DLI-best cannot finish, the 100M study stops, and the author decides whether a 10M-scale study replaces it.
+
+## 12. Decisions for the author
+1. Leave C-CLI out at 100M.
+2. Accept 16 CPUs, 384 GB and 800 GB per job on `adan`.
+3. Accept the automatic pilot rule of section 5.
+4. Accept the deletion of superseded own saved states.
+5. Accept 31 December as the last day.

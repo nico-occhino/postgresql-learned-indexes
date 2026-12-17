@@ -10,9 +10,9 @@ Costs only, one run per arm on mixed AMD nodes. These are not thesis results and
 | DLI-best | 26585386 | 129 min | 5,652 s | 544 s | 31.4 GB | 36.6 GB |
 | CLI | 26585389 | 109 min | 4,297 s | 372 s | 0.15 GB | 18.8 GB |
 | IVF/5 | 26585388 | 156 min | 3,283 s | 3,222 s (rebuild) | 16.4 GB | 35.9 GB |
-| C-CLI | 26585390 | running | | | | |
+| C-CLI | 26585390 | 252 min | 11,931 s | 972 s | 0.14 GB | 18.8 GB |
 
-The five finished jobs: exit 0, output checksums verified, saved and restored archives identical, all gates of the design passed,
+All six jobs: exit 0, output checksums verified, saved and restored archives identical, all gates of the design passed,
 live set of the second step equal to batch 0 of the plan (`799d5246…`). Backend peaks include touched shared buffers (16 GB).
 E1, DLI-best, HNSW and IVF logs contain "Cgroup memsw limit exceeded" although nothing was stopped; the cluster's memory figure
 reached the full request there and is not used to size the 100M jobs.
@@ -33,6 +33,23 @@ jobs. CLI training (2,646 s) may be affected as well. Load times of E1, DLI-best
 
 ## Finding: routing is scalar
 When a level first fills, every row is routed by the new model: 1.02M rows took 149 s locally with 1,000 buckets. The next level
-has 10,000 buckets. C-CLI compares each row with 1,855 centroids in the same scalar code. Both matter at 100M.
+has 10,000 buckets. C-CLI compares each row with 1,855 centroids in the same scalar code: 1.12 ms per row in its first build
+(10,664 s). Both matter at 100M.
+
+A scratch test on this computer (not in the repository code) sums 32 buckets side by side, each in the original order of terms.
+All 13.7 million scores were bit-identical to the present loop, with the code 2.4 to 4.1 times faster.
+
+| Buckets × inputs | Present loop | Side by side |
+|---|---|---|
+| 1,000 × 128 | 0.035 ms | 0.010 ms |
+| 10,000 × 128 | 0.413 ms | 0.144 ms |
+| 1,855 × 768 (C-CLI, 10M) | 0.831 ms | 0.206 ms |
+| 18,560 × 768 (C-CLI, 100M) | 8.6 ms | 3.6 ms |
+
+## Other costs used for planning
+- The E1 time model gives 1.6 h for the first 9.5M rows; the trial took 1.2 h.
+- Saving 80 GB to brno2 took 101 s, restoring it 205 s.
+- One search over the whole grid, server time at 10M: E1 1.9 s, DLI-best 2.4 s, CLI 4.7 s, C-CLI 5.3 s, HNSW 0.04 s, IVF/5 12 s.
+  The largest grid points cause most of it (2,000,000 candidates or 4,096 and 8,192 probes).
 
 The driver now also writes every publication with its phase times (`events.jsonl`).
