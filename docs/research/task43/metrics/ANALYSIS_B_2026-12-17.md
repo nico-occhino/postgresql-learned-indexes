@@ -31,3 +31,12 @@ smaller F both differ from the released runs, so a difference is not attributed 
 
 **Second analyzer.** It should be written from this note and the protocol, without opening `tools/pg_reuse_analysis.py` or
 its test. Agreement: 1e-9 relative, identical decisions.
+
+## Inputs, committed before the analysis job
+
+| Item | SHA-256 |
+|---|---|
+| `reuse-inputs.json`, 8 paired jobs and 6 cap runs | `8670c4ad7c0f5e017850a4828905f612827b8f651925bd08af31ff0edceee0a4` |
+| Stage `pg-reuse-analysis-stage-d0d2635`, `inputs.sha256` | `61802390b5c73c0fc40bac4c3683d6510524cfebb3ba97729dd13215e5f371a2` |
+
+The job rebuilds the list and stops if it differs. The output hash is committed before the output is opened.
