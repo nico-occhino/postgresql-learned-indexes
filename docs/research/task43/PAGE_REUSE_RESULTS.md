@@ -5,7 +5,8 @@ check asks what changes when it is on, and whether released studies must be reru
 and the failure report are on the branch `engineering/metrics-leak-20261216`, in `docs/research/task43/metrics/`.
 
 **Agreement.** Two separate analyzers give the same four decisions, and 1,138 numbers agree within 3e-16 relative. `reuse.json`
-`a6dbb50e…`, Qdrant `REUSE_PG_independent.json` `825dd918…`. Our own repeat of the comparison waits for access to the cluster.
+`a6dbb50e…`, Qdrant `REUSE_PG_independent.json` `825dd918…`. This side repeated the comparison on
+17 December over the 1,028 numbers that both files hold directly: all agree, with all four decisions.
 
 ## Summary
 

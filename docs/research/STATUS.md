@@ -19,9 +19,8 @@ Newest checkpoint first; every section below the first is dated history. The doc
 `docs/research/task43/metrics/PROTOCOL_2026-12-16.md` there, frozen before its first measurement). This branch and the sealed
 build do not change.
 
-- **Repeat of two comparisons.** For A14.3 and page reuse the Qdrant side compared both outputs. Our own repeat waits for cluster access.
 - **AG News and Llama:** Euclidean and inner-product support for E1, DLI-best and S-LMI/4, with HNSW measured again. On 17
-  December at 11:13 CET, 41 of 46 windows were verified and 5 were running. This follows the A9 results, so it is not an
+  December at 12:50 CET, 44 of 46 windows were verified and 2 were running. This follows the A9 results, so it is not an
   original A9 confirmation.
 - **Page reuse:** two analyzers agree, and the [results](task43/PAGE_REUSE_RESULTS.md) are released. The index is 11–36% smaller, answers and
   work are identical, and latency stays within 5%. No released study needs a rerun.

@@ -67,8 +67,8 @@ work was an upper bound and the ratios were below 1. They are *worse* here.
 - **Correction in the second analyzer.** Its first output (`a1b76343…`) differed in four latency ratios, the ones with S = 1 as
   the base. It had used server time at S = 1, while the note frozen on 15 December says client time. Work and all 16 decisions
   already agreed. It was corrected after the two outputs had been compared. The first output is kept.
-- **Our comparison is still to be repeated.** The Qdrant side compared both files, and ours had the hash committed before. On
-  our side the same comparison waits for access to the cluster.
+- **Both sides compared the files.** This side repeated the comparison on 17 December with the same result: 2,338 numbers and all
+  16 decisions. The page was written before that repeat, from the agreed Qdrant output.
 - **Placement.** Every job ran on the `adan` cluster with EPYC 9554. Windows that had used machine `adan42` were repeated elsewhere, and the
   last one was moved once more ([note](primary/PLACEMENT_2026-12-16.md)).
 - **S = 1 is not HNSW-matched:** the freeze has no HNSW comparison at S = 1.
