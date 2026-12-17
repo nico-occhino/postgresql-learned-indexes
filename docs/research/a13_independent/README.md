@@ -131,3 +131,15 @@ Budget 2,000,000 is not a full search at this scale. For E1 and DLI-best, where 
 
 Tests: 16 pass. The five new ones plant one defect for each of eleven cases, and check missing evidence, an altered
 record, the "failed gate" outcome, and that CLI keeps its own gate.
+
+**Input layout confirmed, 17 December 2026.** Qdrant prepared the `a13_16` section in `7cb52f852`
+(`a13/a13_16_inputs_pending.json`). Checked against the files on the cluster, names and field names only:
+
+- `$ROOT` is the A13 output folder that holds `runs/` and `state/`. The analyzer replaces `$ROOT` everywhere with one
+  `--root`, so the `runs` entries must use the same root. The plan has its own `--plan` option.
+- All eight admitted windows and both parity runs list every file that the rule reads in `SHA256SUMS`. Both acceptance
+  records match their hashes and name exactly those windows. The plan holds the gold and tie files for all five batches.
+- `full/rows.jsonl`, `full/topology.json` and `control/rows.jsonl` are where the analyzer looks. `control/topology.json` is not
+  read. The two full searches had not started, so their archives are unchecked.
+
+No recall, work or latency value was read. The code and its hashes are unchanged.
