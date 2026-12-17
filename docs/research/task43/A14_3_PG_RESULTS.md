@@ -71,4 +71,7 @@ work was an upper bound and the ratios were below 1. They are *worse* here.
   16 decisions. The page was written before that repeat, from the agreed Qdrant output.
 - **Placement.** Every job ran on the `adan` cluster with EPYC 9554. Windows that had used machine `adan42` were repeated elsewhere, and the
   last one was moved once more ([note](primary/PLACEMENT_2026-12-16.md)).
+- **Model loading is part of the latency (note of 17 December, after the release).** This build reads and decodes the routing model in every search.
+  For C-CLI the model grows to 10.6 MB, and loading it is probably most of its latency at S = 1. Do not read "C-CLI is not faster than CLI"
+  as a property of centroid routing ([evidence](A13_PG_FEASIBILITY_2026-12-17.md)). Work and recall are not affected.
 - **S = 1 is not HNSW-matched:** the freeze has no HNSW comparison at S = 1.
