@@ -140,6 +140,8 @@ record, the "failed gate" outcome, and that CLI keeps its own gate.
 - All eight admitted windows and both parity runs list every file that the rule reads in `SHA256SUMS`. Both acceptance
   records match their hashes and name exactly those windows. The plan holds the gold and tie files for all five batches.
 - `full/rows.jsonl`, `full/topology.json` and `control/rows.jsonl` are where the analyzer looks. `control/topology.json` is not
-  read. The two full searches had not started, so their archives are unchecked.
+  read. Both full searches have since finished (26570653, 26570654). Their archives were checked the same way: checksums, file
+  layout, policies, budgets (2,000,000 and 200,000,000; control on the 18-budget grid) and row counts are as expected.
+  Their verdict files were not opened.
 
 No recall, work or latency value was read. The code and its hashes are unchanged.
