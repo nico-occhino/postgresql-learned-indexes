@@ -182,6 +182,7 @@ class Arm:
                     self.iteration += 1
                     e = compact(self.db, StringIO(), self.iteration, False, self.cfg["threads"], export_mode="sample")
                     require(e["published"], "full buffer did not publish")
+                    self.log("events", dict(batch=b, start=start, **e))
                     events.append({k: e[k] for k in ("generation", "target_level", "buckets", "entries", "assigned", "maintenance_ms",
                                                      "index_bytes", "model_sha256", "model_reused")})
             if arm == "dli_best":
@@ -322,7 +323,7 @@ def backend_peak(db):
 def run(cfg, vectors, queries, connect, out, state=None):
     """Batches cfg['low'] to cfg['high'] - 1. Returns the state that the next window must receive."""
     require(cfg["arm"] in ARMS and len(vectors) >= count(cfg["stream"], cfg["high"] - 1), "window")
-    logs = {name: (out / (name + ".jsonl")).open("x") for name in ("batches", "rows", "gold")}
+    logs = {name: (out / (name + ".jsonl")).open("x") for name in ("batches", "rows", "gold", "events")}
 
     def write(name, row):
         logs[name].write(json.dumps(row) + "\n")
