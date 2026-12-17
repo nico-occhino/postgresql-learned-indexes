@@ -52,3 +52,12 @@ Job 26572388 ended with exit 0 on 17 December, 02:37 CET. It rebuilt the input l
 Only the number of entries was checked: 4 cells and 18 cap rows. The file is on brno2 in
 `lmi-metacentrum/pg-metrics-20261216/analysis-reuse-26572388.pbs-m1.metacentrum.cz/`. Nothing is released until the second
 analyzer agrees.
+
+## Comparison with the second analyzer, 17 December 2026: agreed
+
+Qdrant output `REUSE_PG_independent.json` `825dd918ec0521d7a11bb11594b42406a9a99402962815cf840342fc48122829`, committed
+(`10666224d`) before that side opened ours. They compared both files: **1,138 numbers agree (largest relative difference
+2.9e-16), with all four decisions.** Their first two runs stopped at checks of their own and produced no output; no estimator or
+threshold changed. Our own repeat of the comparison waits for access to the cluster.
+
+Results: `docs/research/task43/PAGE_REUSE_RESULTS.md` on `research/cli-postgresql-20261128`.
