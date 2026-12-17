@@ -1,0 +1,16 @@
+#!/bin/bash
+#PBS -N pg-reuse-analysis
+#PBS -l select=1:ncpus=8:mem=32gb:scratch_ssd=1gb:cpu_vendor=amd:cl_zenon=False:cl_halmir=False:cl_turin=False
+#PBS -l walltime=02:00:00
+# -v IN=<stage>,OUT=<pg-metrics output>,PY=<python>. The stage pins the code and the input list.
+set -eo pipefail
+cd "${IN:?}"
+test "$PBS_O_WORKDIR" -ef "$IN"
+sha256sum -c inputs.sha256
+d="${OUT:?}/analysis-reuse-$PBS_JOBID"
+mkdir "$d"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+"${PY:?}" -B pg_reuse_analysis.py inputs "$OUT" "$d/reuse-inputs.json"
+cmp "$d/reuse-inputs.json" reuse-inputs.json
+"$PY" -B pg_reuse_analysis.py analyze "$OUT" "$d/reuse-inputs.json" "$d/reuse.json" > "$d/output.txt"
+(cd "$d" && sha256sum reuse-inputs.json reuse.json > SHA256SUMS && cat SHA256SUMS)
