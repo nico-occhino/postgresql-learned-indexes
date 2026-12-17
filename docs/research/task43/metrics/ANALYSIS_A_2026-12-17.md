@@ -19,3 +19,14 @@ the Qdrant results on these two datasets, and the released HNSW runs on AG News 
 
 **Second analyzer.** It should be written from this note, the protocol and the frozen A9 documents, without opening
 `tools/pg_metrics_analysis.py` or its test. Agreement: 1e-9 relative, identical decisions.
+
+## Inputs, fixed before the analysis ran (17 December 2026)
+
+The last window (26570874) passed at 46 of 46. No result had been read when these hashes were committed.
+
+| File in stage `pg-metrics-analysis-stage-6cd5431` | SHA-256 |
+|---|---|
+| `metrics-inputs.json` (46 windows) | `41b126382d0be319b4b12d0bcd08f60e22df16489dcc5ec87706450e86247013` |
+| `windows.json` | `c419448322f43f46f89f537ba16427bc2dbaa527cd12138fb7dd0e70397a6b77` |
+| `source.tar` | `5b519fbd79eac434dd78651e248c108a721309fa7192f67baa27b36b5c8524c5` |
+| `inputs.sha256` | `e25fb1d64655b6d712bf4967dbe6388955e3d6a2fb78587407f8dd84af098a68` |
