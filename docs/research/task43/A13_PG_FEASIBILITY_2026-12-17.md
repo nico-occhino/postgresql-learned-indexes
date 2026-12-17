@@ -45,7 +45,7 @@ one after the other, so at least three days per arm, with the arms in parallel. 
 
 | Risk | Effect |
 |---|---|
-| Large machines: `halmir` (1 TB) was reserved for Qdrant's A13 on 13 December | The author must allow it, or another cluster must fit |
+| Large machines | Enough without `halmir`, `turin` or `zenon`: see below |
 | State copies of about 500 GB | Unmeasured. Qdrant's copies took up to two hours each way |
 | Costs above 10M are extrapolated | A 10M rehearsal measures them before any 100M job |
 | Results freeze about 10 January, and a second analysis is needed | Stop rule: a window must end by 31 December, or the arm is reported as not completed |
@@ -57,3 +57,10 @@ one after the other, so at least three days per arm, with the arms in parallel. 
 3. Author freezes the protocol. Then 100M, or 10M if the rehearsal misses the limits.
 
 A 10M result is useful either way: it can be reported as the PostgreSQL scale study if 100M stops.
+
+## Machines, checked 17 December, 13:52 CET
+
+AMD machines whose free resources fitted 16 CPUs, 384 GB and 800 GB of local SSD at that moment, outside the three excluded clusters:
+`bee` 5 of 10, `galdor` 3 of 20, `adan` 2 of 48, `farin` 2 of 4, `elmu1` 1 of 25, `hildor` 1 of 18, `elbi1` 1 of 1 and `alfrid-smp`
+1 of 1. Free resources do not guarantee a start. One cluster per arm set keeps the processor equal: `adan` (756 GB, EPYC 9554) and
+`elmu1` (755 GB, EPYC 9474F) are the largest of these. Storage quota free: about 3.2 TB on brno2 and 3.2 TB on plzen1, against about 500 GB per saved state.
