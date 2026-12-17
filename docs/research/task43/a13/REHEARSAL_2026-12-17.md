@@ -40,8 +40,9 @@ the 100M protocol can use measured costs. The trial gives no recall or speed cla
 
 ## Local checks before submission
 - Stopped, copied and resumed runs equal uninterrupted ones in every row for E1, DLI-best, CLI and C-CLI (250,000 real rows).
-  pgvector draws from an unseeded generator, so two IVF or HNSW builds always differ; for those arms the tables, the exact
-  answers and the before/after queries agree. My first version of this test demanded equal rows for IVF and failed at batch 0,
+  pgvector draws from an unseeded generator, so two IVF or HNSW builds always differ; for those arms the tables and the exact
+  answers agree, and for HNSW also the ten queries before and after the stop. IVF had no index at the local stop, so its ten
+  queries are first checked in the trial, which stops after an IVF build. My first version of this test demanded equal rows for IVF and failed at batch 0,
   before any stop; the criterion was corrected for that reason.
 - Cached and uncached CLI and C-CLI searches agree in 96 comparisons each, also after a publication by another session and after
   a rollback. The streamed export equals the JSON export.
