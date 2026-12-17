@@ -2173,3 +2173,15 @@ Dispatcher `dispatch_v13.py` is `tools/pg_primary_dispatch.py` at that commit. A
 ### 16 December 2026 — A9-PG released
 
 Second analyzer agreed ([comparison](primary/A9_ANALYSIS_2026-12-16.md)). [Results](A9_PG_RESULTS.md).
+
+### 16–17 December 2026 — campaign complete, W3–W5-PG released
+
+Verified: 26552549, 26552551 and 26552552 (W3 S-LMI, attempt 2) and 26557171 (A14.3 CLI S = 4, attempt 3, on adan18, adan38,
+adan39 and adan43). **674 of 675 windows are verified.** No walltime cut since 15 December.
+
+| Analysis job | Study | Frozen inputs | Output hash | Outcome |
+|---|---|---|---|---|
+| 26570671 | W3–W5 | `68b421c` | `2b5eab1` | exit 0, 8 minutes; second analyzer agreed; [released](W3_W5_PG_RESULTS.md) |
+| 26572416 | A14.3 | `53d7f9f` | `0e3f95b` | exit 0, 3 minutes; unread until the second analyzer agrees |
+
+Jobs of the metric follow-up and the page-reuse check are listed on their own branch.

@@ -21,7 +21,7 @@ to `docs/research/`.
 | A trained DLI-best publication survives an immediate stop (generation 2, exact top-30 after restart), on a disposable 6,000-vector fixture | [trained publication gate](task43/fpg/TASK43_TRAINED_PUBLICATION_GATE_2026-12-06.md) | that gate | E (local fixture only) |
 | Routers are importable across engines: exported LMI1 payloads, live IDs and publication hashes checked (Q4) | [router export](shared_questions/Q4_ROUTER_EXPORT.md) | Q4 | E |
 | **Planner:** on the research branch (the Task 4.3 build) DLI has no temporal cost estimator; experiments force and audit the named plan. A cost estimator chosen unforced at bounded budgets exists only on `engineering/dli-planner-20261124` (not merged) | [STATUS](STATUS.md) current state; `native/dli/README.md` | — | E (branch-scoped) |
-| **Space leak, fixed at 10M on the engineering branch:** without the fix, 2,039,405 unreachable pages at 10M (40% of the index); with it (drained buffers, anchors and metadata reused), **0**, the 1,002 protected build pages remaining, index 40.2 → 25.7 GB. The fix is not in the Task 4.3 runtime (merge after the results freeze) | [audit](architecture/AUDIT_2026-11-22.md) §2; [re-measurement and result](architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md) | audit census; job 26407830 | E (pass; memory peak 93.4 of 96 GiB) |
+| **Space leak, fixed at 10M on the engineering branch:** without the fix, 2,039,405 unreachable pages at 10M (40% of the index); with it (drained buffers, anchors and metadata reused), **0**, the 1,002 protected build pages remaining, index 40.2 → 25.7 GB. The Task 4.3 runs did not switch it on (corrected in §7). This check was insert-only | [audit](architecture/AUDIT_2026-11-22.md) §2; [re-measurement and result](architecture/DLI_PAGE_LEAK_REMEASUREMENT_PROPOSAL_2026-12-07.md) | audit census; job 26407830 | E (pass; memory peak 93.4 of 96 GiB) |
 | **Not claimable:** sustained concurrent service on the research build, posting/directory corruption and mixed-generation fault injection, long-running writer contention, search during maintenance (`native/dli/README.md`), native distributed MVCC | — | — | — |
 
 ## 2. Static learned index (November)
@@ -65,6 +65,7 @@ to `docs/research/`.
 | **F-PG W2, matched cleanup** (descriptive): with VACUUM on both sides DLI-best does 1.31–1.62× IVFFlat's work; latency lower at 3 of 5 selectivities; HNSW not decidable. Corrects the reading of the released W2 control rows | [Matched cleanup](task43/fpg/FPG_MATCHED_CLEANUP_RESULTS.md) (released 15 Dec) | [limitation and option 2](task43/fpg/FPG_CONTROL_VACUUM_LIMITATION_2026-12-13.md) | 2A (14,237 values) |
 | **M-PG used footprint** (descriptive): warm p50 at ¼ rises ×2.91 (E1) and ×4.04 (DLI-best) when the cap excludes unreadable pages | [Results](task43/mpg/MPG_USED_FOOTPRINT_RESULTS.md) (released 15 Dec) | [protocol](task43/mpg/MPG_USED_FOOTPRINT_2026-12-13.md) | 2A (448 values) |
 | **A9-PG** other datasets | [Results](task43/A9_PG_RESULTS.md) (released 16 Dec) | [freeze](task43/primary/FREEZE_2026-12-13.md) | 2A ([17,725 values](task43/primary/A9_ANALYSIS_2026-12-16.md)) |
+| **W3–W5-PG** shift and heavy deletes: DLI-best's 10% claim over E1 replicates on W3 `ids` only; 36–83× HNSW's work on W3; W4 and W5 descriptive | [Results](task43/W3_W5_PG_RESULTS.md) (released 17 Dec) | [freeze](task43/primary/FREEZE_2026-12-13.md) | 2A ([9,338 values](task43/primary/W3_W5_ANALYSIS_2026-12-16.md)) |
 | **A12-PG** secondary measures (descriptive) | [Results](task43/A12_PG_RESULTS.md) (released 15 Dec) | [protocol](task43/A12_PG_FREEZE_CANDIDATE.md) | 2A (14,971 values) |
 | Cross-check for all three | [cross-check request](task43/TASK43_CROSS_CHECK_REQUEST.md) | two-analyzer rule | agreed (all three) |
 
@@ -79,13 +80,15 @@ to `docs/research/`.
 | A11, A12, C1 | [A11 review](independent_checks/A11_INDEPENDENT_REVIEW_2026-12-05.md); [A12 review](independent_checks/A12_INDEPENDENT_REVIEW_2026-12-04.md); [C1/A12](independent_checks/C1_A12_INDEPENDENT_2026-12-05.md) | A11: agree. A12: the first check failed on an exact-0.90 boundary, which this side found (the C1 correction); after C1: agree |
 | A14.1, A14.2, A14.4 | [A14 independent](a14_independent/README.md) | agreed (A14.2 after the author's percentile decision) |
 | A14.3 | the same | agreed: 16 rows, 720 values (≤ 4.0e-14), 688 labels and every decision identical |
-| A13 (100M) | [A13 independent](a13_independent/README.md) | analyzer updated 11 Dec (manifest admission, E-9, A13.13), hashes committed before any output; run pending |
+| A13 (100M) | [A13 independent](a13_independent/README.md) | analyzer updated 11 and 16 Dec (A13.16, known answer by a real full search), hashes committed before any output; run pending |
 
 ## 7. Not yet claimable, and stated limits
 - Task 4.3 (F-PG, M-PG, D-PG): no result before two-analyzer agreement.
 - PostgreSQL did not run the final-benchmark primary (shared subset deferred); its comparisons with Qdrant's primary are
   through Task 4.3 and R3 only.
-- The Task 4.3 build lacks the page-leak fix and the planner cost estimator (both on unmerged engineering branches).
+- The Task 4.3 runs did not use page reuse. *Corrected 17 December:* the build does contain the page-leak fix (DLI source `75b2318`),
+  but our runs never switched it on. For DLI-best with deletes that code also had a defect, found on 16 December. The planner
+  cost estimator is on an unmerged engineering branch.
 - HNSW builds are random in pgvector; split runs use independent builds (dated note in the Task 4.3 protocol).
 - Latency is compared within PostgreSQL only; no cross-engine latency ratio.
 
