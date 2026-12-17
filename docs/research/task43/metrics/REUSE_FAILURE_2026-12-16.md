@@ -31,3 +31,15 @@ buffers, active levels, page owners and the fallback are unchanged.
 **Proposed, not submitted.** Build `0203ebd` on the cluster, add the delete fixture to the synthetic gate, then rerun the two
 windows with both settings on the new build. Windows, queries, budgets and the decision rule stay the same. The two W2
 E1 and four W1 runs stay on the sealed build. The author decides.
+
+## Author's decision, 17 December 2026: build the fix, test it, rerun the two jobs
+
+Approved as proposed. Written before the build and before any rerun.
+
+- **Build:** this commit, with the recipe of build 26570664. The DLI source differs from that build only by `0203ebd`.
+- **Gate:** the synthetic gate of 16 December plus `tests/reuse_delete_fixture.py`, which publishes vacuum generations with
+  page reuse on. The reruns start only if every part passes.
+- **Reruns:** the same two windows as attempt 2, both settings on the new build, 12 h requests. The rows of attempt 1,
+  including the complete "off" half of 26570760, are not used.
+- **Disclosure:** in B1, DLI-best W2 uses a different build from the other three cells. Each cell still compares page
+  reuse off and on within one build. No B1 result had been read when this was decided.

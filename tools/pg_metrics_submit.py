@@ -1,7 +1,8 @@
 """Submit and verify the frozen metric and page-reuse windows. Every submission leaves a receipt first.
 
-submit STUDY STAGE STAGE_SHA256 OUT ROOT [--replace WINDOW=CUT_JOB:REQUEST_H ...] [--dispatch]
-verify OUT   records finished jobs. A walltime cut can be replaced. Other failures are only reported.
+submit STUDY STAGE STAGE_SHA256 OUT ROOT [--replace WINDOW=JOB:REQUEST_H ...] [--approved NOTE] [--dispatch]
+verify OUT   records finished jobs. A walltime cut can be replaced. Another failure needs --approved, the commit and
+             note with the author's decision.
 """
 import argparse
 import datetime as dt
@@ -46,7 +47,8 @@ def submit(a):
             name, value = item.split("=")
             job, hours = value.split(":")
             e = last[name]
-            require(e["status"] == "cut" and e["job"].split(".")[0] == job and 1 <= int(hours) <= 22, "not a recorded cut")
+            require(e["status"] == "cut" or (e["status"] == "failed" and a.approved), "not a cut or an approved failure")
+            require(e["job"].split(".")[0] == job and 1 <= int(hours) <= 22, "wrong job or request")
             chosen.append((plan[name], int(hours), e["attempt"] + 1, job))
     for w, hours, attempt, replaces in chosen:
         if not a.dispatch:
@@ -59,7 +61,8 @@ def submit(a):
              "-v", f"IN={a.stage},OUT_ROOT={a.out},LMI_ROOT={a.root},WINDOW={w['id']}", "pg_metrics.pbs"],
             cwd=a.stage, text=True).strip()
         require(re.fullmatch(r"\d+\.pbs[\w.-]+", job), "ambiguous receipt")
-        append(a.out, id=w["id"], status="submitted", job=job, attempt=attempt, hours=hours, replaces=replaces)
+        append(a.out, id=w["id"], status="submitted", job=job, attempt=attempt, hours=hours, replaces=replaces,
+               stage=a.sha256, approved=a.approved)
         print(job, w["id"], hours)
 
 
@@ -117,6 +120,7 @@ s.add_argument("sha256")
 s.add_argument("out", type=Path)
 s.add_argument("root", type=Path)
 s.add_argument("--replace", nargs="*", default=[])
+s.add_argument("--approved", default="")
 s.add_argument("--dispatch", action="store_true")
 v = sub.add_parser("verify")
 v.add_argument("out", type=Path)

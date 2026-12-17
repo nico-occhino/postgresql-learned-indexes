@@ -87,6 +87,10 @@ def fixture(socket, out, metrics):
               {k: (v["index_bytes"], v["census"]["unclassified_unreachable_pages"]) for k, v in census.items()}, flush=True)
         if rows["off"] != rows["on"]:
             raise ValueError("page reuse changed answers or work")
+    if len(metrics) > 1:  # the sealed build cannot reuse pages after a vacuum publication
+        from tests.reuse_delete_fixture import main as deletes_check
+        (out / "reuse-deletes").mkdir()
+        deletes_check(socket, out / "reuse-deletes")
     for path in out.rglob("corpus.f16"):
         path.unlink()
     (out / "driver_complete.json").write_text(json.dumps(dict(complete=True)))
