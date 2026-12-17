@@ -40,3 +40,15 @@ its test. Agreement: 1e-9 relative, identical decisions.
 | Stage `pg-reuse-analysis-stage-d0d2635`, `inputs.sha256` | `61802390b5c73c0fc40bac4c3683d6510524cfebb3ba97729dd13215e5f371a2` |
 
 The job rebuilds the list and stops if it differs. The output hash is committed before the output is opened.
+
+## Output, committed before any result was read
+
+Job 26572388 ended with exit 0 on 17 December, 02:37 CET. It rebuilt the input list with the hash above.
+
+| File | SHA-256 |
+|---|---|
+| `reuse.json` | `a6dbb50e67e4b39a15846d82129fc305e31c1a2b1756d56699dc0cef683c17b0` |
+
+Only the number of entries was checked: 4 cells and 18 cap rows. The file is on brno2 in
+`lmi-metacentrum/pg-metrics-20261216/analysis-reuse-26572388.pbs-m1.metacentrum.cz/`. Nothing is released until the second
+analyzer agrees.
