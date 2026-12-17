@@ -51,6 +51,7 @@ static int buildBucketMax;
 static bool buildImbalance;
 int cliSearchBudget;
 bool cliTraceSearch;
+bool cliCacheModel;
 
 void
 CliInit(void)
@@ -69,6 +70,8 @@ CliInit(void)
                             NULL, &cliSearchBudget, 2000, 1, INT_MAX, PGC_USERSET, 0, NULL, NULL, NULL);
     DefineCustomBoolVariable("cli.trace_search", "Emit CLI scan work counters.",
                              NULL, &cliTraceSearch, false, PGC_USERSET, 0, NULL, NULL, NULL);
+    DefineCustomBoolVariable("cli.cache_model", "Keep the decoded routing model between inserts and scans.",
+                             NULL, &cliCacheModel, false, PGC_USERSET, 0, NULL, NULL, NULL);
     MarkGUCPrefixReserved("cli");
 }
 
@@ -133,25 +136,71 @@ SelectorTuple(SysScanDesc scan)
     return tuple;
 }
 
-CliLoadedGeneration
-CliReadCurrent(Relation index)
+static void
+ReadSelector(Relation index, int64 *generation, BlockNumber *block)
 {
     Relation selector = table_open(SelectorOid(), AccessShareLock);
     SysScanDesc scan = ScanSelector(selector, index);
     HeapTuple tuple = SelectorTuple(scan);
     bool isnull;
-    int64 generation;
     int64 root;
 
-    generation = DatumGetInt64(heap_getattr(tuple, 5, RelationGetDescr(selector), &isnull));
-    if (isnull || generation < 1)
+    *generation = DatumGetInt64(heap_getattr(tuple, 5, RelationGetDescr(selector), &isnull));
+    if (isnull || *generation < 1)
         ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("invalid CLI selector generation")));
     root = DatumGetInt64(heap_getattr(tuple, 6, RelationGetDescr(selector), &isnull));
     if (isnull || root <= 0 || root >= InvalidBlockNumber)
         ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("invalid CLI selector root")));
     systable_endscan(scan);
     table_close(selector, AccessShareLock);
-    return CliLoadGeneration(index, generation, (BlockNumber) root);
+    *block = (BlockNumber) root;
+}
+
+CliLoadedGeneration
+CliReadCurrent(Relation index)
+{
+    int64 generation;
+    BlockNumber root;
+
+    ReadSelector(index, &generation, &root);
+    return CliLoadGeneration(index, generation, root);
+}
+
+/* For inserts and scans, which only read the generation. The selector is
+ * still read every time, so a publication is seen at once. Generations are
+ * immutable and their pages are never reused, so file, generation and root
+ * identify one model. */
+CliLoadedGeneration
+CliReadServing(Relation index)
+{
+    static MemoryContext context = NULL;
+    static RelFileLocator locator;
+    static int64 cachedGeneration;
+    static BlockNumber cachedRoot;
+    static CliLoadedGeneration cached;
+    int64 generation;
+    BlockNumber root;
+
+    ReadSelector(index, &generation, &root);
+    if (!cliCacheModel)
+        return CliLoadGeneration(index, generation, root);
+    if (context == NULL || !RelFileLocatorEquals(locator, index->rd_locator) ||
+        cachedGeneration != generation || cachedRoot != root)
+    {
+        MemoryContext fresh = AllocSetContextCreate(CacheMemoryContext, "CLI model cache", ALLOCSET_DEFAULT_SIZES);
+        MemoryContext previous = MemoryContextSwitchTo(fresh);
+        CliLoadedGeneration loaded = CliLoadGeneration(index, generation, root);
+
+        MemoryContextSwitchTo(previous);
+        if (context != NULL)
+            MemoryContextDelete(context);
+        context = fresh;
+        locator = index->rd_locator;
+        cachedGeneration = generation;
+        cachedRoot = root;
+        cached = loaded;
+    }
+    return cached;
 }
 
 void
@@ -399,7 +448,7 @@ Insert(Relation index, Datum *values, bool *isnull, ItemPointer tid,
 {
     MemoryContext scratch = AllocSetContextCreate(CurrentMemoryContext, "CLI insertion", ALLOCSET_DEFAULT_SIZES);
     MemoryContext previous = MemoryContextSwitchTo(scratch);
-    CliLoadedGeneration loaded = CliReadCurrent(index);
+    CliLoadedGeneration loaded = CliReadServing(index);
 
     AppendToBucket(index, loaded.model, loaded.chains, values[0], isnull[0], tid);
     MemoryContextSwitchTo(previous);

@@ -24,7 +24,7 @@ FROZEN_SPEC_COMMIT = "2261ddded71a438baccd1aa1858d6ebe5a80a382"
 FROZEN_SPEC_SHA256 = "8ad6afc0f3180001230fc5c0e040e28c5e2754dc23dd41d6a017a3b0e695de03"
 VERSIONS = {"numpy": "2.2.6", "faiss": "1.11.0", "torch": "2.7.1+cpu"}
 HEADER = struct.Struct("<4sIII")
-MAX_BYTES = 16 * 1024 * 1024
+MAX_BYTES = 64 * 1024 * 1024  # 16 MiB before the scale study of December 2026
 
 
 @dataclass(frozen=True)
@@ -216,7 +216,43 @@ def mean_entropy(model: Router, vectors: np.ndarray) -> float | None:
     return math.fsum(values) / len(values)
 
 
+class RowsOnDemand:
+    """Stored Float16 rows, normalized as router input only where they are read.
+
+    The trainer uses samples and the inserted rows. Row i is corpus row i, so
+    the caller must pass IDs 1 to n. Each read checks its own rows.
+    """
+    dtype = np.dtype(np.float32)
+    ndim = 2
+
+    def __init__(self, stored, count):
+        self.stored, self.shape = stored, (count, stored.shape[1])
+
+    def __len__(self):
+        return self.shape[0]
+
+    def __getitem__(self, index):
+        index = np.asarray(index)
+        if index.dtype == bool:
+            index = np.flatnonzero(index)
+        if len(index) and not 0 <= index.min() <= index.max() < len(self):
+            raise IndexError("row outside the live prefix")
+        out = np.empty((len(index), self.shape[1]), dtype=np.float32)
+        for start in range(0, len(index), 65536):  # the stages of halfvec_l2_normalize
+            wide = np.asarray(self.stored[index[start:start + 65536]]).astype(np.float32)
+            norm = np.sqrt(np.sum(wide.astype(np.float64) ** 2, axis=1))
+            if not np.isfinite(norm).all() or np.any(norm == 0):
+                raise ValueError("expected finite nonzero rows")
+            out[start:start + len(wide)] = (wide / norm[:, None]).astype("<f4").astype("<f2").astype(np.float32)
+        return out
+
+
 def check_input(ids: np.ndarray, vectors: np.ndarray) -> None:
+    if isinstance(vectors, RowsOnDemand):
+        if ids.ndim != 1 or ids.dtype.kind not in "ui" or len(ids) != len(vectors) or (
+                len(ids) and (ids[0] != 1 or ids[-1] != len(ids) or np.any(ids[:-1] >= ids[1:]))):
+            raise ValueError("rows on demand need the IDs 1 to n")
+        return
     if (ids.ndim != 1 or ids.dtype.kind not in "ui" or len(ids) != len(vectors)
             or (len(ids) and ids[0] < 0) or np.any(ids[:-1] >= ids[1:])
             or vectors.ndim != 2 or vectors.dtype != np.float32 or not np.isfinite(vectors).all()

@@ -130,7 +130,7 @@ Prepare(CliScan *state)
     if (scan->instrument)
         scan->instrument->nsearches++;
 #endif
-    loaded = CliReadCurrent(scan->indexRelation);
+    loaded = CliReadServing(scan->indexRelation);
     query = DatumGetHalfVector(scan->orderByData[0].sk_argument);
     CliValidateValue(query, loaded.state.dimensions);
     state->query = PointerGetDatum(query);

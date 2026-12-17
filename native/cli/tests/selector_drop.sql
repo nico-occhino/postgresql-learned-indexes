@@ -1,4 +1,4 @@
--- The normal AM fixture has already built this index in a fresh 0.2 install.
+-- The normal AM fixture has already built this index in a fresh 0.3 install.
 CREATE TEMP TABLE cli_drop_probe AS SELECT 'cli_items_idx'::regclass::oid AS id;
 
 CREATE FUNCTION pg_temp.cli_selector_count(expected integer) RETURNS void
@@ -15,8 +15,8 @@ $$;
 
 DO $$
 BEGIN
-    IF (SELECT extversion FROM pg_extension WHERE extname = 'cli') <> '0.2' THEN
-        RAISE EXCEPTION 'fresh CLI install did not apply version 0.2';
+    IF (SELECT extversion FROM pg_extension WHERE extname = 'cli') <> '0.3' THEN
+        RAISE EXCEPTION 'fresh CLI install did not apply version 0.3';
     END IF;
 END
 $$;

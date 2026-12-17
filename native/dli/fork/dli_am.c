@@ -489,7 +489,10 @@ DliVacuumCleanup(IndexVacuumInfo *info, IndexBulkDeleteResult *stats)
     return stats;
 }
 
+/* 5,000 in every released study. The scale study builds with 10,000. */
+#ifndef DLI_BUFFER_CAPACITY
 #define DLI_BUFFER_CAPACITY 5000
+#endif
 #define DLI_ARITY 10
 
 typedef struct DliBucketBuild
@@ -805,6 +808,24 @@ RememberObsoleteMetadata(Relation index, const DliServingMeta *before,
     }
 }
 
+/* Live slots of one level. A tracked directory stores the count, which
+ * pruning updates in the same WAL record as the posting page. Without
+ * tracking, read every posting. */
+static int64
+LevelLive(Relation index, const DliLevelRoot *level, int dimensions)
+{
+    int64 live = -1;
+
+    if (((IvfflatOptions *) index->rd_options)->track_live)
+        pfree(DliReadTrackedLevelDirectory(index, dimensions, level, &live));
+    if (live < 0)
+    {
+        live = 0;
+        VisitLevel(index, level, dimensions, CountLive, &live, false, NULL);
+    }
+    return live;
+}
+
 /* Decide from VACUUM-approved live slots while publication holds the heap
  * and index locks. The default output already includes every shallower
  * level through the original destination. */
@@ -819,7 +840,7 @@ ConsolidationTarget(Relation index, const DliServingMeta *meta,
 
     while (deepest >= 0 && levels[deepest].position > position)
     {
-        VisitLevel(index, &levels[deepest], meta->dimensions, CountLive, &live, false, NULL);
+        live = LevelLive(index, &levels[deepest], meta->dimensions);
         if (live > 0)
             break;
         deepest--;
@@ -830,7 +851,7 @@ ConsolidationTarget(Relation index, const DliServingMeta *meta,
     for (int i = 0; i < deepest; i++)
     {
         if (levels[i].position > position)
-            VisitLevel(index, &levels[i], meta->dimensions, CountLive, &merged, false, NULL);
+            merged += LevelLive(index, &levels[i], meta->dimensions);
     }
     if (merged > (int64) DLI_BUFFER_CAPACITY * levels[deepest].buckets - live)
         return -1;

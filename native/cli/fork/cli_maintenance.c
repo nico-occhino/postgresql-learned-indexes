@@ -10,6 +10,7 @@
 #include "commands/defrem.h"
 #include "executor/tuptable.h"
 #include "fmgr.h"
+#include "funcapi.h"
 #include "miscadmin.h"
 #include "port/pg_bswap.h"
 #include "storage/lmgr.h"
@@ -21,6 +22,7 @@
 #include "utils/jsonb.h"
 #include "utils/rel.h"
 #include "utils/snapmgr.h"
+#include "utils/tuplestore.h"
 
 #include "ivfflat.h"
 #include "lmi_router.h"
@@ -206,6 +208,25 @@ cli_maintenance_prepare(PG_FUNCTION_ARGS)
     PG_RETURN_TEXT_P(digest);
 }
 
+static void
+AppendExportHead(StringInfo json, CliMaintenance *state)
+{
+    const CliGeneration *g = &state->loaded.state;
+
+    appendStringInfo(json, "{\"digest\":\"%s\",\"generation\":" INT64_FORMAT
+                     ",\"bucket_max\":%d,\"buckets_last\":%d,\"next_bucket\":" INT64_FORMAT
+                     ",\"initial_entropy\":%.17g,\"imbalance\":%s,\"invisible\":%s,\"model\":\"",
+                     PreparationDigest(state), g->generation, g->bucketMax, g->bucketsLast, g->nextBucket,
+                     g->initialEntropy, g->imbalance ? "true" : "false",
+                     state->census.invisible ? "true" : "false");
+    for (Size i = 0; i < state->loaded.model->bytes; i++)
+        appendStringInfo(json, "%02x", state->loaded.model->raw[i]);
+    appendStringInfoString(json, "\",\"bucket_ids\":[");
+    for (int i = 0; i < g->buckets; i++)
+        appendStringInfo(json, "%s" UINT64_FORMAT, i ? "," : "", state->loaded.chains[i].bucket);
+    appendStringInfoChar(json, ']');
+}
+
 /* The caller joins these visible TIDs to stable point IDs while the same
  * transaction holds the preparation locks. Vector bytes stay in the heap. */
 FUNCTION_PREFIX PG_FUNCTION_INFO_V1(cli_maintenance_export);
@@ -217,21 +238,10 @@ cli_maintenance_export(PG_FUNCTION_ARGS)
     HASH_SEQ_STATUS walk;
     CliMember *member;
     bool first = true;
-    const CliGeneration *g = &state.loaded.state;
 
     initStringInfo(&json);
-    appendStringInfo(&json, "{\"digest\":\"%s\",\"generation\":" INT64_FORMAT
-                     ",\"bucket_max\":%d,\"buckets_last\":%d,\"next_bucket\":" INT64_FORMAT
-                     ",\"initial_entropy\":%.17g,\"imbalance\":%s,\"invisible\":%s,\"model\":\"",
-                     PreparationDigest(&state), g->generation, g->bucketMax, g->bucketsLast, g->nextBucket,
-                     g->initialEntropy, g->imbalance ? "true" : "false",
-                     state.census.invisible ? "true" : "false");
-    for (Size i = 0; i < state.loaded.model->bytes; i++)
-        appendStringInfo(&json, "%02x", state.loaded.model->raw[i]);
-    appendStringInfoString(&json, "\",\"bucket_ids\":[");
-    for (int i = 0; i < g->buckets; i++)
-        appendStringInfo(&json, "%s" UINT64_FORMAT, i ? "," : "", state.loaded.chains[i].bucket);
-    appendStringInfoString(&json, "],\"members\":{");
+    AppendExportHead(&json, &state);
+    appendStringInfoString(&json, ",\"members\":{");
     hash_seq_init(&walk, state.census.members);
     while ((member = hash_seq_search(&walk)) != NULL)
     {
@@ -243,6 +253,64 @@ cli_maintenance_export(PG_FUNCTION_ARGS)
     appendStringInfoString(&json, "}}");
     Close(&state);
     return DirectFunctionCall1(jsonb_in, CStringGetDatum(json.data));
+}
+
+/* The same export without one large value. The first row is the state as
+ * JSON text. Each later row holds packed big-endian members: heap block,
+ * offset and bucket ID (4, 2 and 8 bytes). */
+#define CLI_STREAM_MEMBERS 65536
+#define CLI_STREAM_WIDTH 14
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(cli_maintenance_stream);
+Datum
+cli_maintenance_stream(PG_FUNCTION_ARGS)
+{
+    ReturnSetInfo *rsinfo = (ReturnSetInfo *) fcinfo->resultinfo;
+    CliMaintenance state;
+    StringInfoData json;
+    HASH_SEQ_STATUS walk;
+    CliMember *member;
+    bytea *frame;
+    char *out;
+    int count = 0;
+    Datum value;
+    bool isnull = false;
+
+    InitMaterializedSRF(fcinfo, MAT_SRF_USE_EXPECTED_DESC);
+    state = Open(PG_GETARG_OID(0), false);
+    initStringInfo(&json);
+    AppendExportHead(&json, &state);
+    appendStringInfo(&json, ",\"members\":%ld}", hash_get_num_entries(state.census.members));
+    value = PointerGetDatum(cstring_to_text_with_len(json.data, json.len));
+    tuplestore_putvalues(rsinfo->setResult, rsinfo->setDesc, &value, &isnull);
+    pfree(json.data);
+
+    frame = palloc(VARHDRSZ + CLI_STREAM_MEMBERS * CLI_STREAM_WIDTH);
+    out = VARDATA(frame);
+    hash_seq_init(&walk, state.census.members);
+    for (;;)
+    {
+        member = hash_seq_search(&walk);
+        if (count == CLI_STREAM_MEMBERS || (member == NULL && count > 0))
+        {
+            SET_VARSIZE(frame, VARHDRSZ + count * CLI_STREAM_WIDTH);
+            value = PointerGetDatum(frame);
+            tuplestore_putvalues(rsinfo->setResult, rsinfo->setDesc, &value, &isnull);
+            count = 0;
+        }
+        if (member == NULL)
+            break;
+        uint32 block = pg_hton32((uint32) (member->key >> 16));
+        uint16 offset = pg_hton16((uint16) (member->key & 65535));
+        uint64 bucket = pg_hton64(state.loaded.chains[member->oldBucket].bucket);
+
+        memcpy(out + count * CLI_STREAM_WIDTH, &block, 4);
+        memcpy(out + count * CLI_STREAM_WIDTH + 4, &offset, 2);
+        memcpy(out + count * CLI_STREAM_WIDTH + 6, &bucket, 8);
+        count++;
+    }
+    Close(&state);
+    return (Datum) 0;
 }
 
 

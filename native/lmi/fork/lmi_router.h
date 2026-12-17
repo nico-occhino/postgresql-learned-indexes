@@ -20,7 +20,7 @@
 #include "utils/rel.h"
 
 #define LMI_META_VERSION 3
-#define LMI_MAX_BYTES (16 * 1024 * 1024)
+#define LMI_MAX_BYTES (64 * 1024 * 1024)
 
 /* One block per chunk. No list page points to a model page. */
 #define LMI_CHUNK (BLCKSZ - MAXALIGN(SizeOfPageHeaderData) - MAXALIGN(sizeof(IvfflatPageOpaqueData)))

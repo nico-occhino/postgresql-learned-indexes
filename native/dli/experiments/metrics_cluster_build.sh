@@ -61,8 +61,9 @@ internal=$("$pg_config" --includedir)/internal
 lib=$("$pg_config" --pkglibdir)
 share=$("$pg_config" --sharedir)/extension
 test -f "$headers/postgres.h"
-make -C "$pgvector" PG_CONFIG="$pg_config" CC="$CC" OPTFLAGS= PG_CFLAGS=-ffp-contract=off -j8 > "$BUILD_OUTPUT/extensions-build.log" 2>&1
-make -C "$pgvector" PG_CONFIG="$pg_config" CC="$CC" OPTFLAGS= PG_CFLAGS=-ffp-contract=off install > "$BUILD_OUTPUT/extensions-install.log" 2>&1
+flags="-ffp-contract=off $(cat "$BUILD_INPUT/extra_cflags.txt" 2>/dev/null || true)"  # the scale study sets its buffer size here
+make -C "$pgvector" PG_CONFIG="$pg_config" CC="$CC" OPTFLAGS= PG_CFLAGS="$flags" -j8 > "$BUILD_OUTPUT/extensions-build.log" 2>&1
+make -C "$pgvector" PG_CONFIG="$pg_config" CC="$CC" OPTFLAGS= PG_CFLAGS="$flags" install > "$BUILD_OUTPUT/extensions-install.log" 2>&1
 $CC -O2 -fPIC -shared -I"$headers" -I"$internal" native/lmi/lmi.c -o "$lib/lmi.so"
 $CC -O2 -fPIC -shared -I"$headers" -I"$internal" native/dli/task43_counter/task43_counter.c -o "$lib/task43_counter.so"
 cp native/lmi/extension/* native/dli/extension/* native/cli/extension/* "$share/"
