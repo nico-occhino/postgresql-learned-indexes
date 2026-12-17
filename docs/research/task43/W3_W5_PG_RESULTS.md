@@ -10,7 +10,7 @@ estimator are the [frozen ones](primary/FREEZE_2026-12-13.md) with the [analysis
 ## Summary
 
 - **DLI-best against E1 on W3:** the claim of at least 10% less work holds on both seeds only for `ids`. On `mq` and `ood` it
-  holds on seed 20261205 and fails on seed 20261201. DLI-best does less work in all six cells, by 7–33%.
+  holds on seed 20261205 and fails on seed 20261201. DLI-best does less work in all six cells, by 7–32%.
 - **DLI-best against HNSW on W3:** worse everywhere, on both seeds, with 36–83 times the work and 69–152 times the latency.
 - **DLI-best against IVFFlat on W3:** more work on `ids` and `ood` (1.14–1.50 times) on both seeds. On `mq` the seeds disagree.
   Latency is higher on `ood`; on `ids` and `mq` the seeds disagree.

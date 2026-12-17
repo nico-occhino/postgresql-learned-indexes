@@ -13,17 +13,18 @@ Newest checkpoint first; every section below the first is dated history. The doc
 |---|---:|---|---|
 | A9 | 377 of 378 | two analyzers agree | [16 December](task43/A9_PG_RESULTS.md) |
 | W3–W5 | 226 of 226 | two analyzers agree | [17 December](task43/W3_W5_PG_RESULTS.md) |
-| A14.3 | 71 of 71 | [done, output hash committed, unread](task43/primary/A14_3_ANALYSIS_2026-12-17.md) | no: the second analysis is pending |
+| A14.3 | 71 of 71 | two analyzers agree, after one correction in the second | [17 December](task43/A14_3_PG_RESULTS.md) |
 
-**Follow-up work on the separate branch `engineering/metrics-leak-20261216`** (protocol
+**Follow-up work from the separate branch `engineering/metrics-leak-20261216`** (protocol
 `docs/research/task43/metrics/PROTOCOL_2026-12-16.md` there, frozen before its first measurement). This branch and the sealed
 build do not change.
 
+- **Repeat of two comparisons.** For A14.3 and page reuse the Qdrant side compared both outputs. Our own repeat waits for cluster access.
 - **AG News and Llama:** Euclidean and inner-product support for E1, DLI-best and S-LMI/4, with HNSW measured again. On 17
   December at 11:13 CET, 41 of 46 windows were verified and 5 were running. This follows the A9 results, so it is not an
   original A9 confirmation.
-- **Page reuse:** eight paired runs and six memory-cap runs are verified and analysed. The output hash is committed and the
-  output is unread. The second analysis is pending.
+- **Page reuse:** two analyzers agree, and the [results](task43/PAGE_REUSE_RESULTS.md) are released. The index is 11–36% smaller, answers and
+  work are identical, and latency stays within 5%. No released study needs a rerun.
 - **Correction.** Earlier sections here say that the Task 4.3 runtime lacks the page-leak fix. Its DLI source `75b2318` contains
   the fix, but our runs never switched it on. For DLI-best with deletes the fix itself had a defect: the next publication
   after a vacuum publication stopped with an error. It is repaired on the separate branch (`0203ebd`). Page reuse was off

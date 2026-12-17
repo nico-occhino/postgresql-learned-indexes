@@ -66,6 +66,8 @@ to `docs/research/`.
 | **M-PG used footprint** (descriptive): warm p50 at ¼ rises ×2.91 (E1) and ×4.04 (DLI-best) when the cap excludes unreadable pages | [Results](task43/mpg/MPG_USED_FOOTPRINT_RESULTS.md) (released 15 Dec) | [protocol](task43/mpg/MPG_USED_FOOTPRINT_2026-12-13.md) | 2A (448 values) |
 | **A9-PG** other datasets | [Results](task43/A9_PG_RESULTS.md) (released 16 Dec) | [freeze](task43/primary/FREEZE_2026-12-13.md) | 2A ([17,725 values](task43/primary/A9_ANALYSIS_2026-12-16.md)) |
 | **W3–W5-PG** shift and heavy deletes: DLI-best's 10% claim over E1 replicates on W3 `ids` only; 36–83× HNSW's work on W3; W4 and W5 descriptive | [Results](task43/W3_W5_PG_RESULTS.md) (released 17 Dec) | [freeze](task43/primary/FREEZE_2026-12-13.md) | 2A ([9,338 values](task43/primary/W3_W5_ANALYSIS_2026-12-16.md)) |
+| **A14.3-PG** distributed CLI: work ×1.37–2.53 and latency ×0.55–0.64 on 2 and 4 servers; worse than HNSW in all eight rows | [Results](task43/A14_3_PG_RESULTS.md) (released 17 Dec) | [freeze](task43/primary/FREEZE_2026-12-13.md) | 2A ([2,338 values](task43/primary/A14_3_ANALYSIS_2026-12-17.md), after one correction in the second analyzer) |
+| **Page reuse**: index 11–36% smaller, identical answers and work, latency within ±5% in all four cells | [Results](task43/PAGE_REUSE_RESULTS.md) (released 17 Dec) | `docs/research/task43/metrics/` on branch `engineering/metrics-leak-20261216` | 2A (1,138 values) |
 | **A12-PG** secondary measures (descriptive) | [Results](task43/A12_PG_RESULTS.md) (released 15 Dec) | [protocol](task43/A12_PG_FREEZE_CANDIDATE.md) | 2A (14,971 values) |
 | Cross-check for all three | [cross-check request](task43/TASK43_CROSS_CHECK_REQUEST.md) | two-analyzer rule | agreed (all three) |
 

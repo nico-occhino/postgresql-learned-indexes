@@ -21,7 +21,8 @@ records cited by path, and only markdown documents were reorganised.
   [IVFFlat amendment](task43/primary/IVFFLAT_EMPTY_2026-12-15.md),
   [empty replies by batch and probe](task43/primary/IVFFLAT_EMPTY_COUNTS_2026-12-15.csv) and [peer interfaces](task43/peer-interfaces/).
 - W3–W5-PG — [results](task43/W3_W5_PG_RESULTS.md) (released 17 December) and [analysis record](task43/primary/W3_W5_ANALYSIS_2026-12-16.md).
-- A14.3-PG — [analysis record](task43/primary/A14_3_ANALYSIS_2026-12-17.md). Not released: the second analysis is pending.
+- A14.3-PG — [results](task43/A14_3_PG_RESULTS.md) (released 17 December) and [analysis record](task43/primary/A14_3_ANALYSIS_2026-12-17.md).
+- Page reuse — [results](task43/PAGE_REUSE_RESULTS.md) (released 17 December).
 - [A9-PG](task43/a9pg/) — [results](task43/A9_PG_RESULTS.md), [protocol](task43/a9pg/PROTOCOL.md) and [input hashes](task43/a9pg/inputs-a9.sha256).
 - Released 15 December, descriptive — [F-PG matched cleanup](task43/fpg/FPG_MATCHED_CLEANUP_RESULTS.md) (read before quoting
   any W2 row against HNSW or IVFFlat), [M-PG used footprint](task43/mpg/MPG_USED_FOOTPRINT_RESULTS.md),

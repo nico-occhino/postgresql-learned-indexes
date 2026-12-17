@@ -2182,6 +2182,6 @@ adan39 and adan43). **674 of 675 windows are verified.** No walltime cut since 1
 | Analysis job | Study | Frozen inputs | Output hash | Outcome |
 |---|---|---|---|---|
 | 26570671 | W3–W5 | `68b421c` | `2b5eab1` | exit 0, 8 minutes; second analyzer agreed; [released](W3_W5_PG_RESULTS.md) |
-| 26572416 | A14.3 | `53d7f9f` | `0e3f95b` | exit 0, 3 minutes; unread until the second analyzer agrees |
+| 26572416 | A14.3 | `53d7f9f` | `0e3f95b` | exit 0, 3 minutes; second analyzer agreed after one correction there; [released](A14_3_PG_RESULTS.md) |
 
-Jobs of the metric follow-up and the page-reuse check are listed on their own branch.
+Jobs of the metric follow-up and the page-reuse check are listed on their own branch. [Page-reuse results](PAGE_REUSE_RESULTS.md).
