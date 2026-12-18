@@ -116,3 +116,7 @@ The protocol is still not frozen: the 10M check of section 10.4 and the first 10
 3. Accept the automatic pilot rule of section 5.
 4. Accept the deletion of superseded own saved states.
 5. Accept 31 December as the last day.
+
+### Prepared for the 10M check (not submitted)
+`check10m.json`: the trial design of 17 December, E1 and CLI only, with 4 training threads. Same stream, queries, grids and
+job size as the trial, so its costs compare directly. It runs only after the author's approval and a new cluster build.
