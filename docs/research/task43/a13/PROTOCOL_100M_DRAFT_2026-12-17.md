@@ -95,6 +95,9 @@ per row even with the faster loop, and about 100M reassignments after splits on 
 - Shared exact answers (`tools/pg_a13_gold.py`, job `JOB=gold`): E1 reading them gives the same rows as computing its own.
 - Grid-limit rule: five unit tests; on real rows it recorded each point and kept the whole grid where the rule required it.
 - 259 unit tests (14 skipped), 41 of 41 native tests, the seven crash-injection suites, and the resume test of all six arms pass.
+- DLI-best, 3.5M rows on this computer, old build with 8 training threads against the new build with 4: routing 922 s →
+  319 s (2.9 times faster), all maintenance 1,773 s → 1,142 s. The trained models differ, as expected when the number of
+  training threads changes; with equal models the routing is bit-identical (above). 4 threads is the released setting.
 - Item 4 (cluster build, resume gate, 10M check of E1 and CLI) waits for the author's approval.
 
 ## 11. Stop rules
