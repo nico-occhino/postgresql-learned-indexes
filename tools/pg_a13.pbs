@@ -52,12 +52,22 @@ if [[ $JOB == gate ]]; then
   echo '{"complete": true}' > "$out_dir/driver_complete.json"
   exit 0
 fi
+if [[ $JOB == gold ]]; then  # exact answers for all arms, from a local copy of the corpus
+  stamp0=$(date +%s); cp "$corpus" "$work_dir/corpus.f16"; echo "copy_s $(( $(date +%s) - stamp0 ))" > "$out_dir/gold-times.txt"
+  for set in val test; do
+    "$py" -B tools/pg_a13_gold.py "$work_dir/corpus.f16" "/research/a13-20261204/plans/W1-100M/$set.queries.f32" "$set" 1000 \
+      "$IN/gold.json" "$out_dir"
+    echo "${set}_done $(date -u +%FT%TZ)" >> "$out_dir/gold-times.txt"
+  done
+  echo '{"complete": true}' > "$out_dir/driver_complete.json"
+  exit 0
+fi
 stamp() { printf '%s\t%s\n' "$(date -u +%FT%TZ)" "$1" >> "$out_dir/times.tsv"; }
 start() {
   "$bin/pg_ctl" -D "$work_dir/data" -l "$work_dir/server.log" -w -t 1800 start -o "-k $work_dir/s -c listen_addresses='' \
     -c autovacuum=off -c shared_buffers=16GB -c max_wal_size=32GB -c checkpoint_timeout=30min"
 }
-export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4  # fewer threads than CPUs: 8 of 8 stalled
 "$bin/initdb" -U task43 -D "$work_dir/data" -L "$("$bin/pg_config" --sharedir)" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
 (while sleep 60; do printf '%s\t%s\n' "$(date -u +%FT%TZ)" "$(du -sb "$work_dir/data" 2>/dev/null | cut -f1)"; done > "$out_dir/disk.tsv") &
 sampler=$!

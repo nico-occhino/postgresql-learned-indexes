@@ -1,6 +1,6 @@
 {
  "common": {"stream": {"first": 9500000, "step": 500000}, "eval": [0, 1], "queries": 50, "sql_checks": 5, "full_checks": 2,
-            "workers": 8, "threads": 8, "buffer": 10000, "bucket_max": 10240, "lists": 10000, "build_memory": "30GB"},
+            "workers": 8, "threads": 4, "buffer": 10000, "bucket_max": 10240, "lists": 10000, "build_memory": "30GB"},
  "windows": {"a": {"low": 0, "high": 1}, "b": {"low": 1, "high": 2}},
  "arms": {
   "e1": {"grid": [1000, 2000, 3500, 5000, 7000, 10000, 14000, 20000, 28000, 40000, 50000, 56000, 80000, 113000, 160000, 226000, 320000, 2000000]},

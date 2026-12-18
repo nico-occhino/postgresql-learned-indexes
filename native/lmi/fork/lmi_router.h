@@ -40,8 +40,64 @@ typedef struct LmiModel
     uint8 digest[PG_SHA256_DIGEST_LENGTH];
     Size bytes;
     unsigned char *raw;
+    Size floats;        /* all of weights[], including the blocked copies */
+    Size block1;        /* offsets of the blocked layers in weights[] */
+    Size block2;
     float weights[FLEXIBLE_ARRAY_MEMBER];
 } LmiModel;
+
+/* Each layer is also stored in blocks of LMI_BLOCK output rows: the block's
+ * biases, then its weights by input column. Scoring a block keeps one sum per
+ * row and adds the terms in the original order, value = bias + w0*x0 + w1*x1
+ * + ..., so every score is bit-identical to the row-by-row loop. Only rows
+ * run side by side. Padding rows are zero and are never returned. */
+#define LMI_BLOCK 32
+
+static inline Size
+LmiBlockedFloats(int rows, int cols)
+{
+    return (Size) ((rows + LMI_BLOCK - 1) / LMI_BLOCK) * LMI_BLOCK * (cols + 1);
+}
+
+static inline void
+LmiBlockLayer(float *dst, const float *w, const float *bias, int rows, int cols)
+{
+    int blocks = (rows + LMI_BLOCK - 1) / LMI_BLOCK;
+
+    memset(dst, 0, sizeof(float) * LmiBlockedFloats(rows, cols));
+    for (int r = 0; r < rows; r++)
+    {
+        float *block = dst + (Size) (r / LMI_BLOCK) * LMI_BLOCK * (cols + 1);
+
+        block[r % LMI_BLOCK] = bias ? bias[r] : 0;
+        for (int c = 0; c < cols; c++)
+            block[LMI_BLOCK + (Size) c * LMI_BLOCK + r % LMI_BLOCK] = w[(Size) r * cols + c];
+    }
+    (void) blocks;
+}
+
+/* fp-contract=off forbids fused multiply-add, as in the rest of the build. */
+__attribute__((unused, noinline, target_clones("avx2", "default"), optimize("O3", "fp-contract=off")))
+static void
+LmiBlockedLayer(const float *restrict blocked, int rows, int cols, const float *restrict x, float *restrict out)
+{
+    for (int first = 0; first < rows; first += LMI_BLOCK)
+    {
+        const float *block = blocked + (Size) (first / LMI_BLOCK) * LMI_BLOCK * (cols + 1);
+        float sum[LMI_BLOCK];
+
+        memcpy(sum, block, sizeof(sum));
+        for (int c = 0; c < cols; c++)
+        {
+            const float *column = block + LMI_BLOCK + (Size) c * LMI_BLOCK;
+            float value = x[c];
+
+            for (int k = 0; k < LMI_BLOCK; k++)
+                sum[k] += column[k] * value;
+        }
+        memcpy(out + first, sum, sizeof(float) * Min(LMI_BLOCK, rows - first));
+    }
+}
 
 extern bytea *lmi_learned_options(Datum options, bool validate);
 extern bytea *lmi_exact_options(Datum options, bool validate);
@@ -159,7 +215,11 @@ LmiDecode(unsigned char *raw, Size len, int dims, int buckets)
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid LMI model tensor length")));
 
     LmiTimerStart(&timer);
-    model = palloc(offsetof(LmiModel, weights) + count * sizeof(float));
+    model = palloc(offsetof(LmiModel, weights) +
+                   (count + LmiBlockedFloats(h, d) + LmiBlockedFloats(b, h)) * sizeof(float));
+    model->floats = count + LmiBlockedFloats(h, d) + LmiBlockedFloats(b, h);
+    model->block1 = count;
+    model->block2 = count + LmiBlockedFloats(h, d);
     model->half_input = false;
     model->cached = false;
     model->dims = d;
@@ -174,6 +234,9 @@ LmiDecode(unsigned char *raw, Size len, int dims, int buckets)
         if (!isfinite(model->weights[i]))
             ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("nonfinite LMI model weight")));
     }
+    LmiBlockLayer(model->weights + model->block1, model->weights, model->weights + (Size) h * d, h, d);
+    LmiBlockLayer(model->weights + model->block2, model->weights + (Size) h * (d + 1),
+                  model->weights + (Size) h * (d + 1) + (Size) b * h, b, h);
     LmiTimerLog(&timer, "decode");
     LmiTimerStart(&timer);
     sha = pg_cryptohash_create(PG_SHA256);
@@ -314,8 +377,7 @@ LmiLoad(Relation index, int dims, int buckets)
     model->half_input = LmiHalfInput(IvfflatGetTypeInfo(index));
     if (lmi_cache_model)
     {
-        Size size = offsetof(LmiModel, weights) + sizeof(float) *
-            ((Size) model->hidden * (model->dims + 1) + (Size) model->buckets * (model->hidden + 1));
+        Size size = offsetof(LmiModel, weights) + sizeof(float) * model->floats;
         LmiModel *cached = MemoryContextAlloc(index->rd_indexcxt, size);
 
         /* One allocation with no pointers into the scan context.
@@ -361,36 +423,24 @@ LmiPredict(const LmiModel *model, Datum input)
     /* The CLI-specific decoder represents a CLC1 router with hidden=0. */
     if (model->hidden == 0)
     {
-        for (int b = 0; b < model->buckets; b++)
-        {
-            float value = 0;
-            CHECK_FOR_INTERRUPTS();
-            for (int d = 0; d < model->dims; d++)
-                value += model->weights[(Size) b * model->dims + d] * coordinates[d];
-            logits[b] = value;
-        }
+        CHECK_FOR_INTERRUPTS();
+        LmiBlockedLayer(model->weights + model->block2, model->buckets, model->dims, coordinates, logits);
         if (decoded != NULL)
             pfree(decoded);
         return logits;
     }
     hidden = palloc_array(float, model->hidden);
+    CHECK_FOR_INTERRUPTS();
+    LmiBlockedLayer(model->weights + model->block1, model->hidden, model->dims, coordinates, hidden);
     for (int i = 0; i < model->hidden; i++)
     {
-        CHECK_FOR_INTERRUPTS();
-        float value = b1[i];
-        for (int j = 0; j < model->dims; j++)
-            value += w1[i * model->dims + j] * coordinates[j];
-        if (!isfinite(value)) elog(ERROR, "nonfinite LMI hidden activation");
-        hidden[i] = Max(value, 0);
+        if (!isfinite(hidden[i])) elog(ERROR, "nonfinite LMI hidden activation");
+        hidden[i] = Max(hidden[i], 0);
     }
+    LmiBlockedLayer(model->weights + model->block2, model->buckets, model->hidden, hidden, logits);
     for (int i = 0; i < model->buckets; i++)
-    {
-        float value = b2[i];
-        for (int j = 0; j < model->hidden; j++)
-            value += w2[i * model->hidden + j] * hidden[j];
-        if (!isfinite(value)) elog(ERROR, "nonfinite LMI logit");
-        logits[i] = value;
-    }
+        if (!isfinite(logits[i])) elog(ERROR, "nonfinite LMI logit");
+    (void) w1; (void) b1; (void) w2; (void) b2;
     if (decoded != NULL) pfree(decoded);
     pfree(hidden);
     return logits;

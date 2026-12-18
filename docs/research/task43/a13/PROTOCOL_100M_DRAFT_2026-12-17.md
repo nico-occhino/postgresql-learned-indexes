@@ -87,6 +87,16 @@ per row even with the faster loop, and about 100M reassignments after splits on 
 3. The pilot rule, the shared exact answers and 16 connections in the driver, with tests.
 4. A new cluster build and the resume gate, then one 10M check of E1 and CLI to confirm the faster costs.
 
+### Status on 18 December 2026, 01:55 (local tests; nothing submitted)
+- Items 1–3 are written. Routing: E1, DLI-best, CLI and C-CLI reproduce all 72 rows of the previous build exactly. The
+  compiled loop multiplies and adds separately; the only fused multiply-adds in the library are pgvector's own, as before.
+- Training threads 4: `tests/a13_thread_stall.py` passes with 4 threads (0.36 s alone, 0.38 s next to a busy process) and
+  fails with 8 (0.39 s and 54 s), as intended.
+- Shared exact answers (`tools/pg_a13_gold.py`, job `JOB=gold`): E1 reading them gives the same rows as computing its own.
+- Grid-limit rule: five unit tests; on real rows it recorded each point and kept the whole grid where the rule required it.
+- 259 unit tests (14 skipped), 41 of 41 native tests, the seven crash-injection suites, and the resume test of all six arms pass.
+- Item 4 (cluster build, resume gate, 10M check of E1 and CLI) waits for the author's approval.
+
 ## 11. Stop rules
 - A window that cannot end by **31 December** is not submitted, and its arm is reported as not completed.
 - Only a confirmed walltime cut may be replaced, after a dated note. Any other failure is reported to the author before a rerun.

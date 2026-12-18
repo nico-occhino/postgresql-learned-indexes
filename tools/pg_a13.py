@@ -270,9 +270,44 @@ class Arm:
             self.members()
 
 
-def evaluate(arm, b, n, queries, gold, write):
+def load_gold(cfg, name, b):
+    """Exact answers computed once by tools/pg_a13_gold.py, checked against the hashes in the configuration."""
+    path = Path(cfg["gold_dir"]) / f"gold-{name}-b{b:02}.json"
+    data = path.read_bytes()
+    require(sha256(data).hexdigest() == cfg["gold_sha256"][path.name], "exact answers differ from their hash")
+    gold = json.loads(data)
+    require(gold["batch"] == b and gold["live"] == count(cfg["stream"], b) and len(gold["answers"]) >= len_queries(cfg, name),
+            "exact answers belong to another batch")
+    return [tuple(x) for x in gold["answers"]]
+
+
+def len_queries(cfg, name):
+    return cfg["pilot"]["queries"] if name == "val" and "pilot" in cfg else cfg["queries"]
+
+
+def pilot_grid(arm, b, queries, gold, write):
+    """The approved rule (protocol section 5): from the smallest grid point upwards on validation queries, stop three
+    points after the first one whose mean recall is at least 0.90. Applied by the driver; nobody chooses the grid."""
+    rule, grid, method = arm.cfg["pilot"], arm.cfg["grid"], METHOD[arm.arm]
+    prepare(arm.db)
+    reached = None
+    for i, knob in enumerate(grid):
+        hits = []
+        for q, vector in enumerate(queries):
+            r = coordinate([arm.db], method, knob, literal(vector))
+            hits.append(recall_g1([x[0] for x in r["rows"]], gold[q][1], K)["hits"])
+        mean = sum(hits) / (K * len(hits))
+        write("pilot", dict(arm=arm.arm, batch=b, budget=knob, mean_recall=mean, queries=len(hits)))
+        if reached is None and mean >= rule["target"]:
+            reached = i
+        if reached is not None and i >= reached + rule["after"]:
+            return grid[:i + 1]
+    return grid
+
+
+def evaluate(arm, b, n, queries, gold, write, grid=None):
     db, cfg = arm.db, arm.cfg
-    method, grid = METHOD[arm.arm], cfg["grid"]
+    method, grid = METHOD[arm.arm], grid or cfg["grid"]
     prepare(db)
     counts = dict(rows=0, sql_checks=0, plans=0, full=0)
     for q, vector in enumerate(queries):
@@ -320,15 +355,17 @@ def backend_peak(db):
         return None
 
 
-def run(cfg, vectors, queries, connect, out, state=None):
+def run(cfg, vectors, queries, connect, out, state=None, pilot_queries=None):
     """Batches cfg['low'] to cfg['high'] - 1. Returns the state that the next window must receive."""
     require(cfg["arm"] in ARMS and len(vectors) >= count(cfg["stream"], cfg["high"] - 1), "window")
-    logs = {name: (out / (name + ".jsonl")).open("x") for name in ("batches", "rows", "gold", "events")}
+    logs = {name: (out / (name + ".jsonl")).open("x") for name in ("batches", "rows", "gold", "events", "pilot")}
 
     def write(name, row):
         logs[name].write(json.dumps(row) + "\n")
         logs[name].flush()
-    arm, gold = Arm(cfg, vectors, connect, write), Gold(vectors, queries)
+    arm = Arm(cfg, vectors, connect, write)
+    if "gold_dir" not in cfg:
+        gold, pilot_gold = Gold(vectors, queries), Gold(vectors, pilot_queries) if "pilot" in cfg else None
     if cfg["low"] == 0:
         require(state is None, "unexpected state")
         arm.create()
@@ -357,9 +394,16 @@ def run(cfg, vectors, queries, connect, out, state=None):
                    index_bytes=size[0], total_bytes=size[1], backend_peak_bytes=backend_peak(arm.db), **info)
         if b in cfg["eval"]:
             t = perf_counter()
-            answers = gold.advance(n)
+            if "gold_dir" in cfg:
+                answers = load_gold(cfg, cfg["set"], b)
+                pilot_answers = load_gold(cfg, "val", b) if "pilot" in cfg else None
+            else:
+                answers = gold.advance(n)
+                pilot_answers = pilot_gold.advance(n) if "pilot" in cfg else None
             row["gold_s"], t = perf_counter() - t, perf_counter()
-            row["checks"] = evaluate(arm, b, n, queries, answers, write)
+            grid = pilot_grid(arm, b, pilot_queries, pilot_answers, write) if "pilot" in cfg else None
+            row["grid"] = grid or cfg["grid"]
+            row["checks"] = evaluate(arm, b, n, queries, answers, write, grid)
             row["evaluate_s"] = perf_counter() - t
         write("batches", row)
         print(json.dumps({k: row[k] for k in ("batch", "live", "update_s", "check_s")} | {"evaluate_s": row.get("evaluate_s")}), flush=True)
@@ -376,6 +420,7 @@ def main(config, corpus, queries, socket, out, state_in, state_out):
     cfg, out = json.loads(Path(config).read_text()), Path(out)
     vectors = np.memmap(corpus, dtype="<f2", mode="r").reshape(-1, DIM)
     panel = np.fromfile(queries, "<f4").reshape(-1, DIM)[:cfg["queries"]]
+    pilot = (np.fromfile(cfg["pilot"]["file"], "<f4").reshape(-1, DIM)[:cfg["pilot"]["queries"]] if "pilot" in cfg else None)
     with psycopg.connect(host=socket, user="task43", dbname="postgres", autocommit=True) as db:
         if cfg["low"] == 0:
             db.execute("CREATE DATABASE a13")
@@ -390,7 +435,7 @@ def main(config, corpus, queries, socket, out, state_in, state_out):
         from native.cli.trainer import configure_runtime
         configure_runtime(cfg["threads"])
     state = json.loads(Path(state_in).read_text()) if cfg["low"] else None
-    Path(state_out).write_text(json.dumps(run(cfg, vectors, panel, connect, out, state)) + "\n")
+    Path(state_out).write_text(json.dumps(run(cfg, vectors, panel, connect, out, state, pilot)) + "\n")
     (out / "driver_complete.json").write_text(json.dumps(dict(complete=True)))
 
 

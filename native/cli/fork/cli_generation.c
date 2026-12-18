@@ -266,7 +266,9 @@ CliDecodeModel(unsigned char *raw, Size bytes, int dimensions, int buckets)
     count = (Size) dimensions * buckets;
     if (bytes != 16 + count * sizeof(float))
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid CLC1 centroid length")));
-    model = palloc0(offsetof(LmiModel, weights) + count * sizeof(float));
+    model = palloc0(offsetof(LmiModel, weights) + (count + LmiBlockedFloats(buckets, dimensions)) * sizeof(float));
+    model->floats = count + LmiBlockedFloats(buckets, dimensions);
+    model->block2 = count;
     model->dims = dimensions;
     model->buckets = buckets;
     model->bytes = bytes;
@@ -289,6 +291,7 @@ CliDecodeModel(unsigned char *raw, Size bytes, int dimensions, int buckets)
         if (fabs(norm - 1.0) > 1e-5)
             ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("CLC1 centroid is not unit length")));
     }
+    LmiBlockLayer(model->weights + model->block2, model->weights, NULL, buckets, dimensions);
     sha = pg_cryptohash_create(PG_SHA256);
     failed = pg_cryptohash_init(sha) || pg_cryptohash_update(sha, raw, bytes) ||
         pg_cryptohash_final(sha, model->digest, sizeof(model->digest));
