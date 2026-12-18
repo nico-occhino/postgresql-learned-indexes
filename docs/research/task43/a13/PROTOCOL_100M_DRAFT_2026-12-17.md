@@ -95,6 +95,9 @@ per row even with the faster loop, and about 100M reassignments after splits on 
 - If E1 or DLI-best cannot finish, the 100M study stops, and the author decides whether a 10M-scale study replaces it.
 
 ## 12. Decisions for the author
+
+**Approved by the author on 18 December 2026, about 01:20:** all five points below, and the faster routing code of section 10.1.
+The protocol is still not frozen: the 10M check of section 10.4 and the first 100M job each need a further explicit approval.
 1. Leave C-CLI out at 100M.
 2. Accept 16 CPUs, 384 GB and 800 GB per job on `adan`.
 3. Accept the automatic pilot rule of section 5.
