@@ -272,4 +272,7 @@ descriptive only. Index-only ratios beside every total-work row of §1–§4 are
   `TRAINING_NONDETERMINISM_2026-12-10.md`). CLI/C-CLI replays reproduce their models.
 - HNSW builds are random; each window or part builds its own graph (dated note of 7 December).
 - Latency is within PostgreSQL only; no cross-engine latency ratio.
-- The Task 4.3 build contains the DLI page leak (fixed only on the engineering branch): it costs space, not answers.
+- **Page reuse was off** in E1 and DLI-best, so their indexes keep unreachable pages: this costs space, not answers.
+  *Corrected 18 December 2026:* this line said that the fix existed only on the engineering branch. The build contains it, but our
+  runs never switched it on. A [separate check](../PAGE_REUSE_RESULTS.md) (ArXiv, 1M, no filters) found identical answers and work, and
+  latency within the 5% tolerance. The filtered runs themselves were not repeated.

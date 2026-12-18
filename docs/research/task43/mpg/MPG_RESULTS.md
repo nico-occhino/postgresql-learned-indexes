@@ -43,6 +43,18 @@ See the [page census](MPG_PAGE_LEAK_LIMITATION_2026-12-13.md). W1 HNSW and IVFFl
 | CLI | 77.256 / 79.826 | 828.421 / 890.613 | 1,287.817 / 1,322.183 | 16.7 |
 | C-CLI | 64.336 / 65.298 | 331.866 / 374.156 | 490.198 / 517.059 | 7.62 |
 
+**With page reuse on** (added 18 December 2026; released values above unchanged). These runs had page reuse off, so E1 and
+DLI-best kept unreachable pages and got larger caps. The [page-reuse check](../PAGE_REUSE_RESULTS.md) rebuilt both snapshots
+with it on. Same knobs and B, caps from the new F, warm pass 3:
+
+| Arm | F, GB (off → on) | Caps, MiB (on) | p50, ms, f = 1 / ½ / ¼ (on) | p50 at ¼ ÷ p50 at 1, off → on (derived) |
+|---|---:|---|---|---:|
+| E1 | 5.68 → 4.25 | 4,459 / 2,432 / 1,418 | 29.7 / 32.4 / 174.6 | 2.39 → 5.9 |
+| DLI-best | 6.28 → 4.82 | 4,997 / 2,701 / 1,552 | 27.1 / 28.5 / 116.3 | 1.85 → 4.3 |
+
+The steeper slowdown comes from the tighter cap; it does not show that page reuse slows searches. **Quote the released E1 and
+DLI-best slowdowns together with these.** One run per cell, no test; the other arms have no such pages and were not rerun.
+
 - **Answers never change:** recall in every pass of every capped run equals the uncapped recall at the knob, and every
   run passed its consistency gate (same answers across passes, with the build and with the uncapped base run).
 - **Every cap was enforced:** each job's cgroup limit equals its budget in bytes.
