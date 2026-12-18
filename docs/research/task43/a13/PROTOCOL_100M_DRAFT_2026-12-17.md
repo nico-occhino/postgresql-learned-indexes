@@ -66,11 +66,11 @@ the normal 8 CPUs and 96 GB and needs the author's approval, as in Qdrant's A13.
 
 | Arm | Maintenance, all 100M | Evaluation | Basis and main uncertainty |
 |---|---|---|---|
-| E1 | about 23 h (38 h with the present routing loop) | about 5–10 h | Time model, 1.3 times above the trial. Peak memory about 210 GB |
-| DLI-best | about 30 h | about 7–12 h | E1 × 1.3 from the trial, which is too high because of the thread stall |
+| E1 | about 9–14 h (*18 December*; before: 23 h) | about 5–10 h | Time model fitted to the [10M check](CHECK_10M_RESULTS_2026-12-18.md); the cost with 10,000 buckets is unmeasured. Peak memory about 210 GB |
+| DLI-best | about 12–18 h (*18 December*; before: 30 h) | about 7–12 h | E1 × 1.3 from the trial; not measured with the new code at 10M |
 | HNSW | 15–30 h | under 2 h | 0.56 ms per row at 10M with 8 connections; growth with size is unknown |
 | IVF/5 | about 13 h for five builds | about 5–10 h | 10M build 0.9 h; clustering assumed constant, assignment linear |
-| CLI | about 20 h (36 h with the present loop) | about 10–15 h | Table hashing 8 h, reassignment after splits 8 h. A full reclustering would cost more |
+| CLI | about 20 h (not reduced: the check's second step was slower) | about 10–15 h | Table hashing 8 h, reassignment after splits 8 h. A full reclustering would cost more |
 
 No window may be planned above 12 h; the request is 1.5 times the plan, at most 22 h. After an arm's first window, its remaining windows are sized
 again from measured times, with a dated note. Saved states go to brno2 and plzen1, up to about 500 GB each. Each window deletes the previous
@@ -124,3 +124,8 @@ job size as the trial, so its costs compare directly. It runs only after the aut
 **Approved by the author on 18 December 2026, after 16:10:** the cluster build, the gate, and the 10M runs of E1 and CLI. No 100M job
 is included. Before submission, the stall test was added to the gate (4 threads on the job's 8 CPUs), and it now pins itself to CPUs
 that the job owns instead of CPUs 0 to 7. The two runs start only if the gate passes. Stage file `rehearsal.json` is `check10m.json`.
+
+### The 10M check passed, 18 December 2026, 19:24
+[Results](CHECK_10M_RESULTS_2026-12-18.md). The last item of section 10 is done. Still open before a 100M job: the 100M design file (windows,
+grids, shared answers), local copies of the corpus rows that a window needs (proposed, because network reading varied about fivefold), the
+freeze of this protocol, and the author's approval of the jobs.
