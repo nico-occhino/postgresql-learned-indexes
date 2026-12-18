@@ -46,6 +46,7 @@ py="$work_dir/venv/bin/python"
 export PATH="$bin:$PATH" PYTHONPATH="$work_dir/source"
 cd "$work_dir/source"
 if [[ $JOB == gate ]]; then
+  "$py" -B tests/a13_thread_stall.py 4 8 | tee "$out_dir/stall.log"
   mkdir "$work_dir/gate"
   "$py" -B tests/a13_resume.py "$work_dir/runtime" "$corpus" "$queries" "$work_dir/gate" | tee "$out_dir/gate.log"
   (cd "$work_dir/gate" && find . -name '*.jsonl' -o -name '*.json' | tar -czf "$out_dir/gate-rows.tar.gz" -T -)

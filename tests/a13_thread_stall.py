@@ -11,7 +11,9 @@ import time
 import torch
 
 threads, cpus = int(sys.argv[1]), int(sys.argv[2])
-os.sched_setaffinity(0, range(cpus))
+own = sorted(os.sched_getaffinity(0))[:cpus]  # a cluster job does not own CPUs 0 to 7
+assert len(own) == cpus, own
+os.sched_setaffinity(0, own)
 torch.set_num_threads(threads)
 
 
@@ -30,7 +32,7 @@ def train():
 
 
 alone = train()
-busy = subprocess.Popen(["taskset", "-c", f"0-{cpus - 1}", "sh", "-c", "while :; do :; done"])
+busy = subprocess.Popen(["sh", "-c", "while :; do :; done"])  # inherits the pinning
 try:
     loaded = train()
 finally:

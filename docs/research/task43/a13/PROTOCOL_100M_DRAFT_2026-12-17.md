@@ -120,3 +120,7 @@ The protocol is still not frozen: the 10M check of section 10.4 and the first 10
 ### Prepared for the 10M check (not submitted)
 `check10m.json`: the trial design of 17 December, E1 and CLI only, with 4 training threads. Same stream, queries, grids and
 job size as the trial, so its costs compare directly. It runs only after the author's approval and a new cluster build.
+
+**Approved by the author on 18 December 2026, after 16:10:** the cluster build, the gate, and the 10M runs of E1 and CLI. No 100M job
+is included. Before submission, the stall test was added to the gate (4 threads on the job's 8 CPUs), and it now pins itself to CPUs
+that the job owns instead of CPUs 0 to 7. The two runs start only if the gate passes. Stage file `rehearsal.json` is `check10m.json`.
