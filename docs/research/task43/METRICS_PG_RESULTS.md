@@ -8,7 +8,8 @@ branch `engineering/metrics-leak-20261216`, in `docs/research/task43/metrics/`. 
 
 **Agreement.** Two separate analyzers give the same 20 decisions, and 3,156 numbers agree within 5e-16 relative (Qdrant record `9d3626f93`).
 `metrics.json` `315eb575…`, Qdrant `METRICS_PG_independent.json` `f785e813…`. Both hashes were committed before the peer's file was opened.
-The tables below are taken from the Qdrant file. This side's own repetition of the comparison is still to be recorded.
+The tables below are taken from the Qdrant file. This side repeated the comparison on 19 December with its own script, over the 2,748 numbers of
+the comparisons and the per-arm values: all agree within 5e-16 relative, with all 20 decisions.
 
 ## Summary
 
