@@ -4,7 +4,7 @@ Newest checkpoint first; every section below the first is dated history. The doc
 [README.md](README.md); every job, rerun and stage is in the
 [Task 4.3 manifest](task43/TASK43_FEASIBILITY_MANIFEST.md).
 
-## Current state, 17 December 2026
+## Current state, 19 December 2026
 
 **The primary campaign is complete: 674 of 675 windows are verified.** Llama W1 HNSW 26515988 stays failed on the sealed build
 ([diagnostic](task43/primary/LLAMA_DIAGNOSTIC_2026-12-15.md)).
@@ -19,9 +19,9 @@ Newest checkpoint first; every section below the first is dated history. The doc
 `docs/research/task43/metrics/PROTOCOL_2026-12-16.md` there, frozen before its first measurement). This branch and the sealed
 build do not change.
 
-- **AG News and Llama:** Euclidean and inner-product support for E1, DLI-best and S-LMI/4, with HNSW measured again. On 17
-  December at 12:50 CET, 44 of 46 windows were verified and 2 were running. This follows the A9 results, so it is not an
-  original A9 confirmation.
+- **AG News and Llama:** Euclidean and inner-product support for E1, DLI-best and S-LMI/4, with HNSW measured again. All 46 windows
+  are verified, two analyzers agree, and the [results](task43/METRICS_PG_RESULTS.md) are released (19 December). DLI-best needs 17–30% less work
+  than E1 on AG News and no less on Llama, where HNSW never reaches 0.90. This follows the A9 results, so it is not an original A9 confirmation.
 - **Page reuse:** two analyzers agree, and the [results](task43/PAGE_REUSE_RESULTS.md) are released. The index is 11–36% smaller, answers and
   work are identical, and latency stays within 5%. No released study needs a rerun.
 - **Correction.** Earlier sections here say that the Task 4.3 runtime lacks the page-leak fix. Its DLI source `75b2318` contains

@@ -185,6 +185,7 @@ W1 and W2 at seed 20261206, 1,000 queries per batch, batches 1–20, one server.
 - **AG News and Llama:** only HNSW ran, because this build does not support their distances in the other arms. There is no
   comparison. On Llama W2, HNSW never reaches 0.90. Llama W1 HNSW is incomplete and excluded
   ([diagnostic](primary/LLAMA_DIAGNOSTIC_2026-12-15.md)). Family sizes keep all seven datasets.
+  *Added 19 December:* a later build ran all arms on both datasets, as a [follow-up](METRICS_PG_RESULTS.md).
 - **ImageNet W1, HNSW:** misses 0.90 in batches 1–6, so its comparisons are descriptive (14 of 20 batches). On 2,217 of
   10,000 resamples one arm missed the target in a batch; these are rejected and counted. ImageNet W2 has 204.
 - **S-LMI/4 empty replies** count as recall 0, an author decision taken on 15 December after the rows existed.
