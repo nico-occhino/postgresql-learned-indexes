@@ -173,5 +173,6 @@ of retired pages allows 33.5M pages where about 17.6M are expected; both stay as
   completion marker was written and no saved state was deleted.
 - **The real `plan.json`** equals the driver's stream at all 21 batches. The first version of this check expected a field that the plan does not have and
   would have stopped every job; found by running it on the real file.
-- 265 unit tests (14 skipped). The native and crash suites have not been repeated since the CLI change; they run before the cluster build.
-- `native/cli/tests/large_scan.py` (70 million rows; must fail on the previous build and pass on the new one) was still running at this commit.
+- **`native/cli/tests/large_scan.py`, 70 million rows:** the previous build stops with "CLI candidate array exceeds the memory limit"; the new build
+  scores every row and returns the same 30 distances as a sequential scan.
+- **Repeated on the new code:** 265 unit tests (14 skipped), 41 of 41 native tests, the seven crash-injection suites, and the resume test of all six arms. All pass.
