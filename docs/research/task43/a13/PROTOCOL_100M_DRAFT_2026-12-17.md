@@ -1,6 +1,6 @@
 # A13-PG at 100M: protocol draft
 
-**DRAFT of 17 December 2026 for the author. Not frozen. No 100M job may be submitted from it.** It becomes the protocol only when the
+**DRAFT of 17 December 2026, design completed on 19 December, for the author. Not frozen. No 100M job may be submitted from it.** It becomes the protocol only when the
 author approves it and the final version is committed. No 100M value exists for PostgreSQL. A13-Qdrant recall, work and latency have not
 been read for this draft. Costs come from [TRIAL_RESULTS_2026-12-17.md](TRIAL_RESULTS_2026-12-17.md).
 
@@ -40,19 +40,19 @@ crossing of recall 0.90, 10,000 paired resamples over queries, seed 20261204 res
 attainment rule. Latency is the server time at the same grid point, one client, warm (second of two passes).
 
 ## 5. Grids and the pilot rule
-Grids are those of `rehearsal.json`, plus 10,000 probes for IVF/5. The whole grid is not affordable for IVF/5 (about 12 s per query at 10M,
+Grids, windows and settings are in [`scale100m.json`](scale100m.json): the grids of `rehearsal.json`, plus 10,000 probes for IVF/5. The whole grid is not affordable for IVF/5 (about 12 s per query at 10M,
 about ten times more at 100M). So at each evaluated batch the driver first runs the first 100 **validation** queries from the smallest grid
 point upwards, and stops three points after the first one with mean recall ≥ 0.90. The 1,000 test queries then use the grid points from the
 smallest to that stop. The driver applies the rule by itself and records it; nobody changes a grid after seeing a value. If no point reaches
 0.90, all points are used.
 
 ## 6. Exact answers
-One separate job computes the exact top 30 and the tie sets over the stored Float16 rows for both query sets at the five batches, and writes
-hashes. All arms read the same file. Tie width 768·2⁻²⁴, as before. In every arm and at every evaluated batch, 2 queries are checked by a
+One separate job computes the exact top 30 and the tie sets over the stored Float16 rows at the five batches, for the 1,000 test queries and the
+100 validation queries that the rule of section 5 uses, and writes hashes. The hashes are sealed into the arms' stage before any arm starts. All arms read the same file. Tie width 768·2⁻²⁴, as before. In every arm and at every evaluated batch, 2 queries are checked by a
 full SQL scan.
 
 ## 7. Gates
-1. Table IDs equal the plan's live set after every batch. The index holds every row at each evaluated batch (DLI census, CLI membership).
+1. Table IDs equal the plan's live set after every batch; count and hash are compared with `plan.json` of `W1-100M` before each window. The index holds every row at each evaluated batch (DLI census, CLI membership).
 2. Two full searches per evaluated batch score exactly the live set and return the exact top 30 within ties (IVF/5: at least 29).
    This is a real full search, so the 2,000,000 budget is never used as one (Qdrant's A13.16). HNSW has no full search; stated as such.
 3. Named index plan at every grid point, and complete work accounting.
@@ -129,3 +129,49 @@ that the job owns instead of CPUs 0 to 7. The two runs start only if the gate pa
 [Results](CHECK_10M_RESULTS_2026-12-18.md). The last item of section 10 is done. Still open before a 100M job: the 100M design file (windows,
 grids, shared answers), local copies of the corpus rows that a window needs (proposed, because network reading varied about fivefold), the
 freeze of this protocol, and the author's approval of the jobs.
+
+## 13. Job design, 19 December 2026
+Job script `tools/pg_a13_scale.pbs`, design `scale100m.json`, one window per job.
+
+| Step | What happens | What stops the job |
+|---|---|---|
+| 1 | The previous window's output and its completion marker are checked | A changed file, another arm, or no marker |
+| 2 | The rows that this window reads are copied to local disk: its new rows, for CLI all live rows. Other rows are holes that read as zero vectors | The driver and the trainer reject zero vectors |
+| 3 | The previous state is restored | Another SHA-256, or ten queries that answer differently |
+| 4 | Batches, grid rule, evaluation | Any gate of section 7 |
+| 5 | The new state is saved and read back | Another SHA-256 |
+| 6 | Only then is the previous state of the same arm deleted and the completion marker written | – |
+
+- **State of the last window is not saved.** The state after batch 15 stays until the author decides.
+- **Server settings** beyond the trial: `max_worker_processes` 24 and `max_parallel_workers` 16. Index builds could use only 8 workers before.
+- **Network reading** no longer happens during a measured step, except copying at the start.
+
+| E1 window | Batches | Maintenance, model | Longest step | Largest merge |
+|---|---|---|---|---|
+| a | 0–5 | 2.7–3.8 h | 0.9–1.4 h | 22M rows |
+| b | 6–10 | 2.3–3.9 h | 0.5–1.0 h | 55M rows |
+| c | 11–15 | 2.0–3.0 h | 0.5–1.0 h | 77M rows |
+| d | 16–20 | 2.0–3.1 h | 0.5–1.1 h | 99M rows |
+
+**Walltime.** The exact-answer job and each arm's first window request 22 h, the approved maximum, because 10,000 buckets, the 100M evaluations and HNSW inserts are
+unmeasured. Later windows are sized from the first one, with a dated note. **Order:** exact answers, then window a of all arms in parallel, then b, c and d of each arm.
+
+**Storage.** States are estimated at up to about 370 GB (E1, DLI-best), 290 GB (HNSW), 250 GB (IVF/5) and 130 GB (CLI) after batch 15. An arm briefly holds
+two. Free quota on brno2 and plzen1 must be confirmed before the first job.
+
+### A limit found in the code
+A CLI search kept its candidates in an array of at most 1 GB, 67 million rows. The full search of gate 2 would have failed at batches 15 and 20
+(77.5M and 100M rows). The array may now be larger. Answers and work do not change. The arrays of a DLI merge hold one bucket each, and the list
+of retired pages allows 33.5M pages where about 17.6M are expected; both stay as they are.
+
+**This change needs one more cluster build and gate** before the first 100M job; nothing else in the index code changed since build 26616136.
+
+### Local checks of the job design, 19 December 2026
+- **The real job script, end to end** on 130,000 real rows: exact answers, then all four windows of all five arms (20 jobs). Every gate
+  passed, each state was saved, read back, restored and deleted only after its successor was verified.
+- **Cases that must fail, do:** a damaged saved state, another arm's state, a skipped window, and a plan with another live-set hash. No
+  completion marker was written and no saved state was deleted.
+- **The real `plan.json`** equals the driver's stream at all 21 batches. The first version of this check expected a field that the plan does not have and
+  would have stopped every job; found by running it on the real file.
+- 265 unit tests (14 skipped). The native and crash suites have not been repeated since the CLI change; they run before the cluster build.
+- `native/cli/tests/large_scan.py` (70 million rows; must fail on the previous build and pass on the new one) was still running at this commit.

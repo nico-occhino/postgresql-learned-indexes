@@ -72,12 +72,13 @@ ScoreVisible(ItemPointer tid, void *opaque)
         ereport(ERROR, (errcode(ERRCODE_INDEX_CORRUPTED), errmsg("CLI posting points to a null vector")));
     if (state->count == state->capacity)
     {
-        Size next = Min((Size) state->capacity * 2, MaxAllocSize / sizeof(*state->items));
+        /* A full search of more than 67 million rows needs over 1 GB. */
+        Size next = Min((Size) state->capacity * 2, (Size) INT_MAX);
 
         if (next <= state->capacity)
             ereport(ERROR, (errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED), errmsg("CLI candidate array exceeds the memory limit")));
         state->capacity = next;
-        state->items = repalloc_array(state->items, CliCandidate, state->capacity);
+        state->items = repalloc_huge(state->items, next * sizeof(*state->items));
     }
     distance = index_getprocinfo(scan->indexRelation, 1, 1);
     /* Preserve the indexed root TID for the executor's ordinary HOT lookup.

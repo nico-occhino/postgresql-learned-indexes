@@ -355,6 +355,13 @@ def backend_peak(db):
         return None
 
 
+def check_plan(cfg, plan):
+    """The stream must be the shared plan's: same live count and live-set hash at every batch of this window."""
+    for b in range(cfg["low"], cfg["high"]):
+        n, want = count(cfg["stream"], b), plan["batches"][b]
+        require(want["live_count"] == n and want["live_sha256"] == live_digest(n), f"batch {b} differs from the plan")
+
+
 def run(cfg, vectors, queries, connect, out, state=None, pilot_queries=None):
     """Batches cfg['low'] to cfg['high'] - 1. Returns the state that the next window must receive."""
     require(cfg["arm"] in ARMS and len(vectors) >= count(cfg["stream"], cfg["high"] - 1), "window")
@@ -418,6 +425,8 @@ def run(cfg, vectors, queries, connect, out, state=None, pilot_queries=None):
 def main(config, corpus, queries, socket, out, state_in, state_out):
     import psycopg
     cfg, out = json.loads(Path(config).read_text()), Path(out)
+    if "plan" in cfg:
+        check_plan(cfg, json.loads(Path(cfg["plan"]).read_text()))
     vectors = np.memmap(corpus, dtype="<f2", mode="r").reshape(-1, DIM)
     panel = np.fromfile(queries, "<f4").reshape(-1, DIM)[:cfg["queries"]]
     pilot = (np.fromfile(cfg["pilot"]["file"], "<f4").reshape(-1, DIM)[:cfg["pilot"]["queries"]] if "pilot" in cfg else None)

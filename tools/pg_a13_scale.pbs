@@ -1,0 +1,108 @@
+#!/bin/bash
+#PBS -N pg-a13-100m
+#PBS -l select=1:ncpus=16:mem=384gb:scratch_ssd=800gb:cl_adan=True
+#PBS -l walltime=22:00:00
+# JOB=gold computes the exact answers once. JOB=<arm> with WINDOW=a|b|c|d runs one window of one arm. Windows after a also need
+# PREV, the output directory name of the same arm's previous window. Never submit a 100M job without the author's approval.
+# A window restores the previous state, runs, saves and re-reads its own state, and only then deletes the previous one.
+set -eo pipefail
+cd "${IN:?}"
+test "$(realpath "$PBS_O_WORKDIR")" = "$(realpath "$IN")"
+sha256sum -c inputs.sha256
+if [[ ${PG9_CONTAINER:-0} != 1 ]]; then
+  exec singularity exec --cleanenv --bind "$IN:/inputs:ro" --bind "$LMI_ROOT:/research:ro" \
+    --bind "$SCRATCHDIR:/job" --bind "$OUT_ROOT:/outputs" --bind "$SAVE_ROOT:/states" \
+    --env "PG9_CONTAINER=1,IN=/inputs,PBS_O_WORKDIR=/inputs,SCRATCHDIR=/job,OUT_ROOT=/outputs,SAVE_ROOT=/states,JOB=$JOB,WINDOW=$WINDOW,PREV=$PREV,GOLD=$GOLD,PBS_JOBID=$PBS_JOBID" \
+    "$IN/ubuntu-26.04.sif" /bin/bash /inputs/pg_a13_scale.pbs
+fi
+work_dir=$(mktemp -d "$SCRATCHDIR/p13.XXXX")
+name="${JOB:?}${WINDOW:+-$WINDOW}"
+out_dir="$OUT_ROOT/pg-a13-$name-$PBS_JOBID"
+mkdir "$out_dir"
+lscpu | grep "Model name" > "$out_dir/cpu.txt"
+stamp() { printf '%s\t%s\n' "$(date -u +%FT%TZ)" "$1" >> "$out_dir/times.tsv"; }
+tar -xzf runtime.tar.gz -C "$work_dir"
+(cd "$work_dir" && sha256sum --quiet -c "$IN/binaries.sha256")
+mkdir "$work_dir/source"
+tar -xf source.tar -C "$work_dir/source"
+export LD_LIBRARY_PATH="$work_dir/runtime/lib"
+bin="$work_dir/runtime/bin"
+mkdir -m 700 "$work_dir/s"
+sampler=
+persist() {
+  result=$?
+  trap - EXIT
+  test -z "$sampler" || kill "$sampler" 2>/dev/null || true
+  if test -f "$work_dir/data/postmaster.pid"; then "$bin/pg_ctl" -D "$work_dir/data" -m fast -w -t 1800 stop || result=1; fi
+  cp "$work_dir/server.log" "$out_dir/server.log" 2>/dev/null || true
+  (cd "$out_dir" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+  exit "$result"
+}
+trap persist EXIT
+tar -xzf trainer.tar.gz -C "$work_dir"
+"$work_dir/python/bin/python3.12" -m venv "$work_dir/venv"
+"$work_dir/venv/bin/python" -m pip install --disable-pip-version-check --no-index --no-deps "$work_dir/wheels/"*.whl > "$out_dir/python-install.log" 2>&1
+py="$work_dir/venv/bin/python"
+export PATH="$bin:$PATH" PYTHONPATH="$work_dir/source"
+cd "$work_dir/source"
+path() { "$py" -c 'import json,sys; print(json.load(open(sys.argv[1]))["paths"][sys.argv[2]])' "$IN/design.json" "$1"; }
+corpus=$(path corpus)
+if [[ $JOB == gold ]]; then
+  "$py" -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["common"]))' "$IN/design.json" > "$out_dir/config.json"
+  stamp "copy start"
+  cp "$corpus" "$work_dir/corpus.f16"
+  for set in val test; do
+    stamp "$set start"
+    "$py" -B tools/pg_a13_gold.py "$work_dir/corpus.f16" "$(path "$set")" "$set" "$(path "gold_queries_$set")" "$out_dir/config.json" "$out_dir"
+  done
+  stamp "end"
+  cat "$out_dir/gold-val.sha256" "$out_dir/gold-test.sha256" > "$out_dir/gold.sha256"
+  echo '{"complete": true}' > "$out_dir/job_complete.json"
+  exit 0
+fi
+"$py" -B tools/pg_a13_window.py config "$IN/design.json" "$JOB" "${WINDOW:?}" "$OUT_ROOT/${GOLD:?}" "$IN/gold.sha256" > "$out_dir/config.json"
+first=$("$py" -c 'import json,sys; print(json.load(open(sys.argv[1]))["low"])' "$out_dir/config.json")
+last=$("$py" -c 'import json,sys; d=json.load(open(sys.argv[1])); print(int(list(d["windows"])[-1] == sys.argv[2]))' "$IN/design.json" "$WINDOW")
+previous=
+if [[ $first != 0 ]]; then  # the previous window must be complete, unchanged and of the same arm
+  before="$OUT_ROOT/${PREV:?}"
+  [[ $PREV == pg-a13-"$JOB"-[a-z]-* ]]
+  (cd "$before" && sha256sum --quiet -c SHA256SUMS)
+  grep -q true "$before/job_complete.json"  # written only after that window's state was saved and verified
+  previous="$SAVE_ROOT/$PREV.tar"
+  test -f "$previous"
+fi
+stamp "corpus start"
+"$py" -B tools/pg_a13_window.py corpus "$out_dir/config.json" "$corpus" "$work_dir/corpus.f16" > "$out_dir/corpus.json"
+stamp "corpus end"
+if [[ -n $previous ]]; then
+  { tee /dev/fd/3 < "$previous" | tar -xf - -C "$work_dir"; } 3>&1 | sha256sum > "$out_dir/restored.sha256"
+  cmp "$before/saved.sha256" "$out_dir/restored.sha256"
+  stamp "restored"
+else
+  "$bin/initdb" -U task43 -D "$work_dir/data" -L "$("$bin/pg_config" --sharedir)" --no-locale -E UTF8 --auth-local=trust --auth-host=reject > "$out_dir/initdb.log"
+fi
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+(while sleep 60; do printf '%s\t%s\n' "$(date -u +%FT%TZ)" "$(du -sb "$work_dir/data" 2>/dev/null | cut -f1)"; done > "$out_dir/disk.tsv") &
+sampler=$!
+"$bin/pg_ctl" -D "$work_dir/data" -l "$work_dir/server.log" -w -t 1800 start -o "-k $work_dir/s -c listen_addresses='' -c autovacuum=off \
+  -c shared_buffers=16GB -c max_wal_size=32GB -c checkpoint_timeout=30min -c max_worker_processes=24 -c max_parallel_workers=16"
+stamp "window start"
+"$py" -B tools/pg_a13.py "$out_dir/config.json" "$work_dir/corpus.f16" "$(path test)" "$work_dir/s" "$out_dir" "${before:+$before/state.json}" "$out_dir/state.json"
+stamp "window end"
+"$bin/pg_ctl" -D "$work_dir/data" -m fast -w -t 1800 stop
+stamp "server stopped"
+du -sb "$work_dir/data" > "$out_dir/data-bytes.txt"
+if [[ $last == 0 ]]; then
+  saved="$SAVE_ROOT/pg-a13-$name-$PBS_JOBID.tar"
+  tar -cf - -C "$work_dir" data | tee "$saved" | sha256sum > "$out_dir/saved.sha256"
+  stamp "saved"
+  sync "$saved"
+  sha256sum < "$saved" | cmp - "$out_dir/saved.sha256"
+  stamp "saved state verified"
+  if [[ -n $previous ]]; then  # superseded state of this arm only (author's approval of 18 December 2026, point 4)
+    rm "${previous:?}"
+    stamp "previous state deleted"
+  fi
+fi
+echo '{"complete": true}' > "$out_dir/job_complete.json"
