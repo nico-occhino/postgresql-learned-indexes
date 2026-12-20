@@ -3,6 +3,7 @@
 
 #include "access/generic_xlog.h"
 #include "storage/bufmgr.h"
+#include "storage/lmgr.h"
 #include "miscadmin.h"
 #include "port/pg_crc32c.h"
 #include "utils/rel.h"
@@ -152,6 +153,19 @@ RequireWAL(Relation index)
                         errmsg("CLI posting chains require a WAL-logged index")));
 }
 
+/* IvfflatNewBuffer leaves relation locking to its caller. Without it, two
+ * concurrent appends to different chains can be given the same block. */
+static Buffer
+NewPostingBuffer(Relation index)
+{
+    Buffer buffer;
+
+    LockRelationForExtension(index, ExclusiveLock);
+    buffer = IvfflatNewBuffer(index, MAIN_FORKNUM);
+    UnlockRelationForExtension(index, ExclusiveLock);
+    return buffer;
+}
+
 CliPostingChain
 CliCreatePostingChain(Relation index, uint64 bucket)
 {
@@ -164,7 +178,7 @@ CliCreatePostingChain(Relation index, uint64 bucket)
     RequireWAL(index);
     if (RelationGetNumberOfBlocks(index) == 0)
         elog(ERROR, "CLI posting chains require an initialized metapage");
-    buffer = IvfflatNewBuffer(index, MAIN_FORKNUM);
+    buffer = NewPostingBuffer(index);
     chain.bucket = bucket;
     chain.anchor = BufferGetBlockNumber(buffer);
     InitHeader(&header, index, chain, chain.anchor, CLI_POSTING_ANCHOR);
@@ -206,7 +220,7 @@ CliAppendPosting(Relation index, CliPostingChain chain, ItemPointer tid)
     }
     if (extend)
     {
-        head = IvfflatNewBuffer(index, MAIN_FORKNUM);
+        head = NewPostingBuffer(index);
         InitHeader(&data, index, chain, BufferGetBlockNumber(head), CLI_POSTING_DATA);
         data.next = directory.next;
         directory.next = data.self;
