@@ -38,7 +38,7 @@ the model-cache and export test on real rows, and one driver run of six batches 
 
 The gate job now runs both forms of this test.
 
-## Proposal, waiting for the author's approval
+## Proposal, approved by the author on 20 December 2026 and submitted
 1. A cluster build of the fixed commit, then the gate.
 2. If both pass, the four CLI windows again from the start, under the same protocol, design, exact answers and limits. Nothing of job 26633391 is used.
 3. The result page states that CLI ran on the fixed build and the other arms on `a656d86`.
