@@ -25,7 +25,8 @@ def configure(design, arm, window, gold_dir, gold_sums):
     windows = list(design["windows"].values())
     require(windows[0]["low"] == 0 and all(a["high"] == b["low"] for a, b in zip(windows, windows[1:])), "windows are not contiguous")
     cfg = design["common"] | design["arms"][arm] | design["windows"][window] | {"arm": arm}
-    require(cfg["high"] - 1 in cfg["eval"], "a window must end at an evaluated batch")
+    # "snapshot" marks a window that only splits a long one: it saves its state after a batch without an evaluation
+    require(cfg.pop("snapshot", False) != (cfg["high"] - 1 in cfg["eval"]), "a window must end at an evaluated batch or be marked as a snapshot")
     sums = dict(reversed(line.split()) for line in gold_sums.splitlines() if line)
     wanted = [f"gold-{s}-b{b:02}.json" for s in dict.fromkeys((cfg["set"], "val")) for b in cfg["eval"]]
     require(sorted(sums) == sorted(wanted), "the hashes of the exact answers do not match the design")

@@ -28,6 +28,19 @@ class Window(unittest.TestCase):
         self.assertEqual(seen, list(range(21)))
         self.assertEqual(pg_a13.count(cfg["stream"], 20), 100_000_000)
 
+    def test_split_of_the_last_window_changes_only_where_it_stops(self):
+        split = json.loads((Path(__file__).resolve().parents[1] / "docs/research/task43/a13/scale100m_cli_split.json").read_text())
+        self.assertEqual({k: v for k, v in split.items() if k != "windows"}, {k: v for k, v in DESIGN.items() if k != "windows"})
+        for name in "abc":
+            self.assertEqual(self.config("cli", name, split), self.config("cli", name))
+        whole, first, second = self.config("cli", "d"), self.config("cli", "d", split), self.config("cli", "e", split)
+        self.assertEqual((first["low"], first["high"], second["low"], second["high"]), (16, 19, 19, 21))
+        self.assertEqual(whole, first | {"high": 21})
+        self.assertEqual(whole, second | {"low": 16})
+        for bad in ({"low": 16, "high": 19}, {"low": 16, "high": 21, "snapshot": True}):
+            with self.assertRaises(ValueError):
+                self.config("cli", "d", DESIGN | {"windows": DESIGN["windows"] | {"d": bad}})
+
     def test_exact_answers_cover_the_queries_that_the_arms_use(self):
         self.assertEqual(DESIGN["paths"]["gold_queries_val"], DESIGN["common"]["pilot"]["queries"])
         self.assertEqual(DESIGN["paths"]["gold_queries_test"], DESIGN["common"]["queries"])
