@@ -1,0 +1,1596 @@
+{
+ "seed": 20261204,
+ "resamples": 10000,
+ "estimand_batches": [
+  5,
+  10,
+  15,
+  20
+ ],
+ "gates": {
+  "DLI-best": {
+   "pass": true,
+   "completeness": [],
+   "known_answer": [
+    [
+     0,
+     2000000,
+     0.9984
+    ],
+    [
+     5,
+     2000000,
+     0.9974333333333333
+    ],
+    [
+     10,
+     2000000,
+     0.9938666666666667
+    ],
+    [
+     15,
+     2000000,
+     0.9920333333333333
+    ],
+    [
+     20,
+     2000000,
+     0.9901666666666666
+    ]
+   ],
+   "native_control": [],
+   "monotone": [],
+   "timed_equals_work": [],
+   "widening_restarts": [],
+   "counts": {
+    "completeness": 0,
+    "known_answer": 5,
+    "native_control": 0,
+    "monotone": 0,
+    "timed_equals_work": 0,
+    "widening_restarts": 0,
+    "part_ledger_or_resume": 0
+   },
+   "parts": [
+    {
+     "path": "$ROOT/runs/a13-window-DLI-best-c32m-w0-5-26516210.pbs-m1.metacentrum.cz/run",
+     "batches": "0:5",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": null,
+     "maintenance_seconds": {
+      "0": 2247.324461369,
+      "1": 3624.631393059,
+      "2": 2041.53485494,
+      "3": 2469.626626022,
+      "4": 869.544587695
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-DLI-best-c32m-w5-11-26532151.pbs-m1.metacentrum.cz/run",
+     "batches": "5:11",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "5": 3132.778220303,
+      "6": 1024.217332243,
+      "7": 3954.840558075,
+      "8": 1107.325790946,
+      "9": 4999.54774288,
+      "10": 1031.564731693
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-DLI-best-c32m-w11-16-26547431.pbs-m1.metacentrum.cz/run",
+     "batches": "11:16",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "11": 5687.560508842,
+      "12": 1072.13425334,
+      "13": 1307.0693351,
+      "14": 6348.961481756,
+      "15": 1238.412034709
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-DLI-best-c32m-w16-21-26547432.pbs-m1.metacentrum.cz/run",
+     "batches": "16:21",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "16": 7941.456998765,
+      "17": 1115.964901587,
+      "18": 1371.301914877,
+      "19": 8263.655100129,
+      "20": 1236.025268887
+     }
+    }
+   ],
+   "a13_16": {
+    "full search scored every live point": true,
+    "known answer at full search": true,
+    "topology equals the window's": true,
+    "window rows at budget 2,000,000 reproduced": true,
+    "native equals control at batch 20": true,
+    "1M parity run is exhaustive with recall 1": true,
+    "acceptance record: only the known answer fails": true,
+    "attribution passes at every evaluated batch (Qdrant record)": true
+   },
+   "mean_maintenance_seconds_1_20": 2991.9076817924006
+  },
+  "E1": {
+   "pass": true,
+   "completeness": [],
+   "known_answer": [
+    [
+     5,
+     2000000,
+     0.9958666666666667
+    ],
+    [
+     10,
+     2000000,
+     0.9955333333333334
+    ],
+    [
+     15,
+     2000000,
+     0.9931333333333333
+    ],
+    [
+     20,
+     2000000,
+     0.992
+    ]
+   ],
+   "native_control": [],
+   "monotone": [],
+   "timed_equals_work": [],
+   "widening_restarts": [],
+   "counts": {
+    "completeness": 0,
+    "known_answer": 4,
+    "native_control": 0,
+    "monotone": 0,
+    "timed_equals_work": 0,
+    "widening_restarts": 0,
+    "part_ledger_or_resume": 0
+   },
+   "parts": [
+    {
+     "path": "$ROOT/runs/a13-window-E1-c32m-w0-5-26516205.pbs-m1.metacentrum.cz/run",
+     "batches": "0:5",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": null,
+     "maintenance_seconds": {
+      "0": 2732.021838779,
+      "1": 3154.949933606,
+      "2": 1216.172269521,
+      "3": 2754.280084356,
+      "4": 1088.880833229
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-E1-c32m-w5-11-26516206.pbs-m1.metacentrum.cz/run",
+     "batches": "5:11",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "5": 1220.809056433,
+      "6": 3401.304402203,
+      "7": 1101.691285169,
+      "8": 4468.115239396,
+      "9": 968.781045096,
+      "10": 5477.966452886
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-E1-c32m-w11-16-26516207.pbs-m1.metacentrum.cz/run",
+     "batches": "11:16",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "11": 1016.213117004,
+      "12": 1214.132823491,
+      "13": 5963.738162641,
+      "14": 1188.611828242,
+      "15": 7189.264352692
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-E1-c32m-w16-21-26516208.pbs-m1.metacentrum.cz/run",
+     "batches": "16:21",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "16": 1092.825914881,
+      "17": 1326.092879161,
+      "18": 7680.825447399,
+      "19": 1200.558348344,
+      "20": 8874.619376224
+     }
+    }
+   ],
+   "a13_16": {
+    "full search scored every live point": true,
+    "known answer at full search": true,
+    "topology equals the window's": true,
+    "window rows at budget 2,000,000 reproduced": true,
+    "1M parity run is exhaustive with recall 1": true,
+    "acceptance record: only the known answer fails": true,
+    "attribution passes at every evaluated batch (Qdrant record)": true
+   },
+   "mean_maintenance_seconds_1_20": 3079.9916425987003
+  },
+  "HNSW": {
+   "pass": true,
+   "completeness": [],
+   "known_answer": [],
+   "native_control": [],
+   "monotone": [],
+   "timed_equals_work": [],
+   "widening_restarts": [],
+   "counts": {
+    "completeness": 0,
+    "known_answer": 0,
+    "native_control": 0,
+    "monotone": 0,
+    "timed_equals_work": 0,
+    "widening_restarts": 0,
+    "part_ledger_or_resume": 0
+   },
+   "parts": [
+    {
+     "path": "$ROOT/runs/a13-window-HNSW-w0-5-26437653.pbs-m1.metacentrum.cz/run",
+     "batches": "0:5",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": null,
+     "maintenance_seconds": {
+      "0": 849.5483052100001,
+      "1": 365.248237062,
+      "2": 368.320287252,
+      "3": 403.550667235,
+      "4": 382.871005776
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-HNSW-w5-13-26446472.pbs-m1.metacentrum.cz/run",
+     "batches": "5:13",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "5": 418.62206097800004,
+      "6": 413.205242229,
+      "7": 403.04102982300003,
+      "8": 369.280682218,
+      "9": 359.947314635,
+      "10": 365.788607962,
+      "11": 475.155972319,
+      "12": 483.825904163
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-HNSW-w13-21-26483140.pbs-m1.metacentrum.cz/run",
+     "batches": "13:21",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "13": 435.81911412299996,
+      "14": 392.460980681,
+      "15": 413.454620606,
+      "16": 419.352447721,
+      "17": 435.185348953,
+      "18": 392.536532455,
+      "19": 398.120397006,
+      "20": 389.54053024
+     }
+    }
+   ],
+   "mean_maintenance_seconds_1_20": 404.26634917185004
+  },
+  "IVF5": {
+   "pass": true,
+   "completeness": [],
+   "known_answer": [],
+   "native_control": [],
+   "monotone": [],
+   "timed_equals_work": [],
+   "widening_restarts": [],
+   "counts": {
+    "completeness": 0,
+    "known_answer": 0,
+    "native_control": 0,
+    "monotone": 0,
+    "timed_equals_work": 0,
+    "widening_restarts": 0,
+    "part_ledger_or_resume": 0
+   },
+   "parts": [
+    {
+     "path": "$ROOT/runs/a13-window-IVF5-w0-5-26547433.pbs-m1.metacentrum.cz/run",
+     "batches": "0:5",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": null,
+     "maintenance_seconds": {
+      "0": 15482.853012923,
+      "1": 231.140625053,
+      "2": 213.400040275,
+      "3": 244.424409577,
+      "4": 241.867382697
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-IVF5-w5-10-26552587.pbs-m1.metacentrum.cz/run",
+     "batches": "5:10",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "5": 37155.656890924,
+      "6": 246.739459645,
+      "7": 243.045132647,
+      "8": 247.04227524,
+      "9": 247.15226135
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-IVF5-w10-15-26547435.pbs-m1.metacentrum.cz/run",
+     "batches": "10:15",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "10": 35546.490843102,
+      "11": 247.012953406,
+      "12": 247.772835492,
+      "13": 244.146348307,
+      "14": 244.863647459
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-IVF5-w15-20-26630172.pbs-m1.metacentrum.cz/run",
+     "batches": "15:20",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "15": 39577.513743362004,
+      "16": 259.161768866,
+      "17": 257.710197713,
+      "18": 259.44671983,
+      "19": 264.203880576
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-IVF5-w20-21-26630173.pbs-m1.metacentrum.cz/run",
+     "batches": "20:21",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "20": 34454.862566381
+     }
+    }
+   ],
+   "mean_maintenance_seconds_1_20": 7533.682699095099
+  },
+  "CLI": {
+   "pass": true,
+   "completeness": [],
+   "known_answer": [],
+   "native_control": [],
+   "monotone": [],
+   "timed_equals_work": [],
+   "widening_restarts": [],
+   "counts": {
+    "completeness": 0,
+    "known_answer": 0,
+    "native_control": 0,
+    "monotone": 0,
+    "timed_equals_work": 0,
+    "widening_restarts": 0,
+    "part_ledger_or_resume": 0
+   },
+   "parts": [
+    {
+     "path": "$ROOT/runs/a13-window-CLI-w0-5-26461714.pbs-m1.metacentrum.cz/run",
+     "batches": "0:5",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": null,
+     "maintenance_seconds": {
+      "0": 5383.958890052,
+      "1": 2499.21822162,
+      "2": 2418.470056384,
+      "3": 2651.363284538,
+      "4": 3101.967657013
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-CLI-w5-10-26483141.pbs-m1.metacentrum.cz/run",
+     "batches": "5:10",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "5": 2107.17694284,
+      "6": 2515.984407673,
+      "7": 2472.912272259,
+      "8": 2478.257259256,
+      "9": 2460.772725621
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-CLI-w10-16-26497238.pbs-m1.metacentrum.cz/run",
+     "batches": "10:16",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "10": 2702.881234449,
+      "11": 2834.3830318389996,
+      "12": 2976.19323582,
+      "13": 2989.078986392,
+      "14": 3000.4836650059997,
+      "15": 3046.916834492
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-CLI-w16-21-26509081.pbs-m1.metacentrum.cz/run",
+     "batches": "16:21",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "16": 2549.335985266,
+      "17": 2555.003670042,
+      "18": 2544.099790368,
+      "19": 2638.576176515,
+      "20": 2604.167110739
+     }
+    }
+   ],
+   "mean_maintenance_seconds_1_20": 2657.3621274066
+  },
+  "C-CLI": {
+   "pass": true,
+   "completeness": [],
+   "known_answer": [],
+   "native_control": [],
+   "monotone": [],
+   "timed_equals_work": [],
+   "widening_restarts": [],
+   "counts": {
+    "completeness": 0,
+    "known_answer": 0,
+    "native_control": 0,
+    "monotone": 0,
+    "timed_equals_work": 0,
+    "widening_restarts": 0,
+    "part_ledger_or_resume": 0
+   },
+   "parts": [
+    {
+     "path": "$ROOT/runs/a13-window-C-CLI-w0-5-26446623.pbs-m1.metacentrum.cz/run",
+     "batches": "0:5",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": null,
+     "maintenance_seconds": {
+      "0": 5661.309483118,
+      "1": 3566.031767123,
+      "2": 3719.9470859059998,
+      "3": 3747.764401077,
+      "4": 3854.217934221
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-C-CLI-w5-11-26483137.pbs-m1.metacentrum.cz/run",
+     "batches": "5:11",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "5": 3127.518929027,
+      "6": 3613.79265923,
+      "7": 3250.487702725,
+      "8": 2470.996584042,
+      "9": 2280.404369406,
+      "10": 2681.265995571
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-C-CLI-w11-16-26491154.pbs-m1.metacentrum.cz/run",
+     "batches": "11:16",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "11": 2251.988582557,
+      "12": 2299.2226193349998,
+      "13": 2246.5848250010004,
+      "14": 2361.072970098,
+      "15": 2417.235021909
+     }
+    },
+    {
+     "path": "$ROOT/runs/a13-window-C-CLI-w16-21-26509082.pbs-m1.metacentrum.cz/run",
+     "batches": "16:21",
+     "cpu": "AMD EPYC 7543 32-Core Processor",
+     "ledger": [],
+     "resume": "run.log",
+     "maintenance_seconds": {
+      "16": 3686.642243216,
+      "17": 3629.187208727,
+      "18": 3565.607722774,
+      "19": 3654.4170966789998,
+      "20": 3813.8880086649997
+     }
+    }
+   ],
+   "mean_maintenance_seconds_1_20": 3111.9136863644503
+  }
+ },
+ "sources": {
+  "DLI-best": {
+   "0": "$ROOT/runs/a13-window-DLI-best-c32m-w0-5-26516210.pbs-m1.metacentrum.cz/run",
+   "5": "$ROOT/runs/a13-window-DLI-best-c32m-w5-11-26532151.pbs-m1.metacentrum.cz/run",
+   "10": "$ROOT/runs/a13-window-DLI-best-c32m-w5-11-26532151.pbs-m1.metacentrum.cz/run",
+   "15": "$ROOT/runs/a13-window-DLI-best-c32m-w11-16-26547431.pbs-m1.metacentrum.cz/run",
+   "20": "$ROOT/runs/a13-window-DLI-best-c32m-w16-21-26547432.pbs-m1.metacentrum.cz/run"
+  },
+  "E1": {
+   "0": "$ROOT/runs/a13-window-E1-c32m-w0-5-26516205.pbs-m1.metacentrum.cz/run",
+   "5": "$ROOT/runs/a13-window-E1-c32m-w5-11-26516206.pbs-m1.metacentrum.cz/run",
+   "10": "$ROOT/runs/a13-window-E1-c32m-w5-11-26516206.pbs-m1.metacentrum.cz/run",
+   "15": "$ROOT/runs/a13-window-E1-c32m-w11-16-26516207.pbs-m1.metacentrum.cz/run",
+   "20": "$ROOT/runs/a13-window-E1-c32m-w16-21-26516208.pbs-m1.metacentrum.cz/run"
+  },
+  "HNSW": {
+   "0": "$ROOT/runs/a13-window-HNSW-w0-5-26437653.pbs-m1.metacentrum.cz/run",
+   "5": "$ROOT/runs/a13-window-HNSW-w5-13-26446472.pbs-m1.metacentrum.cz/run",
+   "10": "$ROOT/runs/a13-window-HNSW-w5-13-26446472.pbs-m1.metacentrum.cz/run",
+   "15": "$ROOT/runs/a13-window-HNSW-w13-21-26483140.pbs-m1.metacentrum.cz/run",
+   "20": "$ROOT/runs/a13-window-HNSW-w13-21-26483140.pbs-m1.metacentrum.cz/run"
+  },
+  "IVF5": {
+   "0": "$ROOT/runs/a13-window-IVF5-w0-5-26547433.pbs-m1.metacentrum.cz/run",
+   "5": "$ROOT/runs/a13-window-IVF5-w5-10-26552587.pbs-m1.metacentrum.cz/run",
+   "10": "$ROOT/runs/a13-window-IVF5-w10-15-26547435.pbs-m1.metacentrum.cz/run",
+   "15": "$ROOT/runs/a13-window-IVF5-w15-20-26630172.pbs-m1.metacentrum.cz/run",
+   "20": "$ROOT/runs/a13-window-IVF5-w20-21-26630173.pbs-m1.metacentrum.cz/run"
+  },
+  "CLI": {
+   "0": "$ROOT/runs/a13-window-CLI-w0-5-26461714.pbs-m1.metacentrum.cz/run",
+   "5": "$ROOT/runs/a13-window-CLI-w5-10-26483141.pbs-m1.metacentrum.cz/run",
+   "10": "$ROOT/runs/a13-window-CLI-w10-16-26497238.pbs-m1.metacentrum.cz/run",
+   "15": "$ROOT/runs/a13-window-CLI-w10-16-26497238.pbs-m1.metacentrum.cz/run",
+   "20": "$ROOT/runs/a13-window-CLI-w16-21-26509081.pbs-m1.metacentrum.cz/run"
+  },
+  "C-CLI": {
+   "0": "$ROOT/runs/a13-window-C-CLI-w0-5-26446623.pbs-m1.metacentrum.cz/run",
+   "5": "$ROOT/runs/a13-window-C-CLI-w5-11-26483137.pbs-m1.metacentrum.cz/run",
+   "10": "$ROOT/runs/a13-window-C-CLI-w5-11-26483137.pbs-m1.metacentrum.cz/run",
+   "15": "$ROOT/runs/a13-window-C-CLI-w11-16-26491154.pbs-m1.metacentrum.cz/run",
+   "20": "$ROOT/runs/a13-window-C-CLI-w16-21-26509082.pbs-m1.metacentrum.cz/run"
+  }
+ },
+ "per_arm": {
+  "DLI-best": {
+   "0": {
+    "W": 104368.36837704918,
+    "upper": false,
+    "L_ns": 38353716.0,
+    "grid_point": 113000,
+    "n": 1000
+   },
+   "5": {
+    "W": 85901.73230434782,
+    "upper": false,
+    "L_ns": 39045979.5,
+    "grid_point": 80000,
+    "n": 1000
+   },
+   "10": {
+    "W": 155065.69594339622,
+    "upper": false,
+    "L_ns": 107157819.0,
+    "grid_point": 160000,
+    "n": 1000
+   },
+   "15": {
+    "W": 172850.92611521253,
+    "upper": false,
+    "L_ns": 86639250.5,
+    "grid_point": 160000,
+    "n": 1000
+   },
+   "20": {
+    "W": 212814.14138005392,
+    "upper": false,
+    "L_ns": 132879679.0,
+    "grid_point": 226000,
+    "n": 1000
+   }
+  },
+  "E1": {
+   "0": {
+    "W": 92733.91223049219,
+    "upper": false,
+    "L_ns": 35283445.0,
+    "grid_point": 113000,
+    "n": 1000
+   },
+   "5": {
+    "W": 129143.21086131387,
+    "upper": false,
+    "L_ns": 87714879.0,
+    "grid_point": 160000,
+    "n": 1000
+   },
+   "10": {
+    "W": 109952.17502212389,
+    "upper": false,
+    "L_ns": 70748908.0,
+    "grid_point": 113000,
+    "n": 1000
+   },
+   "15": {
+    "W": 153255.1416013825,
+    "upper": false,
+    "L_ns": 98280754.0,
+    "grid_point": 160000,
+    "n": 1000
+   },
+   "20": {
+    "W": 187450.84487755102,
+    "upper": false,
+    "L_ns": 150236816.5,
+    "grid_point": 226000,
+    "n": 1000
+   }
+  },
+  "HNSW": {
+   "0": {
+    "W": 4870.957,
+    "upper": true,
+    "L_ns": 3356724.5,
+    "grid_point": 30,
+    "n": 1000
+   },
+   "5": {
+    "W": 16404.153,
+    "upper": true,
+    "L_ns": 10473760.0,
+    "grid_point": 30,
+    "n": 1000
+   },
+   "10": {
+    "W": 28567.257,
+    "upper": true,
+    "L_ns": 24277895.0,
+    "grid_point": 30,
+    "n": 1000
+   },
+   "15": {
+    "W": 38974.007,
+    "upper": true,
+    "L_ns": 42906878.0,
+    "grid_point": 30,
+    "n": 1000
+   },
+   "20": {
+    "W": 49960.95,
+    "upper": true,
+    "L_ns": 54864812.5,
+    "grid_point": 30,
+    "n": 1000
+   }
+  },
+  "IVF5": {
+   "0": {
+    "W": 16117.637028742516,
+    "upper": false,
+    "L_ns": 17750771.0,
+    "grid_point": 16,
+    "n": 1000
+   },
+   "5": {
+    "W": 36950.55627881206,
+    "upper": false,
+    "L_ns": 46206769.0,
+    "grid_point": 8,
+    "n": 1000
+   },
+   "10": {
+    "W": 58923.35613995272,
+    "upper": false,
+    "L_ns": 82927608.0,
+    "grid_point": 8,
+    "n": 1000
+   },
+   "15": {
+    "W": 79613.88991414141,
+    "upper": false,
+    "L_ns": 115550083.5,
+    "grid_point": 8,
+    "n": 1000
+   },
+   "20": {
+    "W": 97264.05083744101,
+    "upper": false,
+    "L_ns": 157390156.0,
+    "grid_point": 8,
+    "n": 1000
+   }
+  },
+  "CLI": {
+   "0": {
+    "W": 6098.552,
+    "upper": true,
+    "L_ns": 214906072.0,
+    "grid_point": 1000,
+    "n": 1000
+   },
+   "5": {
+    "W": 5656.754,
+    "upper": true,
+    "L_ns": 393380072.0,
+    "grid_point": 1000,
+    "n": 1000
+   },
+   "10": {
+    "W": 5656.754,
+    "upper": true,
+    "L_ns": 1001700844.0,
+    "grid_point": 1000,
+    "n": 1000
+   },
+   "15": {
+    "W": 5656.754,
+    "upper": true,
+    "L_ns": 1437361898.5,
+    "grid_point": 1000,
+    "n": 1000
+   },
+   "20": {
+    "W": 5656.754,
+    "upper": true,
+    "L_ns": 1298807347.0,
+    "grid_point": 1000,
+    "n": 1000
+   }
+  },
+  "C-CLI": {
+   "0": {
+    "W": 6076.88,
+    "upper": true,
+    "L_ns": 208575419.0,
+    "grid_point": 1000,
+    "n": 1000
+   },
+   "5": {
+    "W": 5613.912,
+    "upper": true,
+    "L_ns": 393408826.5,
+    "grid_point": 1000,
+    "n": 1000
+   },
+   "10": {
+    "W": 5613.912,
+    "upper": true,
+    "L_ns": 756879310.5,
+    "grid_point": 1000,
+    "n": 1000
+   },
+   "15": {
+    "W": 5613.912,
+    "upper": true,
+    "L_ns": 1055808334.0,
+    "grid_point": 1000,
+    "n": 1000
+   },
+   "20": {
+    "W": 5613.912,
+    "upper": true,
+    "L_ns": 1219655295.5,
+    "grid_point": 1000,
+    "n": 1000
+   }
+  }
+ },
+ "comparisons": [
+  {
+   "family": "A-100M",
+   "family_size": 1,
+   "X": "DLI-best",
+   "Y": "E1",
+   "metric": "work",
+   "R": 1.0807709771189884,
+   "ci95": [
+    1.0366864532615467,
+    1.1311469113273607
+   ],
+   "ci_bonferroni": [
+    1.0366864532615467,
+    1.1311469113273607
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [],
+   "upper_bound_y": [],
+   "per_batch": {
+    "5": {
+     "X": 85901.73230434782,
+     "Y": 129143.21086131387
+    },
+    "10": {
+     "X": 155065.69594339622,
+     "Y": 109952.17502212389
+    },
+    "15": {
+     "X": 172850.92611521253,
+     "Y": 153255.1416013825
+    },
+    "20": {
+     "X": 212814.14138005392,
+     "Y": 187450.84487755102
+    }
+   },
+   "decision": "not supported",
+   "decision_before_bound_rule": "not supported"
+  },
+  {
+   "family": "B-100M",
+   "family_size": 4,
+   "X": "DLI-best",
+   "Y": "HNSW",
+   "metric": "work",
+   "R": 4.679631818724575,
+   "ci95": [
+    4.42675215330554,
+    4.946961463796621
+   ],
+   "ci_bonferroni": [
+    4.3736061234398464,
+    5.024034292357537
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [],
+   "upper_bound_y": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "per_batch": {
+    "5": {
+     "X": 85901.73230434782,
+     "Y": 16404.153
+    },
+    "10": {
+     "X": 155065.69594339622,
+     "Y": 28567.257
+    },
+    "15": {
+     "X": 172850.92611521253,
+     "Y": 38974.007
+    },
+    "20": {
+     "X": 212814.14138005392,
+     "Y": 49960.95
+    }
+   },
+   "decision": "worse",
+   "decision_before_bound_rule": "worse"
+  },
+  {
+   "family": "B-100M",
+   "family_size": 4,
+   "X": "DLI-best",
+   "Y": "HNSW",
+   "metric": "latency",
+   "R": 2.7596852963540677,
+   "ci95": [
+    2.699894762682462,
+    2.81278628178923
+   ],
+   "ci_bonferroni": [
+    2.68444921155277,
+    2.8307140288193064
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [],
+   "upper_bound_y": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "per_batch": {
+    "5": {
+     "X": 39045979.5,
+     "Y": 10473760.0
+    },
+    "10": {
+     "X": 107157819.0,
+     "Y": 24277895.0
+    },
+    "15": {
+     "X": 86639250.5,
+     "Y": 42906878.0
+    },
+    "20": {
+     "X": 132879679.0,
+     "Y": 54864812.5
+    }
+   },
+   "decision": "worse",
+   "decision_before_bound_rule": "worse"
+  },
+  {
+   "family": "B-100M",
+   "family_size": 4,
+   "X": "DLI-best",
+   "Y": "IVF5",
+   "metric": "work",
+   "R": 2.29744541956108,
+   "ci95": [
+    2.2162078857369374,
+    2.3816329119219932
+   ],
+   "ci_bonferroni": [
+    2.1954595458951762,
+    2.4058549131517624
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [],
+   "upper_bound_y": [],
+   "per_batch": {
+    "5": {
+     "X": 85901.73230434782,
+     "Y": 36950.55627881206
+    },
+    "10": {
+     "X": 155065.69594339622,
+     "Y": 58923.35613995272
+    },
+    "15": {
+     "X": 172850.92611521253,
+     "Y": 79613.88991414141
+    },
+    "20": {
+     "X": 212814.14138005392,
+     "Y": 97264.05083744101
+    }
+   },
+   "decision": "worse",
+   "decision_before_bound_rule": "worse"
+  },
+  {
+   "family": "B-100M",
+   "family_size": 4,
+   "X": "DLI-best",
+   "Y": "IVF5",
+   "metric": "latency",
+   "R": 0.9095891981034818,
+   "ci95": [
+    0.8921698007075766,
+    0.9238487243208185
+   ],
+   "ci_bonferroni": [
+    0.8878336361305305,
+    0.9301586007678874
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [],
+   "upper_bound_y": [],
+   "per_batch": {
+    "5": {
+     "X": 39045979.5,
+     "Y": 46206769.0
+    },
+    "10": {
+     "X": 107157819.0,
+     "Y": 82927608.0
+    },
+    "15": {
+     "X": 86639250.5,
+     "Y": 115550083.5
+    },
+    "20": {
+     "X": 132879679.0,
+     "Y": 157390156.0
+    }
+   },
+   "decision": "better",
+   "decision_before_bound_rule": "better"
+  },
+  {
+   "family": "CLI-100M",
+   "family_size": 4,
+   "X": "CLI",
+   "Y": "E1",
+   "metric": "work",
+   "R": 0.0390254612675499,
+   "ci95": [
+    0.03673626382952358,
+    0.04161991885867334
+   ],
+   "ci_bonferroni": [
+    0.036057380485059284,
+    0.04223511464427875
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "upper_bound_y": [],
+   "per_batch": {
+    "5": {
+     "X": 5656.754,
+     "Y": 129143.21086131387
+    },
+    "10": {
+     "X": 5656.754,
+     "Y": 109952.17502212389
+    },
+    "15": {
+     "X": 5656.754,
+     "Y": 153255.1416013825
+    },
+    "20": {
+     "X": 5656.754,
+     "Y": 187450.84487755102
+    }
+   },
+   "decision": "better",
+   "decision_before_bound_rule": "better"
+  },
+  {
+   "family": "CLI-100M",
+   "family_size": 4,
+   "X": "CLI",
+   "Y": "DLI-best",
+   "metric": "work",
+   "R": 0.03610890937465779,
+   "ci95": [
+    0.03402633130401091,
+    0.038292532047922954
+   ],
+   "ci_bonferroni": [
+    0.0334392192457386,
+    0.038827177378260275
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "upper_bound_y": [],
+   "per_batch": {
+    "5": {
+     "X": 5656.754,
+     "Y": 85901.73230434782
+    },
+    "10": {
+     "X": 5656.754,
+     "Y": 155065.69594339622
+    },
+    "15": {
+     "X": 5656.754,
+     "Y": 172850.92611521253
+    },
+    "20": {
+     "X": 5656.754,
+     "Y": 212814.14138005392
+    }
+   },
+   "decision": "better",
+   "decision_before_bound_rule": "better"
+  },
+  {
+   "family": "CLI-100M",
+   "family_size": 4,
+   "X": "CLI",
+   "Y": "IVF5",
+   "metric": "work",
+   "R": 0.08295824844815368,
+   "ci95": [
+    0.07962899697317823,
+    0.08654263959582205
+   ],
+   "ci_bonferroni": [
+    0.07865703073247204,
+    0.08752703780040175
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "upper_bound_y": [],
+   "per_batch": {
+    "5": {
+     "X": 5656.754,
+     "Y": 36950.55627881206
+    },
+    "10": {
+     "X": 5656.754,
+     "Y": 58923.35613995272
+    },
+    "15": {
+     "X": 5656.754,
+     "Y": 79613.88991414141
+    },
+    "20": {
+     "X": 5656.754,
+     "Y": 97264.05083744101
+    }
+   },
+   "decision": "better",
+   "decision_before_bound_rule": "better"
+  },
+  {
+   "family": "CLI-100M",
+   "family_size": 4,
+   "X": "CLI",
+   "Y": "HNSW",
+   "metric": "work",
+   "R": 0.16897640124909072,
+   "ci95": [
+    0.16700104790226966,
+    0.1709245524836506
+   ],
+   "ci_bonferroni": [
+    0.16648117416651667,
+    0.17141757104488692
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "upper_bound_y": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "per_batch": {
+    "5": {
+     "X": 5656.754,
+     "Y": 16404.153
+    },
+    "10": {
+     "X": 5656.754,
+     "Y": 28567.257
+    },
+    "15": {
+     "X": 5656.754,
+     "Y": 38974.007
+    },
+    "20": {
+     "X": 5656.754,
+     "Y": 49960.95
+    }
+   },
+   "decision": "not decidable (upper bound)",
+   "decision_before_bound_rule": "better"
+  },
+  {
+   "family": "exploratory",
+   "family_size": 1,
+   "X": "C-CLI",
+   "Y": "CLI",
+   "metric": "work",
+   "R": 0.9924263986024494,
+   "ci95": [
+    0.987430717190488,
+    0.997361087574944
+   ],
+   "ci_bonferroni": [
+    0.987430717190488,
+    0.997361087574944
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "upper_bound_y": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "per_batch": {
+    "5": {
+     "X": 5613.912,
+     "Y": 5656.754
+    },
+    "10": {
+     "X": 5613.912,
+     "Y": 5656.754
+    },
+    "15": {
+     "X": 5613.912,
+     "Y": 5656.754
+    },
+    "20": {
+     "X": 5613.912,
+     "Y": 5656.754
+    }
+   },
+   "decision": "exploratory (no decision)"
+  },
+  {
+   "family": "exploratory",
+   "family_size": 1,
+   "X": "C-CLI",
+   "Y": "CLI",
+   "metric": "latency",
+   "R": 0.829228836933021,
+   "ci95": [
+    0.8278084733518901,
+    0.8311275012002242
+   ],
+   "ci_bonferroni": [
+    0.8278084733518901,
+    0.8311275012002242
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "upper_bound_y": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "per_batch": {
+    "5": {
+     "X": 393408826.5,
+     "Y": 393380072.0
+    },
+    "10": {
+     "X": 756879310.5,
+     "Y": 1001700844.0
+    },
+    "15": {
+     "X": 1055808334.0,
+     "Y": 1437361898.5
+    },
+    "20": {
+     "X": 1219655295.5,
+     "Y": 1298807347.0
+    }
+   },
+   "decision": "exploratory (no decision)"
+  },
+  {
+   "family": "exploratory",
+   "family_size": 1,
+   "X": "CLI",
+   "Y": "E1",
+   "metric": "latency",
+   "R": 10.150956758504595,
+   "ci95": [
+    10.086333542675868,
+    10.209833233913253
+   ],
+   "ci_bonferroni": [
+    10.086333542675868,
+    10.209833233913253
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "upper_bound_y": [],
+   "per_batch": {
+    "5": {
+     "X": 393380072.0,
+     "Y": 87714879.0
+    },
+    "10": {
+     "X": 1001700844.0,
+     "Y": 70748908.0
+    },
+    "15": {
+     "X": 1437361898.5,
+     "Y": 98280754.0
+    },
+    "20": {
+     "X": 1298807347.0,
+     "Y": 150236816.5
+    }
+   },
+   "decision": "exploratory (no decision)"
+  },
+  {
+   "family": "exploratory",
+   "family_size": 1,
+   "X": "CLI",
+   "Y": "DLI-best",
+   "metric": "latency",
+   "R": 11.296126396333783,
+   "ci95": [
+    11.144581413347943,
+    11.487062863621254
+   ],
+   "ci_bonferroni": [
+    11.144581413347943,
+    11.487062863621254
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "upper_bound_y": [],
+   "per_batch": {
+    "5": {
+     "X": 393380072.0,
+     "Y": 39045979.5
+    },
+    "10": {
+     "X": 1001700844.0,
+     "Y": 107157819.0
+    },
+    "15": {
+     "X": 1437361898.5,
+     "Y": 86639250.5
+    },
+    "20": {
+     "X": 1298807347.0,
+     "Y": 132879679.0
+    }
+   },
+   "decision": "exploratory (no decision)"
+  },
+  {
+   "family": "exploratory",
+   "family_size": 1,
+   "X": "CLI",
+   "Y": "IVF5",
+   "metric": "latency",
+   "R": 10.27483455051682,
+   "ci95": [
+    10.17948659589121,
+    10.348234755374625
+   ],
+   "ci_bonferroni": [
+    10.17948659589121,
+    10.348234755374625
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "upper_bound_y": [],
+   "per_batch": {
+    "5": {
+     "X": 393380072.0,
+     "Y": 46206769.0
+    },
+    "10": {
+     "X": 1001700844.0,
+     "Y": 82927608.0
+    },
+    "15": {
+     "X": 1437361898.5,
+     "Y": 115550083.5
+    },
+    "20": {
+     "X": 1298807347.0,
+     "Y": 157390156.0
+    }
+   },
+   "decision": "exploratory (no decision)"
+  },
+  {
+   "family": "exploratory",
+   "family_size": 1,
+   "X": "CLI",
+   "Y": "HNSW",
+   "metric": "latency",
+   "R": 31.1737539217194,
+   "ci95": [
+    30.691739301255215,
+    31.639004721899756
+   ],
+   "ci_bonferroni": [
+    30.691739301255215,
+    31.639004721899756
+   ],
+   "attained": 4,
+   "eligible": 4,
+   "batches": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "resamples_rejected": 0,
+   "upper_bound_x": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "upper_bound_y": [
+    5,
+    10,
+    15,
+    20
+   ],
+   "per_batch": {
+    "5": {
+     "X": 393380072.0,
+     "Y": 10473760.0
+    },
+    "10": {
+     "X": 1001700844.0,
+     "Y": 24277895.0
+    },
+    "15": {
+     "X": 1437361898.5,
+     "Y": 42906878.0
+    },
+    "20": {
+     "X": 1298807347.0,
+     "Y": 54864812.5
+    }
+   },
+   "decision": "exploratory (no decision)"
+  }
+ ],
+ "inputs_sha256": "439ee5ef28c1c5df9808e6d179535f81a7e0eaef35549e68c510c9c12c915fa9"
+}

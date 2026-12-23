@@ -123,3 +123,5 @@ Request: Qdrant `crosschecks/A13_CROSS_CHECK_REQUEST.md` (`333d83d2e`). The requ
 
 **First run (output `3344f7cc...`), superseded:** the attribution check of E1 and DLI-best failed because this code expected `[0]` where Qdrant's record
 has an empty list of unexplained rows. Only gate results had been looked at, no W, latency or ratio. Fixed with its test; nothing else changed.
+
+**Output:** `A13_independent.json`, SHA-256 `892e0f10ce022126b4d0185ce7e801ff35d40d1761a0e4eaac3beae6da50097f`, all six arms pass their gates. Committed before any peer output was opened.
