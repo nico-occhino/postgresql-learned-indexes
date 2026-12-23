@@ -139,3 +139,16 @@ Peer files of job 26716154, hashes equal to the request: `A13.json` `448276ec...
 - **Taken from the peer, not recomputed:** the attribution of lost neighbours at batches 0 to 15 (A13.16 point 3) and the acceptance records' environment checks.
 
 Release is the Qdrant side's step.
+
+## CLI and C-CLI rows WITHDRAWN, 23 December 2026 (after the agreement above)
+
+**The seven rows with CLI or C-CLI are not results and must not be cited.** The Qdrant side found the fault after both analyses agreed (A13 E-25, A13.17): the CLI
+index held one Qdrant segment, 1,365,334 points, at every batch, while the collection grew from 10M to 100M. The other segments were scanned in full and not counted as work.
+
+- **Checked here from the raw rows, both arms, all five evaluated batches:** at the largest budget (2,000,000) every query reports exactly 1,365,334 vectors scored, with recall
+  0.9997 or higher and 9 to 75 segments. IVF/5 and HNSW's exact search report every live point at every evaluated batch.
+- **This analyzer missed it.** W@0.90 was the same number (5,657) at batches 5, 10, 15 and 20, and that was not questioned. Agreement showed only that both sides computed the same from the same rows.
+  The gates had no coverage check for CLI.
+- **Families A-100M and B-100M are unaffected.** Neither uses a CLI row; E1 and DLI-best scored all 100,000,000 points in the full search of A13.16.
+- **PostgreSQL's CLI at 100M does not have this fault.** One index covers the whole table, and at every evaluated batch `tools/pg_a13.py` (`members`) requires the
+  index entries to equal the table rows, one by one. Window c passed this at 77,500,000 rows.
