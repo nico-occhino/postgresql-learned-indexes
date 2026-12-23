@@ -116,7 +116,10 @@ Request: Qdrant `crosschecks/A13_CROSS_CHECK_REQUEST.md` (`333d83d2e`). The requ
 
 | File | SHA-256 (23 December, supersedes the hashes above) |
 |---|---|
-| `a13_independent.py` | `4f7222158b84d18605ded5edef053d333d6fb70ffc94c30b01b8f796ab2122d2` |
-| `test_a13_independent.py` | `00138ef366e867031878d7b1b9f70abc27e72ce55805afabf90653a17e7615a6` |
+| `a13_independent.py` | `d9bc944c27fbac02b235cc474e56c83ab077d45561c076eb6b2101b4621a860a` |
+| `test_a13_independent.py` | `fed7ebaa9c648a29c74b427eff1431e57f7f70f5b9e3e1b71dbe5d78f943ff3a` |
 
 13 tests OK. The run is local; the inputs were copied from the cluster and their checksums verified.
+
+**First run (output `3344f7cc...`), superseded:** the attribution check of E1 and DLI-best failed because this code expected `[0]` where Qdrant's record
+has an empty list of unexplained rows. Only gate results had been looked at, no W, latency or ratio. Fixed with its test; nothing else changed.

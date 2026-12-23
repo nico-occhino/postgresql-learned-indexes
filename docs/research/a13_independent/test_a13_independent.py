@@ -70,7 +70,7 @@ class Estimator(unittest.TestCase):
             del A.POSTHOC["12345678"]
 
     def test_attribution(self):
-        cell = lambda bad: {"pass": True, "unexplained": [bad]}
+        cell = lambda bad: {"pass": True, "unexplained": [1] * bad}
         d = {f"{a}-{b}": cell(int((a, b) == ("E1", 10))) for a in ("E1", "DLI-best") for b in A.EVALUATED}
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "a.json"

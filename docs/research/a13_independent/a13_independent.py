@@ -316,7 +316,7 @@ def no_time(r):
 
 def attribution_passes(path):
     d = json.loads(path.read_text())
-    return {arm: all(d[f"{arm}-{b}"]["pass"] and d[f"{arm}-{b}"]["unexplained"] == [0] for b in EVALUATED) for arm in ("E1", "DLI-best")}
+    return {arm: all(d[f"{arm}-{b}"]["pass"] and d[f"{arm}-{b}"]["unexplained"] == [] for b in EVALUATED) for arm in ("E1", "DLI-best")}
 
 
 def known_answer_a13_16(arm, spec, root, windows, plan, attribution):
