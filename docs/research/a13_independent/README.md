@@ -125,3 +125,17 @@ Request: Qdrant `crosschecks/A13_CROSS_CHECK_REQUEST.md` (`333d83d2e`). The requ
 has an empty list of unexplained rows. Only gate results had been looked at, no W, latency or ratio. Fixed with its test; nothing else changed.
 
 **Output:** `A13_independent.json`, SHA-256 `892e0f10ce022126b4d0185ce7e801ff35d40d1761a0e4eaac3beae6da50097f`, all six arms pass their gates. Committed before any peer output was opened.
+
+## Comparison with the Qdrant output, 23 December 2026 (opened after `8d9039b`)
+
+Peer files of job 26716154, hashes equal to the request: `A13.json` `448276ec...`, `A13_descriptive.json` `919370ef...`. Script `compare_a13.py`, output
+`compare.json` (SHA-256 `a844716567e2ba776ad4994967390ef2fbc3ee22dd0f0aac5daa18d434f18e1f`).
+
+- **All 15 rows AGREE:** R, both intervals, per-batch X and Y with their kinds, batches, rejected resamples, and all nine decisions. Per arm and batch, W@0.90,
+  latency and grid point agree too.
+- **388 checks, one mismatch, explained:** HNSW's mean maintenance time, 404.266349 s here and 404.266367 s there (4.4e-8 relative). The request defines it as writes plus
+  settle; the peer used the harness's `ingest_seconds`, about 0.02 ms longer per batch. With that field this side's four values equal the peer's to 1.5e-16.
+  No rule was changed. The Qdrant side should name the field it used, or use the sum.
+- **Taken from the peer, not recomputed:** the attribution of lost neighbours at batches 0 to 15 (A13.16 point 3) and the acceptance records' environment checks.
+
+Release is the Qdrant side's step.
