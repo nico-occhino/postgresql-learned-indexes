@@ -1,5 +1,9 @@
 # Independent A14 cross-check (A14_CROSS_CHECK_REQUEST.md, Qdrant side, 7 December 2026)
 
+> **DLI-best latency superseded, 23 December 2026.** The Qdrant runs behind it built a full hit for every scored vector (`materialize_topk: false`).
+> The corrected rerun gives the same work and recall, but DLI-best is about 5x (W1) and 3x (W2) faster. In A14.1, DLI-best's search cost and every break-even with DLI-best must not be cited; A14.2, A14.4 and A14.3's own rows are unaffected.
+> The rerun result is not released: the Qdrant side's second analysis is pending (Qdrant preregistration, A17). The agreement recorded here is about arithmetic and still stands.
+
 Own analyzers from the frozen A12, A10.2, A10.1, A10.3, C1 and A14 text; no Qdrant analysis code imported or read for
 the estimators; no peer output opened before this side's output hashes are committed.
 

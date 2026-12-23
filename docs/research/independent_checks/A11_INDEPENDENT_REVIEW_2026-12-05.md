@@ -1,5 +1,9 @@
 # A11 independent estimator audit, 5 December 2026
 
+> **DLI-best latency superseded, 23 December 2026.** The Qdrant runs behind it built a full hit for every scored vector (`materialize_topk: false`).
+> The corrected rerun gives the same work and recall, but DLI-best is about 5x (W1) and 3x (W2) faster. The four CLI and C-CLI ratios against DLI-best below must not be cited; the other six are unaffected.
+> The rerun result is not released: the Qdrant side's second analysis is pending (Qdrant preregistration, A17). The agreement recorded here is about arithmetic and still stands.
+
 Status: **AGREE**. The rule mapping below was committed as `b352752` before accepting the output of independent job 26296303. The Qdrant run rows and repository were read-only.
 
 ## Frozen source and inputs
