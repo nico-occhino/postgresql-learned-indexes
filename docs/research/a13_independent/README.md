@@ -100,3 +100,23 @@ harness's A14 runs (analysed and agreed earlier).
 
 `python3 -m unittest test_a13_independent`: 11 tests OK (the 8 earlier ones plus E-9 timing at W@0.90, an
 all-budgets C-CLI part read at W@0.90, and manifest admission / exclusion / replacement, with planted answers).
+
+## Update, 23 December 2026: the frozen input list (before any A13 value was computed here or any peer output opened)
+
+Request: Qdrant `crosschecks/A13_CROSS_CHECK_REQUEST.md` (`333d83d2e`). The request and `A13_ENGINEERING.md` E-9, E-14, E-24 were read; `a13_analyze.py`,
+`A13.json`, `A13_descriptive.json` and the `analysis` directory were not.
+
+- **Latency is the plain median.** A13.4 keeps "the primary's definition", which is "the median timed query latency" (section 4). The order statistic used until now
+  comes from A14.5, which covers A10.2 and A14.2 only.
+- **E-14:** the two windows without `SHA256SUMS` use the post-hoc hashes of `PBS_MANIFEST.json`. Every other `SHA256SUMS` must equal the hash in the input list.
+- **A13.16** for E1 and DLI-best is recomputed from the full-search, control and parity rows. Two parts are taken from Qdrant's records, not recomputed: the
+  other gates of `a13_accept` (also re-checked here from the rows) and the attribution of lost neighbours.
+- **Added, descriptive:** mean maintenance seconds per batch, batches 1 to 20.
+- **Known before the run,** from A13.16's own disclosure and the acceptance records: recall at budget 2,000,000 of E1 and DLI-best, and one IVF/5 window's times.
+
+| File | SHA-256 (23 December, supersedes the hashes above) |
+|---|---|
+| `a13_independent.py` | `4f7222158b84d18605ded5edef053d333d6fb70ffc94c30b01b8f796ab2122d2` |
+| `test_a13_independent.py` | `00138ef366e867031878d7b1b9f70abc27e72ce55805afabf90653a17e7615a6` |
+
+13 tests OK. The run is local; the inputs were copied from the cluster and their checksums verified.

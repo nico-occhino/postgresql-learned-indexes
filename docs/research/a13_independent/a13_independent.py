@@ -22,7 +22,7 @@ alias of IVF5. Updated 8 December 2026 for this format (the 7 December version t
 Estimands (frozen). Per (arm, batch): per-query G1 recall = recall30_g1 / k (k = 30, or k_eff if present). W@0.90
 under C1: first grid point with 10*S >= 9*n*k (S = summed hits); W interpolates the mean work linearly from the
 previous point with fraction (0.9*n*k - S0) / (S1 - S0) clamped at 1; a crossing at the first point is an upper bound
-(A2); no crossing = not attained. Latency per batch: the order statistic s[floor(0.5*n)] (A14.5 convention) of the
+(A2); no crossing = not attained. Latency per batch: the median (mean of the two middle values for even n) of the
 timed rows' elapsed_ns at the first grid point reaching 0.90, held fixed within resamples. R(X, Y) = sum_b W_X /
 sum_b W_Y (= ratio of batch means) over the estimand batches {5, 10, 15, 20} attained by both (batch 0 descriptive).
 Bootstrap: paired, batch-stratified query bootstrap, 10,000 resamples, seed 20261204, a new generator per comparison,
@@ -39,6 +39,12 @@ Gates re-checked from the rows (§6, A13.6): completeness (every grid point x qu
 timed rows matching work rows in recall), known answer at the exhaustive grid point (mean G1 recall >= 0.999; HNSW via
 its exact rows), native equals control for DLI-best (proportional_native work == proportional work, where present),
 monotone work in the knob with the A3.3 widening restart for IVF (step n -> min(2n, B), each falling query < 30).
+
+Updated 23 December 2026 for the frozen input list, before any A13 value was computed or a peer output opened:
+(1) latency is the plain median, because A13.4 keeps "the primary's definition" (section 4: "the median timed query latency") and A14.5's
+order statistic covers A10.2 and A14.2 only; (2) a window without SHA256SUMS uses the post-hoc hashes of PBS_MANIFEST.json (A13 E-14);
+(3) A13.16 decides the known answer of E1 and DLI-best, recomputed here from the full-search, control and parity rows; the attribution
+at batches 0-15 is the Qdrant side's record; (4) maintenance seconds per batch, descriptive.
 """
 import argparse
 import hashlib
@@ -64,8 +70,16 @@ def sha256(path):
     return h.hexdigest()
 
 
+POSTHOC = {}  # job number -> {file: sha256}, from PBS_MANIFEST.json (A13 E-14)
+
+
 def manifest(archive):
     out = {}
+    if not (archive / "SHA256SUMS").exists():
+        job = re.search(r"-(\d{8})\.", archive.name)
+        if job and job.group(1) in POSTHOC:
+            return dict(POSTHOC[job.group(1)])
+        raise ValueError("no checksums for " + archive.name)
     for line in (archive / "SHA256SUMS").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         out[name.strip().lstrip("*").removeprefix("./")] = digest
@@ -169,6 +183,8 @@ def load_parts(arm, parts, root, plan, batches=EVALUATED):
         run = Path(e["path"].replace("$ROOT", str(root)))
         archive = run.parent
         sums = manifest(archive)
+        if e.get("sha256sums_sha256") and sha256(archive / "SHA256SUMS") != e["sha256sums_sha256"]:
+            raise ValueError("SHA256SUMS differs from the input list: " + e["path"])
         g = {"path": e["path"], "batches": e["batches"], "cpu": e.get("cpu"), "ledger": [], "resume": None}
         ledger = {int(r["batch"]): r for r in checked_rows(archive, run / "batches.jsonl", sums)}
         for b in range(lo, hi):
@@ -177,6 +193,8 @@ def load_parts(arm, parts, root, plan, batches=EVALUATED):
                 g["ledger"].append(b)
         if lo > 0:
             g["resume"] = resume_logged(archive, lo - 1)
+        g["maintenance_seconds"] = {b: ledger[b]["writes_seconds"] + ledger[b]["maintenance_seconds" if "CLI" in arm else "settle_seconds"]
+                                    for b in range(lo, hi) if b in ledger and "writes_seconds" in ledger[b]}
         part_gates.append(g)
         for b in (x for x in batches if lo <= x < hi):
             source[b] = e["path"]
@@ -270,7 +288,7 @@ def observe(arm, data, policy):
         else:
             gates["timed_equals_work"].append([b, "no timed rows"])
             lat = None
-        L = percentile(lat[idx], 0.5) if (lat is not None and idx is not None) else None
+        L = float(np.median(lat[idx])) if (lat is not None and idx is not None) else None
         out[b] = {"ids": ids, "k": k, "knobs": knobs, "hits": hits, "work": work, "lat": lat, "W": W, "idx": idx,
                   "upper": upper, "L": L}
     passed = not any(gates[g] for g in ("completeness", "known_answer", "native_control", "monotone",
@@ -292,10 +310,50 @@ def w090(hits_sum, work_mean, n, k):
     return None, None, False
 
 
-def percentile(values, p):
-    """Order statistic s[floor(p * n)] of the sorted values (A14.5)."""
-    s = np.sort(np.asarray(values, dtype=np.float64))
-    return float(s[int(np.floor(p * len(s)))])
+def no_time(r):
+    return {k: v for k, v in r.items() if k != "elapsed_ns"}
+
+
+def attribution_passes(path):
+    d = json.loads(path.read_text())
+    return {arm: all(d[f"{arm}-{b}"]["pass"] and d[f"{arm}-{b}"]["unexplained"] == [0] for b in EVALUATED) for arm in ("E1", "DLI-best")}
+
+
+def known_answer_a13_16(arm, spec, root, windows, plan, attribution):
+    """A13.16 for E1 and DLI-best, from the rows. windows: {batch: run directory}. Returns {check: bool}."""
+    at = lambda key: Path(spec[key].replace("$ROOT", str(root)))
+    policy, live = POLICY[arm], plan["batches"][20]["live_count"]
+    full, sums = at("full"), manifest(at("full"))
+    rows = [r for r in checked_rows(full, full / "full/rows.jsonl", sums) if r["policy"] == policy and r["set"] == "test"]
+    top = [r for r in rows if r["budget"] >= 2 * live]
+    window = windows[20]
+    last = {r["query"]: no_time(r) for r in checked_rows(window.parent, window / "batch_20/rows.jsonl", manifest(window.parent))
+            if r["policy"] == policy and r["set"] == "test" and r["budget"] == 2000000}
+    levels = lambda p: sorted((m["level"], m["live"], m["buckets"], m["bucket_sizes"]) for m in json.loads(p.read_text())["members"])
+    out = {"full search scored every live point": len({r["query"] for r in top}) == len(top) == 1000 and all(r["scored_total"] == live for r in top),
+           "known answer at full search": 1000 * sum(r["recall30_g1"] for r in top) >= 999 * 30 * 1000,
+           "topology equals the window's": levels(full / "full/topology.json") == levels(window / "batch_20/topology.json"),
+           "window rows at budget 2,000,000 reproduced": len(last) == 1000 and last == {r["query"]: no_time(r) for r in rows
+                                                                                          if r["budget"] == 2000000}}
+    if arm == "DLI-best":
+        ctrl = checked_rows(full, full / "control/rows.jsonl", sums)
+        side = lambda name: {(r["budget"], r["query"]): r["scored_total"] for r in ctrl if r["policy"] == name and r["set"] == "test"}
+        native, offline = side(policy), side("proportional")
+        out["native equals control at batch 20"] = len(native) == 18000 and native == offline
+    parity, psums = at("parity"), manifest(at("parity"))
+    ledger = {r["batch"]: r["live"] for r in checked_rows(parity, parity / "run/batches.jsonl", psums)}
+    small = [(b, r) for b in (5, 10) for r in checked_rows(parity, parity / f"run/batch_{b:02d}/rows.jsonl", psums)
+             if r["policy"] == policy and r["set"] == "test" and r["budget"] == 2000000]
+    out["1M parity run is exhaustive with recall 1"] = len(small) == 2000 and all(
+        r["scored_total"] == ledger[b] and r["recall30_g1"] == 30 for b, r in small)
+    accept = at("accept")
+    record = json.loads(accept.read_text())
+    out["acceptance record: only the known answer fails"] = (
+        sha256(accept) == spec["accept_sha256"] and all(record["arm_checks"].values()) and len(record["windows"]) == 4
+        and all(all(w["checks"].values()) and all(v for k, v in w["gates"].items() if isinstance(v, bool) and k not in ("known_answer", "pass"))
+                for w in record["windows"]))
+    out["attribution passes at every evaluated batch (Qdrant record)"] = attribution
+    return out
 
 
 def decide(rule, ci):
@@ -342,8 +400,8 @@ def compare(x, y, metric, resamples, family_size, rule, batches=ESTIMAND):
                     rejected += 1
                     break
             else:  # the latency grid point is held fixed within resamples
-                vx = percentile(x[b]["lat"][x[b]["idx"]][z], 0.5)
-                vy = percentile(y[b]["lat"][y[b]["idx"]][z], 0.5)
+                vx = float(np.median(x[b]["lat"][x[b]["idx"]][z]))
+                vy = float(np.median(y[b]["lat"][y[b]["idx"]][z]))
             nx += vx
             ny += vy
         else:
@@ -386,7 +444,7 @@ COMPARISONS = [  # (family, size, rule, X, Y, metric)
 ]
 
 
-def analyze(inputs, root, resamples, batches=ESTIMAND, plan=None):
+def analyze(inputs, root, resamples, batches=ESTIMAND, plan=None, attribution=None):
     """inputs["runs"]: one entry per admitted window part {arm, path, batches "lo:hi", cpu, admission}."""
     obs, gates, sources = {}, {}, {}
     groups = defaultdict(list)
@@ -401,6 +459,14 @@ def analyze(inputs, root, resamples, batches=ESTIMAND, plan=None):
         gates[arm]["parts"] = part_gates
         gates[arm]["counts"]["part_ledger_or_resume"] = len(failures)
         gates[arm]["pass"] = gates[arm]["pass"] and not failures
+        if arm in inputs.get("a13_16", {}):
+            checks = known_answer_a13_16(arm, inputs["a13_16"][arm], root, {b: Path(q.replace("$ROOT", str(root))) for b, q in source.items()},
+                                         plan, bool((attribution or {}).get(arm)))
+            gates[arm]["a13_16"] = checks
+            others = [g for g in ("completeness", "native_control", "monotone", "timed_equals_work", "part_ledger_or_resume") if gates[arm]["counts"][g]]
+            gates[arm]["pass"] = all(checks.values()) and not others
+        upkeep = {b: v for g in part_gates for b, v in g["maintenance_seconds"].items()}
+        gates[arm]["mean_maintenance_seconds_1_20"] = float(np.mean([upkeep[b] for b in range(1, 21)])) if set(range(1, 21)) <= set(upkeep) else None
         sources[arm] = {str(b): s for b, s in sorted(source.items())}
     rows = []
     for family, size, rule, X, Y, metric in COMPARISONS:
@@ -442,14 +508,20 @@ def main():
     ap.add_argument("--expect-inputs-sha256", default=None)
     ap.add_argument("--plan", type=Path, required=True, help="the W1-100M plan.json (ledger gate)")
     ap.add_argument("--plan-sha256", required=True)
+    ap.add_argument("--manifest", type=Path, help="PBS_MANIFEST.json: post-hoc hashes (E-14)")
+    ap.add_argument("--attribution", type=Path, help="a13_attribution.json (A13.16 point 3)")
     a = ap.parse_args()
+    if a.manifest:
+        for j in json.loads(a.manifest.read_text())["jobs"]:
+            if isinstance(j.get("review"), dict) and "sha256_posthoc" in j["review"]:
+                POSTHOC[j["job"][:8]] = j["review"]["sha256_posthoc"]
     if a.expect_inputs_sha256 and sha256(a.inputs) != a.expect_inputs_sha256:
         raise ValueError("input list hash differs from the request")
     batches = [int(x) for x in a.batches.split(",")]
     if sha256(a.plan) != a.plan_sha256:
         raise ValueError("plan hash differs")
     out = analyze(json.loads(a.inputs.read_text()), a.root.resolve(), a.resamples, batches,
-                  json.loads(a.plan.read_text()))
+                  json.loads(a.plan.read_text()), attribution_passes(a.attribution) if a.attribution else None)
     out["inputs_sha256"] = sha256(a.inputs)
     with a.output.open("x") as f:
         json.dump(out, f, indent=1, allow_nan=False)

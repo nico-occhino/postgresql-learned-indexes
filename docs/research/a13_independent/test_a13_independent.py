@@ -59,9 +59,63 @@ class Estimator(unittest.TestCase):
         self.assertEqual(A.w090(np.array([27000]), np.array([50.0]), 1000, 30), (50.0, 0, True))
         self.assertEqual(A.w090(np.array([100]), np.array([50.0]), 1000, 30), (None, None, False))
 
-    def test_percentile_order_statistic(self):
-        self.assertEqual(A.percentile(range(1000), 0.5), 500.0)  # s[500], not the mean of s[499] and s[500]
-        self.assertEqual(A.percentile([3, 1, 2, 4], 0.5), 3.0)
+    def test_posthoc_hashes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "a13-window-CLI-w16-21-12345678.host"
+            d.mkdir()
+            with self.assertRaises(ValueError):
+                A.manifest(d)
+            A.POSTHOC["12345678"] = {"run/x": "00"}
+            self.assertEqual(A.manifest(d), {"run/x": "00"})
+            del A.POSTHOC["12345678"]
+
+    def test_attribution(self):
+        cell = lambda bad: {"pass": True, "unexplained": [bad]}
+        d = {f"{a}-{b}": cell(int((a, b) == ("E1", 10))) for a in ("E1", "DLI-best") for b in A.EVALUATED}
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "a.json"
+            f.write_text(json.dumps(d))
+            self.assertEqual(A.attribution_passes(f), {"E1": False, "DLI-best": True})
+
+
+class KnownAnswerA1316(unittest.TestCase):
+    """Full-search, control, parity and acceptance records with one planted fault at a time."""
+
+    def build(self, root, fault=None):
+        live = 1500000
+        plan = {"batches": [{"live_count": live}] * 21}
+        row = lambda pol, bud, q, scored, t=1: {"set": "test", "query": q, "policy": pol, "budget": bud, "scored_total": scored,
+                                                "recall30_g1": 30, "elapsed_ns": t}
+        def put(d, files):
+            for name, rows in files.items():
+                (d / name).parent.mkdir(parents=True, exist_ok=True)
+                (d / name).write_text(rows if isinstance(rows, str) else "".join(json.dumps(r) + "\n" for r in rows))
+            (d / "SHA256SUMS").write_text("".join(f"{hashlib.sha256((d / n).read_bytes()).hexdigest()}  ./{n}\n" for n in files))
+        P, B = "proportional_native", 2000000
+        topo = lambda n: json.dumps({"members": [{"level": 1, "live": live, "buckets": 1, "bucket_sizes": [n], "uuid": str(n)}]})
+        grid = range(18)
+        put(root / "win", {"run/batch_20/rows.jsonl": [row(P, B, q, 7) for q in range(1000)], "run/batch_20/topology.json": topo(live)})
+        put(root / "full", {"full/rows.jsonl": [row(P, B, q, 8 if fault == "replay" and q == 3 else 7, 2) for q in range(1000)]
+                            + [row(P, 10 * B, q, live - (fault == "scored" and q == 5)) for q in range(1000)],
+                            "full/topology.json": topo(live - (fault == "topology")),
+                            "control/rows.jsonl": [row(p, g, q, 9 - (fault == "control" and p == P and q + g == 0))
+                                                   for p in (P, "proportional") for g in grid for q in range(1000)]})
+        put(root / "par", {"run/batches.jsonl": [{"batch": b, "live": 50} for b in (5, 10)],
+                           **{f"run/batch_{b:02d}/rows.jsonl": [row(P, B, q, 50 - (fault == "parity")) for q in range(1000)] for b in (5, 10)}})
+        win = {"checks": {"a": True}, "gates": {"known_answer": False, "pass": False, "ledger": fault != "accept"}}
+        (root / "acc.json").write_text(json.dumps({"arm_checks": {"x": True}, "windows": [win] * 4}))
+        spec = {"full": "$ROOT/full", "parity": "$ROOT/par", "accept": "$ROOT/acc.json",
+                "accept_sha256": hashlib.sha256((root / "acc.json").read_bytes()).hexdigest()}
+        return A.known_answer_a13_16("DLI-best", spec, root, {20: root / "win/run"}, plan, fault != "attribution")
+
+    def test_each_fault_fails_its_own_check(self):
+        failed = {}
+        for fault in (None, "replay", "scored", "topology", "control", "parity", "accept", "attribution"):
+            with tempfile.TemporaryDirectory() as tmp:
+                failed[fault] = [k for k, v in self.build(Path(tmp), fault).items() if not v]
+        self.assertEqual(failed.pop(None), [])
+        self.assertTrue(all(len(v) == 1 for v in failed.values()), failed)
+        self.assertEqual(len({v[0] for v in failed.values()}), 7)
 
     def test_bound_rule(self):
         self.assertEqual(A.bound_rule("better", [5], []), "better")
@@ -99,7 +153,7 @@ class EndToEnd(unittest.TestCase):
         per = out["per_arm"]["DLI-best"]["5"]
         self.assertAlmostEqual(per["W"], 175.0)
         self.assertEqual(per["grid_point"], 2000)
-        self.assertEqual(per["L_ns"], 20_000 + N // 2)
+        self.assertEqual(per["L_ns"], 20_000 + (N - 1) / 2)
         rows = {(r["X"], r["Y"], r["metric"]): r for r in out["comparisons"]}
         a = rows[("DLI-best", "E1", "work")]
         self.assertAlmostEqual(a["R"], 0.5)
@@ -191,7 +245,7 @@ class Additions2026_12_11(unittest.TestCase):
             out, g = A.observe(arm, data, policy)
             self.assertTrue(g["pass"], g)
             self.assertEqual(out[5]["idx"], 1)
-            self.assertEqual(out[5]["L"], 5000 + N // 2)   # order statistic s[floor(0.5 n)]
+            self.assertEqual(out[5]["L"], 5000 + (N - 1) / 2)   # median
         # Timed at the wrong budget only: the gate fails.
         e = {"arm": "CLI", "path": write_run(self.root / "wrong", "CLI", A.EVALUATED, [24, 28, 30], [100, 200, 400],
                                              timed_only=[2]), "batches": "0:21", "admission": A.ADMISSION}
@@ -212,7 +266,7 @@ class Additions2026_12_11(unittest.TestCase):
         data, _, policy, _ = A.load_parts("C-CLI", [e], self.root, PLAN)
         out, g = A.observe("C-CLI", data, policy)
         self.assertTrue(g["pass"], g)
-        self.assertEqual(out[10]["L"], 7000 + N // 2)
+        self.assertEqual(out[10]["L"], 7000 + (N - 1) / 2)
 
     def test_manifest_admission_exclusion_replacement(self):
         runs = self.root / "a13" / "runs"
